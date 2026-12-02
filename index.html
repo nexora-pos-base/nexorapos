@@ -366,6 +366,143 @@ a.btn{text-decoration:none}
 @media (max-width:640px){.salon-q{width:100%}}
 .vcaja:not(.ok):not(.bad){background:var(--bg);color:var(--ink2)}
 
+/* ---------- peluquería: agenda ---------- */
+.ag-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.ag-tabs{display:none}
+.ag-scroll{overflow:auto;max-height:calc(100vh - 230px)}
+.ag-grid{min-width:calc(76px + var(--cols) * 150px)}
+.ag-head{display:grid;grid-template-columns:76px repeat(var(--cols),minmax(150px,1fr));position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line)}
+.ag-hc{padding:10px 10px 8px;display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--line)}
+.ag-hc i{width:10px;height:10px;border-radius:99px;display:inline-block;margin-bottom:3px}
+.ag-body{display:grid;grid-template-columns:76px repeat(var(--cols),minmax(150px,1fr))}
+.ag-times{position:relative}
+.ag-t{font-size:11px;color:var(--muted);text-align:right;padding:2px 8px 0 0;white-space:nowrap;border-top:1px solid var(--line);box-sizing:border-box}
+.ag-col{position:relative;border-left:1px solid var(--line)}
+.ag-slot{position:absolute;left:0;right:0;border-top:1px solid var(--line);background:transparent;cursor:pointer}
+.ag-slot:hover{background:var(--bg)}
+.ag-cita{position:absolute;left:4px;right:4px;z-index:2;text-align:left;border-radius:9px;padding:5px 8px;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:4px solid var(--c);overflow:hidden;display:flex;flex-direction:column;gap:1px;font-size:12.5px;line-height:1.25;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ag-cita>*{flex-shrink:0}
+.ag-cita .ag-l1{display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.ag-cita b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-cita .ag-h{font-size:11px;font-weight:700;color:var(--ink2)}
+.ag-cita .ag-s{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-cita .ag-e{font-size:10.5px;font-weight:750;text-transform:uppercase;letter-spacing:.02em}
+.ag-cita.est-confirmada .ag-e{color:#1d55b5}
+.ag-cita.est-atendiendo{background:color-mix(in srgb,var(--warn) 18%,#fff);border-left-color:var(--warn)}
+.ag-cita.est-atendiendo .ag-e{color:#8a5200}
+.ag-cita.est-terminada{opacity:.6}
+.ag-cita.est-terminada .ag-e{color:var(--ok)}
+.ag-cita.est-noasistio{opacity:.45;text-decoration:line-through}
+.ag-now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
+.ag-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:99px;background:var(--bad)}
+.ag-fila{position:sticky;top:12px}
+.fila-it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.fila-it.atendiendo{background:linear-gradient(90deg,var(--warn2),transparent 70%);border-radius:10px;padding-left:6px}
+.fila-n{width:28px;height:28px;border-radius:99px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:750;font-size:13px;flex:none}
+.col-acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ct-res{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.ct-res button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.ct-res button:hover{background:var(--bg)}
+.chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips button.on .muted{color:rgba(255,255,255,.8)}
+.pv-pelu{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+@media (max-width:1100px){
+  .ag-wrap{grid-template-columns:1fr}
+  .ag-tabs{display:flex}
+  .ag-wrap.show-agenda .ag-fila{display:none}
+  .ag-wrap.show-fila .ag-main{display:none}
+  .ag-fila{position:static}
+}
+@media (max-width:640px){
+  .ag-grid{min-width:calc(66px + var(--cols) * 128px)}
+  .ag-head,.ag-body{grid-template-columns:66px repeat(var(--cols),minmax(128px,1fr))}
+  .ag-t{font-size:10px;padding-right:5px}
+  .top .ag-date{display:none}
+  .ag-scroll{max-height:none}
+}
+
+/* =================== TEMA IMPERIAL (peluquería) =================== */
+body.tema-imperial{
+  --bg:#f7f4f5; --card:#fff; --ink:#241a27; --ink2:#4a3d4d; --muted:#7d6f80; --line:#ebe3e8;
+  --nav:#2b1631; --nav2:#3b2142; --accent:#6a2c63; --accent2:#f3e8f1; --oro:#c8a46b; --oro2:#e6d3b0;
+  --ok:#2f7d5b; --ok2:#e7f3ed; --info:#4f5d95; --info2:#eceefa; --warn:#b07a2a; --warn2:#f8efdf; --bad:#b4334d; --bad2:#f9e7ea;
+  --sh:0 1px 2px rgba(43,22,49,.05),0 6px 18px rgba(43,22,49,.06);
+  --serif:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  font-family:"Jost",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.tema-imperial ::selection{background:var(--oro2)}
+.tema-imperial :focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+
+/* barra lateral: berenjena con la corona en latón */
+.tema-imperial .nav{background:linear-gradient(180deg,#2f1836 0%,#24112a 100%);color:#c9b8cc}
+.tema-imperial .marca{gap:2px;margin:2px 0 16px;color:var(--oro);text-align:center;letter-spacing:0;font-weight:400}
+.tema-imperial .marca .corona{width:38px;height:38px}
+.tema-imperial .marca-n{font-family:var(--serif);font-size:15px;color:#f4ece3;line-height:1.05;margin-top:2px}
+.tema-imperial .marca-b{font-size:10px;color:var(--oro);letter-spacing:.06em;line-height:1.2;max-width:80px}
+.tema-imperial .nav .nb{color:#c9b8cc;border-radius:10px}
+.tema-imperial .nav .nb:hover{background:rgba(255,255,255,.06);color:#fff}
+.tema-imperial .nav .nb.on{background:rgba(200,164,107,.16);color:#f4e6cc;box-shadow:inset 3px 0 0 var(--oro)}
+.tema-imperial .nav .nb.on svg{color:var(--oro)}
+.tema-imperial .nav .badge{background:var(--oro);color:#2b1631}
+
+/* títulos en Bodoni */
+.tema-imperial .top{border-bottom-color:var(--line)}
+.tema-imperial .top h1{font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:0}
+.tema-imperial .mh h3,.tema-imperial .login h2{font-family:var(--serif);font-weight:500;font-size:22px}
+.tema-imperial .sec-t{font-family:var(--serif);font-weight:500;font-size:18px}
+.tema-imperial .kpi .l{font-weight:500}
+.tema-imperial .kpi .v{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:0}
+.tema-imperial .uchip{border-color:var(--line)}
+.tema-imperial .demo-bar{background:#f3e8f1;color:#5a2a55;border-bottom-color:#e6d2e2}
+
+/* controles */
+.tema-imperial .btn{font-weight:500;border-radius:10px}
+.tema-imperial .btn.pri{background:var(--accent);border-color:var(--accent)}
+.tema-imperial .btn.pri:hover{filter:none;background:#7b3573}
+.tema-imperial .tabs button{font-weight:500}
+.tema-imperial .tabs button.on{background:var(--accent);border-color:var(--accent)}
+.tema-imperial .chips button{font-weight:500}
+.tema-imperial .cats button{font-weight:500}
+.tema-imperial .cats button.on{background:var(--accent);border-color:var(--accent)}
+.tema-imperial .ag-cita.est-confirmada .ag-e{color:var(--info)}
+.tema-imperial .chips button.on{background:var(--accent);color:#fff}
+.tema-imperial .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
+.tema-imperial .tbl th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500}
+.tema-imperial .tbl tr.click:hover td{background:#fbf8fa}
+.tema-imperial .tag{font-weight:600}
+.tema-imperial .prod b{font-weight:500}
+.tema-imperial .prod:hover{border-color:var(--oro2)}
+
+/* agenda */
+.tema-imperial .ag-head{background:#fff}
+.tema-imperial .ag-hc b{font-family:var(--serif);font-weight:500;font-size:16px}
+.tema-imperial .ag-cita{border-radius:8px}
+.tema-imperial .ag-cita b{font-weight:600}
+.tema-imperial .ag-cita .ag-e{text-transform:none;letter-spacing:0;font-size:11px;font-weight:600}
+.tema-imperial .ag-now,.tema-imperial .ag-now::before{background:var(--oro)}
+.tema-imperial .ag-slot:hover{background:#faf6f8}
+
+/* entrada: el momento de la marca */
+.tema-imperial .center{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 50% -10%,#4a2450 0%,#2b1631 55%,#1f0f24 100%)}
+.tema-imperial .login{position:relative;max-width:400px;padding:34px 30px 22px;border:1px solid rgba(200,164,107,.35);box-shadow:0 30px 80px rgba(10,2,14,.45)}
+.tema-imperial .marca-login{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:10px;color:var(--oro)}
+.tema-imperial .marca-login .corona{width:54px;height:54px;margin-bottom:6px}
+.tema-imperial .marca-login h1{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.05;color:var(--ink);letter-spacing:0}
+.tema-imperial .marca-login span{font-size:13px;letter-spacing:.14em;color:#9a7a45;margin-top:6px}
+.tema-imperial .marca-login::after{content:'';width:46px;height:1px;background:var(--oro);margin-top:14px}
+.tema-imperial .login .btn.pri{background:var(--nav);border-color:var(--nav)}
+.tema-imperial .login .btn.pri:hover{background:#3b2142}
+.tema-imperial .firma{text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px}
+@media (max-width:760px){
+  .tema-imperial .nav{background:#2b1631}
+  .tema-imperial .nav .nb.on{box-shadow:inset 0 2px 0 var(--oro)}
+}
+@media (max-width:700px){
+  .tema-imperial .top h1{font-size:23px}
+  .tema-imperial .marca-login h1{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){.tema-imperial *{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -498,7 +635,10 @@ const PERMS = [
   ['costos', 'Ver costos y ganancias'],
   ['productos', 'Gestionar productos y categorías'],
   ['actividad', 'Ver el registro de actividad'],
-  ['ajustes', 'Ajustes, usuarios y plano de mesas'],
+  ['agenda', 'Agenda de citas y fila de llegada'],
+  ['clientes', 'Clientes e historial'],
+  ['comisiones', 'Ver las comisiones de todos'],
+  ['ajustes', 'Ajustes, usuarios y configuración del negocio'],
 ];
 const ROLES = { admin: 'Administrador', cajero: 'Cajero', mesero: 'Mesero', cocina: 'Cocina' };
 const DEFAULT_PERMS = {
@@ -726,8 +866,9 @@ async function buildSeed(nombre, adminPin, usuariosEjemplo, tipo = 'bar') {
   const mesas = {}, salas = {}, categorias = {}, productos = {};
   const cfg = { nombre, nit: '', direccion: '', telefono: '', pie: '¡Gracias por su visita!', ticketAncho: 80, imprimirComanda: false, propinaPct: 10, impuestoNombre: 'Impoconsumo', impuestoPct: 8, mostrarImpuesto: true, medios: ['Efectivo', 'Tarjeta', 'Nequi', 'Daviplata', 'Transferencia'], permisos: DEFAULT_PERMS, nombreCocina: 'Cocina' };
   const addMesa = (id, n, sala, k, forma = 'cuadrada') => { mesas[id] = { nombre: String(n), salaId: sala, x: 4 + (k % 6) * 15.5, y: 5 + (Math.floor(k / 6) % 5) * 19, forma, orden: parseInt(n, 10) || k + 1 }; };
-  if (tipo !== 'bar') { cfg.modPedidos = true; cfg.modCocina = true; }
-  if (tipo === 'bar') {
+  if (tipo !== 'bar' && tipo !== 'peluqueria') { cfg.modPedidos = true; cfg.modCocina = true; }
+  if (tipo === 'peluqueria') seedPelu(cfg, categorias, productos);
+  else if (tipo === 'bar') {
     cfg.nombreCocina = 'Barra';
     salas.s1 = { nombre: 'Salón', orden: 1, vista: 'cuadricula' };
     salas.s2 = { nombre: 'Terraza', orden: 2, vista: 'cuadricula' };
@@ -763,7 +904,11 @@ async function buildSeed(nombre, adminPin, usuariosEjemplo, tipo = 'bar') {
     }
   }
   const usuarios = { u_admin: { nombre: 'Administrador', rol: 'admin', pin: await hashPin(adminPin, salt), activo: true, orden: 1 } };
-  if (usuariosEjemplo) {
+  if (usuariosEjemplo && tipo === 'peluqueria') {
+    /* en la peluquería solo entra el administrador; los estilistas no tienen contraseña */
+    usuarios.u_est1 = { nombre: 'Carlos', rol: 'mesero', activo: true, orden: 2, atiende: true, sinAcceso: true, comServ: 40, comProd: 10 };
+    usuarios.u_est2 = { nombre: 'Andrea', rol: 'mesero', activo: true, orden: 3, atiende: true, sinAcceso: true, comServ: 50, comProd: 10 };
+  } else if (usuariosEjemplo) {
     usuarios.u_caja = { nombre: 'Laura', rol: 'cajero', pin: await hashPin('1111', salt), activo: true, orden: 2 };
     usuarios.u_mes1 = { nombre: 'Carlos', rol: 'mesero', pin: await hashPin('2222', salt), activo: true, orden: 3 };
     usuarios.u_mes2 = { nombre: 'Andrea', rol: 'mesero', pin: await hashPin('2222', salt), activo: true, orden: 4 };
@@ -771,12 +916,12 @@ async function buildSeed(nombre, adminPin, usuariosEjemplo, tipo = 'bar') {
   }
   /* las contraseñas van aparte (colección "pines"), que nadie puede leer desde los equipos */
   const pines = {};
-  for (const [id, u] of Object.entries(usuarios)) { pines[id] = { pin: u.pin }; delete u.pin; }
-  const acceso = { nombre, usuarios: {} };
-  for (const [id, u] of Object.entries(usuarios)) acceso.usuarios[claveUsuario(u.nombre)] = { id, nombre: u.nombre, rol: u.rol };
+  for (const [id, u] of Object.entries(usuarios)) { if (u.pin) pines[id] = { pin: u.pin }; delete u.pin; }
+  const acceso = { nombre, tipo: tipo === 'peluqueria' ? 'peluqueria' : '', usuarios: {} };
+  for (const [id, u] of Object.entries(usuarios)) if (!u.sinAcceso) acceso.usuarios[claveUsuario(u.nombre)] = { id, nombre: u.nombre, rol: u.rol };
   return { data: { config: { general: cfg }, salas, mesas, categorias, productos, usuarios, pines, publico: { acceso } }, root: { nombre, creado: now(), tipo } };
 }
-const DEMO_TIPO = () => new URLSearchParams(location.search).get('demo') === 'restaurante' ? 'restaurante' : 'bar';
+const DEMO_TIPO = () => { if (window.NEXORA_DEMO_TIPO) return window.NEXORA_DEMO_TIPO; const d = new URLSearchParams(location.search).get('demo'); return d === 'restaurante' || d === 'peluqueria' ? d : 'bar'; };
 
 /* ---------------- íconos ---------------- */
 const IC = {
@@ -788,6 +933,8 @@ const IC = {
   ventas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   inventario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
   productos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg>',
+  agenda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>',
+  clientes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>',
   ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
   back: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
 };
@@ -815,7 +962,7 @@ function loadDrafts() { try { S.drafts = JSON.parse(localStorage.getItem(DKEY())
 function saveDrafts() { try { localStorage.setItem(DKEY(), JSON.stringify(S.drafts)); } catch (e) { } }
 
 const byOrden = (a, b) => (a.orden ?? 999) - (b.orden ?? 999) || String(a.nombre).localeCompare(String(b.nombre), 'es', { numeric: true });
-const rolName = r => r === 'cocina' ? (S.cfg.nombreCocina || 'Cocina') : (ROLES[r] || r || '');
+const rolName = r => r === 'cocina' ? (S.cfg.nombreCocina || 'Cocina') : r === 'mesero' && S.cfg.nombreMesero ? S.cfg.nombreMesero : r === 'cajero' && S.cfg.nombreCajero ? S.cfg.nombreCajero : (ROLES[r] || r || '');
 const perm = k => {
   if (!S.user) return false;
   if (S.user.rol === 'admin') return true;
@@ -960,8 +1107,9 @@ function ensureLicDemo() {
   if (DB.localHas('licencias')) return;
   const D = 864e5, t = Date.now();
   const base = { valor: 99000, diasGracia: 3, estado: 'activa', instrucciones: 'Nequi / Bancolombia: escribe aquí tus datos de pago (se editan en el panel).', whatsapp: SOPORTE_WHATSAPP, linkPago: '', notas: '', creado: t };
-  DB.rset('licencias/demo', { ...base, negocio: 'Restaurante Demo', telefono: '', pagadoHasta: endOfDay(t + 20 * D), pagosCount: 1 }, false);
-  DB.rset('licencias/demo/pagos/p1', { fecha: t - 10 * D, monto: 99000, meses: 1, medio: 'Nequi', nota: '', desde: endOfDay(t - 10 * D), hasta: endOfDay(t + 20 * D), registradoEn: t - 10 * D, numero: 1 }, false);
+  if (window.NEXORA_DEMO_TIPO) base.valor = 70000;
+  DB.rset('licencias/demo', { ...base, negocio: window.NEXORA_DEMO_TIPO === 'peluqueria' ? 'Imperial Studio by KTC' : 'Restaurante Demo', telefono: '', pagadoHasta: endOfDay(t + 20 * D), pagosCount: 1 }, false);
+  DB.rset('licencias/demo/pagos/p1', { fecha: t - 10 * D, monto: base.valor, meses: 1, medio: 'Nequi', nota: '', desde: endOfDay(t - 10 * D), hasta: endOfDay(t + 20 * D), registradoEn: t - 10 * D, numero: 1 }, false);
   DB.rset('licencias/ej1', { ...base, negocio: 'Asadero El Fogón (ejemplo)', telefono: '3001112233', pagadoHasta: endOfDay(t - 2 * D) }, false);
   DB.rset('licencias/ej2', { ...base, negocio: 'Café La Esquina (ejemplo)', telefono: '3004445566', valor: 89000, pagadoHasta: endOfDay(t + 3 * D) }, false);
 }
@@ -969,8 +1117,15 @@ async function afterLic() {
   stopSubs();
   if (licState().bloqueado) { S.user = null; S.screen = 'bloqueo'; render(); return; }
   try {
+      /* demo para mostrar: los datos de ejemplo se renuevan solos cada día, para que la agenda siempre sea la de hoy */
+      if (DB.mode === 'local' && window.NEXORA_DEMO_TIPO && localStorage.getItem('demo_dia') !== hoyStr() && (await DB.hasNegocio())) { DB.resetDemo(); return; }
       if (!(await DB.hasNegocio())) {
-        if (DB.mode === 'local') { const t = DEMO_TIPO(); const sd = await buildSeed(t === 'bar' ? 'Bar Demo' : 'Restaurante Demo', '1234', true, t); await DB.seed(sd.data, sd.root); }
+        if (DB.mode === 'local') {
+          const t = DEMO_TIPO(); const sd = await buildSeed(t === 'bar' ? 'Bar Demo' : window.NEXORA_DEMO_TIPO === 'peluqueria' ? 'Imperial Studio by KTC' : t === 'peluqueria' ? 'Peluquería Demo' : 'Restaurante Demo', '1234', true, t);
+          if (window.NEXORA_DEMO_TIPO === 'peluqueria') await demoPeluDatos(sd);
+          await DB.seed(sd.data, sd.root);
+          if (window.NEXORA_DEMO_TIPO) localStorage.setItem('demo_dia', hoyStr());
+        }
         else { S.screen = 'setup'; render(); return; }
       }
   } catch (e) { console.error(e); S.screen = 'fatal'; S.fatal = 'No se pudo leer el negocio: ' + (e.code || e.message); render(); return; }
@@ -1134,11 +1289,11 @@ const puedeAdministrar = () => DB.isOwner || (!!S.user && S.user.rol === 'admin'
 function syncAcceso() {
   if (!puedeAdministrar() || !S.usrLoaded || !S.cfg || !S.cfg.permisos || S.screen === 'setup') return;
   const usuarios = {};
-  S.usuarios.filter(u => u.activo).forEach(u => { usuarios[claveUsuario(u.nombre)] = { id: u.id, nombre: u.nombre, rol: u.rol }; });
-  const d = { nombre: S.cfg.nombre || '', usuarios };
+  S.usuarios.filter(u => u.activo && !u.sinAcceso).forEach(u => { usuarios[claveUsuario(u.nombre)] = { id: u.id, nombre: u.nombre, rol: u.rol }; });
+  const d = { nombre: S.cfg.nombre || '', tipo: S.cfg.tipo || '', usuarios };
   const j = JSON.stringify(d); if (j === ACC_LAST) return;
   ACC_LAST = j;
-  if (S.acceso && JSON.stringify({ nombre: S.acceso.nombre || '', usuarios: S.acceso.usuarios || {} }) === j) return;
+  if (S.acceso && JSON.stringify({ nombre: S.acceso.nombre || '', tipo: S.acceso.tipo || '', usuarios: S.acceso.usuarios || {} }) === j) return;
   DB.set('publico', 'acceso', d, false);
 }
 /* pasa las contraseñas que estaban dentro de cada usuario a la colección protegida "pines" */
@@ -1172,7 +1327,7 @@ const OCULTAR_FUDO = ["Buchanan's Master Litro", 'Old Parr Litro', 'JP'];
 const NUEVOS_FUDO = [['DESCORCHE #1', 20000], ['DESCORCHE #2', 30000], ['DESCORCHE #3', 50000]];
 let MIG_FUDO = false;
 function corregirComoFudo() {
-  if (MIG_FUDO || !puedeAdministrar() || !S.cfg || !S.cfg.permisos || !S.productos.length || !S.categorias.length) return;
+  if (MIG_FUDO || !puedeAdministrar() || !S.cfg || !S.cfg.permisos || !S.productos.length || !S.categorias.length || esPelu()) return;
   if (DB.mode === 'local' && !/[?&]migfudo=1/.test(location.search)) return; // en la demo solo para pruebas
   MIG_FUDO = true; if (S.cfg.correccionFudoV1) return;
   const tabla = {}; Object.entries(CORRECCION_FUDO).forEach(([k, v]) => tabla[norm(k)] = v);
@@ -1205,7 +1360,7 @@ function migrarPorCaja() {
 }
 function doRender() {
   rq = false;
-  try { migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); } catch (e) { console.warn(e); }
+  try { migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
   if (S.dragging) { setTimeout(render, 150); return; }
   const root = $('#root');
   const act = document.activeElement;
@@ -1213,6 +1368,7 @@ function doRender() {
   let sel = null; if (fid) { try { sel = [act.selectionStart, act.selectionEnd]; } catch (e) { } }
   const keep = {}; $$('[data-keep]', root).forEach(el => keep[el.id] = el.value);
   const scr = {}; $$('[data-sk]', root).forEach(el => scr[el.dataset.sk] = el.scrollTop);
+  aplicarTema();
   root.innerHTML = screenHTML();
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el) el.value = v; }
   for (const [k, v] of Object.entries(scr)) { const el = root.querySelector(`[data-sk="${k}"]`); if (el) el.scrollTop = v; }
@@ -1253,7 +1409,7 @@ function setupHTML() {
   <div class="field"><label>Nombre del negocio</label><input class="inp" id="st_nombre" data-keep placeholder="Ej: Restaurante El Sabor"></div>
   <div class="grid2"><div class="field"><label>Contraseña del Administrador</label><input class="inp" id="st_pin" data-keep inputmode="numeric" maxlength="4" placeholder="4 números"></div>
   <div class="field"><label>Repite la contraseña</label><input class="inp" id="st_pin2" data-keep inputmode="numeric" maxlength="4"></div></div>
-  <div class="field"><label>Empezar con</label><select class="inp" id="st_tipo"><option value="bar">Ejemplo de bar: cervezas, botellas y micheladas con mesas</option><option value="restaurante">Ejemplo de restaurante: menú de comidas</option><option value="vacio">Sin productos (lo cargo yo o importo un Excel)</option></select></div>
+  <div class="field"><label>Empezar con</label><select class="inp" id="st_tipo"><option value="bar">Ejemplo de bar: cervezas, botellas y micheladas con mesas</option><option value="restaurante">Ejemplo de restaurante: menú de comidas</option><option value="peluqueria">Peluquería o barbería: servicios, agenda de citas, clientes y comisiones</option><option value="vacio">Sin productos (lo cargo yo o importo un Excel)</option></select></div>
   <label class="chk"><input type="checkbox" id="st_us"> Crear usuarios de ejemplo para probar (caja 1111 y meseros 2222)</label>
   <button class="btn pri block lg" style="margin-top:12px" data-act="crearNegocio">Crear negocio</button>
   <button class="btn ghost block" style="margin-top:6px" data-act="logoutNegocio">Salir</button>
@@ -1267,16 +1423,18 @@ const lockLeft = () => Math.max(0, Math.ceil(((+localStorage.getItem('nexorapos_
 function pinHTML() {
   const neg = esc(S.cfg.nombre || '');
   const lk = lockLeft();
-  const demo = DB.mode === 'local' ? `<p class="muted small" style="margin-top:14px">Demo · Administrador 1234 · Laura 1111 (caja) · Carlos 2222 · Andrea 2222${modOn('cocina') ? ' · ' + esc(S.cfg.nombreCocina || 'Cocina') + ' 3333' : ''}</p>` : '';
+  const demo = DB.mode === 'local' && esPelu() ? `<p class="muted small" style="margin-top:14px">Demo · usuario <b>Administrador</b> · contraseña <b>1234</b></p>` : DB.mode === 'local' ? `<p class="muted small" style="margin-top:14px">Demo · Administrador 1234 · Laura 1111 (caja) · Carlos 2222 · Andrea 2222${modOn('cocina') ? ' · ' + esc(S.cfg.nombreCocina || 'Cocina') + ' 3333' : ''}</p>` : '';
+  const pelu = esPelu();
   return `<div class="center"><div class="card login">
-    <div class="logo-big">${LOGO}<div><b>${APP_NAME}</b><div class="muted small">${neg}</div></div></div>
-    <h2>Iniciar sesión</h2><p class="muted small" style="margin-bottom:16px">Cada persona entra con su usuario y su contraseña.</p>
+    ${pelu ? marcaLogin() : `<div class="logo-big">${LOGO}<div><b>${APP_NAME}</b><div class="muted small">${neg}</div></div></div>`}
+    ${pelu ? '<p class="muted small" style="margin-bottom:16px;text-align:center">Entra con tu usuario y tu contraseña.</p>' : '<h2>Iniciar sesión</h2><p class="muted small" style="margin-bottom:16px">Cada persona entra con su usuario y su contraseña.</p>'}
     <div class="field"><label>Usuario</label><input class="inp" id="pl_u" data-keep data-enter="pinLogin" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Tu nombre" value="${esc(localStorage.getItem('nexorapos_lastuser') || '')}"></div>
     <div class="field"><label>Contraseña</label><input class="inp" id="pl_p" data-keep data-enter="pinLogin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 números"></div>
     <button class="btn pri block lg" data-act="pinLogin" ${lk ? 'disabled' : ''}>Entrar</button>
     <p class="small" style="color:var(--bad);margin-top:10px;min-height:18px">${lk ? `Demasiados intentos fallidos. Espera ${lk} segundos.` : esc(S.pinErr || '')}</p>
     ${S.kiosk && S.acceso === null ? `<p class="small" style="color:var(--bad);margin-top:6px">${S.accesoErr ? 'No se pudo leer el negocio (' + esc(S.accesoErr) + '). Revisa el internet o las reglas de Firebase.' : 'Este negocio todavía no está listo para entrar con el link. Abre la app una vez en el equipo principal del negocio.'}</p>` : ''}
     ${demo}${DB.mode === 'firebase' && !S.kiosk ? '<button class="btn ghost sm" style="margin-top:8px" data-act="logoutNegocioAsk">Desconectar este equipo del negocio</button>' : ''}
+    ${pelu ? '<p class="firma">Sistema por NEXORA POS</p>' : ''}
   </div></div>`;
 }
 A.pinLogin = async () => {
@@ -1286,7 +1444,7 @@ A.pinLogin = async () => {
   const h = await hashPin(pin, DB.nid), key = claveUsuario(name);
   let entry = null;
   if (S.kiosk) entry = ((S.acceso || {}).usuarios || {})[key] || null;
-  else { const x = S.usuarios.find(x => x.activo && claveUsuario(x.nombre) === key); if (x) entry = { id: x.id, nombre: x.nombre, rol: x.rol }; }
+  else { const x = S.usuarios.find(x => x.activo && !x.sinAcceso && claveUsuario(x.nombre) === key); if (x) entry = { id: x.id, nombre: x.nombre, rol: x.rol }; }
   if (!entry && key === 'mantenimiento') entry = { id: MANT_ID, nombre: 'Mantenimiento', rol: 'admin' };
   $('#pl_p').value = '';
   let ok = false;
@@ -1319,7 +1477,7 @@ async function kioskBoot() {
   S.accesoErr = '';
   ACCUNSUB = DB.subDoc('publico', 'acceso', d => {
     S.acceso = d || null; S.accesoErr = '';
-    if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '' };
+    if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) };
     render();
   }, err => { S.acceso = null; S.accesoErr = err.code || 'error'; render(); });
   let sess = null; try { sess = JSON.parse(localStorage.getItem(SESS_KEY())); } catch (e) { }
@@ -1354,9 +1512,9 @@ function salirUsuario() {
   render();
 }
 
-const NAV = [['vender', 'Vender'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
+const NAV = [['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
 /* módulos que se pueden apagar por negocio (solo Mantenimiento los ve en Ajustes) */
-const modOn = k => k === 'pedidos' ? !!S.cfg.modPedidos : k === 'cocina' ? !!S.cfg.modCocina : true;
+const modOn = k => k === 'pedidos' ? !!S.cfg.modPedidos : k === 'cocina' ? !!S.cfg.modCocina : (k === 'salon' || k === 'cobrarPropias' || k === 'anularPropias') ? !esPelu() : (k === 'agenda' || k === 'clientes' || k === 'comisiones') ? esPelu() : true;
 function canView(k) {
   if (k === 'pedido') return perm('salon') || (perm('pedidos') && modOn('pedidos'));
   if (k === 'vender') return perm('cobrar');
@@ -1374,11 +1532,11 @@ function appHTML() {
     cocina: S.comandas.filter(c => c.estado === 'pendiente').length,
   };
   const items = NAV.filter(([k]) => canView(k)).map(([k, l]) => `<button class="nb ${navOn === k ? 'on' : ''}" data-act="nav" data-v="${k}">${IC[k]}<span>${k === 'cocina' ? esc(S.cfg.nombreCocina || 'Cocina') : l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
-  return `<div id="app"><nav class="nav"><div class="brand">${LOGO}<span>NEXORA</span></div>${items}<div class="sp"></div></nav><main data-sk="main">${viewHTML()}</main></div>`;
+  return `<div id="app"><nav class="nav">${esPelu() ? marcaNav() : `<div class="brand">${LOGO}<span>NEXORA</span></div>`}${items}<div class="sp"></div></nav><main data-sk="main">${viewHTML()}</main></div>`;
 }
 
 function topHTML(title, extra = '', back = '') {
-  return `${DB.mode === 'local' ? '<div class="demo-bar">Modo demo · los datos quedan solo en este navegador. Configura Firebase para usarlo en varios equipos.</div>' : ''}${licBar()}
+  return `${DB.mode === 'local' ? (window.NEXORA_DEMO_TIPO ? '<div class="demo-bar">Demostración de NEXORA POS · los datos son de ejemplo</div>' : '<div class="demo-bar">Modo demo · los datos quedan solo en este navegador. Configura Firebase para usarlo en varios equipos.</div>') : ''}${licBar()}
   <div class="top">${back ? `<button class="btn sm" data-act="${back}">${IC.back}</button>` : ''}<h1>${title}</h1>${extra}<div class="grow"></div>
   <div class="uchip">${S.user.mant ? '<span>Soporte NEXORA</span>' : (rolName(S.user.rol)) !== S.user.nombre ? `<span>${esc(rolName(S.user.rol))}</span>` : ''}<b>${esc(S.user.nombre)}</b><button data-act="logoutUser">Cambiar</button></div></div>`;
 }
@@ -1386,6 +1544,8 @@ function topHTML(title, extra = '', back = '') {
 function viewHTML() {
   if (!canView(S.view)) { const d = defaultView(); if (d !== 'none' && d !== S.view) S.view = d; }
   switch (S.view) {
+    case 'agenda': return vAgenda();
+    case 'clientes': return vClientes();
     case 'vender': return vVender();
     case 'salon': return vSalon();
     case 'pedido': return vPedido();
@@ -2240,7 +2400,8 @@ A.verArqueo = el => { const h = (Array.isArray(S.arqueosHist) ? S.arqueosHist : 
 /* ===================== ventas y reportes ===================== */
 let LAST_VENTAS = [];
 function vVentas() {
-  if (S.vTab === 'meseros') return vMeseros();
+  if (S.vTab === 'comisiones' && esPelu() && perm('comisiones')) return vComisiones();
+  if (S.vTab === 'meseros' && !esPelu()) return vMeseros();
   if (S.vTab === 'actividad' && perm('actividad')) return vActividad();
   const hoy = S.ventasDia === diaJornada(now());
   let list;
@@ -2262,7 +2423,9 @@ function vVentas() {
   const pers = sum(ok.filter(v => v.tipo === 'mesa'), v => v.personas);
   const porMedio = {}; ok.forEach(v => (v.pagos || []).forEach(p => porMedio[p.medio] = (porMedio[p.medio] || 0) + p.monto));
   const porTipo = {}; ok.forEach(v => { const t = porTipo[v.tipo] = porTipo[v.tipo] || { n: 0, t: 0 }; t.n++; t.t += v.total || 0; });
-  const porMes = {}; ok.filter(v => v.tipo === 'mesa').forEach(v => { const k = v.meseroNombre || 'Sin mesero'; const t = porMes[k] = porMes[k] || { n: 0, t: 0, p: 0 }; t.n++; t.t += v.total || 0; t.p += v.propina || 0; });
+  const porMes = {};
+  if (esPelu()) ok.forEach(v => (v.items || []).filter(i => i.estado !== 'anulado').forEach(i => { const k = i.estilistaNombre || 'Sin asignar'; const t = porMes[k] = porMes[k] || { n: 0, t: 0, p: 0 }; t.n += i.cant; t.t += i.precio * i.cant; }));
+  else ok.filter(v => v.tipo === 'mesa').forEach(v => { const k = v.meseroNombre || 'Sin mesero'; const t = porMes[k] = porMes[k] || { n: 0, t: 0, p: 0 }; t.n++; t.t += v.total || 0; t.p += v.propina || 0; });
   const costoDe = i => i.costo != null ? Number(i.costo) || 0 : Number((gProd(i.productoId) || {}).costo) || 0;
   const prods = {}; ok.forEach(v => (v.items || []).filter(i => i.estado !== 'anulado').forEach(i => { const p = prods[i.nombre] = prods[i.nombre] || { c: 0, t: 0, g: 0 }; p.c += i.cant; p.t += i.cant * i.precio; p.g += i.cant * (i.precio - costoDe(i)); }));
   const verCostos = perm('costos');
@@ -2270,31 +2433,41 @@ function vVentas() {
   const costoVend = sum(ok, v => sum((v.items || []).filter(i => i.estado !== 'anulado'), i => costoDe(i) * i.cant));
   const ganancia = netas - costoVend;
   const top = Object.entries(prods).sort((a, b) => b[1].c - a[1].c).slice(0, 10);
+  const pelu = esPelu();
+  const porClase = { servicio: { n: 0, t: 0 }, producto: { n: 0, t: 0 } };
+  if (pelu) ok.forEach(v => (v.items || []).filter(i => i.estado !== 'anulado').forEach(i => { const c = porClase[i.tipo === 'producto' ? 'producto' : 'servicio']; c.n += i.cant; c.t += i.precio * i.cant; }));
+  const atendioDe = v => { if (!pelu) return v.meseroNombre || (v.cliente && v.cliente.nombre) || '—'; const n = [...new Set((v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaNombre).map(i => i.estilistaNombre))]; return n.join(', ') || '—'; };
   const TN = { mesa: 'Mesas', mostrador: 'Mostrador', domicilio: 'Domicilios' };
   const listCard = (title, rows) => `<div class="card pad"><h3 class="sec-t">${title}</h3>${rows || '<p class="muted small">Sin datos</p>'}</div>`;
   return head + `<div class="wrap">${ventasTabs()}
-    <p class="muted small" style="margin:-6px 0 12px">Cada día va de 6:00 a. m. a 6:00 a. m.: lo que se vende en la madrugada cuenta para la noche anterior.</p>
-    <div class="kpis">
+    ${pelu ? '' : '<p class="muted small" style="margin:-6px 0 12px">Cada día va de 6:00 a. m. a 6:00 a. m.: lo que se vende en la madrugada cuenta para la noche anterior.</p>'}
+    ${pelu ? `<div class="kpis">
+      <div class="card kpi"><div class="l">Ventas</div><div class="v">${money(tot)}</div><div class="muted small">servicios ${money(porClase.servicio.t)} · productos ${money(porClase.producto.t)}</div></div>
+      <div class="card kpi"><div class="l">Clientes atendidos</div><div class="v">${ok.length}</div><div class="muted small">${anul.length ? anul.length + ' ventas anuladas' : 'ninguna venta anulada'}</div></div>
+      <div class="card kpi"><div class="l">Promedio por cliente</div><div class="v">${money(ok.length ? tot / ok.length : 0)}</div><div class="muted small">lo que gasta cada cliente</div></div>
+      <div class="card kpi"><div class="l">Descuentos</div><div class="v">${money(desc)}</div><div class="muted small">${ok.filter(v => v.descuentoValor).length} ventas con descuento</div></div>
+    </div>` : `<div class="kpis">
       <div class="card kpi"><div class="l">Ventas</div><div class="v">${money(tot)}</div><div class="muted small">sin propinas</div></div>
       <div class="card kpi"><div class="l">Cuentas</div><div class="v">${ok.length}</div><div class="muted small">${anul.length} anuladas</div></div>
       <div class="card kpi"><div class="l">Ticket promedio</div><div class="v">${money(ok.length ? tot / ok.length : 0)}</div><div class="muted small">${pers} personas en mesa</div></div>
       <div class="card kpi"><div class="l">Propinas</div><div class="v">${money(prop)}</div><div class="muted small">descuentos ${money(desc)}</div></div>
-    </div>
+    </div>`}
     ${verCostos ? `<div class="kpis">
       <div class="card kpi"><div class="l">Costo de lo vendido</div><div class="v">${money(costoVend)}</div><div class="muted small">lo que vale en factura del proveedor</div></div>
-      <div class="card kpi"><div class="l">Ganancia bruta</div><div class="v" style="color:${ganancia >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money(ganancia)}</div><div class="muted small">ventas sin domicilios − costo</div></div>
+      <div class="card kpi"><div class="l">Ganancia bruta</div><div class="v" style="color:${ganancia >= 0 ? 'var(--ok)' : 'var(--bad)'}">${money(ganancia)}</div><div class="muted small">${pelu ? 'ventas − costo de los productos' : 'ventas sin domicilios − costo'}</div></div>
       <div class="card kpi"><div class="l">% de utilidad</div><div class="v">${netas ? Math.round(ganancia / netas * 1000) / 10 : 0}%</div><div class="muted small">ganancia sobre ventas</div></div>
     </div>` : ''}
     <div class="grid3" style="align-items:start;margin-bottom:16px">
       ${listCard('Recaudo por medio de pago', Object.entries(porMedio).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div class="list-row"><span>${esc(m)}</span><b>${money(v)}</b></div>`).join(''))}
-      ${listCard('Por tipo de venta', Object.entries(porTipo).map(([t, v]) => `<div class="list-row"><span>${TN[t] || t} <span class="muted">· ${v.n}</span></span><b>${money(v.t)}</b></div>`).join(''))}
-      ${listCard('Por mesero', Object.entries(porMes).sort((a, b) => b[1].t - a[1].t).map(([m, v]) => `<div class="list-row"><span>${esc(m)} <span class="muted">· ${v.n} mesas</span></span><span class="num"><b>${money(v.t)}</b><div class="muted small">prop. ${money(v.p)}</div></span></div>`).join(''))}
+      ${pelu ? listCard('Servicios y productos', ok.length ? `<div class="list-row"><span>Servicios <span class="muted">· ${porClase.servicio.n}</span></span><b>${money(porClase.servicio.t)}</b></div><div class="list-row"><span>Productos <span class="muted">· ${porClase.producto.n}</span></span><b>${money(porClase.producto.t)}</b></div>` : '')
+      : listCard('Por tipo de venta', Object.entries(porTipo).map(([t, v]) => `<div class="list-row"><span>${TN[t] || t} <span class="muted">· ${v.n}</span></span><b>${money(v.t)}</b></div>`).join(''))}
+      ${listCard(esPelu() ? 'Por ' + rolName('mesero').toLowerCase() : 'Por mesero', Object.entries(porMes).sort((a, b) => b[1].t - a[1].t).map(([m, v]) => `<div class="list-row"><span>${esc(m)} <span class="muted">· ${v.n} ${esPelu() ? 'servicios y productos' : 'mesas'}</span></span><span class="num"><b>${money(v.t)}</b>${esPelu() ? '' : `<div class="muted small">prop. ${money(v.p)}</div>`}</span></div>`).join(''))}
     </div>
     <div class="grid2" style="align-items:start;grid-template-columns:1fr 2fr">
       ${listCard('Más vendidos', top.map(([n, v], i) => `<div class="list-row"><span><span class="muted">${i + 1}.</span> ${esc(n)}</span><span class="num"><b>${v.c}</b> <span class="muted small">${money(v.t)}</span>${verCostos ? `<div class="small" style="color:var(--ok)">gan. ${money(v.g)}</div>` : ''}</span></div>`).join(''))}
       <div class="card" style="overflow:auto"><div class="row between pad" style="padding-bottom:6px"><h3 class="sec-t" style="margin:0">Detalle</h3><button class="btn sm" data-act="exportVentas" ${list.length ? '' : 'disabled'}>Exportar a Excel</button></div>
       ${list.length ? `<table class="tbl"><thead><tr><th>Hora</th><th>Cuenta</th><th>Atendió</th><th>Pago</th><th class="num">Total</th></tr></thead><tbody>
-      ${list.map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}" style="${v.estado === 'anulada' ? 'opacity:.55' : ''}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b>${v.estado === 'anulada' ? ' <span class="tag bad">Anulada</span>' : ''}</td><td>${esc(v.meseroNombre || (v.cliente && v.cliente.nombre) || '')}</td><td class="small">${esc((v.pagos || []).map(p => p.medio).join(', '))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
+      ${list.map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}" style="${v.estado === 'anulada' ? 'opacity:.55' : ''}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b>${pelu && v.cliente ? ` <span class="muted">· ${esc(v.cliente.nombre)}</span>` : ''}${v.estado === 'anulada' ? ' <span class="tag bad">Anulada</span>' : ''}</td><td>${esc(pelu ? atendioDe(v) : (v.meseroNombre || (v.cliente && v.cliente.nombre) || ''))}</td><td class="small">${esc((v.pagos || []).map(p => p.medio).join(', '))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
       </tbody></table>` : '<div class="empty">No hay ventas este día</div>'}</div>
     </div></div>`;
 }
@@ -2353,8 +2526,8 @@ function vProductos() {
       ${S.categorias.map(c => `<div class="row" style="border-bottom:1px solid var(--line)"><button class="opt" style="border:0;flex:1;${S.prodCat === c.id ? 'color:var(--accent)' : ''}" data-act="prodCat" data-id="${c.id}"><span class="row"><i style="width:11px;height:11px;border-radius:50%;background:${c.color};display:inline-block"></i>${esc(c.nombre)}</span><span class="muted">${cnt(c.id)}</span></button><button class="btn sm ghost" data-act="editCat" data-id="${c.id}" title="Editar">✎</button></div>`).join('')}
     </div>
     <div class="card" style="overflow:auto"><div class="row pad" style="padding-bottom:10px"><input class="inp" id="prodq" data-in="prodQ" placeholder="Buscar producto…" value="${esc(S.prodQ)}" style="max-width:320px"><div class="grow" style="flex:1"></div>${perm('productos') ? '<button class="btn" data-act="impAbrir">Importar Excel</button>' : ''}<button class="btn pri" data-act="editProd">+ Producto</button></div>
-      ${ps.length ? `<table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th>${perm('costos') ? '<th class="num">Costo</th><th class="num">Ganancia x und</th>' : ''}<th class="num">Stock</th><th>Comanda</th><th>Activo</th></tr></thead><tbody>
-      ${ps.map(p => { const c = gCat(p.categoriaId); return `<tr class="click" data-act="editProd" data-id="${p.id}" style="${p.activo === false ? 'opacity:.5' : ''}"><td><b>${esc(p.nombre)}</b></td><td>${c ? `<span class="tag" style="background:${c.color}22;color:${c.color}">${esc(c.nombre)}</span>` : '<span class="muted">—</span>'}</td><td class="num">${money(p.precio)}</td>${perm('costos') ? `<td class="num">${p.costo ? money(p.costo) : '<span class="muted">—</span>'}</td><td class="num">${p.costo ? `${money(p.precio - p.costo)} <span class="muted small">${Math.round((p.precio - p.costo) / p.costo * 100)}%</span>` : '<span class="muted">—</span>'}</td>` : ''}<td class="num">${stockTag(p)}</td><td>${p.cocina !== false ? 'Sí' : '<span class="muted">No</span>'}</td><td data-act="noop"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)" data-ch="prodActivo" data-id="${p.id}" ${p.activo !== false ? 'checked' : ''}></td></tr>`; }).join('')}
+      ${ps.length ? `<table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th>${perm('costos') ? '<th class="num">Costo</th><th class="num">Ganancia x und</th>' : ''}<th class="num">Stock</th><th>${esPelu() ? 'Tipo' : 'Comanda'}</th><th>Activo</th></tr></thead><tbody>
+      ${ps.map(p => { const c = gCat(p.categoriaId); return `<tr class="click" data-act="editProd" data-id="${p.id}" style="${p.activo === false ? 'opacity:.5' : ''}"><td><b>${esc(p.nombre)}</b></td><td>${c ? `<span class="tag" style="background:${c.color}22;color:${c.color}">${esc(c.nombre)}</span>` : '<span class="muted">—</span>'}</td><td class="num">${money(p.precio)}</td>${perm('costos') ? `<td class="num">${p.costo ? money(p.costo) : '<span class="muted">—</span>'}</td><td class="num">${p.costo ? `${money(p.precio - p.costo)} <span class="muted small">${Math.round((p.precio - p.costo) / p.costo * 100)}%</span>` : '<span class="muted">—</span>'}</td>` : ''}<td class="num">${stockTag(p)}</td><td>${esPelu() ? (p.tipo === 'producto' ? 'Producto' : `Servicio <span class="muted small">${p.duracion || 30} min</span>`) : p.cocina !== false ? 'Sí' : '<span class="muted">No</span>'}</td><td data-act="noop"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)" data-ch="prodActivo" data-id="${p.id}" ${p.activo !== false ? 'checked' : ''}></td></tr>`; }).join('')}
       </tbody></table>` : '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Crea el primero con "+ Producto"') + '</div>'}
     </div></div></div>`;
 }
@@ -2370,7 +2543,9 @@ A.editProd = el => {
     <div class="grid2"><div class="field"><label>Categoría</label><select class="inp" id="pr_c">${S.categorias.map(c => `<option value="${c.id}" ${c.id === catSel ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
     <div class="field"><label>Precio (con impuestos)</label><input class="inp money" id="pr_p" inputmode="numeric" value="${p ? num(p.precio) : ''}"></div></div>
     ${perm('costos') ? `<div class="field"><label>Costo (precio de factura)</label><input class="inp money" id="pr_cost" inputmode="numeric" value="${p && p.costo ? num(p.costo) : ''}"></div>` : ''}
-    <label class="chk"><input type="checkbox" id="pr_cs" data-ch="prCs" ${p && p.controlStock ? 'checked' : ''}> Controlar stock (se descuenta con cada venta)</label>
+    ${esPelu() ? `<div class="grid2"><div class="field"><label>Es un</label><select class="inp" id="pr_tipo" data-ch="prTipo"><option value="servicio" ${!p || p.tipo !== 'producto' ? 'selected' : ''}>Servicio (corte, tinte, uñas…)</option><option value="producto" ${p && p.tipo === 'producto' ? 'selected' : ''}>Producto para vender</option></select></div>
+      <div class="field ${p && p.tipo === 'producto' ? 'hidden' : ''}" id="pr_dur_w"><label>Duración aproximada (minutos)</label><input class="inp" id="pr_dur" type="number" min="5" step="5" value="${p && p.duracion ? p.duracion : 30}"></div></div>` : ''}
+    <label class="chk ${esPelu() && (!p || p.tipo !== 'producto') ? 'hidden' : ''}" id="pr_cs_w"><input type="checkbox" id="pr_cs" data-ch="prCs" ${p && p.controlStock ? 'checked' : ''}> Controlar stock (se descuenta con cada venta)</label>
     <div class="grid2 ${p && p.controlStock ? '' : 'hidden'}" id="pr_stk"><div class="field"><label>Stock actual</label><input class="inp" id="pr_st" type="number" step="any" value="${p && p.stock != null ? p.stock : ''}"></div>
     <div class="field"><label>Avisar cuando queden</label><input class="inp" id="pr_min" type="number" min="0" value="${p && p.stockMin ? p.stockMin : ''}" placeholder="Ej: 6"></div>
     <div class="field"><label>Unidades por caja</label><input class="inp" id="pr_pc" type="number" min="0" step="1" value="${p && p.porCaja ? p.porCaja : ''}" placeholder="Ej: 30"></div></div>
@@ -2385,6 +2560,7 @@ A.saveProd = () => {
   if (!(pr > 0)) return toast('Escribe el precio', 'err');
   const d = { nombre: n, categoriaId: $('#pr_c').value, precio: pr, cocina: $('#pr_k') ? $('#pr_k').checked : (MODAL.id ? (gProd(MODAL.id) || {}).cocina !== false : true), activo: $('#pr_a').checked, controlStock: $('#pr_cs').checked, opciones: $('#pr_op').value.split(',').map(x => x.trim()).filter(Boolean) };
   if ($('#pr_cost')) { let c = parseMoney($('#pr_cost').value); if (c > 0 && c < 1000 && pr >= 1000) c *= 1000; d.costo = c; }
+  if ($('#pr_tipo')) { d.tipo = $('#pr_tipo').value; if (d.tipo === 'servicio') { d.duracion = Math.max(5, parseInt($('#pr_dur').value, 10) || 30); d.controlStock = false; } }
   d.stockMin = Math.max(0, parseFloat($('#pr_min').value) || 0);
   d.porCaja = Math.max(0, parseInt($('#pr_pc').value, 10) || 0);
   const old = MODAL.id ? gProd(MODAL.id) : null;
@@ -2426,13 +2602,15 @@ A.delCat = () => {
 const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['sistema', 'Sistema']];
 function vAjustes() {
   const c = S.cfg; let body = '';
-  const t = S.ajTab;
+  const t = (S.ajTab === 'salas' || S.ajTab === 'permisos') && esPelu() ? 'negocio' : S.ajTab;
   if (t === 'negocio') body = `<div class="card pad" style="max-width:640px">
     <div class="field"><label>Nombre del negocio</label><input class="inp" id="aj_nombre" data-keep value="${esc(c.nombre || '')}"></div>
     <div class="grid2"><div class="field"><label>NIT</label><input class="inp" id="aj_nit" data-keep value="${esc(c.nit || '')}"></div>
     <div class="field"><label>Teléfono</label><input class="inp" id="aj_tel" data-keep value="${esc(c.telefono || '')}"></div></div>
     <div class="field"><label>Dirección</label><input class="inp" id="aj_dir" data-keep value="${esc(c.direccion || '')}"></div>
     <div class="field"><label>Mensaje al final del tiquete</label><input class="inp" id="aj_pie" data-keep value="${esc(c.pie || '')}"></div>
+    ${esPelu() ? `<div class="grid3"><div class="field"><label>Abre a las</label><input type="time" class="inp" id="aj_ha" data-keep value="${esc(c.horaApertura || '08:00')}"></div><div class="field"><label>Cierra a las</label><input type="time" class="inp" id="aj_hc" data-keep value="${esc(c.horaCierre || '20:00')}"></div>
+      <div class="field"><label>Agenda cada</label><select class="inp" id="aj_iv" data-keep>${[15, 20, 30, 60].map(m => `<option value="${m}" ${(Number(c.intervaloAgenda) || 30) === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></div></div>` : ''}
     ${modOn('cocina') ? `<div class="field"><label>Nombre de la pantalla de preparación</label><select class="inp" id="aj_coc" data-keep>${['Cocina', 'Barra', 'Cocina y barra'].map(o => `<option ${(c.nombreCocina || 'Cocina') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>` : ''}
     <div class="grid2"><div class="field"><label>Ancho de la impresora</label><select class="inp" id="aj_ancho" data-keep><option value="80">80 mm</option><option value="58" ${Number(c.ticketAncho) === 58 ? 'selected' : ''}>58 mm</option></select></div></div>
     ${modOn('cocina') ? `<label class="chk"><input type="checkbox" id="aj_com" ${c.imprimirComanda ? 'checked' : ''}> Imprimir la comanda al enviar el pedido a cocina</label>` : ''}
@@ -2444,7 +2622,8 @@ function vAjustes() {
     <div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">Salas</h3><div class="row"><button class="btn sm" data-act="goPlano">Editar plano</button><button class="btn sm pri" data-act="editSala">+ Sala</button></div></div>
     ${S.salas.map(s => { const n = S.mesas.filter(m => m.salaId === s.id).length; return `<div class="list-row"><span><b>${esc(s.nombre)}</b> <span class="muted">· ${n} mesas</span></span><span class="row"><button class="btn sm" data-act="addMesas" data-id="${s.id}">Armar mesas</button><button class="btn sm" data-act="editSala" data-id="${s.id}">Editar</button></span></div>`; }).join('') || '<p class="muted">No hay salas</p>'}
     <p class="muted small" style="margin-top:12px">Para mover mesas, cambiarles el nombre o eliminarlas usa "Editar plano" en el Salón.</p></div>`;
-  if (t === 'usuarios') body = `<div class="card" style="max-width:760px;overflow:auto"><div class="row between pad" style="padding-bottom:8px"><h3 class="sec-t" style="margin:0">Usuarios</h3><button class="btn sm pri" data-act="editUser">+ Usuario</button></div>
+  if (t === 'usuarios' && esPelu()) body = equipoPeluHTML();
+  else if (t === 'usuarios') body = `<div class="card" style="max-width:760px;overflow:auto"><div class="row between pad" style="padding-bottom:8px"><h3 class="sec-t" style="margin:0">Usuarios</h3><button class="btn sm pri" data-act="editUser">+ Usuario</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th></tr></thead><tbody>
     ${S.usuarios.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b>${u.verVentas && u.rol !== 'admin' ? ' <span class="tag info">Ve ventas</span>' : ''}</div></td><td>${rolName(u.rol)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('')}
     <tr><td><div class="row">${avatar(mantUser(), 32)}<b>Mantenimiento</b></div></td><td>Soporte NEXORA · acceso total</td><td><span class="tag">Fijo</span></td></tr>
@@ -2476,7 +2655,7 @@ function vAjustes() {
     <div class="row wrap">${DB.mode === 'local' && !S.kiosk ? '<button class="btn bad" data-act="resetDemo">Borrar datos de demostración</button>' : S.kiosk ? '' : '<button class="btn" data-act="logoutNegocioConf">Cerrar la cuenta del negocio en este equipo</button>'}
     ${S.user.rol === 'admin' && !S.kiosk ? '<button class="btn bad" data-act="reiniciarNeg">Reiniciar el negocio (borrar todo)</button>' : ''}</div>
     ${S.kiosk ? '<p class="muted small" style="margin-top:8px">Este equipo entra con el link del negocio. Para reiniciar el negocio hay que hacerlo desde el equipo principal.</p>' : ''}</div>`;
-  return topHTML('Ajustes') + `<div class="wrap"><div class="tabs" style="margin-bottom:16px">${AJT.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ajTab" data-t="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+  return topHTML('Ajustes') + `<div class="wrap"><div class="tabs" style="margin-bottom:16px">${AJT.filter(([k]) => !(esPelu() && (k === 'salas' || k === 'permisos'))).map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ajTab" data-t="${k}">${esPelu() && k === 'usuarios' ? 'Equipo' : l}</button>`).join('')}</div>${body}</div>`;
 }
 function licCardHTML() {
   const st = licState(); const l = st.l;
@@ -2503,6 +2682,7 @@ A.goPlano = () => { S.view = 'salon'; S.editPlano = true; render(); };
 A.saveNegocio = () => {
   const d = { nombre: $('#aj_nombre').value.trim(), nit: $('#aj_nit').value.trim(), telefono: $('#aj_tel').value.trim(), direccion: $('#aj_dir').value.trim(), pie: $('#aj_pie').value.trim(), ticketAncho: parseInt($('#aj_ancho').value, 10) };
   if ($('#aj_coc')) d.nombreCocina = $('#aj_coc').value;
+  if ($('#aj_ha')) { d.horaApertura = $('#aj_ha').value || '08:00'; d.horaCierre = $('#aj_hc').value || '20:00'; d.intervaloAgenda = parseInt($('#aj_iv').value, 10) || 30; if (hm2min(d.horaCierre) <= hm2min(d.horaApertura)) return toast('La hora de cierre debe ser después de la de apertura', 'err'); }
   if ($('#aj_com')) d.imprimirComanda = $('#aj_com').checked;
   if ($('#aj_mp')) { d.modPedidos = $('#aj_mp').checked; d.modCocina = $('#aj_mc').checked; }
   DB.update('config', 'general', d);
@@ -2578,6 +2758,7 @@ A.saveMesas = () => {
 };
 A.editUser = el => {
   const u = el.dataset.id ? S.usuarios.find(x => x.id === el.dataset.id) : null;
+  if (esPelu()) return editUserPelu(u);
   MODAL = { type: 'user', id: u ? u.id : null };
   openModal(`${mHead(u ? 'Editar usuario' : 'Nuevo usuario')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
@@ -2586,6 +2767,10 @@ A.editUser = el => {
     <p class="muted small">El usuario para entrar es el nombre, tal como lo escribas aquí.</p>
     <label class="chk"><input type="checkbox" id="us_a" ${!u || u.activo ? 'checked' : ''}> Activo</label>
     <label class="chk" id="us_vv_w"><input type="checkbox" id="us_vv" ${u && u.verVentas ? 'checked' : ''}> Puede ver las ventas y los totales <span class="muted small">(solo esta persona, aunque su rol no lo tenga)</span></label>
+    ${esPelu() ? `<div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px">
+      <label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u ? ((u.atiende ?? u.rol === 'mesero') ? 'checked' : '') : 'checked'}> Atiende clientes (sale en la agenda y gana comisión)</label>
+      <div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : ''}" placeholder="Ej: 40"></div>
+      <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : ''}" placeholder="Ej: 10"></div></div></div>` : ''}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveUser" data-primary>Guardar</button></div>`);
 };
 A.saveUser = async () => {
@@ -2599,6 +2784,7 @@ A.saveUser = async () => {
   const vv = r !== 'admin' && $('#us_vv').checked;
   const antesVV = !!(S.usuarios.find(u => u.id === MODAL.id) || {}).verVentas;
   const d = { nombre: n, rol: r, activo: a, verVentas: vv };
+  if ($('#us_at')) { d.atiende = $('#us_at').checked; d.comServ = Math.max(0, Math.min(100, parseFloat($('#us_cs').value) || 0)); d.comProd = Math.max(0, Math.min(100, parseFloat($('#us_cp').value) || 0)); }
   let id = MODAL.id;
   if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
   if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
@@ -2641,10 +2827,10 @@ function tHead() {
 }
 function groupItems(items) {
   const m = new Map();
-  (items || []).filter(i => i.estado !== 'anulado').forEach(i => { const k = i.productoId + '|' + i.precio + '|' + (i.nota || ''); const g = m.get(k); if (g) g.cant += i.cant; else m.set(k, { ...i }); });
+  (items || []).filter(i => i.estado !== 'anulado').forEach(i => { const k = i.productoId + '|' + i.precio + '|' + (i.nota || '') + '|' + (i.estilistaId || ''); const g = m.get(k); if (g) g.cant += i.cant; else m.set(k, { ...i }); });
   return [...m.values()];
 }
-const tItems = items => groupItems(items).map(i => tl(`${i.cant} ${esc(i.nombre)}`, money(i.precio * i.cant)) + (i.nota ? `<div>&nbsp;&nbsp;* ${esc(i.nota)}</div>` : '')).join('');
+const tItems = items => groupItems(items).map(i => tl(`${i.cant} ${esc(i.nombre)}`, money(i.precio * i.cant)) + (i.estilistaNombre && esPelu() ? `<div>&nbsp;&nbsp;Atendió: ${esc(i.estilistaNombre)}</div>` : '') + (i.nota ? `<div>&nbsp;&nbsp;* ${esc(i.nota)}</div>` : '')).join('');
 function tInfo(v, t) {
   const cl = v.cliente || {};
   return `${tl('<b>' + esc(tituloVenta(v, true)) + '</b>', fechaHora(t || now()))}
@@ -3237,9 +3423,14 @@ async function loadXLSX() {
   for (const u of XLSX_URLS) { try { XLSXmod = await import(u); return XLSXmod; } catch (e) { console.warn('No cargó', u, e); } }
   throw new Error('No se pudo cargar el lector de Excel. Revisa la conexión a internet.');
 }
-const IMP_CAMPOS = [['nombre', 'Producto *'], ['precio', 'Precio de venta *'], ['costo', 'Costo'], ['stock', 'Stock'], ['categoria', 'Categoría'], ['stockMin', 'Stock mínimo'], ['comanda', 'Va a comanda (Sí/No)'], ['opciones', 'Opciones / sabores'], ['porCaja', 'Unidades por caja']];
+const IMP_CAMPOS_BASE = [['nombre', 'Producto *'], ['precio', 'Precio de venta *'], ['costo', 'Costo'], ['stock', 'Stock'], ['categoria', 'Categoría'], ['stockMin', 'Stock mínimo'], ['comanda', 'Va a comanda (Sí/No)'], ['opciones', 'Opciones / sabores'], ['porCaja', 'Unidades por caja']];
+/* en peluquerías también se importan servicios: tipo (servicio o producto) y duración en minutos */
+const IMP_CAMPOS_PELU = [['nombre', 'Servicio o producto *'], ['precio', 'Precio *'], ['tipo', 'Tipo (Servicio/Producto)'], ['duracion', 'Duración (minutos)'], ['categoria', 'Categoría'], ['costo', 'Costo'], ['stock', 'Stock'], ['stockMin', 'Stock mínimo']];
+const impCampos = () => (esPelu() ? IMP_CAMPOS_PELU : IMP_CAMPOS_BASE);
 const IMP_RX = {
-  nombre: /^(producto|productos|nombre|descripcion|articulo|item|referencia)/,
+  tipo: /^tipo$|^tipo\s*(de\s*)?(item|servicio|producto)|servicio\s*(o|\/)\s*producto/,
+  duracion: /durac|minutos|tiempo/,
+  nombre: /^(producto|productos|nombre|descripcion|articulo|item|referencia|servicio$|servicios$)/,
   precio: /^(precio\s*(de\s*)?venta|pvp|precio|valor\s*venta|precio\s*unitario)$/,
   costo: /costo|precio\s*(de\s*)?(factura|compra)|valor\s*compra/,
   stock: /^(stock|existencia|existencias|inventario|saldo|cantidad\s*actual)/,
@@ -3261,7 +3452,7 @@ function toNum(v) {
 function impLoadSheet() {
   const ws = IMP.wb.Sheets[IMP.sheet];
   const rows = XLSXmod.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
-  const all = Object.values(IMP_RX);
+  const all = impCampos().map(([k]) => IMP_RX[k]);
   let hi = -1, best = 0;
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const sc = (rows[i] || []).filter(c => typeof c === 'string' && all.some(rx => rx.test(norm(c).trim()))).length;
@@ -3271,7 +3462,7 @@ function impLoadSheet() {
   IMP.headers = Array.from({ length: ncol }, (_, c) => { const h = hi >= 0 ? (rows[hi] || [])[c] : null; return h != null && String(h).trim() ? String(h).trim() : 'Columna ' + colLetter(c); });
   IMP.data = rows.slice(hi + 1);
   const map = {}, used = new Set();
-  IMP_CAMPOS.forEach(([k]) => {
+  impCampos().forEach(([k]) => {
     const i = IMP.headers.findIndex((h, c) => !used.has(c) && !/^Columna /.test(h) && IMP_RX[k].test(norm(h).trim()));
     map[k] = i; if (i >= 0) used.add(i);
   });
@@ -3298,6 +3489,7 @@ function impRows() {
       comanda: m.comanda < 0 ? true : (cm != null && /^(si|s|x|1|true|yes)$/.test(norm(cm).trim())),
       opciones: String(cell(r, 'opciones') ?? '').split(',').map(x => x.trim()).filter(Boolean),
       porCaja: Math.max(0, Math.round(toNum(cell(r, 'porCaja')) || 0)),
+      ...(esPelu() ? (() => { const t = norm(cell(r, 'tipo') ?? '').trim(); const prod = t ? /^prod/.test(t) : st != null; return { tipo: prod ? 'producto' : 'servicio', duracion: prod ? 0 : Math.max(0, Math.round(toNum(cell(r, 'duracion')) || 0)) || 30 }; })() : {}),
     });
   });
   const rows = [...out.values()];
@@ -3305,8 +3497,8 @@ function impRows() {
   return { rows, ign };
 }
 function impHTML() {
-  if (!IMP || IMP.step === 1) return `${mHead('Importar productos desde Excel')}<div class="mb">
-    <p style="margin-bottom:10px">Sube el archivo de Excel (.xlsx) o .csv con tus productos. La app reconoce estas columnas: <b>Producto, Precio de venta, Costo, Stock, Categoría, Stock mínimo, Comanda, Opciones y Unidades por caja</b>. No importa el orden: después te deja revisar qué columna es cada cosa.</p>
+  if (!IMP || IMP.step === 1) return `${mHead(esPelu() ? 'Importar servicios y productos desde Excel' : 'Importar productos desde Excel')}<div class="mb">
+    <p style="margin-bottom:10px">${esPelu() ? 'Sube el archivo de Excel (.xlsx) o .csv con tus servicios y productos. La app reconoce estas columnas: <b>Nombre, Categoría, Tipo (Servicio o Producto), Precio, Duración en minutos, Costo y Stock</b>.' : 'Sube el archivo de Excel (.xlsx) o .csv con tus productos. La app reconoce estas columnas: <b>Producto, Precio de venta, Costo, Stock, Categoría, Stock mínimo, Comanda, Opciones y Unidades por caja</b>.'} No importa el orden: después te deja revisar qué columna es cada cosa.</p>
     <div class="field"><input class="inp" type="file" id="imp_file" data-ch="impFile" accept=".xlsx,.xls,.csv"></div>
     ${IMP && IMP.err ? `<p class="small" style="color:var(--bad)">${esc(IMP.err)}</p>` : ''}${IMP && IMP.loading ? '<p class="muted small">Leyendo el archivo…</p>' : ''}
     <p class="muted small">¿No tienes el archivo armado? <button class="lnk" data-act="impPlantilla">Descarga la plantilla</button>, llénala y súbela.</p>
@@ -3314,16 +3506,19 @@ function impHTML() {
   const { rows, ign } = impRows();
   const nuevos = rows.filter(r => !r.existe).length, upd = rows.length - nuevos;
   const opt = sel => `<option value="-1">— no usar —</option>` + IMP.headers.map((h, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(h)}</option>`).join('');
+  const P = esPelu() ? 'servicios y productos' : 'productos';
   return `${mHead('Importar · ' + esc(IMP.fileName))}<div class="mb">
     ${IMP.wb.SheetNames.length > 1 ? `<div class="field"><label>Hoja del archivo</label><select class="inp" data-ch="impSheet">${IMP.wb.SheetNames.map(s => `<option ${s === IMP.sheet ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>` : ''}
-    <div class="grid3">${IMP_CAMPOS.filter(([k]) => k !== 'comanda' || modOn('cocina')).map(([k, l]) => `<div class="field"><label>${l}</label><select class="inp" data-ch="impMap" data-k="${k}">${opt(IMP.map[k])}</select></div>`).join('')}</div>
+    <div class="grid3">${impCampos().filter(([k]) => k !== 'comanda' || modOn('cocina')).map(([k, l]) => `<div class="field"><label>${l}</label><select class="inp" data-ch="impMap" data-k="${k}">${opt(IMP.map[k])}</select></div>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="imp_upd" ${IMP.upd !== false ? 'checked' : ''} data-ch="impUpd"> Si el producto ya existe (mismo nombre), actualizar su precio, costo y stock</label>
-    ${S.productos.length ? `<label class="chk"><input type="checkbox" id="imp_rep" ${IMP.rep ? 'checked' : ''} data-ch="impRep"> Borrar los productos que no están en este archivo (por ejemplo, el menú de ejemplo) — ${S.productos.filter(p => !rows.some(r => r.existe && r.existe.id === p.id)).length} productos</label>` : ''}
-    <div class="paysum ${rows.length ? 'okk' : 'falta'}" style="margin-top:8px"><span>${rows.length} productos listos · ${nuevos} nuevos · ${upd} ya existen</span><span>${ign ? ign + ' filas ignoradas' : ''}</span></div>
-    ${rows.length ? `<div class="imp-prev"><table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Stock</th><th></th></tr></thead><tbody>
+    ${S.productos.length ? `<label class="chk"><input type="checkbox" id="imp_rep" ${IMP.rep ? 'checked' : ''} data-ch="impRep"> Borrar ${esPelu() ? 'los servicios y productos que no están en este archivo (por ejemplo, los de ejemplo)' : 'los productos que no están en este archivo (por ejemplo, el menú de ejemplo)'} — ${S.productos.filter(p => !rows.some(r => r.existe && r.existe.id === p.id)).length} ${esPelu() ? 'en total' : 'productos'}</label>` : ''}
+    <div class="paysum ${rows.length ? 'okk' : 'falta'}" style="margin-top:8px"><span>${rows.length} ${P} listos · ${nuevos} nuevos · ${upd} ya existen</span><span>${ign ? ign + ' filas ignoradas' : ''}</span></div>
+    ${rows.length && esPelu() ? `<div class="imp-prev"><table class="tbl"><thead><tr><th>Nombre</th><th>Categoría</th><th>Tipo</th><th class="num">Precio</th><th class="num">Duración</th><th></th></tr></thead><tbody>
+      ${rows.slice(0, 200).map(r => `<tr><td>${esc(r.nombre)}</td><td>${esc(r.categoria || 'General')}</td><td>${r.tipo === 'producto' ? 'Producto' : 'Servicio'}</td><td class="num">${money(r.precio)}</td><td class="num">${r.tipo === 'producto' ? '—' : r.duracion + ' min'}</td><td>${r.existe ? '<span class="tag info">Actualiza</span>' : '<span class="tag ok">Nuevo</span>'}</td></tr>`).join('')}
+    </tbody></table></div>` : rows.length ? `<div class="imp-prev"><table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Stock</th><th></th></tr></thead><tbody>
       ${rows.slice(0, 60).map(r => `<tr><td>${esc(r.nombre)}</td><td>${esc(r.categoria || 'General')}</td><td class="num">${money(r.precio)}</td><td class="num">${r.costo ? money(r.costo) : '—'}</td><td class="num">${r.stock == null ? '<span class="muted">sin control</span>' : num(r.stock)}</td><td>${r.existe ? '<span class="tag info">Actualiza</span>' : '<span class="tag ok">Nuevo</span>'}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="muted small" style="margin-top:10px">No se encontraron productos. Revisa que estén bien elegidas las columnas de Producto y Precio de venta.</p>'}
-  </div><div class="mf"><button class="btn" data-act="impVolver" style="margin-right:auto">Elegir otro archivo</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="impImportar" ${rows.length ? '' : 'disabled'}>Importar ${rows.length} productos</button></div>`;
+  </div><div class="mf"><button class="btn" data-act="impVolver" style="margin-right:auto">Elegir otro archivo</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="impImportar" ${rows.length ? '' : 'disabled'}>Importar ${rows.length} ${P}</button></div>`;
 }
 const impRefresh = () => { const b = $('#modal .mbox'); if (b) b.innerHTML = impHTML(); };
 A.impAbrir = () => { IMP = { step: 1 }; MODAL = { type: 'imp' }; openModal(impHTML(), true); };
@@ -3345,7 +3540,7 @@ CH.impMap = el => { IMP.map[el.dataset.k] = +el.value; impRefresh(); };
 CH.impUpd = el => { IMP.upd = el.checked; };
 CH.impRep = el => { IMP.rep = el.checked; impRefresh(); };
 A.impPlantilla = () => {
-  const rows = [['Producto', 'Categoría', 'Precio venta', 'Costo', 'Stock', 'Stock mínimo', 'Comanda'], ['Águila Original', 'Cervezas', '3500', '2083', '48', '24', 'No'], ['Michelada tradicional', 'Micheladas y cócteles', '8000', '5000', '', '', 'Sí']];
+  const rows = esPelu() ? [['Nombre', 'Categoría', 'Tipo', 'Precio', 'Duración (minutos)', 'Costo', 'Stock'], ['Manicura tradicional', 'Uñas', 'Servicio', '35000', '60', '', ''], ['Shampoo', 'Productos', 'Producto', '30000', '', '18000', '10']] : [['Producto', 'Categoría', 'Precio venta', 'Costo', 'Stock', 'Stock mínimo', 'Comanda'], ['Águila Original', 'Cervezas', '3500', '2083', '48', '24', 'No'], ['Michelada tradicional', 'Micheladas y cócteles', '8000', '5000', '', '', 'Sí']];
   const csv = '﻿' + rows.map(r => r.join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'plantilla-productos.csv'; document.body.appendChild(a); a.click(); a.remove();
 };
@@ -3358,21 +3553,22 @@ A.impImportar = () => {
   const usadas = new Set();
   const getCat = name => {
     const nm = name || 'General', k = norm(nm).trim();
-    if (!catId[k]) catId[k] = DB.add('categorias', { nombre: nm, color: COLORS[orden % COLORS.length], orden: ++orden });
+    if (!catId[k]) catId[k] = DB.add('categorias', { nombre: nm, color: esPelu() ? COLORES_CAT_PELU[orden % COLORES_CAT_PELU.length] : COLORS[orden % COLORS.length], orden: ++orden });
     usadas.add(catId[k]); return catId[k];
   };
   let nNew = 0, nUpd = 0, po = prodAntes.length;
   rows.forEach(r => {
-    const d = { nombre: r.nombre, precio: r.precio, costo: r.costo, cocina: r.comanda, activo: true };
+    const d = { nombre: r.nombre, precio: r.precio, costo: r.costo, cocina: esPelu() ? false : r.comanda, activo: true };
+    if (esPelu()) { d.tipo = r.tipo; d.duracion = r.duracion; if (r.tipo === 'servicio') { d.controlStock = false; d.costo = r.costo || 0; } }
     if (IMP.map.opciones >= 0) d.opciones = r.opciones;
     if (IMP.map.porCaja >= 0) d.porCaja = r.porCaja;
-    if (r.stock != null) { d.controlStock = true; d.stock = r.stock; d.stockMin = r.stockMin || 0; }
+    if (r.stock != null && !(esPelu() && r.tipo === 'servicio')) { d.controlStock = true; d.stock = r.stock; d.stockMin = r.stockMin || 0; }
     if (r.existe) {
       if (!upd) { usadas.add(r.existe.categoriaId); return; }
       if (r.categoria) d.categoriaId = getCat(r.categoria); else usadas.add(r.existe.categoriaId);
       DB.update('productos', r.existe.id, d); nUpd++;
     } else {
-      if (r.stock == null) d.controlStock = false;
+      if (r.stock == null || (esPelu() && r.tipo === 'servicio')) d.controlStock = false;
       DB.add('productos', { ...d, categoriaId: getCat(r.categoria), orden: ++po }); nNew++;
     }
   });
@@ -3383,7 +3579,7 @@ A.impImportar = () => {
     catAntes.filter(c => !usadas.has(c.id)).forEach(c => DB.del('categorias', c.id));
   }
   DB.add('invmov', { productoId: '', nombre: `${nNew + nUpd} productos desde ${IMP.fileName}`, tipo: 'importacion', cant: 0, nota: `${nNew} nuevos, ${nUpd} actualizados`, usuario: S.user.nombre, fecha: now() });
-  logAct('inventario', `Importó ${nNew + nUpd} productos desde Excel (${nNew} nuevos, ${nUpd} actualizados${nDel ? ', ' + nDel + ' borrados' : ''})`);
+  logAct('inventario', `Importó ${nNew + nUpd} ${esPelu() ? 'servicios y productos' : 'productos'} desde Excel (${nNew} nuevos, ${nUpd} actualizados${nDel ? ', ' + nDel + ' borrados' : ''})`);
   closeModal(); S.invmovs = null; IMP = null;
   toast(`Importación lista · ${nNew} nuevos · ${nUpd} actualizados${nDel ? ' · ' + nDel + ' borrados' : ''}`, 'ok'); S.vCat = 'all'; S.catId = 'all'; S.prodCat = 'all'; render();
 };
@@ -3395,11 +3591,13 @@ S.cart = []; S.vCat = 'all'; S.vQ = ''; S.vShowCart = false;
 const CKEY = () => 'nexorapos_cart_' + DB.nid;
 function loadCart() { try { S.cart = JSON.parse(localStorage.getItem(CKEY())) || []; } catch (e) { S.cart = []; } }
 function saveCart() { try { localStorage.setItem(CKEY(), JSON.stringify(S.cart)); } catch (e) { } }
-let cartLoadedFor = null;
+let cartLoadedFor = null, metaLoadedFor = null;
 const prefPrint = () => localStorage.getItem('nexorapos_print') === '1';
 
 function vVender() {
   if (cartLoadedFor !== DB.nid) { loadCart(); cartLoadedFor = DB.nid; }
+  if (esPelu() && metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
+  const pelu = esPelu();
   const cart = S.cart, total = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
   const abierta = !!S.arqueo, puedeCobrar = abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
@@ -3407,7 +3605,7 @@ function vVender() {
   const prods = S.productos.filter(p => p.activo !== false && (S.vCat === 'all' || p.categoriaId === S.vCat) && (!qn || norm(p.nombre).includes(qn)));
   const cq = {}; cart.forEach(i => cq[i.productoId] = (cq[i.productoId] || 0) + i.cant);
   const left = `<div class="pv-left" data-sk="vl">
-    <input class="inp" id="vsearch" data-in="vQ" placeholder="Buscar producto…" value="${esc(S.vQ)}" autocomplete="off">
+    <input class="inp" id="vsearch" data-in="vQ" placeholder="${pelu ? 'Buscar servicio o producto…' : 'Buscar producto…'}" value="${esc(S.vQ)}" autocomplete="off">
     <div class="cats"><button class="${S.vCat === 'all' ? 'on' : ''}" data-act="vCat" data-id="all">Todo</button>${S.categorias.map(ct => `<button class="${S.vCat === ct.id ? 'on' : ''}" data-act="vCat" data-id="${ct.id}"><i style="background:${ct.color}"></i>${esc(ct.nombre)}</button>`).join('')}</div>
     <div class="prods">${prods.map(p => `<button class="prod" style="--c:${(gCat(p.categoriaId) || {}).color || '#cbd5e1'}" data-act="vAdd" data-id="${p.id}"><b>${esc(p.nombre)}</b>${p.controlStock && (Number(p.stock) || 0) <= 0 ? '<i class="ag">Agotado</i>' : (p.controlStock && p.stockMin && p.stock <= p.stockMin ? `<i class="ag low">Quedan ${num(p.stock)}</i>` : '')}<span>${money(p.precio)}</span>${cq[p.id] ? `<em class="pq">${cq[p.id]}</em>` : ''}</button>`).join('') || '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Créalos o impórtalos en Productos') + '</div>'}</div>
   </div>`;
@@ -3419,15 +3617,15 @@ function vVender() {
         <div class="row"><input class="inp money" id="vd_base" data-keep inputmode="numeric" placeholder="Base $" style="min-height:40px"><button class="btn pri" data-act="vdAbrirCaja">Abrir caja</button></div></div>`
       : '<div class="vcaja bad"><b>La caja está cerrada.</b> Pide al cajero o al administrador que la abra.</div>');
   const right = `<div class="pv-right">
-    <div class="acct-h">${caja}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
+    <div class="acct-h">${caja}${pelu ? vPeluCabecera() : ''}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
     <div class="acct-items" data-sk="vi">${cart.length ? cart.map(i => `<div class="it">
-        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}<div class="x"><button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${money(i.precio)} c/u</div></div>
+        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}<div class="x"><button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${money(i.precio)} c/u</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}</div>
     <div class="acct-f">
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       <div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>
-      <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button><button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button></div>
+      <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
   return topHTML('Vender') + `<div class="mtabs"><button class="${!S.vShowCart ? 'on' : ''}" data-act="vShow" data-v="0">Productos</button><button class="${S.vShowCart ? 'on' : ''}" data-act="vShow" data-v="1">Venta · ${money(total)}${n ? ` <span class="tag warn">${n}</span>` : ''}</button></div>
     <div class="pv ${S.vShowCart ? 'show-acct' : ''}">${left}${right}</div>`;
@@ -3438,9 +3636,10 @@ A.vShow = el => { S.vShowCart = el.dataset.v === '1'; render(); };
 A.vAdd = el => {
   const p = gProd(el.dataset.id); if (!p) return;
   pedirOpcion(p, op => {
-    const ex = S.cart.find(i => i.productoId === p.id && (i.nota || '') === op);
+    const extra = esPelu() ? itemPelu(p) : {};
+    const ex = S.cart.find(i => i.productoId === p.id && (i.nota || '') === op && (i.estilistaId || null) === (extra.estilistaId || null));
     if (ex) ex.cant++;
-    else S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: Number(p.costo) || 0, cant: 1, nota: op || '', cocina: p.cocina !== false });
+    else S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: Number(p.costo) || 0, cant: 1, nota: op || '', cocina: p.cocina !== false, ...extra });
     saveCart(); render();
   });
 };
@@ -3450,7 +3649,7 @@ A.vq = el => {
   if (i.cant <= 0) S.cart.splice(S.cart.indexOf(i), 1);
   saveCart(); render();
 };
-A.vVaciar = () => { S.cart = []; saveCart(); render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -3485,16 +3684,17 @@ function vFinalizar(st) {
   const t = now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
-  const items = cart.map(i => ({ ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre }));
+  const items = cart.map(i => ({ ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }));
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const numero = 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
-    tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: null, envio: 0, nota: '',
+    tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
     pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: 0, propina, total: subtotal, arqueoId,
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
+  if (esPelu()) cerrarVentaPelu(v, id);
   logAct('venta', `Venta #${numero} · ${money(subtotal + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}`, { ventaId: id, monto: subtotal + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina')) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
@@ -3526,7 +3726,7 @@ A.vAMesa = el => {
    ===================================================================== */
 S.vTab = 'dia'; S.mPer = 'hoy'; S.mData = null; S.aData = null; S.aUser = ''; S.aTipo = '';
 function ventasTabs() {
-  const t = [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
+  const t = esPelu() ? [['dia', 'Ventas del día'], ...(perm('comisiones') ? [['comisiones', 'Comisiones']] : [])] : [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
   if (perm('actividad')) t.push(['actividad', 'Registro de actividad']);
   return `<div class="tabs" style="margin-bottom:16px">${t.map(([k, l]) => `<button class="${S.vTab === k ? 'on' : ''}" data-act="vTab" data-t="${k}">${l}</button>`).join('')}</div>`;
 }
@@ -3609,6 +3809,744 @@ CH.aUser = el => { S.aUser = el.value; render(); };
 CH.aTipo = el => { S.aTipo = el.value; render(); };
 A.aRefresh = () => { S.aData = null; render(); };
 A.aSoloAnul = () => { S.aTipo = 'anulacion'; render(); };
+
+/* =====================================================================
+   PELUQUERÍA — agenda de citas, fila de llegada, clientes y comisiones
+   (se activa cuando el negocio es de tipo "peluqueria")
+   ===================================================================== */
+const esPelu = () => !!S.cfg && S.cfg.tipo === 'peluqueria';
+const esServicio = p => !!p && p.tipo === 'servicio';
+const estilistas = () => S.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero'));
+const gUser = id => S.usuarios.find(u => u.id === id);
+const COLORES_CAT_PELU = ['#7a3b6e', '#b5577a', '#a9813e', '#5d8a7a', '#5a3d7a', '#4f5d75', '#c97b8e', '#6f7d3a', '#8a5a3c', '#5f5862', '#3e7f78', '#9c4a6b'];
+const COLORES_EST = ['#8a3b7f', '#3e7f78', '#b08440', '#c45a7a', '#4f5d95', '#6f7d3a', '#a0522d', '#5f5862'];
+const colorEst = id => { const i = estilistas().findIndex(u => u.id === id); return i < 0 ? '#868e96' : COLORES_EST[i % COLORES_EST.length]; };
+const hm2min = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const min2hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const hmTxt = s => { const m = hm2min(s), h = Math.floor(m / 60), mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; };
+const hoyStr = () => dayInput(Date.now());
+const sumarDias = (dia, n) => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); return dayInput(d.getTime()); };
+const diaTxt = dia => new Date(dia + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+const capital = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+const ESTADO_CITA = { agendada: ['Agendada', ''], confirmada: ['Confirmada', 'info'], atendiendo: ['Atendiendo', 'warn'], terminada: ['Cobrada', 'ok'], noasistio: ['No asistió', 'bad'], cancelada: ['Cancelada', 'bad'], espera: ['En espera', 'warn'] };
+const tagCita = c => { const [l, k] = ESTADO_CITA[c.estado] || [c.estado, '']; return `<span class="tag ${k}">${l}</span>`; };
+const serviciosTxt = c => (c.servicios || []).map(s => s.nombre).join(', ');
+
+S.agDia = hoyStr(); S.agTab = 'agenda'; S.citas = []; S.clientes = []; S.clQ = '';
+
+/* ---------- suscripciones (solo para peluquerías) ---------- */
+let AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null;
+function syncPelu() {
+  if (!S.user || !esPelu() || !DB.nid) return;
+  if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
+    if (AG_UNSUB) { AG_UNSUB(); SUBS = SUBS.filter(x => x !== AG_UNSUB); }
+    AG_DIA = S.agDia;
+    AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = l; render(); });
+    SUBS.push(AG_UNSUB);
+  }
+  if (!(CL_UNSUB && SUBS.includes(CL_UNSUB))) {
+    CL_UNSUB = DB.sub('clientes', null, l => { S.clientes = l.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es')); render(); });
+    SUBS.push(CL_UNSUB);
+  }
+}
+setInterval(() => { if (S.screen === 'app' && S.view === 'agenda' && !modalOpen()) render(); }, 60000);
+
+/* ===================== AGENDA ===================== */
+const SLOT = 46;
+function vAgenda() {
+  syncPelu();
+  const dia = S.agDia, esHoy = dia === hoyStr();
+  const ests = estilistas();
+  const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = Math.max(hm2min(S.cfg.horaCierre || '20:00'), ap + 60), paso = Number(S.cfg.intervaloAgenda) || 30;
+  const slots = []; for (let m = ap; m < ci; m += paso) slots.push(m);
+  const citas = S.citas.filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada');
+  const fila = S.citas.filter(c => c.origen === 'llegada' && (c.estado === 'espera' || c.estado === 'atendiendo')).sort((a, b) => (a.llegadaEn || 0) - (b.llegadaEn || 0));
+  const sinAsignar = citas.filter(c => !c.estilistaId || !ests.some(u => u.id === c.estilistaId));
+  const cols = [...ests.map(u => ({ id: u.id, nombre: u.nombre, color: colorEst(u.id) })), ...(sinAsignar.length ? [{ id: '', nombre: 'Sin asignar', color: '#868e96' }] : [])];
+  const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const lineaAhora = esHoy && minAhora >= ap && minAhora <= ci ? `<div class="ag-now" style="top:${(minAhora - ap) / paso * SLOT}px"></div>` : '';
+  const bloque = c => {
+    const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3;
+    const est = c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : '';
+    return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}">
+      ${h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`}</button>`;
+  };
+  const grid = !cols.length ? `<div class="card empty">Todavía no hay estilistas. Créalos en <b>Ajustes → Usuarios</b> con el rol <b>${esc(rolName('mesero'))}</b>.</div>` : `
+    <div class="ag-scroll card"><div class="ag-grid" style="--cols:${cols.length}">
+      <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => (x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x))).length)}</span></div>`).join('')}</div>
+      <div class="ag-body">
+        <div class="ag-times" style="height:${slots.length * SLOT}px">${slots.map(m => `<div class="ag-t" style="height:${SLOT}px">${m % 60 === 0 || paso < 60 ? hmTxt(min2hm(m)) : ''}</div>`).join('')}</div>
+        ${cols.map(col => `<div class="ag-col" style="height:${slots.length * SLOT}px">
+          ${slots.map(m => `<button class="ag-slot" style="top:${(m - ap) / paso * SLOT}px;height:${SLOT}px" data-act="agNueva" data-est="${col.id}" data-h="${min2hm(m)}" aria-label="Agendar ${hmTxt(min2hm(m))}"></button>`).join('')}
+          ${citas.filter(c => col.id ? c.estilistaId === col.id : sinAsignar.includes(c)).map(bloque).join('')}${lineaAhora}</div>`).join('')}
+      </div></div></div>`;
+  const filaHTML = `<div class="card pad ag-fila"><div class="row between" style="margin-bottom:10px"><h3 class="sec-t" style="margin:0">Fila de llegada</h3><button class="btn sm pri" data-act="agLlegada">+ Llegó</button></div>
+    ${!esHoy ? '<p class="muted small">La fila es solo para hoy.</p>' : fila.length ? fila.map((c, i) => {
+      const espera = Math.max(0, Math.round((Date.now() - (c.llegadaEn || Date.now())) / 60000));
+      return `<div class="fila-it ${c.estado}"><div class="fila-n">${i + 1}</div><div style="flex:1;min-width:0"><b>${esc(c.clienteNombre || 'Cliente')}</b>
+        <div class="small muted">${esc(serviciosTxt(c) || 'Servicio por definir')} · ${esc(c.estilistaNombre || 'Cualquiera')}</div>
+        <div class="small">${c.estado === 'espera' ? `Esperando <b>${espera} min</b>` : `<b style="color:var(--warn)">Atendiendo</b>${c.estilistaNombre ? ' con ' + esc(c.estilistaNombre) : ''}`}</div></div>
+        <div class="col-acts">${c.estado === 'espera' ? `<button class="btn sm pri" data-act="agAtender" data-id="${c.id}">Atender</button>` : `<button class="btn sm ok" data-act="agCobrar" data-id="${c.id}">Cobrar</button>`}<button class="lnk small" data-act="agVer" data-id="${c.id}">Ver</button></div></div>`;
+    }).join('') : '<p class="muted small">Nadie esperando. Cuando llegue alguien sin cita, toca <b>+ Llegó</b>.</p>'}</div>`;
+  const nCitas = citas.filter(c => c.estado !== 'noasistio').length;
+  const head = topHTML('Agenda', `<div class="row" style="gap:6px"><button class="btn sm" data-act="agDia" data-d="-1" aria-label="Día anterior">‹</button><button class="btn sm ${esHoy ? 'pri' : ''}" data-act="agDia" data-d="0">Hoy</button><button class="btn sm" data-act="agDia" data-d="1" aria-label="Día siguiente">›</button><input type="date" class="inp ag-date" style="width:auto;min-height:38px" data-ch="agFecha" value="${dia}"></div>`);
+  return head + `<div class="wrap">
+    <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${capital(diaTxt(dia))}</b><div class="muted small">${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}</div></div>
+      <div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div></div>
+    <div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>
+    <div class="ag-wrap show-${S.agTab}"><div class="ag-main">${grid}</div>${filaHTML}</div></div>`;
+}
+A.agTab = el => { S.agTab = el.dataset.t; render(); };
+A.agDia = el => { const d = +el.dataset.d; S.agDia = d === 0 ? hoyStr() : sumarDias(S.agDia, d); render(); };
+CH.agFecha = el => { if (el.value) { S.agDia = el.value; render(); } };
+
+/* ---------- selector de cliente (buscar o crear) ---------- */
+function clientePickerHTML(pre) {
+  return `<div class="field"><label>Cliente</label>
+    <input class="inp" id="ct_q" data-in="ctBuscar" autocomplete="off" placeholder="Nombre o celular del cliente" value="${esc(pre ? pre.nombre || '' : '')}">
+    <div id="ct_res" class="ct-res"></div></div>
+    <div class="field"><label>Celular (para recordarle por WhatsApp)</label><input class="inp" id="ct_tel" inputmode="tel" autocomplete="off" value="${esc(pre ? pre.telefono || '' : '')}" placeholder="Ej: 300 123 4567"></div>`;
+}
+IN.ctBuscar = el => {
+  if (MODAL) MODAL.clienteId = null;
+  const q = norm(el.value).trim(), qd = el.value.replace(/\D/g, ''), box = $('#ct_res'); if (!box) return;
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  const m = S.clientes.filter(c => norm(c.nombre || '').includes(q) || (qd.length >= 3 && String(c.telefono || '').replace(/\D/g, '').includes(qd))).slice(0, 6);
+  box.innerHTML = m.map(c => `<button data-act="ctElegir" data-id="${c.id}"><b>${esc(c.nombre)}</b><span class="muted small">${esc(c.telefono || '')}${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}</span></button>`).join('')
+    + (m.some(c => norm(c.nombre) === q) ? '' : `<div class="muted small" style="padding:6px 2px">Si no está, se crea como cliente nuevo al guardar.</div>`);
+};
+A.ctElegir = el => {
+  const c = S.clientes.find(x => x.id === el.dataset.id); if (!c || !MODAL) return;
+  MODAL.clienteId = c.id; $('#ct_q').value = c.nombre || ''; $('#ct_tel').value = c.telefono || ''; $('#ct_res').innerHTML = `<div class="small" style="color:var(--ok);padding:4px 2px">✓ Cliente registrado${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}${c.notas ? ' · ' + esc(c.notas) : ''}</div>`;
+};
+/* devuelve {id, nombre, telefono}; crea el cliente si es nuevo */
+function clienteDelModal() {
+  const nombre = ($('#ct_q').value || '').trim().replace(/\s+/g, ' '), tel = ($('#ct_tel').value || '').trim();
+  if (!nombre) return null;
+  let id = MODAL.clienteId;
+  if (!id) { const ex = S.clientes.find(c => norm(c.nombre) === norm(nombre) && (!tel || String(c.telefono || '').replace(/\D/g, '') === tel.replace(/\D/g, ''))); if (ex) id = ex.id; }
+  if (id) { const c = S.clientes.find(x => x.id === id); if (c && tel && tel !== c.telefono) DB.update('clientes', id, { telefono: tel }); }
+  else id = DB.add('clientes', { nombre, telefono: tel, notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre });
+  return { id, nombre, telefono: tel };
+}
+
+/* ---------- servicios a escoger ---------- */
+function serviciosPickerHTML(sel) {
+  const ids = new Set((sel || []).map(s => s.productoId));
+  const servs = S.productos.filter(p => esServicio(p) && p.activo !== false);
+  if (!servs.length) return '<p class="muted small">No hay servicios creados. Créalos en <b>Productos</b> marcándolos como servicio.</p>';
+  const porCat = S.categorias.map(c => [c, servs.filter(p => p.categoriaId === c.id)]).filter(([, l]) => l.length);
+  const sueltos = servs.filter(p => !S.categorias.some(c => c.id === p.categoriaId));
+  return `<div class="field"><label>Servicios</label>${porCat.map(([c, l]) => `<p class="small muted" style="margin:8px 0 4px;font-weight:650">${esc(c.nombre)}</p><div class="chips">${l.map(p => `<button class="${ids.has(p.id) ? 'on' : ''}" data-act="svToggle" data-id="${p.id}">${esc(p.nombre)} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div>`).join('')}
+    ${sueltos.length ? `<div class="chips">${sueltos.map(p => `<button class="${ids.has(p.id) ? 'on' : ''}" data-act="svToggle" data-id="${p.id}">${esc(p.nombre)}</button>`).join('')}</div>` : ''}
+    <div class="small" id="sv_tot" style="margin-top:4px"></div></div>`;
+}
+function svTotal() {
+  const s = (MODAL && MODAL.servicios) || [], el = $('#sv_tot'); if (!el) return;
+  el.innerHTML = s.length ? `<b>${s.length} ${s.length === 1 ? 'servicio' : 'servicios'}</b> · ${money(sum(s, x => x.precio))} · ${sum(s, x => x.duracion)} min aprox.` : '<span class="muted">Escoge uno o varios servicios</span>';
+}
+A.svToggle = el => {
+  const p = gProd(el.dataset.id); if (!p || !MODAL) return;
+  MODAL.servicios = MODAL.servicios || [];
+  const i = MODAL.servicios.findIndex(s => s.productoId === p.id);
+  if (i >= 0) { MODAL.servicios.splice(i, 1); el.classList.remove('on'); }
+  else { MODAL.servicios.push({ productoId: p.id, nombre: p.nombre, precio: Number(p.precio) || 0, duracion: Number(p.duracion) || Number(S.cfg.intervaloAgenda) || 30 }); el.classList.add('on'); }
+  svTotal();
+};
+const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${estilistas().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`;
+function horasHTML(sel) {
+  const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00'), paso = Number(S.cfg.intervaloAgenda) || 30;
+  const o = []; for (let m = ap; m < ci; m += paso) o.push(min2hm(m));
+  if (sel && !o.includes(sel)) o.push(sel), o.sort();
+  return `<select class="inp" id="ag_h">${o.map(h => `<option value="${h}" ${h === sel ? 'selected' : ''}>${hmTxt(h)}</option>`).join('')}</select>`;
+}
+function proximaHora() {
+  const paso = Number(S.cfg.intervaloAgenda) || 30, d = new Date(); let m = d.getHours() * 60 + d.getMinutes();
+  m = Math.ceil(m / paso) * paso;
+  const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
+  return min2hm(S.agDia !== hoyStr() || m < ap ? ap : Math.min(m, ci - paso));
+}
+
+/* ---------- nueva cita / editar cita ---------- */
+A.agNueva = el => {
+  const c = el && el.dataset && el.dataset.cita ? S.citas.find(x => x.id === el.dataset.cita) : null;
+  const pre = el && el.dataset && el.dataset.cliente ? S.clientes.find(x => x.id === el.dataset.cliente) : null;
+  MODAL = { type: 'cita', id: c ? c.id : null, clienteId: c ? c.clienteId : pre ? pre.id : null, servicios: c ? [...(c.servicios || [])] : [] };
+  const est = c ? c.estilistaId : (el && el.dataset && el.dataset.est) || '';
+  const hora = c ? c.hora : (el && el.dataset && el.dataset.h) || proximaHora();
+  openModal(`${mHead(c ? 'Editar cita' : 'Nueva cita')}<div class="mb">
+    ${clientePickerHTML(c ? { nombre: c.clienteNombre, telefono: c.telefono } : pre)}
+    ${serviciosPickerHTML(MODAL.servicios)}
+    <div class="grid3"><div class="field"><label>${esc(rolName('mesero'))}</label>${estSelectHTML('ag_e', est)}</div>
+      <div class="field"><label>Día</label><input type="date" class="inp" id="ag_f" value="${c ? c.fecha : S.agDia}"></div>
+      <div class="field"><label>Hora</label>${horasHTML(hora)}</div></div>
+    <div class="field"><label>Nota (opcional)</label><input class="inp" id="ag_n" value="${esc(c ? c.nota || '' : '')}" placeholder="Ej: trae foto del corte, tinte 6.1"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="agGuardar" data-primary>${c ? 'Guardar cambios' : 'Agendar'}</button></div>`, true);
+  svTotal();
+};
+A.agGuardar = (el, ev, forzar) => {
+  if (!MODAL || MODAL.type !== 'cita') return;
+  const nombre = ($('#ct_q').value || '').trim();
+  if (!nombre) return toast('Escribe el nombre del cliente', 'err');
+  const fecha = $('#ag_f').value, hora = $('#ag_h').value, estId = $('#ag_e').value;
+  if (!fecha || !hora) return toast('Escoge el día y la hora', 'err');
+  const servs = MODAL.servicios || [];
+  const dur = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30;
+  if (estId && !forzar) {
+    const ini = hm2min(hora), fin = ini + dur;
+    const cruce = S.citas.find(x => x.id !== MODAL.id && x.fecha === fecha && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(x.estado) && hm2min(x.hora) < fin && hm2min(x.hora) + (Number(x.duracion) || 30) > ini);
+    if (cruce && fecha === S.agDia) {
+      const m = { ...MODAL };
+      return confirmBox('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}. ¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
+    }
+  }
+  const cl = clienteDelModal(); if (!cl) return;
+  const u = gUser(estId), editando = !!MODAL.id;
+  const d = { origen: 'cita', fecha, hora, inicio: new Date(fecha + 'T' + hora + ':00').getTime(), duracion: dur, estilistaId: estId || null, estilistaNombre: u ? u.nombre : '', clienteId: cl.id, clienteNombre: cl.nombre, telefono: cl.telefono, servicios: servs, total: sum(servs, s => s.precio), nota: ($('#ag_n').value || '').trim() };
+  if (MODAL.id) { DB.update('citas', MODAL.id, d); logAct('agenda', `Editó la cita de ${cl.nombre} (${diaTxt(fecha)} ${hmTxt(hora)})`); }
+  else { DB.add('citas', { ...d, estado: 'agendada', creadaPor: S.user.nombre, creadaEn: now() }); logAct('agenda', `Agendó a ${cl.nombre} el ${diaTxt(fecha)} a las ${hmTxt(hora)}${u ? ' con ' + u.nombre : ''}`); }
+  if (fecha !== S.agDia) S.agDia = fecha;
+  closeModal(); toast(editando ? 'Cita actualizada' : 'Cita agendada', 'ok'); render();
+};
+
+/* ---------- llegó sin cita (fila) ---------- */
+A.agLlegada = () => {
+  MODAL = { type: 'llegada', clienteId: null, servicios: [] };
+  openModal(`${mHead('Llegó un cliente sin cita')}<div class="mb">
+    ${clientePickerHTML(null)}
+    ${serviciosPickerHTML([])}
+    <div class="field"><label>¿Con quién quiere?</label>${estSelectHTML('lg_e', '')}</div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="agGuardarLlegada" data-primary>Agregar a la fila</button></div>`, true);
+  svTotal();
+};
+A.agGuardarLlegada = () => {
+  const nombre = ($('#ct_q').value || '').trim();
+  if (!nombre) return toast('Escribe el nombre del cliente', 'err');
+  const cl = clienteDelModal(); const estId = $('#lg_e').value, u = gUser(estId), servs = MODAL.servicios || [];
+  DB.add('citas', { origen: 'llegada', fecha: hoyStr(), hora: min2hm(new Date().getHours() * 60 + new Date().getMinutes()), llegadaEn: now(), duracion: sum(servs, s => s.duracion) || 30, estilistaId: estId || null, estilistaNombre: u ? u.nombre : '', clienteId: cl.id, clienteNombre: cl.nombre, telefono: cl.telefono, servicios: servs, total: sum(servs, s => s.precio), estado: 'espera', nota: '', creadaPor: S.user.nombre, creadaEn: now() });
+  logAct('agenda', `${cl.nombre} llegó sin cita y quedó en la fila${u ? ' (pidió a ' + u.nombre + ')' : ''}`);
+  S.agDia = hoyStr(); S.agTab = 'fila'; closeModal(); toast('Agregado a la fila', 'ok'); render();
+};
+
+/* ---------- ver cita / cambiar estado ---------- */
+A.agVer = el => {
+  const c = S.citas.find(x => x.id === el.dataset.id); if (!c) return;
+  MODAL = { type: 'verCita', id: c.id };
+  const wa = c.telefono ? `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(`Hola ${c.clienteNombre || ''}, te recordamos tu cita en ${S.cfg.nombre || 'la peluquería'} el ${diaTxt(c.fecha)} a las ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + c.estilistaNombre : ''}${serviciosTxt(c) ? ' (' + serviciosTxt(c) + ')' : ''}. ¡Te esperamos!`)}` : '';
+  const b = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}" data-id="${c.id}">${label}</button>`;
+  const llegada = c.origen === 'llegada';
+  let acts = '';
+  if (['agendada', 'confirmada'].includes(c.estado)) acts = (c.estado === 'agendada' ? b('agEstado" data-e="confirmada', 'Confirmó') : '') + b('agAtender', 'Llegó · atender', 'pri') + b('agEstado" data-e="noasistio', 'No asistió') + b('agNueva" data-cita="' + c.id, 'Editar') + b('agEstado" data-e="cancelada', 'Cancelar cita', 'bad');
+  else if (c.estado === 'espera') acts = b('agAtender', 'Atender', 'pri') + b('agEstado" data-e="cancelada', 'Se fue / quitar', 'bad');
+  else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? '' : b('agNueva" data-cita="' + c.id, 'Editar'));
+  else if (['noasistio', 'cancelada'].includes(c.estado)) acts = b('agEstado" data-e="agendada', 'Volver a agendar');
+  openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
+    <div class="list-row"><span>Estado</span>${tagCita(c)}</div>
+    <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
+    <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
+    <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
+    ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(c.telefono)}</b></div>` : ''}
+    ${c.nota ? `<div class="list-row"><span>Nota</span><span>${esc(c.nota)}</span></div>` : ''}
+    ${c.clienteId ? `<div class="list-row"><span>Cliente</span><button class="lnk" data-act="clVer" data-id="${c.clienteId}">Ver historial</button></div>` : ''}
+    ${wa && !['terminada', 'cancelada'].includes(c.estado) ? `<a class="btn block" style="margin-top:12px" href="${wa}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>` : ''}
+  </div><div class="mf" style="flex-wrap:wrap;gap:8px">${acts}${c.estado === 'terminada' ? '<span class="muted small" style="margin-right:auto">Esta cita ya se cobró.</span>' : ''}<button class="btn" data-act="closeModal">Cerrar</button></div>`);
+};
+A.agEstado = el => {
+  const c = S.citas.find(x => x.id === el.dataset.id), e = el.dataset.e; if (!c) return;
+  DB.update('citas', c.id, { estado: e, [e + 'En']: now() });
+  logAct('agenda', `${(ESTADO_CITA[e] || [e])[0]}: ${c.clienteNombre || ''}${c.origen === 'llegada' ? ' (fila)' : ` · cita ${hmTxt(c.hora)}`}`);
+  closeModal(); render();
+};
+A.agAtender = el => {
+  const c = S.citas.find(x => x.id === el.dataset.id); if (!c) return;
+  if (c.estilistaId && gUser(c.estilistaId)) { DB.update('citas', c.id, { estado: 'atendiendo', atendiendoEn: now() }); logAct('agenda', `Empezó a atender a ${c.clienteNombre || ''} (${c.estilistaNombre})`); closeModal(); render(); return; }
+  MODAL = { type: 'atender', id: c.id };
+  openModal(`${mHead('¿Quién atiende a ' + esc(c.clienteNombre || 'este cliente') + '?')}<div class="mb"><div class="chips">${estilistas().map(u => `<button data-act="agAtenderCon" data-u="${u.id}" style="border-color:${colorEst(u.id)}">${esc(u.nombre)}</button>`).join('') || '<span class="muted">No hay estilistas</span>'}</div></div>`);
+};
+A.agAtenderCon = el => {
+  const c = S.citas.find(x => x.id === MODAL.id), u = gUser(el.dataset.u); if (!c || !u) return;
+  DB.update('citas', c.id, { estado: 'atendiendo', atendiendoEn: now(), estilistaId: u.id, estilistaNombre: u.nombre });
+  logAct('agenda', `Empezó a atender a ${c.clienteNombre || ''} (${u.nombre})`);
+  closeModal(); render();
+};
+/* cobrar desde la cita o la fila: pasa los servicios a Vender con su estilista y el cliente */
+A.agCobrar = el => {
+  const c = S.citas.find(x => x.id === el.dataset.id); if (!c) return;
+  if (cartLoadedFor !== DB.nid) { loadCart(); cartLoadedFor = DB.nid; }
+  if (metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
+  const u = gUser(c.estilistaId);
+  (c.servicios || []).forEach(s => {
+    const p = gProd(s.productoId);
+    S.cart.push({ id: uid(), productoId: s.productoId, nombre: s.nombre, precio: p ? Number(p.precio) || s.precio : s.precio, costo: p ? Number(p.costo) || 0 : 0, cant: 1, nota: '', cocina: false, tipo: 'servicio', estilistaId: u ? u.id : null, estilistaNombre: u ? u.nombre : '' });
+  });
+  S.vCliente = c.clienteId ? { id: c.clienteId, nombre: c.clienteNombre, telefono: c.telefono || '' } : null;
+  S.vCitaId = c.id; if (u) S.vEst = u.id;
+  saveCart(); saveCartMeta(); closeModal(); S.view = 'vender'; S.vShowCart = true;
+  toast(c.servicios && c.servicios.length ? 'Servicios listos para cobrar' : 'Agrega los servicios que se hizo y cobra');
+  render();
+};
+
+/* ===================== VENDER (partes de peluquería) ===================== */
+S.vEst = null; S.vCliente = null; S.vCitaId = null;
+const MKEY = () => 'nexorapos_cartmeta_' + DB.nid;
+function loadCartMeta() { try { const m = JSON.parse(localStorage.getItem(MKEY())) || {}; S.vCliente = m.cliente || null; S.vCitaId = m.citaId || null; if (m.est) S.vEst = m.est; } catch (e) { } }
+function saveCartMeta() { try { localStorage.setItem(MKEY(), JSON.stringify({ cliente: S.vCliente, citaId: S.vCitaId, est: S.vEst })); } catch (e) { } }
+function estPorDefecto() {
+  const ests = estilistas();
+  if (S.vEst && ests.some(u => u.id === S.vEst)) return S.vEst;
+  if (S.user && ests.some(u => u.id === S.user.id)) return S.user.id;
+  return ests[0] ? ests[0].id : null;
+}
+function vPeluCabecera() {
+  const est = estPorDefecto();
+  return `<div class="pv-pelu">
+    <div class="row between" style="gap:8px"><span class="small muted">Cliente</span>${S.vCliente ? `<span><b>${esc(S.vCliente.nombre)}</b> <button class="lnk small" data-act="vCliente">Cambiar</button></span>` : '<button class="btn sm" data-act="vCliente">+ Cliente</button>'}</div>
+    <div class="row between" style="gap:8px;margin-top:6px"><span class="small muted">Atiende</span><select class="inp" style="width:auto;min-height:34px;padding:2px 10px" data-ch="vEst">${estilistas().map(u => `<option value="${u.id}" ${u.id === est ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
+  </div>`;
+}
+CH.vEst = el => { S.vEst = el.value; saveCartMeta(); };
+A.vCliente = () => {
+  MODAL = { type: 'vCliente', clienteId: S.vCliente ? S.vCliente.id : null };
+  openModal(`${mHead('Cliente de esta venta')}<div class="mb">${clientePickerHTML(S.vCliente)}</div>
+    <div class="mf">${S.vCliente ? '<button class="btn" data-act="vClienteQuitar" style="margin-right:auto">Sin cliente</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vClienteOk" data-primary>Listo</button></div>`);
+  setTimeout(() => { const i = $('#ct_q'); if (i) i.focus(); }, 50);
+};
+A.vClienteOk = () => { const nombre = ($('#ct_q').value || '').trim(); if (!nombre) return toast('Escribe el nombre del cliente', 'err'); S.vCliente = clienteDelModal(); saveCartMeta(); closeModal(); render(); };
+A.vClienteQuitar = () => { S.vCliente = null; saveCartMeta(); closeModal(); render(); };
+A.vItemEst = el => {
+  const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
+  MODAL = { type: 'vItemEst', id: i.id };
+  openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${esc(u.nombre)}</button>`).join('')}</div></div>`);
+};
+A.vItemEstOk = el => { const i = S.cart.find(x => x.id === MODAL.id), u = gUser(el.dataset.u); if (i && u) { i.estilistaId = u.id; i.estilistaNombre = u.nombre; saveCart(); } closeModal(); render(); };
+/* datos que se agregan a cada línea y a la venta cuando el negocio es peluquería */
+function itemPelu(p) {
+  const u = gUser(estPorDefecto());
+  return { tipo: esServicio(p) ? 'servicio' : 'producto', estilistaId: u ? u.id : null, estilistaNombre: u ? u.nombre : '' };
+}
+function comisionPct(item) {
+  const u = gUser(item.estilistaId); if (!u) return 0;
+  return Number(item.tipo === 'servicio' ? u.comServ : u.comProd) || 0;
+}
+function cerrarVentaPelu(v, id) {
+  if (v.clienteId) {
+    DB.inc('clientes', v.clienteId, 'visitas', 1);
+    DB.inc('clientes', v.clienteId, 'gastado', v.total || 0);
+    DB.update('clientes', v.clienteId, { ultimaVisita: v.cerradaEn, ultimaVentaId: id });
+  }
+  if (S.vCitaId) DB.update('citas', S.vCitaId, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: id, ventaNumero: v.numero });
+  S.vCliente = null; S.vCitaId = null; saveCartMeta();
+}
+
+/* ===================== CLIENTES ===================== */
+function vClientes() {
+  syncPelu();
+  const q = norm(S.clQ || '').trim(), qd = (S.clQ || '').replace(/\D/g, '');
+  const list = S.clientes.filter(c => !q || norm(c.nombre || '').includes(q) || (qd.length >= 3 && String(c.telefono || '').replace(/\D/g, '').includes(qd)))
+    .sort((a, b) => (b.ultimaVisita || 0) - (a.ultimaVisita || 0) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  const verPlata = perm('ventas');
+  return topHTML('Clientes', `<span class="tag">${S.clientes.length}</span>`) + `<div class="wrap">
+    <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div><button class="btn pri" data-act="clNuevo">+ Cliente</button></div>
+    <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr><th>Cliente</th><th>Celular</th><th class="num">Visitas</th><th>Última visita</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
+      ${list.slice(0, 300).map(c => `<tr class="click" data-act="clVer" data-id="${c.id}"><td><b>${esc(c.nombre)}</b>${c.notas ? `<div class="muted small">${esc(c.notas.length > 50 ? c.notas.slice(0, 48) + '…' : c.notas)}</div>` : ''}</td><td>${esc(c.telefono || '')}</td><td class="num">${c.visitas || 0}</td><td>${c.ultimaVisita ? fecha(c.ultimaVisita) : '<span class="muted">—</span>'}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`).join('')}
+    </tbody></table>` : `<div class="empty">${S.clientes.length ? 'Ningún cliente coincide con la búsqueda' : 'Todavía no hay clientes. Se crean solos al agendar una cita o al cobrar, o con "+ Cliente".'}</div>`}</div></div>`;
+}
+IN.clQ = el => { S.clQ = el.value; render(); };
+A.clNuevo = () => {
+  MODAL = { type: 'clNuevo', clienteId: null };
+  openModal(`${mHead('Nuevo cliente')}<div class="mb">
+    <div class="field"><label>Nombre</label><input class="inp" id="cn_n" autofocus></div>
+    <div class="field"><label>Celular</label><input class="inp" id="cn_t" inputmode="tel"></div>
+    <div class="field"><label>Notas (opcional)</label><input class="inp" id="cn_o" placeholder="Ej: alérgica al amoníaco, tinte 6.1"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="clCrear" data-primary>Guardar</button></div>`);
+};
+A.clCrear = () => {
+  const n = $('#cn_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
+  DB.add('clientes', { nombre: n, telefono: $('#cn_t').value.trim(), notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre });
+  closeModal(); toast('Cliente guardado', 'ok');
+};
+A.clVer = async el => {
+  const c = S.clientes.find(x => x.id === el.dataset.id); if (!c) return;
+  MODAL = { type: 'clVer', id: c.id };
+  const wa = c.telefono ? `https://wa.me/${telWa(c.telefono)}` : '';
+  openModal(`${mHead(esc(c.nombre))}<div class="mb">
+    <div class="grid2"><div class="field"><label>Nombre</label><input class="inp" id="cv_n" value="${esc(c.nombre || '')}"></div><div class="field"><label>Celular</label><input class="inp" id="cv_t" inputmode="tel" value="${esc(c.telefono || '')}"></div></div>
+    <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
+    <h3 class="sec-t" style="margin:14px 0 6px">Próximas citas</h3><div id="cv_citas" class="small muted">Cargando…</div>
+    <h3 class="sec-t" style="margin:14px 0 6px">Historial</h3><div id="cv_hist" class="small muted">Cargando…</div>
+  </div><div class="mf" style="flex-wrap:wrap;gap:8px">${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener" style="margin-right:auto">WhatsApp</a>` : ''}${canView('agenda') ? `<button class="btn" data-act="agNueva" data-cliente="${c.id}">Agendar cita</button>` : ''}<button class="btn" data-act="closeModal">Cerrar</button><button class="btn pri" data-act="clGuardar" data-primary>Guardar</button></div>`, true);
+  try {
+    const [vs, cs] = await Promise.all([DB.query('ventas', [['clienteId', '==', c.id]]), DB.query('citas', [['clienteId', '==', c.id]])]);
+    if (!MODAL || MODAL.id !== c.id) return;
+    const hoy = hoyStr();
+    const prox = cs.filter(x => x.fecha >= hoy && ['agendada', 'confirmada'].includes(x.estado)).sort((a, b) => (a.inicio || 0) - (b.inicio || 0));
+    $('#cv_citas').innerHTML = prox.length ? prox.map(x => `<div class="list-row"><span>${diaTxt(x.fecha)} · ${hmTxt(x.hora)}</span><span>${esc(serviciosTxt(x))}${x.estilistaNombre ? ' · ' + esc(x.estilistaNombre) : ''}</span></div>`).join('') : 'No tiene citas pendientes.';
+    const hist = vs.filter(v => v.estado === 'cerrada').sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0));
+    $('#cv_hist').innerHTML = hist.length ? hist.slice(0, 30).map(v => `<div class="list-row" style="align-items:flex-start"><span><b>${fecha(v.cerradaEn)}</b><div>${(v.items || []).filter(i => i.estado !== 'anulado').map(i => `${i.cant > 1 ? i.cant + ' ' : ''}${esc(i.nombre)}${i.estilistaNombre ? ` <span class="muted">(${esc(i.estilistaNombre)})</span>` : ''}`).join(', ')}</div></span><b>${money((v.total || 0) + (v.propina || 0))}</b></div>`).join('') : 'Todavía no tiene servicios cobrados.';
+  } catch (e) { const h = $('#cv_hist'); if (h) h.textContent = 'No se pudo cargar el historial.'; }
+};
+A.clGuardar = () => {
+  const n = $('#cv_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
+  DB.update('clientes', MODAL.id, { nombre: n, telefono: $('#cv_t').value.trim(), notas: $('#cv_o').value.trim() });
+  closeModal(); toast('Cliente guardado', 'ok');
+};
+
+/* ===================== COMISIONES ===================== */
+function vComisiones() {
+  const per = S.coPer || 'hoy';
+  const head = topHTML('Ventas');
+  if (!S.coData || S.coData.k !== per) {
+    S.coData = { k: per, list: null };
+    const [st, en] = rangoPeriodo(per);
+    DB.query('ventas', [['cerradaEn', '>=', st], ['cerradaEn', '<', en]]).then(l => { if (S.coData && S.coData.k === per) { S.coData.list = l; render(); } }).catch(e => { console.error(e); if (S.coData) { S.coData.list = []; render(); } });
+  }
+  const list = S.coData.list;
+  const chips = `<div class="chips">${PERIODOS.map(([k, l]) => `<button class="${per === k ? 'on' : ''}" data-act="coPer" data-k="${k}">${l}</button>`).join('')}</div>`;
+  if (!list) return head + `<div class="wrap">${ventasTabs()}${chips}<div class="card empty">Cargando…</div></div>`;
+  const rows = comisionesDe(list);
+  const tot = rows.reduce((a, r) => ({ sv: a.sv + r.sv, pv: a.pv + r.pv, com: a.com + r.cs + r.cp }), { sv: 0, pv: 0, com: 0 });
+  S.coRows = rows;
+  return head + `<div class="wrap">${ventasTabs()}
+    <div class="row wrap between" style="gap:10px">${chips}<button class="btn" data-act="coPrint" ${rows.length ? '' : 'disabled'}>Imprimir</button></div>
+    <div class="kpis">
+      <div class="card kpi"><div class="l">Servicios</div><div class="v">${money(tot.sv)}</div><div class="muted small">${sum(rows, r => r.ns)} realizados</div></div>
+      <div class="card kpi"><div class="l">Productos vendidos</div><div class="v">${money(tot.pv)}</div><div class="muted small">${sum(rows, r => r.np)} unidades</div></div>
+      <div class="card kpi"><div class="l">Comisiones a pagar</div><div class="v">${money(tot.com)}</div><div class="muted small">${rows.length} ${rows.length === 1 ? 'persona' : 'personas'}</div></div>
+    </div>
+    <div class="card" style="overflow:auto">${rows.length ? `<table class="tbl"><thead><tr><th>${esc(rolName('mesero'))}</th><th class="num">Servicios</th><th class="num">Comisión servicios</th><th class="num">Productos</th><th class="num">Comisión productos</th><th class="num">Total a pagar</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="click" data-act="coVer" data-i="${i}"><td><b>${esc(r.nombre)}</b></td><td class="num">${money(r.sv)} <div class="muted small">${r.ns} servicios</div></td><td class="num">${money(r.cs)}</td><td class="num">${money(r.pv)} <div class="muted small">${r.np} und</div></td><td class="num">${money(r.cp)}</td><td class="num"><b>${money(r.cs + r.cp)}</b></td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No hay servicios cobrados en este periodo.</div>'}</div>
+    <p class="muted small" style="margin-top:10px">El % de cada persona se configura en Ajustes → Usuarios. Cada venta guarda el % que tenía ese día.</p></div>`;
+}
+function comisionesDe(list) {
+  const by = {};
+  list.filter(v => v.estado === 'cerrada').forEach(v => {
+    const factor = v.subtotal > 0 ? Math.max(0, (v.subtotal - (v.descuentoValor || 0)) / v.subtotal) : 1;
+    (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => {
+      const r = by[i.estilistaId] = by[i.estilistaId] || { id: i.estilistaId, nombre: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '—', ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, det: [] };
+      const base = Math.round(i.precio * i.cant * factor), pct = i.comPct != null ? Number(i.comPct) : comisionPct(i), com = Math.round(base * pct / 100);
+      if (i.tipo === 'producto') { r.np += i.cant; r.pv += base; r.cp += com; } else { r.ns += i.cant; r.sv += base; r.cs += com; }
+      r.det.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', nombre: i.nombre, cant: i.cant, base, pct, com, tipo: i.tipo });
+    });
+  });
+  return Object.values(by).sort((a, b) => (b.cs + b.cp) - (a.cs + a.cp));
+}
+A.coPer = el => { S.coPer = el.dataset.k; render(); };
+A.coVer = el => {
+  const r = (S.coRows || [])[+el.dataset.i]; if (!r) return;
+  MODAL = { type: 'coVer' };
+  openModal(`${mHead('Comisiones de ' + esc(r.nombre))}<div class="mb"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué</th><th class="num">Valor</th><th class="num">%</th><th class="num">Comisión</th></tr></thead><tbody>
+    ${r.det.sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td></tr>`).join('')}
+  </tbody></table></div><div class="list-row" style="font-weight:750;margin-top:8px"><span>Total a pagar</span><span>${money(r.cs + r.cp)}</span></div></div>
+  <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
+};
+A.coPrint = () => {
+  const rows = S.coRows || []; const per = (PERIODOS.find(p => p[0] === (S.coPer || 'hoy')) || [, ''])[1];
+  printHTML(`${tHead()}<div class="c b l">COMISIONES</div><div class="c">${esc(per)} · ${fechaHora(now())}</div><hr>
+    ${rows.map(r => `<div class="b">${esc(r.nombre)}</div>${tl('Servicios (' + r.ns + ')', money(r.sv))}${tl('Comisión servicios', money(r.cs))}${r.np ? tl('Productos (' + r.np + ')', money(r.pv)) + tl('Comisión productos', money(r.cp)) : ''}${tl('TOTAL A PAGAR', money(r.cs + r.cp), 'b')}<hr>`).join('')}
+    ${tl('TOTAL COMISIONES', money(sum(rows, r => r.cs + r.cp)), 'b l')}`);
+};
+
+/* ===================== datos de ejemplo de una peluquería ===================== */
+const PELU_EJEMPLO = {
+  categorias: [['Cortes', '#7a3b6e'], ['Barbería', '#4f5d75'], ['Color', '#b5577a'], ['Peinados', '#a9813e'], ['Tratamientos', '#5d8a7a'], ['Uñas', '#c97b8e'], ['Cejas y pestañas', '#5a3d7a'], ['Productos', '#5f5862']],
+  servicios: [
+    ['Corte caballero', 'Cortes', 20000, 30], ['Corte dama', 'Cortes', 35000, 45], ['Corte niño', 'Cortes', 15000, 30], ['Corte dama + lavado y secado', 'Cortes', 45000, 60],
+    ['Barba', 'Barbería', 12000, 20], ['Corte + barba', 'Barbería', 30000, 45], ['Afeitado con toalla caliente', 'Barbería', 18000, 30], ['Cejas caballero', 'Barbería', 6000, 10],
+    ['Retoque de raíz', 'Color', 70000, 90], ['Tinte completo', 'Color', 110000, 120], ['Mechas / balayage', 'Color', 220000, 180], ['Matizante', 'Color', 50000, 45],
+    ['Cepillado', 'Peinados', 25000, 40], ['Planchado', 'Peinados', 30000, 40], ['Ondas', 'Peinados', 35000, 45], ['Peinado para evento', 'Peinados', 70000, 60],
+    ['Hidratación', 'Tratamientos', 40000, 40], ['Keratina', 'Tratamientos', 180000, 150], ['Botox capilar', 'Tratamientos', 150000, 120], ['Limpieza facial', 'Tratamientos', 70000, 60],
+    ['Manicure', 'Uñas', 20000, 40], ['Pedicure', 'Uñas', 25000, 50], ['Manicure semipermanente', 'Uñas', 40000, 60], ['Uñas acrílicas', 'Uñas', 90000, 90],
+    ['Diseño de cejas', 'Cejas y pestañas', 20000, 20], ['Depilación de cejas con cera', 'Cejas y pestañas', 12000, 15], ['Pestañas pelo a pelo', 'Cejas y pestañas', 80000, 90], ['Maquillaje social', 'Cejas y pestañas', 90000, 60],
+  ],
+  productos: [['Shampoo', 30000, 18000, 10], ['Acondicionador', 30000, 18000, 10], ['Mascarilla capilar', 45000, 26000, 8], ['Termoprotector', 40000, 24000, 6], ['Cera para cabello', 25000, 14000, 12], ['Gel fijador', 15000, 8000, 15], ['Aceite para barba', 35000, 20000, 8], ['Esmalte', 12000, 6000, 20]],
+};
+const PELU_PERMS = {
+  cajero: { agenda: 1, clientes: 1, cobrar: 1, descuentos: 1, anular: 1, caja: 1, ventas: 1 },
+  mesero: { agenda: 1, clientes: 1, cobrar: 1 },
+  cocina: {},
+};
+function seedPelu(cfg, categorias, productos) {
+  Object.assign(cfg, { tipo: 'peluqueria', nombreMesero: 'Estilista', nombreCajero: 'Recepción', propinaPct: 0, impuestoPct: 0, mostrarImpuesto: false, impuestoNombre: 'IVA', horaApertura: '08:00', horaCierre: '20:00', intervaloAgenda: 30, modPedidos: false, modCocina: false, permisos: PELU_PERMS, pie: '¡Gracias por tu visita! Te esperamos pronto.' });
+  const cid = {};
+  PELU_EJEMPLO.categorias.forEach(([n, c], i) => { cid[n] = 'c' + (i + 1); categorias[cid[n]] = { nombre: n, color: c, orden: i + 1 }; });
+  let o = 0;
+  PELU_EJEMPLO.servicios.forEach(([n, c, p, d]) => { o++; productos['p' + o] = { nombre: n, categoriaId: cid[c], precio: p, costo: 0, tipo: 'servicio', duracion: d, cocina: false, activo: true, orden: o, controlStock: false }; });
+  PELU_EJEMPLO.productos.forEach(([n, p, c, st]) => { o++; productos['p' + o] = { nombre: n, categoriaId: cid.Productos, precio: p, costo: c, tipo: 'producto', cocina: false, activo: true, orden: o, controlStock: true, stock: st, stockMin: 3 }; });
+}
+CH.prTipo = el => {
+  const serv = el.value === 'servicio';
+  const d = $('#pr_dur_w'), cs = $('#pr_cs_w'), st = $('#pr_stk'), cb = $('#pr_cs');
+  if (d) d.classList.toggle('hidden', !serv);
+  if (cs) cs.classList.toggle('hidden', serv);
+  if (serv && cb) { cb.checked = false; if (st) st.classList.add('hidden'); }
+};
+
+/* ===================== DEMO PARA MOSTRAR AL CLIENTE =====================
+   Solo en el archivo demo-peluqueria (window.NEXORA_DEMO_TIPO). Llena la demo con
+   clientes, citas de hoy y de los próximos días, cola de llegada y ventas de la
+   semana para que agenda, clientes, caja y comisiones tengan números. Todo es
+   relativo al día en que se abre; la demo se renueva sola cada día. */
+async function demoPeluDatos(sd) {
+  const D = sd.data;
+  let semilla = 20261128;
+  const rnd = () => { semilla |= 0; semilla = semilla + 0x6D2B79F5 | 0; let t = Math.imul(semilla ^ semilla >>> 15, 1 | semilla); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const chance = p => rnd() < p;
+  const pad = n => String(n).padStart(2, '0');
+
+  /* tercera estilista */
+  D.usuarios.u_est3 = { nombre: 'Valentina', rol: 'mesero', activo: true, orden: 4, atiende: true, sinAcceso: true, comServ: 45, comProd: 10 };
+  D.config.general.nombre = sd.root.nombre;
+  D.config.general.direccion = 'Cra 53 # 79-120, Barranquilla';
+  D.config.general.telefono = '300 000 0000';
+
+  const prods = Object.entries(D.productos).map(([id, p]) => ({ id, ...p }));
+  const P = n => prods.find(p => p.nombre === n);
+  const catDe = p => (D.categorias[p.categoriaId] || {}).nombre;
+  const servDe = cats => prods.filter(p => p.tipo === 'servicio' && cats.includes(catDe(p)));
+  const est = {
+    u_est1: { nombre: 'Carlos', serv: servDe(['Barbería']).concat([P('Corte caballero'), P('Corte niño'), P('Corte caballero'), P('Corte + barba'), P('Corte + barba')]), comServ: 40, comProd: 10 },
+    u_est2: { nombre: 'Andrea', serv: servDe(['Color', 'Peinados', 'Tratamientos']).filter(p => p.nombre !== 'Limpieza facial').concat([P('Corte dama'), P('Corte dama'), P('Corte dama + lavado y secado'), P('Cepillado'), P('Cepillado')]), comServ: 50, comProd: 10 },
+    u_est3: { nombre: 'Valentina', serv: servDe(['Uñas', 'Cejas y pestañas']).concat([P('Manicure'), P('Manicure'), P('Pedicure'), P('Manicure semipermanente'), P('Limpieza facial')]), comServ: 45, comProd: 10 },
+  };
+  const productos = prods.filter(p => p.tipo === 'producto');
+
+  /* clientes */
+  const CL = [
+    ['Pedro Pérez', '3001234567', '', 1], ['María Fernanda Gómez', '3014567890', 'Le gusta el tinte castaño claro'], ['Juan Camilo Rodríguez', '3108765432', 'Corte bajito a los lados (2 y 4)', 1],
+    ['Laura Martínez', '3156781234', ''], ['Sofía Herrera', '3202345678', 'Alérgica al amoníaco: usar tinte sin amoníaco'], ['Andrés Castillo', '3045678901', '', 1],
+    ['Daniela Ruiz', '3112223344', 'Uñas cortas, colores claros'], ['Carolina Mejía', '3189876543', ''], ['Santiago López', '3006543210', 'Barba perfilada', 1],
+    ['Valeria Torres', '3017654321', ''], ['Natalia Rojas', '3125554433', 'Viene cada 15 días a manicure'], ['Jorge Ramírez', '3043332211', '', 1],
+    ['Paola Jiménez', '3168889900', ''], ['Camila Vargas', '3214445566', 'Prefiere los sábados'], ['Diego Morales', '3027778899', '', 1], ['Isabella Díaz', '3191112233', ''],
+    ['Sebastián Ortiz', '3002468135', 'Degradado alto', 1], ['Mariana Castro', '3013579246', ''], ['Felipe Navarro', '3109871234', '', 1], ['Juliana Peña', '3151239876', 'Cabello muy largo'],
+    ['Ricardo Salazar', '3205556677', '', 1], ['Alejandra Ríos', '3046667788', ''], ['Mateo Cárdenas', '3117778899', 'Viene con su hijo', 1], ['Gabriela Silva', '3184443322', ''],
+    ['Luis Fernando Arias', '3009990011', '', 1], ['Verónica Quintero', '3012221100', ''], ['Tomás Guerrero', '3123334455', '', 1], ['Lina Marcela Ospina', '3165556644', 'Pestañas cada 3 semanas'],
+    ['Esteban Molina', '3216667755', '', 1], ['Adriana Pineda', '3028889911', ''], ['Kevin Barrios', '3192223311', '', 1], ['Melissa Charris', '3004445511', ''],
+  ];
+  const clientes = CL.map(([nombre, telefono, notas], i) => ({ id: 'cl' + (i + 1), nombre, telefono, notas, visitas: 0, gastado: 0, creado: Date.now() - (60 - i) * 864e5, creadoPor: 'Administrador' }));
+  const hombres = clientes.filter((c, i) => CL[i][3]), mujeres = clientes.filter((c, i) => !CL[i][3]);
+  const usados = {};
+  const clientePara = (estId, dia) => {
+    const pool = estId === 'u_est1' ? hombres : estId === 'u_est2' && chance(0.12) ? hombres : mujeres;
+    const u = usados[dia] = usados[dia] || new Set(), libres = pool.filter(c => !u.has(c.id));
+    const c = pick(libres.length ? libres : pool); u.add(c.id); return c;
+  };
+  D.clientes = {}; D.citas = {}; D.ventas = {}; D.arqueos = {};
+  const vendidos = {};
+  let nCita = 0, nVenta = 0;
+  const MEDIOS = ['Efectivo', 'Efectivo', 'Efectivo', 'Efectivo', 'Nequi', 'Nequi', 'Nequi', 'Tarjeta', 'Tarjeta', 'Daviplata', 'Transferencia'];
+  const numDia = {};
+  const ts = (dia, min) => new Date(dia + 'T' + min2hm(min) + ':00').getTime();
+  const svc = p => ({ productoId: p.id, nombre: p.nombre, precio: p.precio, duracion: p.duracion });
+
+  function venta(dia, minCierre, estId, cli, servicios, conProducto, cajaId) {
+    const t = ts(dia, minCierre), e = estId ? est[estId] : null;
+    const items = servicios.map(p => ({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: 0, cant: 1, nota: '', cocina: false, tipo: 'servicio', estilistaId: estId, estilistaNombre: e.nombre, comPct: e.comServ, estado: 'enviado', enviadoEn: t, por: 'Administrador' }));
+    if (conProducto) {
+      const p = pick(productos), cant = chance(0.15) ? 2 : 1;
+      items.push({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: p.costo, cant, nota: '', cocina: false, tipo: 'producto', estilistaId: estId, estilistaNombre: e ? e.nombre : '', comPct: e ? e.comProd : 0, estado: 'enviado', enviadoEn: t, por: 'Administrador' });
+      vendidos[p.id] = (vendidos[p.id] || 0) + cant;
+    }
+    const total = items.reduce((a, i) => a + i.precio * i.cant, 0);
+    const medio = pick(MEDIOS);
+    numDia[dia] = (numDia[dia] || 0) + 1;
+    const id = 'dv' + (++nVenta);
+    const v = {
+      tipo: 'mostrador', rapida: true, numero: numDia[dia], mesaId: null, personas: 0, meseroId: 'u_admin', meseroNombre: 'Administrador',
+      cliente: cli ? { id: cli.id, nombre: cli.nombre, telefono: cli.telefono } : null, ...(cli ? { clienteId: cli.id } : {}), envio: 0, nota: '',
+      items, descuento: null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t - 60000, abiertaPor: 'Administrador', cerradaEn: t, cerradaPor: 'Administrador',
+      pagos: [{ medio, monto: total }], cambio: 0, subtotal: total, descuentoValor: 0, propina: 0, total, arqueoId: cajaId,
+    };
+    D.ventas[id] = v;
+    if (cli) { cli.visitas++; cli.gastado += total; if (!cli.ultimaVisita || t > cli.ultimaVisita) { cli.ultimaVisita = t; cli.ultimaVentaId = id; } }
+    return { id, v };
+  }
+  function cita(dia, min, estId, cli, servicios, extra) {
+    const id = 'dc' + (++nCita), e = est[estId];
+    const dur = Math.max(30, Math.ceil(servicios.reduce((a, s) => a + (s.duracion || 30), 0) / 30) * 30);
+    D.citas[id] = { origen: 'cita', fecha: dia, hora: min2hm(min), inicio: ts(dia, min), duracion: dur, estilistaId: estId, estilistaNombre: e.nombre, clienteId: cli.id, clienteNombre: cli.nombre, telefono: cli.telefono, servicios: servicios.map(svc), total: servicios.reduce((a, s) => a + s.precio, 0), nota: '', estado: 'agendada', creadaPor: 'Administrador', creadaEn: ts(dia, min) - 2 * 864e5, ...extra };
+    return { id, dur };
+  }
+  const elegirServicios = estId => { const s = [pick(est[estId].serv)]; if (estId === 'u_est1' && s[0].nombre === 'Corte caballero' && chance(0.3)) s.push(P('Barba')); if (estId === 'u_est3' && s[0].nombre === 'Manicure' && chance(0.35)) s.push(P('Pedicure')); return s; };
+
+  const hoy = hoyStr(), ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const AP = hm2min('08:00'), CI = hm2min('19:30');
+
+  /* días anteriores: ventas y caja cerrada por día (de hace 6 días hasta ayer) */
+  for (let k = 6; k >= 1; k--) {
+    const dia = sumarDias(hoy, -k), d = new Date(dia + 'T12:00:00');
+    if (d.getDay() === 0) continue; // domingo: no se trabaja
+    const cajaId = `auto-${dia.replace(/-/g, '')}-0815`;
+    for (const estId of Object.keys(est)) {
+      let m = AP + 15 + Math.floor(rnd() * 3) * 15;
+      while (m < CI) {
+        if (chance(0.3)) { m += 30; continue; }
+        const servs = elegirServicios(estId), cli = chance(0.82) ? clientePara(estId, dia) : null;
+        const dur = Math.max(30, Math.ceil(servs.reduce((a, s) => a + s.duracion, 0) / 30) * 30);
+        if (m + dur > CI + 30) break;
+        const vv = venta(dia, m + dur, estId, cli, servs, chance(0.22), cajaId);
+        if (cli && chance(0.7)) cita(dia, m, estId, cli, servs, { estado: 'terminada', terminadaEn: vv.v.cerradaEn, ventaId: vv.id, ventaNumero: vv.v.numero });
+        m += dur;
+      }
+    }
+    for (let j = 0; j < 2; j++) venta(dia, AP + 120 + Math.floor(rnd() * 480), null, null, [], true, cajaId); // ventas solo de productos en recepción
+    const vs = Object.values(D.ventas).filter(v => v.arqueoId === cajaId);
+    const porMedio = {}; vs.forEach(v => v.pagos.forEach(p => porMedio[p.medio] = (porMedio[p.medio] || 0) + p.monto));
+    const sistema = {}; ['Efectivo', ...Object.keys(porMedio)].forEach(m => sistema[m] = porMedio[m] || 0);
+    const contado = { ...sistema }; let dif = 0;
+    if (k === 3 && contado.Efectivo) { contado.Efectivo -= 2000; dif = -2000; }
+    D.arqueos[cajaId] = { estado: 'cerrado', abiertoEn: ts(dia, AP + 15), abiertoPor: 'Administrador', base: 0, automatica: true, jornada: dia, cerradoEn: ts(dia, hm2min('20:10')), cerradoPor: 'Administrador', sistema, contado, diferencia: dif, ventasTotal: vs.reduce((a, v) => a + v.total, 0), propinas: 0, cuentas: vs.length, ingresos: 0, egresos: 0, porMedio, notas: dif ? 'Faltaron $2.000 de vueltas' : '' };
+  }
+
+  /* hoy: agenda completa; lo que ya pasó queda atendido y cobrado */
+  const cajaHoy = `auto-${hoy.replace(/-/g, '')}-0815`;
+  let hayVentasHoy = false, nPasadas = 0;
+  for (const estId of Object.keys(est)) {
+    let m = AP + (estId === 'u_est3' ? 60 : 0);
+    while (m < CI) {
+      if (chance(0.28)) { m += 30; continue; }
+      const servs = elegirServicios(estId), cli = clientePara(estId, hoy);
+      const dur = Math.max(30, Math.ceil(servs.reduce((a, s) => a + s.duracion, 0) / 30) * 30);
+      if (m + dur > CI + 30) break;
+      if (m + dur <= minAhora && ++nPasadas === 3) cita(hoy, m, estId, cli, servs, { estado: 'noasistio' });
+      else if (m + dur <= minAhora) {
+        const vv = venta(hoy, m + dur, estId, cli, servs, chance(0.22), cajaHoy); hayVentasHoy = true;
+        cita(hoy, m, estId, cli, servs, { estado: 'terminada', terminadaEn: vv.v.cerradaEn, ventaId: vv.id, ventaNumero: vv.v.numero });
+      } else if (m <= minAhora) cita(hoy, m, estId, cli, servs, { estado: 'atendiendo', atendiendoEn: ts(hoy, m) });
+      else cita(hoy, m, estId, cli, servs, { estado: chance(0.5) ? 'confirmada' : 'agendada' });
+      m += dur;
+    }
+  }
+  /* una reserva cancelada, para que se vea ese estado */
+  const futuras = Object.values(D.citas).filter(c => c.fecha === hoy && ['agendada', 'confirmada'].includes(c.estado));
+  if (futuras.length > 6) futuras[futuras.length - 1].estado = 'cancelada';
+  /* cola de llegada (sin cita), solo en horario */
+  if (minAhora >= AP && minAhora < CI) {
+    const llegada = (cli, servs, estId, hace) => { const id = 'dc' + (++nCita), u = estId ? est[estId] : null; D.citas[id] = { origen: 'llegada', fecha: hoy, hora: min2hm(Math.max(0, minAhora - hace)), llegadaEn: Date.now() - hace * 60000, duracion: Math.max(30, servs.reduce((a, s) => a + s.duracion, 0)), estilistaId: estId, estilistaNombre: u ? u.nombre : '', clienteId: cli.id, clienteNombre: cli.nombre, telefono: cli.telefono, servicios: servs.map(svc), total: servs.reduce((a, s) => a + s.precio, 0), estado: 'espera', nota: '', creadaPor: 'Administrador', creadaEn: Date.now() - hace * 60000 }; };
+    llegada(clientePara('u_est1', hoy), [P('Corte caballero')], null, 12);
+    llegada(clientePara('u_est3', hoy), [P('Manicure')], 'u_est3', 5);
+  }
+  if (hayVentasHoy) {
+    const primera = Math.min(...Object.values(D.ventas).filter(v => v.arqueoId === cajaHoy).map(v => v.abiertaEn));
+    D.arqueos[cajaHoy] = { estado: 'abierto', abiertoEn: primera, abiertoPor: 'Administrador', base: 0, automatica: true, jornada: diaJornada(primera) };
+  }
+  /* próximos días: algunas citas ya reservadas */
+  for (let k = 1; k <= 6; k++) {
+    const dia = sumarDias(hoy, k); if (new Date(dia + 'T12:00:00').getDay() === 0) continue;
+    for (const estId of Object.keys(est)) {
+      let m = AP + Math.floor(rnd() * 4) * 30;
+      while (m < CI) {
+        if (chance(0.25 + k * 0.1)) { m += 60; continue; }
+        const servs = elegirServicios(estId), cli = clientePara(estId, dia);
+        const r = cita(dia, m, estId, cli, servs, { estado: k === 1 && chance(0.5) ? 'confirmada' : 'agendada' });
+        m += r.dur;
+      }
+    }
+  }
+  /* inventario: lo vendido sale del stock (nunca por debajo de 1; uno queda bajo para mostrar la alerta) */
+  for (const p of productos) D.productos[p.id].stock = Math.max(1, (p.stock || 0) + 10 - (vendidos[p.id] || 0));
+  const bajo = P('Termoprotector'); if (bajo) D.productos[bajo.id].stock = 2;
+  /* número de venta en orden de hora, como quedaría en la vida real */
+  const porDia = {};
+  Object.values(D.ventas).forEach(v => (porDia[dayInput(v.cerradaEn)] = porDia[dayInput(v.cerradaEn)] || []).push(v));
+  Object.values(porDia).forEach(l => l.sort((a, b) => a.cerradaEn - b.cerradaEn).forEach((v, i) => { v.numero = i + 1; }));
+  Object.values(D.citas).forEach(c => { if (c.ventaId && D.ventas[c.ventaId]) c.ventaNumero = D.ventas[c.ventaId].numero; });
+  clientes.forEach(c => { const { id, ...d } = c; D.clientes[id] = d; });
+}
+
+/* ===================== EQUIPO (solo entra el administrador) =====================
+   En la peluquería la app la maneja una sola persona. Los estilistas existen para la
+   agenda, para escoger quién atendió y para las comisiones, pero no entran: no tienen
+   contraseña y no salen en la lista de acceso. */
+function equipoPeluHTML() {
+  const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin');
+  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos`;
+  return `<div class="card" style="max-width:760px;overflow:auto">
+    <div class="pad" style="padding-bottom:4px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Solo el administrador maneja la agenda, las reservas, la caja y todo lo demás.</p></div>
+    <table class="tbl"><tbody>
+    ${admins.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>Administrador${u.atiende ? ' · también atiende (' + com(u) + ')' : ''}</td><td><span class="tag ok">Entra a la app</span></td></tr>`).join('')}
+    <tr><td><div class="row">${avatar(mantUser(), 32)}<b>Mantenimiento</b></div></td><td>Soporte NEXORA</td><td><span class="tag">Fijo</span></td></tr>
+    </tbody></table></div>
+    <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
+    <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Estilistas</h3><p class="muted small" style="margin:0">No entran a la app. Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno.</p></div><button class="btn sm pri" data-act="editUser">+ Estilista</button></div>
+    <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
+    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
+    </tbody></table></div>`;
+}
+function editUserPelu(u) {
+  const admin = !!(u && u.rol === 'admin');
+  MODAL = { type: 'user', id: u ? u.id : null, admin };
+  const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : ''}" placeholder="Ej: 40"></div>
+    <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : ''}" placeholder="Ej: 10"></div></div>`;
+  openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar estilista' : 'Nuevo estilista')}<div class="mb">
+    <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
+    ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
+      <p class="muted small">Es el único usuario que entra a la app. Para entrar se escribe el nombre tal como está aquí.</p>
+      <div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u.atiende ? 'checked' : ''}> También atiende clientes (sale en la agenda y gana comisión)</label>${comHTML}</div>`
+    : `<p class="muted small" style="margin-bottom:10px">Los estilistas no entran a la app ni tienen contraseña.</p>${comHTML}
+      <label class="chk"><input type="checkbox" id="us_a" ${!u || u.activo ? 'checked' : ''}> Activo (sale en la agenda y para cobrar)</label>`}
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveUserPelu" data-primary>Guardar</button></div>`);
+}
+A.saveUserPelu = async () => {
+  const n = $('#us_n').value.trim().replace(/\s+/g, ' ');
+  if (!n) return toast('Escribe el nombre', 'err');
+  if (norm(n).replace(/\s+/g, '') === 'mantenimiento') return toast('"Mantenimiento" es el usuario de soporte de NEXORA. Usa otro nombre.', 'err');
+  if (S.usuarios.some(x => x.id !== MODAL.id && norm(x.nombre).trim() === norm(n).trim())) return toast('Ya hay alguien con ese nombre. Usa otro (por ejemplo con el apellido).', 'err');
+  const pct = id => Math.max(0, Math.min(100, parseFloat($(id).value) || 0));
+  const u0 = MODAL.id ? S.usuarios.find(x => x.id === MODAL.id) : null;
+  let id = MODAL.id;
+  if (MODAL.admin) {
+    const p = $('#us_p').value.trim();
+    if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
+    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp') });
+    if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
+    logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
+  } else {
+    const d = { nombre: n, rol: 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp') };
+    if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
+    if (u0 && !u0.sinAcceso) DB.del('pines', id); // si antes entraba, ya no
+    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos)${!d.activo ? ' · inactivo' : ''}`);
+  }
+  closeModal(); toast('Guardado', 'ok');
+};
+
+/* ===================== IMAGEN DEL SALÓN =====================
+   Tema propio para la peluquería: berenjena imperial con detalles en latón, títulos en
+   Bodoni Moda (la letra de las revistas de moda) y texto en Jost. Solo se activa en
+   negocios tipo peluquería; el bar y los restaurantes se ven igual que siempre. */
+const CORONA = '<svg class="corona" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10.5 33.5 8 16.5l9.2 7.3L24 11.5l6.8 12.3 9.2-7.3-2.5 17" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 37.5h26" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="15" r="1.9" fill="currentColor"/><circle cx="24" cy="10" r="1.9" fill="currentColor"/><circle cx="40" cy="15" r="1.9" fill="currentColor"/><path d="M24 26.5l2.2 2.2-2.2 2.2-2.2-2.2z" fill="currentColor"/></svg>';
+function partesMarca() {
+  const n = String((S.cfg && S.cfg.nombre) || 'Peluquería').trim();
+  const m = n.match(/^(.*?)\s+(by\s+.+)$/i);
+  return m ? [m[1], m[2]] : [n, ''];
+}
+function marcaNav() {
+  const [a, b] = partesMarca();
+  return `<div class="brand marca">${CORONA}<span class="marca-n">${esc(a.split(/\s+/)[0])}</span>${b || a.split(/\s+/).length > 1 ? `<span class="marca-b">${esc(b || a.split(/\s+/).slice(1).join(' '))}</span>` : ''}</div>`;
+}
+function marcaLogin() {
+  const [a, b] = partesMarca();
+  return `<div class="marca-login">${CORONA}<h1>${esc(a)}</h1>${b ? `<span>${esc(b)}</span>` : ''}</div>`;
+}
+const FAVICON_CORONA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#2b1631"/><g fill="none" stroke="#d4b47c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 33 10 18l8 6.4L24 13l6 11.4 8-6.4-2 15"/><path d="M12.5 37h23"/></g></svg>');
+let TEMA_ACTUAL = null;
+function aplicarTema() {
+  const on = !!(S.cfg && esPelu());
+  if (on === TEMA_ACTUAL) return;
+  TEMA_ACTUAL = on;
+  document.body.classList.toggle('tema-imperial', on);
+  if (!on) return;
+  if (!document.getElementById('fuentes-imperial')) {
+    const pc = document.createElement('link'); pc.rel = 'preconnect'; pc.href = 'https://fonts.gstatic.com'; pc.crossOrigin = ''; document.head.appendChild(pc);
+    const l = document.createElement('link'); l.id = 'fuentes-imperial'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Jost:wght@400;500;600&display=swap';
+    document.head.appendChild(l);
+  }
+  const ic = document.querySelector('link[rel="icon"]'); if (ic) ic.href = FAVICON_CORONA;
+  if (S.cfg.nombre) document.title = S.cfg.nombre;
+}
 
 /* ===================== inicio ===================== */
 if (location.hash === '#nexora') bootAdmin(); else boot();
