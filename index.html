@@ -503,6 +503,12 @@ body.tema-imperial{
 }
 @media (prefers-reduced-motion:reduce){.tema-imperial *{transition:none!important}}
 
+/* cumpleaños de clientes */
+.cumple-aviso{background:#fdf3e4;border:1px solid #f0dcb8;color:#7a5410;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;line-height:1.4}
+.cumple-aviso a,.cumple-aviso .lnk{color:#7a5410;font-weight:600;text-decoration:underline}
+.tag.cumple{background:#fdf3e4;color:#7a5410}
+.pv-pelu .cumple-aviso{margin:8px 0 0;font-size:13px;padding:8px 10px}
+
 </style>
 </head>
 <body>
@@ -3871,7 +3877,7 @@ function vAgenda() {
     return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}">
       ${h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`}</button>`;
   };
-  const grid = !cols.length ? `<div class="card empty">Todavía no hay estilistas. Créalos en <b>Ajustes → Usuarios</b> con el rol <b>${esc(rolName('mesero'))}</b>.</div>` : `
+  const grid = !cols.length ? `<div class="card empty">Todavía no hay estilistas en la agenda. Agrégalos en <b>Ajustes → Equipo → + Estilista</b>.${S.user && S.user.rol === 'admin' ? ' <button class="btn sm pri" style="margin-left:6px" data-act="agIrEquipo">Agregar estilistas</button>' : ''}</div>` : `
     <div class="ag-scroll card"><div class="ag-grid" style="--cols:${cols.length}">
       <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => (x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x))).length)}</span></div>`).join('')}</div>
       <div class="ag-body">
@@ -3893,6 +3899,7 @@ function vAgenda() {
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${capital(diaTxt(dia))}</b><div class="muted small">${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}</div></div>
       <div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div></div>
+    ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. Recuerda su detalle.</div>` : ''; })()}
     <div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>
     <div class="ag-wrap show-${S.agTab}"><div class="ag-main">${grid}</div>${filaHTML}</div></div>`;
 }
@@ -3900,12 +3907,52 @@ A.agTab = el => { S.agTab = el.dataset.t; render(); };
 A.agDia = el => { const d = +el.dataset.d; S.agDia = d === 0 ? hoyStr() : sumarDias(S.agDia, d); render(); };
 CH.agFecha = el => { if (el.value) { S.agDia = el.value; render(); } };
 
+/* ---------- cumpleaños de los clientes ----------
+   Se guarda solo día y mes ("MM-DD"): muchos clientes no quieren dar el año. */
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function cumpleHTML(id, val, label = 'Cumpleaños (opcional)') {
+  const [m, d] = val ? String(val).split('-').map(Number) : [0, 0];
+  return `<div class="field"><label>${label}</label><div class="row" style="gap:8px">
+    <select class="inp" id="${id}_d" style="max-width:96px" aria-label="Día de cumpleaños"><option value="">Día</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${d === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+    <select class="inp" id="${id}_m" aria-label="Mes de cumpleaños"><option value="">Mes</option>${MESES.map((x, i) => `<option value="${i + 1}" ${m === i + 1 ? 'selected' : ''}>${capital(x)}</option>`).join('')}</select></div></div>`;
+}
+/* devuelve "MM-DD", '' si se dejó vacío, o null si está a medias o no existe ese día */
+function leerCumple(id) {
+  const de = $('#' + id + '_d'), me = $('#' + id + '_m'); if (!de || !me) return undefined;
+  const d = +de.value, m = +me.value;
+  if (!d && !m) return '';
+  if (!d || !m || d > DIAS_MES[m - 1]) return null;
+  return String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+const cumpleTxt = v => { if (!v) return ''; const [m, d] = v.split('-').map(Number); return `${d} de ${MESES[m - 1]}`; };
+const cumpleCorto = v => { if (!v) return ''; const [m, d] = v.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
+const mmddHoy = () => hoyStr().slice(5);
+const cumpleHoy = c => !!(c && c.cumple && c.cumple === mmddHoy());
+function diasParaCumple(c) {
+  if (!c || !c.cumple) return null;
+  const hoy = new Date(hoyStr() + 'T12:00:00'), [m, d] = c.cumple.split('-').map(Number);
+  let f = new Date(hoy.getFullYear(), m - 1, d, 12);
+  if (f.getMonth() !== m - 1) f = new Date(hoy.getFullYear(), 2, 1, 12); // 29 de febrero en año no bisiesto: 1 de marzo
+  if (f < hoy) { f = new Date(hoy.getFullYear() + 1, m - 1, d, 12); if (f.getMonth() !== m - 1) f = new Date(hoy.getFullYear() + 1, 2, 1, 12); }
+  return Math.round((f - hoy) / 864e5);
+}
+const cuandoCumple = n => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
+function waCumple(c) {
+  if (!c || !c.telefono) return '';
+  const nom = String(c.nombre || '').split(' ')[0];
+  return `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(`¡Feliz cumpleaños, ${nom}! 🎂 En ${S.cfg.nombre || 'nuestro salón'} queremos celebrarte: tienes un detalle esperándote en tu próxima visita. ¡Te esperamos!`)}`;
+}
+const proximosCumples = (dias = 7) => S.clientes.map(c => ({ c, n: diasParaCumple(c) })).filter(x => x.n != null && x.n <= dias).sort((a, b) => a.n - b.n || String(a.c.nombre).localeCompare(String(b.c.nombre), 'es'));
+const avisoCumple = c => cumpleHoy(c) ? `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> Recuerda su detalle.${waCumple(c) ? ` <a href="${waCumple(c)}" target="_blank" rel="noopener">Felicitar por WhatsApp</a>` : ''}</div>` : '';
+
 /* ---------- selector de cliente (buscar o crear) ---------- */
 function clientePickerHTML(pre) {
   return `<div class="field"><label>Cliente</label>
     <input class="inp" id="ct_q" data-in="ctBuscar" autocomplete="off" placeholder="Nombre o celular del cliente" value="${esc(pre ? pre.nombre || '' : '')}">
     <div id="ct_res" class="ct-res"></div></div>
-    <div class="field"><label>Celular (para recordarle por WhatsApp)</label><input class="inp" id="ct_tel" inputmode="tel" autocomplete="off" value="${esc(pre ? pre.telefono || '' : '')}" placeholder="Ej: 300 123 4567"></div>`;
+    <div class="field"><label>Celular (para recordarle por WhatsApp)</label><input class="inp" id="ct_tel" inputmode="tel" autocomplete="off" value="${esc(pre ? pre.telefono || '' : '')}" placeholder="Ej: 300 123 4567"></div>
+    <div id="ct_cumple">${cumpleHTML('ct_cu', pre && pre.id ? ((S.clientes.find(c => c.id === pre.id) || {}).cumple || '') : '')}</div>`;
 }
 IN.ctBuscar = el => {
   if (MODAL) MODAL.clienteId = null;
@@ -3917,16 +3964,18 @@ IN.ctBuscar = el => {
 };
 A.ctElegir = el => {
   const c = S.clientes.find(x => x.id === el.dataset.id); if (!c || !MODAL) return;
-  MODAL.clienteId = c.id; $('#ct_q').value = c.nombre || ''; $('#ct_tel').value = c.telefono || ''; $('#ct_res').innerHTML = `<div class="small" style="color:var(--ok);padding:4px 2px">✓ Cliente registrado${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}${c.notas ? ' · ' + esc(c.notas) : ''}</div>`;
+  MODAL.clienteId = c.id; $('#ct_q').value = c.nombre || ''; $('#ct_tel').value = c.telefono || ''; const cb = $('#ct_cumple'); if (cb) cb.innerHTML = cumpleHTML('ct_cu', c.cumple || '');
+  $('#ct_res').innerHTML = `<div class="small" style="color:var(--ok);padding:4px 2px">✓ Cliente registrado${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}${c.notas ? ' · ' + esc(c.notas) : ''}${cumpleHoy(c) ? ' · 🎂 <b>hoy cumple años</b>' : ''}</div>`;
 };
 /* devuelve {id, nombre, telefono}; crea el cliente si es nuevo */
 function clienteDelModal() {
   const nombre = ($('#ct_q').value || '').trim().replace(/\s+/g, ' '), tel = ($('#ct_tel').value || '').trim();
   if (!nombre) return null;
+  const cu = leerCumple('ct_cu');
   let id = MODAL.clienteId;
   if (!id) { const ex = S.clientes.find(c => norm(c.nombre) === norm(nombre) && (!tel || String(c.telefono || '').replace(/\D/g, '') === tel.replace(/\D/g, ''))); if (ex) id = ex.id; }
-  if (id) { const c = S.clientes.find(x => x.id === id); if (c && tel && tel !== c.telefono) DB.update('clientes', id, { telefono: tel }); }
-  else id = DB.add('clientes', { nombre, telefono: tel, notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre });
+  if (id) { const c = S.clientes.find(x => x.id === id), d = {}; if (c && tel && tel !== c.telefono) d.telefono = tel; if (c && cu && cu !== c.cumple) d.cumple = cu; if (Object.keys(d).length) DB.update('clientes', id, d); }
+  else id = DB.add('clientes', { nombre, telefono: tel, notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}) });
   return { id, nombre, telefono: tel };
 }
 
@@ -3975,7 +4024,7 @@ A.agNueva = el => {
   const est = c ? c.estilistaId : (el && el.dataset && el.dataset.est) || '';
   const hora = c ? c.hora : (el && el.dataset && el.dataset.h) || proximaHora();
   openModal(`${mHead(c ? 'Editar cita' : 'Nueva cita')}<div class="mb">
-    ${clientePickerHTML(c ? { nombre: c.clienteNombre, telefono: c.telefono } : pre)}
+    ${clientePickerHTML(c ? { id: c.clienteId, nombre: c.clienteNombre, telefono: c.telefono } : pre)}
     ${serviciosPickerHTML(MODAL.servicios)}
     <div class="grid3"><div class="field"><label>${esc(rolName('mesero'))}</label>${estSelectHTML('ag_e', est)}</div>
       <div class="field"><label>Día</label><input type="date" class="inp" id="ag_f" value="${c ? c.fecha : S.agDia}"></div>
@@ -4041,6 +4090,7 @@ A.agVer = el => {
   else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? '' : b('agNueva" data-cita="' + c.id, 'Editar'));
   else if (['noasistio', 'cancelada'].includes(c.estado)) acts = b('agEstado" data-e="agendada', 'Volver a agendar');
   openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
+    ${avisoCumple(S.clientes.find(x => x.id === c.clienteId))}
     <div class="list-row"><span>Estado</span>${tagCita(c)}</div>
     <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
@@ -4101,6 +4151,7 @@ function vPeluCabecera() {
   const est = estPorDefecto();
   return `<div class="pv-pelu">
     <div class="row between" style="gap:8px"><span class="small muted">Cliente</span>${S.vCliente ? `<span><b>${esc(S.vCliente.nombre)}</b> <button class="lnk small" data-act="vCliente">Cambiar</button></span>` : '<button class="btn sm" data-act="vCliente">+ Cliente</button>'}</div>
+    ${S.vCliente ? avisoCumple(S.clientes.find(x => x.id === S.vCliente.id)) : ''}
     <div class="row between" style="gap:8px;margin-top:6px"><span class="small muted">Atiende</span><select class="inp" style="width:auto;min-height:34px;padding:2px 10px" data-ch="vEst">${estilistas().map(u => `<option value="${u.id}" ${u.id === est ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
   </div>`;
 }
@@ -4111,7 +4162,7 @@ A.vCliente = () => {
     <div class="mf">${S.vCliente ? '<button class="btn" data-act="vClienteQuitar" style="margin-right:auto">Sin cliente</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vClienteOk" data-primary>Listo</button></div>`);
   setTimeout(() => { const i = $('#ct_q'); if (i) i.focus(); }, 50);
 };
-A.vClienteOk = () => { const nombre = ($('#ct_q').value || '').trim(); if (!nombre) return toast('Escribe el nombre del cliente', 'err'); S.vCliente = clienteDelModal(); saveCartMeta(); closeModal(); render(); };
+A.vClienteOk = () => { const nombre = ($('#ct_q').value || '').trim(); if (!nombre) return toast('Escribe el nombre del cliente', 'err'); if (leerCumple('ct_cu') === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err'); S.vCliente = clienteDelModal(); saveCartMeta(); closeModal(); render(); };
 A.vClienteQuitar = () => { S.vCliente = null; saveCartMeta(); closeModal(); render(); };
 A.vItemEst = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
@@ -4147,22 +4198,30 @@ function vClientes() {
   const verPlata = perm('ventas');
   return topHTML('Clientes', `<span class="tag">${S.clientes.length}</span>`) + `<div class="wrap">
     <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div><button class="btn pri" data-act="clNuevo">+ Cliente</button></div>
-    <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr><th>Cliente</th><th>Celular</th><th class="num">Visitas</th><th>Última visita</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
-      ${list.slice(0, 300).map(c => `<tr class="click" data-act="clVer" data-id="${c.id}"><td><b>${esc(c.nombre)}</b>${c.notas ? `<div class="muted small">${esc(c.notas.length > 50 ? c.notas.slice(0, 48) + '…' : c.notas)}</div>` : ''}</td><td>${esc(c.telefono || '')}</td><td class="num">${c.visitas || 0}</td><td>${c.ultimaVisita ? fecha(c.ultimaVisita) : '<span class="muted">—</span>'}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`).join('')}
+    ${cumplesCardHTML()}
+    <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr><th>Cliente</th><th>Celular</th><th>Cumpleaños</th><th class="num">Visitas</th><th>Última visita</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
+      ${list.slice(0, 300).map(c => `<tr class="click" data-act="clVer" data-id="${c.id}"><td><b>${esc(c.nombre)}</b>${c.notas ? `<div class="muted small">${esc(c.notas.length > 50 ? c.notas.slice(0, 48) + '…' : c.notas)}</div>` : ''}</td><td>${esc(c.telefono || '')}</td><td>${c.cumple ? `${cumpleCorto(c.cumple)}${cumpleHoy(c) ? ' <span class="tag cumple">Hoy 🎂</span>' : ''}` : '<span class="muted">—</span>'}</td><td class="num">${c.visitas || 0}</td><td>${c.ultimaVisita ? fecha(c.ultimaVisita) : '<span class="muted">—</span>'}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`).join('')}
     </tbody></table>` : `<div class="empty">${S.clientes.length ? 'Ningún cliente coincide con la búsqueda' : 'Todavía no hay clientes. Se crean solos al agendar una cita o al cobrar, o con "+ Cliente".'}</div>`}</div></div>`;
 }
 IN.clQ = el => { S.clQ = el.value; render(); };
+function cumplesCardHTML() {
+  const l = proximosCumples(7); if (!l.length) return '';
+  return `<div class="card pad cumples" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 8px">Cumpleaños de esta semana</h3>
+    ${l.map(({ c, n }) => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> <span class="muted">· ${cumpleTxt(c.cumple)}</span></span><span class="row" style="gap:8px">${n === 0 ? '<span class="tag cumple">Hoy 🎂</span>' : `<span class="muted small">${cuandoCumple(n)}</span>`}${waCumple(c) ? `<a class="btn sm" href="${waCumple(c)}" target="_blank" rel="noopener">Felicitar</a>` : ''}</span></div>`).join('')}</div>`;
+}
 A.clNuevo = () => {
   MODAL = { type: 'clNuevo', clienteId: null };
   openModal(`${mHead('Nuevo cliente')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="cn_n" autofocus></div>
     <div class="field"><label>Celular</label><input class="inp" id="cn_t" inputmode="tel"></div>
+    ${cumpleHTML('cn_cu', '')}
     <div class="field"><label>Notas (opcional)</label><input class="inp" id="cn_o" placeholder="Ej: alérgica al amoníaco, tinte 6.1"></div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="clCrear" data-primary>Guardar</button></div>`);
 };
 A.clCrear = () => {
   const n = $('#cn_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
-  DB.add('clientes', { nombre: n, telefono: $('#cn_t').value.trim(), notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre });
+  const cu = leerCumple('cn_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
+  DB.add('clientes', { nombre: n, telefono: $('#cn_t').value.trim(), notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
 };
 A.clVer = async el => {
@@ -4170,7 +4229,9 @@ A.clVer = async el => {
   MODAL = { type: 'clVer', id: c.id };
   const wa = c.telefono ? `https://wa.me/${telWa(c.telefono)}` : '';
   openModal(`${mHead(esc(c.nombre))}<div class="mb">
+    ${avisoCumple(c)}
     <div class="grid2"><div class="field"><label>Nombre</label><input class="inp" id="cv_n" value="${esc(c.nombre || '')}"></div><div class="field"><label>Celular</label><input class="inp" id="cv_t" inputmode="tel" value="${esc(c.telefono || '')}"></div></div>
+    ${cumpleHTML('cv_cu', c.cumple || '', 'Cumpleaños')}
     <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Próximas citas</h3><div id="cv_citas" class="small muted">Cargando…</div>
@@ -4188,36 +4249,66 @@ A.clVer = async el => {
 };
 A.clGuardar = () => {
   const n = $('#cv_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
-  DB.update('clientes', MODAL.id, { nombre: n, telefono: $('#cv_t').value.trim(), notas: $('#cv_o').value.trim() });
+  const cu = leerCumple('cv_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
+  DB.update('clientes', MODAL.id, { nombre: n, telefono: $('#cv_t').value.trim(), notas: $('#cv_o').value.trim(), cumple: cu || '' });
   closeModal(); toast('Cliente guardado', 'ok');
 };
 
 /* ===================== COMISIONES ===================== */
+/* cada estilista cobra semanal (lunes a domingo) o quincenal (1 al 15 y 16 a fin de mes) */
+const PERIODOS_CO = [['pago', 'Por pagar'], ['pagoant', 'Periodo anterior'], ...PERIODOS];
+const FORMAS_PAGO = [['semanal', 'Semanal'], ['quincenal', 'Quincenal']];
+const formaPago = u => (u && u.pago === 'quincenal') ? 'quincenal' : 'semanal';
+function periodoPago(forma, cual = 0) {
+  const n = new Date(Date.now() - CORTE_MS), D = 864e5, y = n.getFullYear(), m = n.getMonth();
+  let a, b;
+  if (forma === 'quincenal') {
+    let mi = m, prim = n.getDate() <= 15;
+    if (cual < 0) { if (prim) { mi = m - 1; prim = false; } else prim = true; }
+    a = new Date(y, mi, prim ? 1 : 16); b = prim ? new Date(y, mi, 16) : new Date(y, mi + 1, 1);
+  } else {
+    const lunes = new Date(y, m, n.getDate() - (n.getDay() + 6) % 7 + (cual < 0 ? -7 : 0));
+    a = lunes; b = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 7);
+  }
+  const fin = new Date(b.getTime() - D / 2), mc = d => MESES[d.getMonth()].slice(0, 3);
+  const txt = (forma === 'quincenal' ? 'Quincena del ' : 'Semana del ') + (a.getMonth() === fin.getMonth() ? a.getDate() : `${a.getDate()} ${mc(a)}`) + ` al ${fin.getDate()} ${mc(fin)}`;
+  return { st: a.getTime() + CORTE_MS, en: b.getTime() + CORTE_MS, txt };
+}
 function vComisiones() {
-  const per = S.coPer || 'hoy';
+  const per = S.coPer || 'pago';
+  const porPago = per === 'pago' || per === 'pagoant', cual = per === 'pagoant' ? -1 : 0;
   const head = topHTML('Ventas');
   if (!S.coData || S.coData.k !== per) {
     S.coData = { k: per, list: null };
-    const [st, en] = rangoPeriodo(per);
+    const rs = FORMAS_PAGO.map(([f]) => periodoPago(f, cual));
+    const [st, en] = porPago ? [Math.min(...rs.map(r => r.st)), Math.max(...rs.map(r => r.en))] : rangoPeriodo(per);
     DB.query('ventas', [['cerradaEn', '>=', st], ['cerradaEn', '<', en]]).then(l => { if (S.coData && S.coData.k === per) { S.coData.list = l; render(); } }).catch(e => { console.error(e); if (S.coData) { S.coData.list = []; render(); } });
   }
   const list = S.coData.list;
-  const chips = `<div class="chips">${PERIODOS.map(([k, l]) => `<button class="${per === k ? 'on' : ''}" data-act="coPer" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const chips = `<div class="chips">${PERIODOS_CO.map(([k, l]) => `<button class="${per === k ? 'on' : ''}" data-act="coPer" data-k="${k}">${l}</button>`).join('')}</div>`;
   if (!list) return head + `<div class="wrap">${ventasTabs()}${chips}<div class="card empty">Cargando…</div></div>`;
-  const rows = comisionesDe(list);
+  let rows;
+  if (porPago) { // cada persona con su propio periodo de pago
+    const ids = [...new Set(list.flatMap(v => (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).map(i => i.estilistaId)))];
+    rows = ids.map(id => { const f = formaPago(gUser(id)), pr = periodoPago(f, cual); const r = comisionesDe(list.filter(v => v.cerradaEn >= pr.st && v.cerradaEn < pr.en)).find(x => x.id === id); return r ? { ...r, forma: f, periodo: pr.txt } : null; })
+      .filter(Boolean).sort((a, b) => (b.cs + b.cp) - (a.cs + a.cp));
+  } else rows = comisionesDe(list).map(r => ({ ...r, forma: formaPago(gUser(r.id)) }));
   const tot = rows.reduce((a, r) => ({ sv: a.sv + r.sv, pv: a.pv + r.pv, com: a.com + r.cs + r.cp }), { sv: 0, pv: 0, com: 0 });
+  const conComProd = rows.some(r => r.cp > 0) || estilistas().some(u => Number(u.comProd) > 0);
   S.coRows = rows;
   return head + `<div class="wrap">${ventasTabs()}
     <div class="row wrap between" style="gap:10px">${chips}<button class="btn" data-act="coPrint" ${rows.length ? '' : 'disabled'}>Imprimir</button></div>
+    ${porPago ? `<p class="muted small" style="margin:-4px 0 12px">${cual < 0 ? 'Lo que se debía pagar en el periodo que ya cerró' : 'Lo que lleva ganado cada persona en su periodo de pago actual'}: semanal va de lunes a domingo y quincenal del 1 al 15 y del 16 a fin de mes.</p>` : ''}
     <div class="kpis">
       <div class="card kpi"><div class="l">Servicios</div><div class="v">${money(tot.sv)}</div><div class="muted small">${sum(rows, r => r.ns)} realizados</div></div>
       <div class="card kpi"><div class="l">Productos vendidos</div><div class="v">${money(tot.pv)}</div><div class="muted small">${sum(rows, r => r.np)} unidades</div></div>
       <div class="card kpi"><div class="l">Comisiones a pagar</div><div class="v">${money(tot.com)}</div><div class="muted small">${rows.length} ${rows.length === 1 ? 'persona' : 'personas'}</div></div>
+      <div class="card kpi"><div class="l">Queda para el salón</div><div class="v">${money(tot.sv + tot.pv - tot.com)}</div><div class="muted small">servicios y productos menos comisiones</div></div>
     </div>
-    <div class="card" style="overflow:auto">${rows.length ? `<table class="tbl"><thead><tr><th>${esc(rolName('mesero'))}</th><th class="num">Servicios</th><th class="num">Comisión servicios</th><th class="num">Productos</th><th class="num">Comisión productos</th><th class="num">Total a pagar</th></tr></thead><tbody>
-      ${rows.map((r, i) => `<tr class="click" data-act="coVer" data-i="${i}"><td><b>${esc(r.nombre)}</b></td><td class="num">${money(r.sv)} <div class="muted small">${r.ns} servicios</div></td><td class="num">${money(r.cs)}</td><td class="num">${money(r.pv)} <div class="muted small">${r.np} und</div></td><td class="num">${money(r.cp)}</td><td class="num"><b>${money(r.cs + r.cp)}</b></td></tr>`).join('')}
+    <div class="card" style="overflow:auto">${rows.length ? `<table class="tbl"><thead><tr><th>${esc(rolName('mesero'))}</th><th>Pago</th><th class="num">Servicios</th><th class="num">Comisión servicios</th><th class="num">Productos</th>${conComProd ? '<th class="num">Comisión productos</th>' : ''}<th class="num">Total a pagar</th><th class="num">Para el salón</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="click" data-act="coVer" data-i="${i}"><td><b>${esc(r.nombre)}</b>${r.periodo ? `<div class="muted small">${esc(r.periodo)}</div>` : ''}</td><td>${r.forma === 'quincenal' ? 'Quincenal' : 'Semanal'}</td><td class="num">${money(r.sv)} <div class="muted small">${r.ns} servicios</div></td><td class="num">${money(r.cs)}</td><td class="num">${money(r.pv)} <div class="muted small">${r.np} und</div></td>${conComProd ? `<td class="num">${money(r.cp)}</td>` : ''}<td class="num"><b>${money(r.cs + r.cp)}</b></td><td class="num">${money(r.sv + r.pv - r.cs - r.cp)}</td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">No hay servicios cobrados en este periodo.</div>'}</div>
-    <p class="muted small" style="margin-top:10px">El % de cada persona se configura en Ajustes → Usuarios. Cada venta guarda el % que tenía ese día.</p></div>`;
+    <p class="muted small" style="margin-top:10px">El % de cada persona se configura en Ajustes → Equipo. Cada venta guarda el % que tenía ese día.</p></div>`;
 }
 function comisionesDe(list) {
   const by = {};
@@ -4242,9 +4333,9 @@ A.coVer = el => {
   <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
 };
 A.coPrint = () => {
-  const rows = S.coRows || []; const per = (PERIODOS.find(p => p[0] === (S.coPer || 'hoy')) || [, ''])[1];
+  const rows = S.coRows || []; const per = (PERIODOS_CO.find(p => p[0] === (S.coPer || 'pago')) || [, ''])[1];
   printHTML(`${tHead()}<div class="c b l">COMISIONES</div><div class="c">${esc(per)} · ${fechaHora(now())}</div><hr>
-    ${rows.map(r => `<div class="b">${esc(r.nombre)}</div>${tl('Servicios (' + r.ns + ')', money(r.sv))}${tl('Comisión servicios', money(r.cs))}${r.np ? tl('Productos (' + r.np + ')', money(r.pv)) + tl('Comisión productos', money(r.cp)) : ''}${tl('TOTAL A PAGAR', money(r.cs + r.cp), 'b')}<hr>`).join('')}
+    ${rows.map(r => `<div class="b">${esc(r.nombre)} · pago ${r.forma === 'quincenal' ? 'quincenal' : 'semanal'}</div>${r.periodo ? `<div>${esc(r.periodo)}</div>` : ''}${tl('Servicios (' + r.ns + ')', money(r.sv))}${tl('Comisión servicios', money(r.cs))}${r.np && r.cp ? tl('Productos (' + r.np + ')', money(r.pv)) + tl('Comisión productos', money(r.cp)) : ''}${tl('TOTAL A PAGAR', money(r.cs + r.cp), 'b')}${tl('Para el salón', money(r.sv + r.pv - r.cs - r.cp))}<hr>`).join('')}
     ${tl('TOTAL COMISIONES', money(sum(rows, r => r.cs + r.cp)), 'b l')}`);
 };
 
@@ -4297,7 +4388,10 @@ async function demoPeluDatos(sd) {
   const pad = n => String(n).padStart(2, '0');
 
   /* tercera estilista */
-  D.usuarios.u_est3 = { nombre: 'Valentina', rol: 'mesero', activo: true, orden: 4, atiende: true, sinAcceso: true, comServ: 45, comProd: 10 };
+  D.usuarios.u_est3 = { nombre: 'Valentina', rol: 'mesero', activo: true, orden: 4, atiende: true, sinAcceso: true, comServ: 50, comProd: 0 };
+  /* como en Imperial: 50% de los servicios para el estilista y nada por productos */
+  ['u_est1', 'u_est2'].forEach(id => Object.assign(D.usuarios[id], { comServ: 50, comProd: 0, pago: id === 'u_est2' ? 'quincenal' : 'semanal' }));
+  D.usuarios.u_est3.pago = 'semanal';
   D.config.general.nombre = sd.root.nombre;
   D.config.general.direccion = 'Cra 53 # 79-120, Barranquilla';
   D.config.general.telefono = '300 000 0000';
@@ -4307,9 +4401,9 @@ async function demoPeluDatos(sd) {
   const catDe = p => (D.categorias[p.categoriaId] || {}).nombre;
   const servDe = cats => prods.filter(p => p.tipo === 'servicio' && cats.includes(catDe(p)));
   const est = {
-    u_est1: { nombre: 'Carlos', serv: servDe(['Barbería']).concat([P('Corte caballero'), P('Corte niño'), P('Corte caballero'), P('Corte + barba'), P('Corte + barba')]), comServ: 40, comProd: 10 },
-    u_est2: { nombre: 'Andrea', serv: servDe(['Color', 'Peinados', 'Tratamientos']).filter(p => p.nombre !== 'Limpieza facial').concat([P('Corte dama'), P('Corte dama'), P('Corte dama + lavado y secado'), P('Cepillado'), P('Cepillado')]), comServ: 50, comProd: 10 },
-    u_est3: { nombre: 'Valentina', serv: servDe(['Uñas', 'Cejas y pestañas']).concat([P('Manicure'), P('Manicure'), P('Pedicure'), P('Manicure semipermanente'), P('Limpieza facial')]), comServ: 45, comProd: 10 },
+    u_est1: { nombre: 'Carlos', serv: servDe(['Barbería']).concat([P('Corte caballero'), P('Corte niño'), P('Corte caballero'), P('Corte + barba'), P('Corte + barba')]), comServ: 50, comProd: 0 },
+    u_est2: { nombre: 'Andrea', serv: servDe(['Color', 'Peinados', 'Tratamientos']).filter(p => p.nombre !== 'Limpieza facial').concat([P('Corte dama'), P('Corte dama'), P('Corte dama + lavado y secado'), P('Cepillado'), P('Cepillado')]), comServ: 50, comProd: 0 },
+    u_est3: { nombre: 'Valentina', serv: servDe(['Uñas', 'Cejas y pestañas']).concat([P('Manicure'), P('Manicure'), P('Pedicure'), P('Manicure semipermanente'), P('Limpieza facial')]), comServ: 50, comProd: 0 },
   };
   const productos = prods.filter(p => p.tipo === 'producto');
 
@@ -4327,6 +4421,9 @@ async function demoPeluDatos(sd) {
   ];
   const clientes = CL.map(([nombre, telefono, notas], i) => ({ id: 'cl' + (i + 1), nombre, telefono, notas, visitas: 0, gastado: 0, creado: Date.now() - (60 - i) * 864e5, creadoPor: 'Administrador' }));
   const hombres = clientes.filter((c, i) => CL[i][3]), mujeres = clientes.filter((c, i) => !CL[i][3]);
+  /* cumpleaños: la mayoría lo dio; una clienta cumple hoy y otra en 3 días, para que se vean los avisos */
+  clientes.forEach(c => { if (chance(0.75)) { const m = 1 + Math.floor(rnd() * 12); c.cumple = String(m).padStart(2, '0') + '-' + String(1 + Math.floor(rnd() * 28)).padStart(2, '0'); } });
+  clientes[1].cumple = hoyStr().slice(5); clientes[6].cumple = sumarDias(hoyStr(), 3).slice(5);
   const usados = {};
   const clientePara = (estId, dia) => {
     const pool = estId === 'u_est1' ? hombres : estId === 'u_est2' && chance(0.12) ? hombres : mujeres;
@@ -4456,13 +4553,15 @@ async function demoPeluDatos(sd) {
   clientes.forEach(c => { const { id, ...d } = c; D.clientes[id] = d; });
 }
 
+A.agIrEquipo = () => { S.view = 'ajustes'; S.ajTab = 'usuarios'; render(); };
+
 /* ===================== EQUIPO (solo entra el administrador) =====================
    En la peluquería la app la maneja una sola persona. Los estilistas existen para la
    agenda, para escoger quién atendió y para las comisiones, pero no entran: no tienen
    contraseña y no salen en la lista de acceso. */
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin');
-  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos`;
+  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}`;
   return `<div class="card" style="max-width:760px;overflow:auto">
     <div class="pad" style="padding-bottom:4px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Solo el administrador maneja la agenda, las reservas, la caja y todo lo demás.</p></div>
     <table class="tbl"><tbody>
@@ -4478,8 +4577,12 @@ function equipoPeluHTML() {
 function editUserPelu(u) {
   const admin = !!(u && u.rol === 'admin');
   MODAL = { type: 'user', id: u ? u.id : null, admin };
-  const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : ''}" placeholder="Ej: 40"></div>
-    <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : ''}" placeholder="Ej: 10"></div></div>`;
+  const nuevo = !u;
+  const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : nuevo ? 50 : ''}" placeholder="Ej: 50"></div>
+    <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : nuevo ? 0 : ''}" placeholder="0 = no gana por productos"></div></div>
+    ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para el estilista y mitad para el salón.</p>' : ''}
+    <div class="field"><label>Forma de pago</label><div class="chips" id="us_pago">${FORMAS_PAGO.map(([k, l]) => `<button type="button" class="${formaPago(u) === k ? 'on' : ''}" data-act="usPago" data-k="${k}">${l}</button>`).join('')}</div>
+      <p class="muted small" style="margin-top:4px">Semanal: de lunes a domingo. Quincenal: del 1 al 15 y del 16 a fin de mes.</p></div>`;
   openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar estilista' : 'Nuevo estilista')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
     ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
@@ -4489,6 +4592,8 @@ function editUserPelu(u) {
       <label class="chk"><input type="checkbox" id="us_a" ${!u || u.activo ? 'checked' : ''}> Activo (sale en la agenda y para cobrar)</label>`}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveUserPelu" data-primary>Guardar</button></div>`);
 }
+A.usPago = el => { $$('#us_pago button').forEach(b => b.classList.toggle('on', b === el)); };
+const pagoElegido = () => { const b = $('#us_pago button.on'); return b ? b.dataset.k : 'semanal'; };
 A.saveUserPelu = async () => {
   const n = $('#us_n').value.trim().replace(/\s+/g, ' ');
   if (!n) return toast('Escribe el nombre', 'err');
@@ -4500,14 +4605,14 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp') });
+    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido() });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
-    const d = { nombre: n, rol: 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp') };
+    const d = { nombre: n, rol: 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido() };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
     if (u0 && !u0.sinAcceso) DB.del('pines', id); // si antes entraba, ya no
-    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos)${!d.activo ? ' · inactivo' : ''}`);
+    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
   closeModal(); toast('Guardado', 'ok');
 };
