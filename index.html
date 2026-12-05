@@ -593,6 +593,9 @@ body.tema-imperial{
 .pg-card.fijo{background:linear-gradient(180deg,var(--card,#fff),var(--bg))}
 .pg-ajuste input[type=date]{width:auto;min-height:36px}
 .pg-pend b{white-space:nowrap}
+/* ---------- ventas de otros días ---------- */
+.vcaja.atras{background:#eef1f6;color:#2f3d55;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;border:1px dashed #9aa8bf}
+.venta-atras{display:block;margin:8px 2px 0;color:var(--ink2,#555)}
 
 </style>
 </head>
@@ -2563,7 +2566,7 @@ function vVentas() {
     }
     list = S.ventasDiaData.list;
   }
-  const head = topHTML('Ventas', `<input type="date" class="inp" style="width:auto;min-height:38px" data-ch="vdia" value="${S.ventasDia}" max="${diaJornada(now())}" title="Cada día va de 6:00 a. m. a 6:00 a. m. del día siguiente">`);
+  const head = topHTML('Ventas', `<input type="date" class="inp" style="width:auto;min-height:38px" data-ch="vdia" value="${S.ventasDia}" max="${diaJornada(now())}" title="Cada día va de 6:00 a. m. a 6:00 a. m. del día siguiente">${!hoy && puedeVentaAtras() && perm('cobrar') ? '<button class="btn sm" data-act="vFechaDesdeVentas">+ Registrar venta de este día</button>' : ''}`);
   if (!list) return head + '<div class="wrap">' + ventasTabs() + '<div class="card empty">Cargando ventas…</div></div>';
   list = list.slice().sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0));
   LAST_VENTAS = list;
@@ -2626,7 +2629,7 @@ A.verVenta = el => {
   MODAL = { type: 'venta', id: v.id };
   const items = (v.items || []).map(i => `<div class="it ${i.estado === 'anulado' ? 'anulado' : ''}"><div class="c">${i.cant}</div><div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${i.estado === 'anulado' ? `<div class="x">Anulado por ${esc(i.anuladoPor || '')}: ${esc(i.anuladoMotivo || '')}</div>` : ''}</div><div class="p">${money(i.precio * i.cant)}</div></div>`).join('');
   openModal(`${mHead(esc(tituloVenta(v)) + (v.estado === 'anulada' ? ' · <span class="tag bad">Anulada</span>' : ''))}<div class="mb">
-    <p class="muted small">Abierta ${fechaHora(v.abiertaEn)} por ${esc(v.abiertaPor || '')} · Cerrada ${hhmm(v.cerradaEn)} por ${esc(v.cerradaPor || v.anuladaPor || '')}</p>
+    <p class="muted small">${v.atrasada ? `Venta del ${fechaHora(v.cerradaEn)} · registrada después, el ${fechaHora(v.registradaEn)} por ${esc(v.registradaPor || '')}` : `Abierta ${fechaHora(v.abiertaEn)} por ${esc(v.abiertaPor || '')} · Cerrada ${hhmm(v.cerradaEn)} por ${esc(v.cerradaPor || v.anuladaPor || '')}`}${v.fechaCambiada ? ` · fecha cambiada por ${esc(v.fechaCambiada.por || '')}` : ''}</p>
     ${v.estado === 'anulada' ? `<p class="small" style="color:var(--bad);margin-top:6px">Motivo: ${esc(v.anuladaMotivo || '')}</p>` : ''}
     <div style="margin:10px 0">${items || '<p class="muted">Sin productos</p>'}</div>
     ${v.estado === 'cerrada' ? `<div class="tot"><span>Subtotal</span><span>${money(v.subtotal)}</span></div>
@@ -2636,9 +2639,34 @@ A.verVenta = el => {
     <div class="tot big" style="margin:6px 0 10px"><span>Total</span><span>${money((v.total || 0) + (v.propina || 0))}</span></div>
     ${(v.pagos || []).map(p => `<div class="tot"><span>${esc(p.medio)}${p.recibido ? ' (recibido ' + money(p.recibido) + ')' : ''}</span><span>${money(p.monto)}</span></div>`).join('')}
     ${v.cambio ? `<div class="tot"><span>Cambio</span><span>${money(v.cambio)}</span></div>` : ''}` : ''}
-  </div><div class="mf">${v.estado === 'cerrada' && perm('anularVenta') ? '<button class="btn bad" data-act="anularCerrada" style="margin-right:auto">Anular venta</button>' : ''}${v.estado === 'cerrada' ? `<button class="btn" data-act="reimprimir" data-id="${v.id}">Reimprimir</button>` : ''}<button class="btn pri" data-act="closeModal">Cerrar</button></div>`, true);
+  </div><div class="mf">${v.estado === 'cerrada' && perm('anularVenta') ? '<button class="btn bad" data-act="anularCerrada" style="margin-right:auto">Anular venta</button>' : ''}${v.estado === 'cerrada' && puedeVentaAtras() ? `<button class="btn" data-act="ventaFecha" data-id="${v.id}">Cambiar fecha</button>` : ''}${v.estado === 'cerrada' ? `<button class="btn" data-act="reimprimir" data-id="${v.id}">Reimprimir</button>` : ''}<button class="btn pri" data-act="closeModal">Cerrar</button></div>`, true);
 };
 A.reimprimir = el => { const v = findVenta(el.dataset.id); if (v) printComprobante(v); };
+A.ventaFecha = el => {
+  const v = findVenta(el.dataset.id); if (!v) return;
+  const d = new Date(v.cerradaEn), p2 = n => String(n).padStart(2, '0');
+  MODAL = { type: 'ventaFecha', id: v.id };
+  openModal(`${mHead('Cambiar la fecha de ' + esc(tituloVenta(v)))}<div class="mb">
+    <p class="muted small" style="margin-bottom:12px">Úsalo si la venta quedó registrada en el día equivocado. Pasa a las ventas del día que escojas y cuenta para las comisiones de ese periodo.${v.arqueoId && S.arqueo && v.arqueoId === S.arqueo.id ? ' Si la pasas a otro día, <b>sale de la caja de hoy</b>.' : ''}</p>
+    <div class="grid2"><div class="field"><label>Día</label><input type="date" class="inp" id="vfc_d" max="${diaJornada(now())}" value="${fISO(d)}"></div>
+      <div class="field"><label>Hora</label><input type="time" class="inp" id="vfc_h" value="${p2(d.getHours())}:${p2(d.getMinutes())}"></div></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ventaFechaOk" data-primary>Guardar</button></div>`);
+};
+A.ventaFechaOk = () => {
+  const v = MODAL && findVenta(MODAL.id); if (!v) return closeModal();
+  const dia = $('#vfc_d').value, t = msDe(dia, $('#vfc_h').value || '12:00');
+  if (!dia) return toast('Escoge el día', 'err');
+  if (t > now()) return toast('Esa fecha y hora todavía no llegan', 'err');
+  const otroDia = diaJornada(t) !== diaJornada(v.cerradaEn);
+  const d = { cerradaEn: t, abiertaEn: Math.min(v.abiertaEn || t, t), fechaCambiada: { antes: v.cerradaEn, por: S.user.nombre, en: now() } };
+  if (otroDia && v.arqueoId && S.arqueo && v.arqueoId === S.arqueo.id) d.arqueoId = null;
+  if (otroDia) Object.assign(d, { atrasada: true, registradaEn: v.registradaEn || v.cerradaEn, registradaPor: v.registradaPor || v.cerradaPor || '' });
+  DB.update('ventas', v.id, d);
+  const lv = LAST_VENTAS.find(x => x.id === v.id); if (lv && otroDia) LAST_VENTAS = LAST_VENTAS.filter(x => x.id !== v.id); else if (lv) Object.assign(lv, d);
+  S.ventasDiaData = null; S.pgData = null;
+  logAct('venta', `Cambió la fecha de ${tituloVenta(v)}: ${fechaHora(v.cerradaEn)} → ${fechaHora(t)}`, { ventaId: v.id });
+  closeModal(); toast(otroDia ? `La venta pasó al ${fCorta(diaJornada(t))}` : 'Hora actualizada', 'ok'); render();
+};
 A.anularCerrada = () => {
   const id = MODAL.id;
   MODAL = { type: 'anularCerrada', id };
@@ -3790,7 +3818,34 @@ A.impImportar = () => {
 /* =====================================================================
    VENDER — venta rápida de barra / mostrador en una sola pantalla
    ===================================================================== */
-S.cart = []; S.vCat = 'all'; S.vQ = ''; S.vShowCart = false;
+S.cart = []; S.vCat = 'all'; S.vQ = ''; S.vShowCart = false; S.vFecha = null;
+/* ---------- ventas de días anteriores: para pasar a la app lo que se vendió antes de usarla ---------- */
+const puedeVentaAtras = () => !!S.user && (S.user.rol === 'admin' || S.user.mant);
+const msDe = (dia, hora) => { const [y, m, d] = dia.split('-').map(Number), [h, mi] = String(hora || '12:00').split(':').map(Number); return new Date(y, m - 1, d, h || 0, mi || 0).getTime(); };
+const ayerJornada = () => { const d = dLocal(diaJornada(now())); d.setDate(d.getDate() - 1); return fISO(d); };
+function contarVentasDia(f) {
+  const st = inicioDia(f.dia);
+  DB.query('ventas', [['cerradaEn', '>=', st], ['cerradaEn', '<', st + 864e5]]).then(l => { if (S.vFecha === f) { f.n = l.length; render(); } }).catch(() => { });
+}
+A.vFechaElegir = () => {
+  const f = S.vFecha || { dia: ayerJornada(), hora: '12:00' };
+  MODAL = { type: 'vFecha' };
+  openModal(`${mHead('Registrar una venta de otro día')}<div class="mb">
+    <p class="muted small" style="margin-bottom:12px">Para pasar a la app lo que se vendió antes de empezar a usarla, o una venta que se olvidó registrar. Queda en las ventas de ese día, cuenta para las comisiones y para la cuponera, y <b>no entra a la caja de hoy</b>.</p>
+    <div class="grid2"><div class="field"><label>Día de la venta</label><input type="date" class="inp" id="vf_d" max="${ayerJornada()}" value="${esc(f.dia)}"></div>
+      <div class="field"><label>Hora (aproximada)</label><input type="time" class="inp" id="vf_h" value="${esc(f.hora || '12:00')}"></div></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vFechaOk" data-primary>Empezar</button></div>`);
+};
+A.vFechaOk = () => {
+  const dia = $('#vf_d').value, hora = $('#vf_h').value || '12:00';
+  if (!dia) return toast('Escoge el día de la venta', 'err');
+  if (dia > ayerJornada() || diaJornada(msDe(dia, hora)) >= diaJornada(now())) return toast('Para las ventas de hoy usa Vender normal: entran a la caja de hoy', 'err');
+  S.vFecha = { dia: diaJornada(msDe(dia, hora)), hora, n: null }; contarVentasDia(S.vFecha);
+  closeModal(); S.view = 'vender'; render();
+};
+A.vFechaHoy = () => { S.vFecha = null; render(); };
+A.vFechaDesdeVentas = () => { S.vFecha = { dia: S.ventasDia, hora: '12:00', n: null }; contarVentasDia(S.vFecha); S.view = 'vender'; render(); };
+const fechaVentaTxt = f => `${fLarga(f.dia).toLowerCase()}${f.hora ? ' · ' + hmTxt(f.hora) : ''}`;
 const CKEY = () => 'nexorapos_cart_' + DB.nid;
 function loadCart() { try { S.cart = JSON.parse(localStorage.getItem(CKEY())) || []; } catch (e) { S.cart = []; } }
 function saveCart() { try { localStorage.setItem(CKEY(), JSON.stringify(S.cart)); } catch (e) { } }
@@ -3803,7 +3858,7 @@ function vVender() {
   const pelu = esPelu();
   const cart = S.cart, subtotal = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
   const cupv = pelu ? cuponVenta(subtotal) : null, total = subtotal - (cupv ? cupv.desc : 0);
-  const abierta = !!S.arqueo, puedeCobrar = abierta || !cajaObligatoria();
+  const atras = S.vFecha, abierta = !!S.arqueo, puedeCobrar = !!atras || abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
   const grpSel = String(S.vCat).startsWith('g:') ? S.vCat.slice(2) : null;
@@ -3822,8 +3877,10 @@ function vVender() {
     : (perm('caja') ? `<div class="vcaja bad"><b>La caja está cerrada</b><div class="small" style="margin:4px 0 8px">Para empezar a vender, escribe la base en efectivo del turno y abre la caja.</div>
         <div class="row"><input class="inp money" id="vd_base" data-keep inputmode="numeric" placeholder="Base $" style="min-height:40px"><button class="btn pri" data-act="vdAbrirCaja">Abrir caja</button></div></div>`
       : '<div class="vcaja bad"><b>La caja está cerrada.</b> Pide al cajero o al administrador que la abra.</div>');
+  const cajaOFecha = atras ? `<div class="vcaja atras"><span>📅 Venta del <b>${esc(fechaVentaTxt(atras))}</b>${atras.n != null ? ` · ese día ya hay ${atras.n} ${atras.n === 1 ? 'venta' : 'ventas'}` : ''}<br><span class="small">No entra a la caja de hoy.</span></span><span class="row" style="gap:10px"><button class="lnk" data-act="vFechaElegir">Cambiar</button><button class="lnk" data-act="vFechaHoy">Volver a hoy</button></span></div>`
+    : caja + (puedeVentaAtras() ? '<button class="lnk small venta-atras" data-act="vFechaElegir">📅 Registrar una venta de otro día</button>' : '');
   const right = `<div class="pv-right">
-    <div class="acct-h">${caja}${pelu ? vPeluCabecera() : ''}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
+    <div class="acct-h">${cajaOFecha}${pelu ? vPeluCabecera() : ''}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
     <div class="acct-items" data-sk="vi">${cart.length ? cart.map(i => `<div class="it">
         <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}<div class="x"><button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${money(i.precio)} c/u</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
@@ -3888,41 +3945,43 @@ A.vdAbrirCaja = () => {
 };
 A.vCobrar = el => {
   if (!S.cart.length) return;
-  if (!S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
+  if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), cupv = esPelu() ? cuponVenta(subtotal) : null, desc = cupv ? cupv.desc : 0, total = subtotal - desc;
   const m = el.dataset.m;
   PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0 }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
-  openModal(payHTML(null, m ? `Cobrar con ${esc(m)}` : 'Cobrar · pago mixto'), true);
+  openModal(payHTML(null, (m ? `Cobrar con ${esc(m)}` : 'Cobrar · pago mixto') + (S.vFecha ? ` · venta del ${esc(fCorta(S.vFecha.dia))}` : '')), true);
   payRefresh();
   setTimeout(() => { const inp = $('#pay_r0'); if (inp && m === 'Efectivo') { inp.focus(); inp.select(); } else { const b = $('#pay_ok'); if (b) b.focus(); } }, 60);
 };
 function vFinalizar(st) {
   const cart = S.cart; if (!cart.length) return;
-  const arqueoId = asegurarCaja();
-  const t = now(), cambio = st.cambio || 0;
+  const atras = S.vFecha;
+  const arqueoId = atras ? null : asegurarCaja();
+  const t = atras ? msDe(atras.dia, atras.hora) : now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
   const items = cart.map(i => ({ ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }));
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const cupv = esPelu() ? cuponVenta(subtotal) : null, desc = cupv ? cupv.desc : 0, cupon = esPelu() ? cuponDeVenta(!!cupv) : null;
-  const numero = 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
+  const numero = atras ? (atras.n || 0) + 1 : 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: cupv ? { tipo: 'pct', valor: cupv.pct, motivo: 'Cuponera completa', por: S.user.nombre } : null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
     pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(cupon ? { cupon } : {}),
+    ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
   if (esPelu()) cerrarVentaPelu(v, id);
-  avisoRetiroTrasVenta();
-  logAct('venta', `Venta #${numero} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}`, { ventaId: id, monto: v.total + propina });
+  if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
-  if (coc.length && modOn('cocina')) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
+  if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
   S.cart = []; saveCart(); closeModal(); PAY = null; S.vShowCart = false;
   if (imprimir) printComprobante(v);
-  toast(cambio > 0 ? `Venta #${numero} · Cambio ${money(cambio)}` : `Venta #${numero} registrada`, 'ok');
+  toast(atras ? `Venta del ${fCorta(atras.dia)} registrada` : cambio > 0 ? `Venta #${numero} · Cambio ${money(cambio)}` : `Venta #${numero} registrada`, 'ok');
   render();
 }
 A.vMesa = () => {
@@ -4430,7 +4489,8 @@ function cerrarVentaPelu(v, id) {
   if (v.clienteId) {
     DB.inc('clientes', v.clienteId, 'visitas', 1);
     DB.inc('clientes', v.clienteId, 'gastado', v.total || 0);
-    DB.update('clientes', v.clienteId, { ultimaVisita: v.cerradaEn, ultimaVentaId: id });
+    const c0 = S.clientes.find(c => c.id === v.clienteId);
+    if (!c0 || !(c0.ultimaVisita > v.cerradaEn)) DB.update('clientes', v.clienteId, { ultimaVisita: v.cerradaEn, ultimaVentaId: id });
   }
   if (S.vCitaId) DB.update('citas', S.vCitaId, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: id, ventaNumero: v.numero });
   cuponTrasVenta(v);
