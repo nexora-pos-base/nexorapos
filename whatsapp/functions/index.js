@@ -1,6 +1,8 @@
 /* =====================================================================
-   NEXORA POS · Función de Firebase que conecta WhatsApp con la agenda
-   - Meta (WhatsApp Cloud API) avisa aquí cada mensaje que llega.
+   NEXORA POS · Funciones de Firebase que conectan WhatsApp con la agenda
+   - whatsapp:   avisos directos de Meta (WhatsApp Cloud API), número de prueba.
+   - whatsappyc: avisos de YCloud, para el número real del salón conectado en
+     "coexistencia" (sigue funcionando la app WhatsApp Business del celular).
    - El asistente (bot.js) decide qué responder y agenda en Firestore,
      en la misma agenda que ve el salón en la app.
    ===================================================================== */
@@ -20,6 +22,10 @@ const WA_APP_SECRET = defineSecret('WA_APP_SECRET');   // "clave secreta de la a
 const WA_VERIFY = defineString('WA_VERIFY', { default: 'nexora-citas' });   // palabra para conectar el webhook en Meta
 const WA_NEGOCIO = defineString('WA_NEGOCIO', { default: 'imperial' });    // nombre del link del negocio (el ?n= del link)
 const GRAPH = 'https://graph.facebook.com/v23.0';
+const YC_API_KEY = defineSecret('YC_API_KEY');               // API key de YCloud
+const YC_WEBHOOK_SECRET = defineSecret('YC_WEBHOOK_SECRET'); // secreto del webhook de YCloud (para comprobar que el aviso viene de YCloud)
+const YC = 'https://api.ycloud.com/v2';
+const digitos = s => String(s || '').replace(/\D/g, '');
 
 /* ---------- datos del negocio en Firestore ---------- */
 function storeFirestore(nid) {
@@ -94,13 +100,18 @@ async function llamarMeta(phoneId, body) {
   return r.ok;
 }
 
+/* ---------- atender un mensaje y mandar las respuestas por el canal que llegó ---------- */
+async function atenderCon(clave, entrada, enviar) {
+  const nid = await negocioDe(clave);
+  if (!nid) { logger.error('No sé a qué negocio pertenece el número ' + clave + '. Revisa WA_NEGOCIO o la colección waNumeros.'); return; }
+  const respuestas = await atender({ store: storeFirestore(nid), entrada });
+  for (const m of respuestas) await enviar(m);
+}
+
 /* ---------- procesar un aviso de Meta ---------- */
 async function manejar(phoneId, entrada, msgId) {
-  const nid = await negocioDe(phoneId);
-  if (!nid) { logger.error('No sé a qué negocio pertenece el número ' + phoneId + '. Revisa WA_NEGOCIO o la colección waNumeros.'); return; }
   if (msgId) llamarMeta(phoneId, { messaging_product: 'whatsapp', status: 'read', message_id: msgId, typing_indicator: { type: 'text' } }).catch(() => {});
-  const respuestas = await atender({ store: storeFirestore(nid), entrada });
-  for (const m of respuestas) await llamarMeta(phoneId, aMeta(entrada.tel, m));
+  await atenderCon(phoneId, entrada, m => llamarMeta(phoneId, aMeta(entrada.tel, m)));
 }
 
 async function procesar(body) {
@@ -134,5 +145,52 @@ export const whatsapp = onRequest({ region: 'us-central1', secrets: [WA_TOKEN, W
   const esperada = 'sha256=' + crypto.createHmac('sha256', WA_APP_SECRET.value()).update(req.rawBody || '').digest('hex');
   if (firma.length !== esperada.length || !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) { logger.warn('Aviso con firma inválida: se ignora'); return res.sendStatus(401); }
   try { await procesar(req.body || {}); } catch (e) { logger.error(e); }
+  res.sendStatus(200);
+});
+
+/* =====================================================================
+   YCloud (número real del salón en coexistencia)
+   ===================================================================== */
+async function llamarYC(ruta, body) {
+  const r = await fetch(YC + ruta, { method: 'POST', headers: { 'X-API-Key': YC_API_KEY.value(), 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  if (!r.ok) logger.error('YCloud respondió ' + r.status + ' en ' + ruta, await r.text().catch(() => ''));
+  return r.ok;
+}
+/* el mismo mensaje de Meta, con el número del salón como remitente */
+export function aYCloud(desde, para, m) { const { messaging_product, recipient_type, ...x } = aMeta(digitos(para), m); return { ...x, from: '+' + digitos(desde), to: '+' + digitos(para) }; }
+/* YCloud-Signature: t=<segundos>,s=<hex de HMAC-SHA256("t.cuerpo")> */
+export function firmaYCloudOk(raw, cabecera, secreto, ahora = Date.now()) {
+  if (!raw || !cabecera || !secreto) return false;
+  const partes = String(cabecera).split(',').map(x => x.trim().split('='));
+  const t = (partes.find(([k]) => k === 't') || [])[1], firmas = partes.filter(([k]) => k === 's').map(([, v]) => v);
+  if (!t || !/^\d+$/.test(t) || Math.abs(Math.floor(ahora / 1000) - Number(t)) > 600) return false;
+  const esperada = crypto.createHmac('sha256', secreto).update(t + '.').update(raw).digest();
+  return firmas.some(f => /^[a-f0-9]{64}$/i.test(f || '') && crypto.timingSafeEqual(esperada, Buffer.from(f, 'hex')));
+}
+export function entradaYCloud(m) {
+  const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '' };
+  if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
+  else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
+  else if (m.type === 'button') e.texto = (m.button && m.button.text) || '';
+  else e.texto = '';
+  return e;
+}
+export async function procesarYCloud(ev) {
+  if (ev.type === 'whatsapp.inbound_message.received') {
+    const m = ev.whatsappInboundMessage || {}, negocio = digitos(m.to), e = entradaYCloud(m);
+    if (!negocio || !e.tel) return;
+    if (m.id) llamarYC(`/whatsapp/inboundMessages/${encodeURIComponent(m.id)}/markAsRead`).catch(() => {});
+    await atenderCon(negocio, e, r => llamarYC('/whatsapp/messages/sendDirectly', aYCloud(negocio, e.tel, r)));
+  } else if (ev.type === 'whatsapp.smb.message.echoes') {      /* el salón escribió desde su celular */
+    const m = ev.whatsappMessage || {};
+    if (digitos(m.from) && digitos(m.to)) await atenderCon(digitos(m.from), { tel: digitos(m.to), id: m.wamid || m.id, eco: true }, async () => {});
+  }
+}
+
+export const whatsappyc = onRequest({ region: 'us-central1', secrets: [YC_API_KEY, YC_WEBHOOK_SECRET], memory: '256MiB', timeoutSeconds: 60, maxInstances: 10, invoker: 'public' }, async (req, res) => {
+  if (req.method === 'GET') return res.status(200).send('NEXORA Citas · YCloud');
+  if (req.method !== 'POST') return res.sendStatus(405);
+  if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
+  try { await procesarYCloud(req.body || {}); } catch (e) { logger.error(e); }
   res.sendStatus(200);
 });

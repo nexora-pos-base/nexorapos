@@ -2879,6 +2879,8 @@ function waAjustesHTML() {
     <div class="grid2" style="margin-top:10px"><div class="field"><label>Anticipación mínima</label>${opt('wa_ant', [[0, 'Sin mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [1440, '1 día']], c.waAnticipacion ?? 60)}</div>
       <div class="field"><label>Agenda hasta</label>${opt('wa_max', [[7, '7 días adelante'], [14, '14 días adelante'], [21, '21 días adelante'], [30, '30 días adelante']], c.waDiasMax || 14)}</div></div>
     <p class="muted small" style="margin:2px 0 12px">Usa el horario, los días que abre y la duración de cada servicio de <b>Ajustes → Negocio</b> y <b>Productos</b>. Solo ofrece las personas activas del <b>Equipo</b>.</p>
+    <div class="field"><label>Números a los que el asistente no les contesta</label><textarea class="inp" id="wa_exc" rows="3" placeholder="Uno por línea. Ej: 300 123 4567">${esc((c.waExcluir || []).map(n => String(n).replace(/(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')).join('\n'))}</textarea>
+      <p class="muted small" style="margin-top:4px">El equipo, proveedores, familia… Con ellos sigues hablando normal desde el celular y el asistente no se mete. Además, cuando tú contestas un chat desde el celular, el asistente se queda callado 2 horas en ese chat.</p></div>
     <button class="btn pri" data-act="saveWhatsApp">Guardar</button></div>`;
 }
 function cupAjustesHTML() {
@@ -2903,7 +2905,8 @@ A.saveCuponera = () => {
   toast('Guardado', 'ok');
 };
 A.saveWhatsApp = () => {
-  DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waDiasMax: parseInt($('#wa_max').value, 10) || 14 });
+  const exc = [...new Set(($('#wa_exc') ? $('#wa_exc').value : '').split(/[\n,;]+/).map(x => x.replace(/\D/g, '').slice(-10)).filter(x => x.length === 10))];
+  DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc });
   toast('Guardado', 'ok');
 };
 A.goAjustes = el => { S.view = 'ajustes'; S.ajTab = el.dataset.tab || 'negocio'; render(); };

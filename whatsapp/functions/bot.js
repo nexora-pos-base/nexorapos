@@ -211,6 +211,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const [cfg, cat, ests] = await Promise.all([store.cfg(), store.catalogo(), store.estilistas()]);
   const R = reglas(cfg);
   if (cfg.waActivo === false) return [];
+  if (Array.isArray(cfg.waExcluir) && cfg.waExcluir.some(n => String(n).replace(/\D/g, '').slice(-10) === tel10)) return [];   /* equipo, proveedores, familia */
   let s = (await store.sesion(tel)) || {};
   if (s.ids && entrada.id && s.ids.includes(entrada.id)) return [];               /* WhatsApp a veces repite el aviso */
   s.ids = [...(s.ids || []), entrada.id].filter(Boolean).slice(-15);
