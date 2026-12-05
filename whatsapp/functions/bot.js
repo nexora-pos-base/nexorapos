@@ -32,8 +32,14 @@ export const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const raiz = w => (w.length >= 5 ? w.replace(/(as|os|es|a|o|s)$/, '') : w);
 const VACIAS = new Set('imperial en de del la las el los y o con para por mi mis me un una uno unos que quiero quisiera queria necesito hacer hacerme cita citas agendar agenda reservar a al se si no hola buenas buenos dias tardes noches porfa favor gracias tu su sus le lo es esta este ese esa hay tengo tiene puede puedo podria pueden mas muy bien media cuarto'.split(' '));
-const SINONIMOS = { manicure: 'manicur', mani: 'manicur', pedicure: 'pedicur', pedi: 'pedicur', semi: 'semipermanent', acrilica: 'acrilic', acrilicas: 'acrilic', depilar: 'depilacion', depilarme: 'depilacion', depilen: 'depilacion', cera: 'depilacion', encerar: 'depilacion', depilaciones: 'depilacion', pestanas: 'pestana', pestana: 'pestana', ceja: 'ceja', cejas: 'ceja', unas: 'unas', una: '', sets: 'set', set: 'set', spa: 'spa', masaje: 'masaj', masajes: 'masaj' };
-const tokens = s => norm(s).split(' ').filter(w => !VACIAS.has(w)).map(w => (w in SINONIMOS ? SINONIMOS[w] : raiz(w))).filter(w => w && !VACIAS.has(w));
+const SINONIMOS = { manicure: 'manicur', mani: 'manicur', pedicure: 'pedicur', pedi: 'pedicur', semi: 'semipermanent', acrilica: 'acrilic', acrilicas: 'acrilic', depilar: 'depilacion', depilarme: 'depilacion', depilen: 'depilacion', cera: 'depilacion', encerar: 'depilacion', depilaciones: 'depilacion', pestanas: 'pestana', pestana: 'pestana', ceja: 'ceja', cejas: 'ceja', unas: 'unas', una: '', sets: 'set', set: 'set', spa: 'spa', masaje: 'masaj', masajes: 'masaj', mano: 'mano', manos: 'mano', pie: 'pies', pies: 'pies', hombre: 'hombr', hombres: 'hombr', caballero: 'hombr', caballeros: 'hombr', mujer: 'mujer', mujeres: 'mujer', dama: 'mujer', damas: 'mujer', cara: 'rostr', facial: 'rostr', intimo: 'intim', intima: 'intim', bikini: 'bikini' };
+const tokens = s => norm(s).replace(/\bmedia piernas?\b/g, 'mediapierna').split(' ').filter(w => !VACIAS.has(w)).map(w => (w in SINONIMOS ? SINONIMOS[w] : raiz(w))).filter(w => w && !VACIAS.has(w));
+
+/* ---------------- categorías "Grupo · Subgrupo" ---------------- */
+export const grupoDe = c => String((c && c.nombre) || '').split(' · ')[0].trim();
+export const subDe = c => { const i = String((c && c.nombre) || '').indexOf(' · '); return i < 0 ? '' : c.nombre.slice(i + 3).trim(); };
+/* nombre del servicio como se le muestra al cliente: sin la marca y sin "(hombre)" cuando ya está en un grupo de hombre */
+export const nomCliente = (nombre, cat) => { let n = String(nombre || '').replace(/\s*\bImperial\b/g, ''); if (/hombre/i.test(grupoDe(cat))) n = n.replace(/\s*\(hombre\)/i, ''); return n.replace(/\s+/g, ' ').trim(); };
 
 /* ---------------- interpretar lo que escribe el cliente ---------------- */
 export function interpretar(texto, ctx) {
@@ -68,14 +74,32 @@ export function interpretar(texto, ctx) {
       const exactos = cands.filter(c => c[1] === 1);
       if (best) { r.servicios = cands.sort((a, b) => b[1] - a[1]).map(c => c[0]); if (exactos.length === 1 && (best >= 2 || cands.length === 1)) { r.servicios = [exactos[0][0]]; r.servicioSeguro = true; } }
       if (literal.length && new Set(tokens(literal[0].nombre)).size >= best) { r.servicios = [literal[0].id]; r.servicioSeguro = true; }
-      let bc = 0, cat = null;
+      let bc = 0, top = [];
       for (const c of ctx.categorias || []) {
         const ct = [...new Set(tokens(c.nombre))].filter(w => w.length >= 4 || w === 'set');
         const sc = ct.filter(w => mt.has(w)).length;
-        if (sc > bc) { bc = sc; cat = c.id; }
+        if (sc > bc) { bc = sc; top = [c]; } else if (sc && sc === bc) top.push(c);
       }
+      let cat = null;
+      if (top.length === 1) cat = top[0].id;
+      else if (top.length > 1) { const gs = [...new Set(top.map(grupoDe))]; if (gs.length === 1) r.grupo = gs[0]; else r.grupos = gs; }
       if (cat) r.categoriaId = cat;
       if (cat && r.servicios && !r.servicioSeguro && best === 1) r.servicios = [...new Set([...ctx.servicios.filter(x => x.categoriaId === cat).map(x => x.id), ...r.servicios])];
+      /* "uñas", "depilación": mejor mostrar el grupo que un servicio suelto que tenga esa palabra */
+      if ((r.grupo || r.grupos) && !r.servicioSeguro && best <= 1) delete r.servicios;
+      if (cat && bc >= 2 && !r.servicioSeguro) delete r.servicios;
+      /* el mismo servicio para mujer y para hombre: si no dijo cuál, se le muestran los dos */
+      if (r.servicioSeguro && r.servicios.length === 1) {
+        const base = x => norm(x.nombre).replace(/ imperial /g, ' ').replace(/ ?hombre$/, '').trim();
+        const elegido = ctx.servicios.find(x => x.id === r.servicios[0]);
+        const gemelos = elegido ? ctx.servicios.filter(x => base(x) === base(elegido)) : [];
+        if (gemelos.length > 1) {
+          const h = mt.has('hombr'), m = mt.has('mujer');
+          const pref = gemelos.filter(x => (/hombre/.test(norm(x.nombre)) ? h : m));
+          if ((h || m) && pref.length === 1) r.servicios = [pref[0].id];
+          else { r.servicios = gemelos.map(x => x.id); r.servicioSeguro = false; }
+        }
+      }
     }
   }
   /* franja del día */
@@ -214,15 +238,27 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     s.paso = 'menu'; s.d = {};
     out.push(botones(saludo ? `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Te escribe el asistente de *${negocio}*.\n\nAquí puedes agendar tu cita en un minuto, a cualquier hora. ¿Qué quieres hacer?` : '¿Te ayudo con algo más?', MENU_BTNS));
   };
-  const pedirCategoria = () => {
-    s.paso = 'cat';
-    out.push(lista('¿Qué te quieres hacer? Escoge una categoría 👇', 'Ver servicios', cats.map(c => { const l = servs.filter(x => x.categoriaId === c.id); return { id: 'cat:' + c.id, titulo: c.nombre, desc: `${l.length} ${l.length === 1 ? 'servicio' : 'servicios'} · desde ${money(Math.min(...l.map(x => x.precio || 0)))}` }; }), 'Categorías'));
+  /* grupos en el orden de las categorías; si un grupo tiene una sola categoría se entra directo */
+  const grupos = () => { const g = []; cats.forEach(c => { const n = grupoDe(c); let x = g.find(z => z.n === n); if (!x) g.push(x = { n, cats: [] }); x.cats.push(c); }); return g; };
+  const resumenServ = l => `${l.length} ${l.length === 1 ? 'servicio' : 'servicios'} · desde ${money(Math.min(...l.map(x => x.precio || 0)))}`;
+  const pedirCategoria = (solo, aviso) => {
+    s.paso = 'cat'; s.d.grupo = null;
+    const gs = grupos().filter(g => !solo || solo.includes(g.n));
+    out.push(lista(aviso || '¿Qué te quieres hacer? Escoge 👇', 'Ver servicios', gs.map(g => { const l = servs.filter(x => g.cats.some(c => c.id === x.categoriaId)); return { id: g.cats.length === 1 ? 'cat:' + g.cats[0].id : 'grp:' + g.n, titulo: g.n, desc: resumenServ(l) }; }), 'Servicios'));
   };
-  const nomCorto = n => { if (n.length <= 24) return n; const m = n.replace(/\s*Imperial\b/g, '').replace(/\s+/g, ' ').trim(); return m.length <= 24 ? m : n; };
-  const filaServ = x => { const t = nomCorto(x.nombre); return { id: 'srv:' + x.id, titulo: t, desc: `${money(x.precio)} · ${x.duracion || R.paso} min${t.length > 24 || t !== x.nombre ? ' · ' + x.nombre : ''}` }; };
+  const pedirSub = nombre => {
+    const g = grupos().find(z => z.n === nombre); if (!g) return pedirCategoria();
+    if (g.cats.length === 1) { s.d.catId = g.cats[0].id; s.d.grupo = null; return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${g.n}* — escoge el servicio 👇`); }
+    s.paso = 'sub'; s.d.grupo = g.n;
+    out.push(lista(`*${g.n}* — ¿qué te quieres hacer? 👇`, 'Ver opciones', g.cats.map(c => ({ id: 'cat:' + c.id, titulo: subDe(c) || c.nombre, desc: resumenServ(servs.filter(x => x.categoriaId === c.id)) })), g.n));
+  };
+  const nomServ = x => nomCliente(x.nombre, gCat(x.categoriaId));
+  const nomZ = z => { const x = gServ(z.productoId); return x ? nomServ(x) : nomCliente(z.nombre); };
+  const filaServ = x => { const t = nomServ(x); return { id: 'srv:' + x.id, titulo: t, desc: `${money(x.precio)} · ${x.duracion || R.paso} min${t.length > 24 ? ' · ' + t : ''}` }; };
   const pedirServicio = (ids, encabezado) => {
     s.paso = 'srv'; s.d.cand = ids; const pag = s.d.pag || 0;
-    const items = ids.map(gServ).filter(Boolean).map(filaServ);
+    const xs = ids.map(gServ).filter(Boolean), mezcla = new Set(xs.map(x => grupoDe(gCat(x.categoriaId)))).size > 1;
+    const items = xs.map(x => { const f = filaServ(x); if (mezcla) { const g = grupoDe(gCat(x.categoriaId)); f.desc = `${money(x.precio)} · ${g}${f.titulo.length > 24 ? ' · ' + f.titulo : ''}`; if (/hombre/i.test(g) && !/hombre/i.test(f.titulo)) f.titulo = f.titulo + ' (hombre)'; } return f; });
     out.push(lista(encabezado || 'Escoge el servicio 👇', 'Ver servicios', paginar(items, pag, 'srvpag:', 'Ver más servicios ›'), 'Servicios'));
   };
   const pedirEstilista = () => {
@@ -248,7 +284,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const items = hs.map(x => ({ id: `hora:${x.min}:${x.estId}`, titulo: horaTxt(x.min), desc: (!quien && ests.length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : '') }));
     out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›'), 'Horas'));
   };
-  const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${x.nombre}*\n👤 ${e ? 'Con ' + e.nombre : 'Con quien esté disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)} (${dur()} min aprox.)\n💰 ${money(x.precio)}`; };
+  const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${nomServ(x)}*\n👤 ${e ? 'Con ' + e.nombre : 'Con quien esté disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)} (${dur()} min aprox.)\n💰 ${money(x.precio)}`; };
   const pedirConfirmacion = () => {
     s.paso = 'ok';
     out.push(botones(`Revisa tu cita:\n\n${resumen()}\n\n¿La confirmo?`, [['ok:si', '✅ Confirmar'], ['ok:hora', '🔄 Cambiar hora'], ['ok:no', '❌ Cancelar']]));
@@ -256,7 +292,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* decide qué falta y lo pide */
   const avanzar = async (aviso) => {
     if (aviso && (!s.d.servId || !s.d.estId)) { out.push(txt(aviso)); aviso = null; }
-    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); return pedirCategoria(); }
+    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); if (s.d.grupo) return pedirSub(s.d.grupo); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, '¿Cuál de estos? 👇'); } return pedirCategoria(); }
     if (!s.d.estId) { if (ests.length <= 1) s.d.estId = ests[0] ? ests[0].id : '*'; else return pedirEstilista(); }
     if (!s.d.fecha) return pedirDia(aviso);
     if (s.d.hora == null) return pedirHora(aviso);
@@ -278,6 +314,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const aplicar = it => {
     if (it.servicios && it.servicios.length) { s.d.servId = null; s.d.asignado = null; if (it.servicioSeguro) s.d.servId = it.servicios[0]; else s.d.cand = it.servicios; s.d.pag = 0; }
     else if (it.categoriaId) { s.d.servId = null; s.d.catId = it.categoriaId; s.d.cand = null; s.d.pag = 0; }
+    else if (it.grupo || it.grupos) { s.d.servId = null; s.d.catId = null; s.d.cand = null; s.d.pag = 0; s.d.grupo = it.grupo || null; s.d.grupos = it.grupos || null; }
     if (it.estilistaId) { s.d.estId = it.estilistaId; s.d.asignado = null; }
     if (it.fecha) { s.d.fecha = it.fecha; s.d.fechaPedida = it.fecha; s.d.asignado = null; s.d.pagHora = 0; if (!abre(R, it.fecha)) { s.d.cerrado = it.fecha; s.d.fecha = null; } }
     if (it.hora != null) { s.d.hora = it.hora; s.d.asignado = null; }
@@ -292,6 +329,14 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
     let extra = '';
+    const cup = cfg.cuponera || {};
+    if (cup.activa !== false && cfg.tipo === 'peluqueria') {
+      const meta = Number(cup.meta) || 5, pct = Number(cup.pct) || 10;
+      const cd = (await store.clientePorTel(tel10)) || {}, sel = Number(cd.sellos) || 0;
+      extra += sel >= meta ? `\n\n🎁 En esta visita tienes *${pct}% de descuento* por completar tu cuponera.`
+        : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* sellos en tu cuponera: ${meta - sel === 1 ? 'con la próxima visita ganas' : `te faltan ${meta - sel} para`} ${pct}% de descuento.`
+        : `\n\n💗 Cada visita suma un sello en tu cuponera: al completar ${meta} tienes ${pct}% de descuento.`;
+    }
     if (s.d.reprog) { await store.actualizarCita(s.d.reprog, { estado: 'cancelada', canceladaEn: ahoraMs, canceladaPor: 'Cliente (WhatsApp, la cambió)' }); extra = '\n\nTu cita anterior quedó cancelada.'; }
     out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Tu cita quedó agendada ✅\n\n${resumen()}${cfg.direccion ? '\n📍 ' + cfg.direccion : ''}${extra}\n\nSi necesitas cambiarla o cancelarla, escríbeme *mis citas*. ¡Te esperamos!`));
     s.paso = 'menu'; s.d = {};
@@ -300,13 +345,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const l = cliente ? (await store.citasDeCliente(cliente.id)).filter(c => ocupa(c) && ['agendada', 'confirmada'].includes(c.estado) && (c.fecha > ahora.fecha || (c.fecha === ahora.fecha && hm2min(c.hora) >= ahora.min))).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)) : [];
     if (!l.length) { s.paso = 'menu'; out.push(botones('No tienes citas próximas con nosotros. ¿Quieres agendar una?', [['m:agendar', '📅 Agendar cita'], ['m:humano', '💬 Atención personal']])); return; }
     s.paso = 'mis';
-    out.push(lista(l.length === 1 ? 'Esta es tu próxima cita:' : `Tienes ${l.length} citas próximas:`, 'Ver mis citas', l.slice(0, 10).map(c => ({ id: 'cita:' + c.id, titulo: `${diaCorto(c.fecha)} · ${horaTxt(hm2min(c.hora))}`, desc: `${(c.servicios || []).map(z => z.nombre).join(', ')}${c.estilistaNombre ? ' · ' + c.estilistaNombre : ''}` })), 'Tus citas'));
+    out.push(lista(l.length === 1 ? 'Esta es tu próxima cita:' : `Tienes ${l.length} citas próximas:`, 'Ver mis citas', l.slice(0, 10).map(c => ({ id: 'cita:' + c.id, titulo: `${diaCorto(c.fecha)} · ${horaTxt(hm2min(c.hora))}`, desc: `${(c.servicios || []).map(nomZ).join(', ')}${c.estilistaNombre ? ' · ' + c.estilistaNombre : ''}` })), 'Tus citas'));
   };
   const verCita = async id => {
     const c = cliente ? (await store.citasDeCliente(cliente.id)).find(z => z.id === id) : null;
     if (!c || !ocupa(c)) return misCitas();
     s.paso = 'cita'; s.d = { citaSel: id };
-    out.push(botones(`Tu cita:\n\n✨ *${(c.servicios || []).map(z => z.nombre).join(', ') || 'Cita'}*\n${c.estilistaNombre ? '👤 Con ' + c.estilistaNombre + '\n' : ''}📅 ${cap(diaLargo(c.fecha))}\n🕒 ${horaTxt(hm2min(c.hora))}\n\n¿Qué quieres hacer?`, [['cc:cambiar', '🔄 Cambiar fecha'], ['cc:cancelar', '❌ Cancelar cita'], ['cc:volver', '↩️ Volver']]));
+    out.push(botones(`Tu cita:\n\n✨ *${(c.servicios || []).map(nomZ).join(', ') || 'Cita'}*\n${c.estilistaNombre ? '👤 Con ' + c.estilistaNombre + '\n' : ''}📅 ${cap(diaLargo(c.fecha))}\n🕒 ${horaTxt(hm2min(c.hora))}\n\n¿Qué quieres hacer?`, [['cc:cambiar', '🔄 Cambiar fecha'], ['cc:cancelar', '❌ Cancelar cita'], ['cc:volver', '↩️ Volver']]));
   };
   const humano = async () => {
     s.humanoHasta = ahoraMs + HUMANO_MIN * 60000; s.paso = null; s.d = {};
@@ -319,7 +364,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (op) {
     const [k, ...rest] = op.split(':'); const v = rest.join(':');
     if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else menu(); return guardar(); }
-    if (k === 'cat' && gCat(v)) { s.d.catId = v; s.d.servId = null; s.d.cand = null; s.d.pag = 0; await avanzar(); return guardar(); }
+    if (k === 'grp') { s.d.servId = null; s.d.catId = null; s.d.cand = null; s.d.pag = 0; pedirSub(v); return guardar(); }
+    if (k === 'cat' && gCat(v)) { s.d.catId = v; s.d.servId = null; s.d.cand = null; s.d.pag = 0; s.d.grupo = null; await avanzar(); return guardar(); }
     if (k === 'srvpag') { s.d.pag = +v || 0; pedirServicio(s.d.cand || [], 'Más servicios 👇'); return guardar(); }
     if (k === 'srv' && gServ(v)) { s.d.servId = v; s.d.asignado = null; await avanzar(); return guardar(); }
     if (k === 'est' && (v === '*' || gEst(v))) { s.d.estId = v; s.d.asignado = null; if (!s.d.servId) { await avanzar(); return guardar(); } await avanzar(); return guardar(); }
@@ -363,10 +409,10 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (it.intencion === 'menu') { menu(); return guardar(); }
   if (it.intencion === 'cancelar') { if (s.paso && !['menu'].includes(s.paso)) out.push(txt('Listo, dejemos así. Cuando quieras, escríbeme 🙂')); menu(false); return guardar(); }
   if (it.intencion === 'mis') { await misCitas(); return guardar(); }
-  const traeDatos = (it.servicios && it.servicios.length) || it.categoriaId || it.estilistaId || it.fecha || it.hora != null || (it.franja && ['hora', 'dia'].includes(s.paso));
-  const enReserva = ['cat', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso);
+  const traeDatos = (it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos || it.estilistaId || it.fecha || it.hora != null || (it.franja && ['hora', 'dia'].includes(s.paso));
+  const enReserva = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso);
   if (traeDatos || it.intencion === 'agendar') {
-    if (!enReserva || it.intencion === 'agendar' && (it.servicios || it.categoriaId) && !s.d.servId) s.d = { reprog: s.d.reprog || null };
+    if (!enReserva || it.intencion === 'agendar' && (it.servicios || it.categoriaId || it.grupo || it.grupos) && !s.d.servId) s.d = { reprog: s.d.reprog || null };
     aplicar(it);
     let aviso;
     if (s.d.cerrado) { aviso = `El ${diaLargo(s.d.cerrado)} no abrimos.`; s.d.cerrado = null; }
