@@ -508,6 +508,10 @@ body.tema-imperial{
 .cumple-aviso a,.cumple-aviso .lnk{color:#7a5410;font-weight:600;text-decoration:underline}
 .tag.cumple{background:#fdf3e4;color:#7a5410}
 .pv-pelu .cumple-aviso{margin:8px 0 0;font-size:13px;padding:8px 10px}
+/* citas por WhatsApp */
+.ag-cita .ag-wa{position:absolute;top:4px;right:5px;color:#1f9d55;display:flex}
+.wa-aviso{background:#ecf8f0;border:1px solid #bfe6cd;color:#155d33;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.wa-aviso .list-row{border-color:#cdeed9}
 
 </style>
 </head>
@@ -2605,10 +2609,12 @@ A.delCat = () => {
 };
 
 /* ===================== ajustes ===================== */
-const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['sistema', 'Sistema']];
+const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['whatsapp', 'WhatsApp'], ['sistema', 'Sistema']];
+const DIAS_SEM = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
+const diasAtencion = () => (Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]);
 function vAjustes() {
   const c = S.cfg; let body = '';
-  const t = (S.ajTab === 'salas' || S.ajTab === 'permisos') && esPelu() ? 'negocio' : S.ajTab;
+  const t = ((S.ajTab === 'salas' || S.ajTab === 'permisos') && esPelu()) || (S.ajTab === 'whatsapp' && !esPelu()) ? 'negocio' : S.ajTab;
   if (t === 'negocio') body = `<div class="card pad" style="max-width:640px">
     <div class="field"><label>Nombre del negocio</label><input class="inp" id="aj_nombre" data-keep value="${esc(c.nombre || '')}"></div>
     <div class="grid2"><div class="field"><label>NIT</label><input class="inp" id="aj_nit" data-keep value="${esc(c.nit || '')}"></div>
@@ -2616,7 +2622,9 @@ function vAjustes() {
     <div class="field"><label>Dirección</label><input class="inp" id="aj_dir" data-keep value="${esc(c.direccion || '')}"></div>
     <div class="field"><label>Mensaje al final del tiquete</label><input class="inp" id="aj_pie" data-keep value="${esc(c.pie || '')}"></div>
     ${esPelu() ? `<div class="grid3"><div class="field"><label>Abre a las</label><input type="time" class="inp" id="aj_ha" data-keep value="${esc(c.horaApertura || '08:00')}"></div><div class="field"><label>Cierra a las</label><input type="time" class="inp" id="aj_hc" data-keep value="${esc(c.horaCierre || '20:00')}"></div>
-      <div class="field"><label>Agenda cada</label><select class="inp" id="aj_iv" data-keep>${[15, 20, 30, 60].map(m => `<option value="${m}" ${(Number(c.intervaloAgenda) || 30) === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></div></div>` : ''}
+      <div class="field"><label>Horas de cita cada</label><select class="inp" id="aj_iv" data-keep>${[15, 20, 30, 60].map(m => `<option value="${m}" ${(Number(c.intervaloAgenda) || 30) === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></div></div>
+      <p class="muted small" style="margin:-4px 0 12px">Cada cita ocupa en la agenda lo que dura su servicio (la duración se pone en cada servicio, en <b>Productos</b>). Esto solo dice cada cuánto se puede empezar una cita: con 15 minutos se ofrecen 9:00, 9:15, 9:30… y casi no quedan huecos entre servicios cortos.</p>
+      <div class="field"><label>Días que abre</label><div class="chips" id="aj_dias">${DIAS_SEM.map(([d, l]) => `<button type="button" class="${diasAtencion().includes(d) ? 'on' : ''}" data-act="ajDia" data-d="${d}">${l}</button>`).join('')}</div></div>` : ''}
     ${modOn('cocina') ? `<div class="field"><label>Nombre de la pantalla de preparación</label><select class="inp" id="aj_coc" data-keep>${['Cocina', 'Barra', 'Cocina y barra'].map(o => `<option ${(c.nombreCocina || 'Cocina') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>` : ''}
     <div class="grid2"><div class="field"><label>Ancho de la impresora</label><select class="inp" id="aj_ancho" data-keep><option value="80">80 mm</option><option value="58" ${Number(c.ticketAncho) === 58 ? 'selected' : ''}>58 mm</option></select></div></div>
     ${modOn('cocina') ? `<label class="chk"><input type="checkbox" id="aj_com" ${c.imprimirComanda ? 'checked' : ''}> Imprimir la comanda al enviar el pedido a cocina</label>` : ''}
@@ -2624,6 +2632,7 @@ function vAjustes() {
       <label class="chk"><input type="checkbox" id="aj_mp" ${c.modPedidos ? 'checked' : ''}> Pedidos (mostrador y domicilios)</label>
       <label class="chk"><input type="checkbox" id="aj_mc" ${c.modCocina ? 'checked' : ''}> Pantalla de cocina / barra (comandas)</label></div>` : ''}
     <button class="btn pri" style="margin-top:12px" data-act="saveNegocio">Guardar</button></div>`;
+  if (t === 'whatsapp' && esPelu()) body = waAjustesHTML();
   if (t === 'salas') body = `<div class="card pad" style="max-width:720px">
     <div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">Salas</h3><div class="row"><button class="btn sm" data-act="goPlano">Editar plano</button><button class="btn sm pri" data-act="editSala">+ Sala</button></div></div>
     ${S.salas.map(s => { const n = S.mesas.filter(m => m.salaId === s.id).length; return `<div class="list-row"><span><b>${esc(s.nombre)}</b> <span class="muted">· ${n} mesas</span></span><span class="row"><button class="btn sm" data-act="addMesas" data-id="${s.id}">Armar mesas</button><button class="btn sm" data-act="editSala" data-id="${s.id}">Editar</button></span></div>`; }).join('') || '<p class="muted">No hay salas</p>'}
@@ -2661,7 +2670,7 @@ function vAjustes() {
     <div class="row wrap">${DB.mode === 'local' && !S.kiosk ? '<button class="btn bad" data-act="resetDemo">Borrar datos de demostración</button>' : S.kiosk ? '' : '<button class="btn" data-act="logoutNegocioConf">Cerrar la cuenta del negocio en este equipo</button>'}
     ${S.user.rol === 'admin' && !S.kiosk ? '<button class="btn bad" data-act="reiniciarNeg">Reiniciar el negocio (borrar todo)</button>' : ''}</div>
     ${S.kiosk ? '<p class="muted small" style="margin-top:8px">Este equipo entra con el link del negocio. Para reiniciar el negocio hay que hacerlo desde el equipo principal.</p>' : ''}</div>`;
-  return topHTML('Ajustes') + `<div class="wrap"><div class="tabs" style="margin-bottom:16px">${AJT.filter(([k]) => !(esPelu() && (k === 'salas' || k === 'permisos'))).map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ajTab" data-t="${k}">${esPelu() && k === 'usuarios' ? 'Equipo' : l}</button>`).join('')}</div>${body}</div>`;
+  return topHTML('Ajustes') + `<div class="wrap"><div class="tabs" style="margin-bottom:16px">${AJT.filter(([k]) => !(esPelu() && (k === 'salas' || k === 'permisos')) && !(!esPelu() && k === 'whatsapp')).map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ajTab" data-t="${k}">${esPelu() && k === 'usuarios' ? 'Equipo' : l}</button>`).join('')}</div>${body}</div>`;
 }
 function licCardHTML() {
   const st = licState(); const l = st.l;
@@ -2683,12 +2692,32 @@ function licCardHTML() {
   </div>`;
 }
 A.ajTab = el => { S.ajTab = el.dataset.t; render(); };
+A.ajDia = el => el.classList.toggle('on');
+
+/* ---------- citas por WhatsApp (peluquería) ---------- */
+function waAjustesHTML() {
+  const c = S.cfg, on = c.waActivo !== false;
+  const opt = (id, lista, val) => `<select class="inp" id="${id}" data-keep>${lista.map(([v, l]) => `<option value="${v}" ${Number(val) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  return `<div class="card pad" style="max-width:640px">
+    <h3 class="sec-t" style="margin:0 0 6px">Citas por WhatsApp</h3>
+    <p class="muted small" style="margin:0 0 12px">Cuando un cliente escribe al WhatsApp del salón, el asistente le muestra los servicios, las personas y las horas libres de verdad, y la cita queda sola en esta agenda (con el ícono de WhatsApp). El cliente también puede ver, cambiar o cancelar su cita, o pedir que le escriba una persona.</p>
+    <label class="chk"><input type="checkbox" id="wa_on" ${on ? 'checked' : ''}> El asistente responde y agenda por WhatsApp</label>
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>Anticipación mínima</label>${opt('wa_ant', [[0, 'Sin mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [1440, '1 día']], c.waAnticipacion ?? 60)}</div>
+      <div class="field"><label>Agenda hasta</label>${opt('wa_max', [[7, '7 días adelante'], [14, '14 días adelante'], [21, '21 días adelante'], [30, '30 días adelante']], c.waDiasMax || 14)}</div></div>
+    <p class="muted small" style="margin:2px 0 12px">Usa el horario, los días que abre y la duración de cada servicio de <b>Ajustes → Negocio</b> y <b>Productos</b>. Solo ofrece las personas activas del <b>Equipo</b>.</p>
+    <button class="btn pri" data-act="saveWhatsApp">Guardar</button></div>`;
+}
+A.saveWhatsApp = () => {
+  DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waDiasMax: parseInt($('#wa_max').value, 10) || 14 });
+  toast('Guardado', 'ok');
+};
 A.goAjustes = el => { S.view = 'ajustes'; S.ajTab = el.dataset.tab || 'negocio'; render(); };
 A.goPlano = () => { S.view = 'salon'; S.editPlano = true; render(); };
 A.saveNegocio = () => {
   const d = { nombre: $('#aj_nombre').value.trim(), nit: $('#aj_nit').value.trim(), telefono: $('#aj_tel').value.trim(), direccion: $('#aj_dir').value.trim(), pie: $('#aj_pie').value.trim(), ticketAncho: parseInt($('#aj_ancho').value, 10) };
   if ($('#aj_coc')) d.nombreCocina = $('#aj_coc').value;
   if ($('#aj_ha')) { d.horaApertura = $('#aj_ha').value || '08:00'; d.horaCierre = $('#aj_hc').value || '20:00'; d.intervaloAgenda = parseInt($('#aj_iv').value, 10) || 30; if (hm2min(d.horaCierre) <= hm2min(d.horaApertura)) return toast('La hora de cierre debe ser después de la de apertura', 'err'); }
+  if ($('#aj_dias')) { const ds = [...document.querySelectorAll('#aj_dias button.on')].map(b => +b.dataset.d); if (!ds.length) return toast('Escoge al menos un día que abra', 'err'); d.diasAtencion = ds; }
   if ($('#aj_com')) d.imprimirComanda = $('#aj_com').checked;
   if ($('#aj_mp')) { d.modPedidos = $('#aj_mp').checked; d.modCocina = $('#aj_mc').checked; }
   DB.update('config', 'general', d);
@@ -3841,7 +3870,8 @@ const serviciosTxt = c => (c.servicios || []).map(s => s.nombre).join(', ');
 S.agDia = hoyStr(); S.agTab = 'agenda'; S.citas = []; S.clientes = []; S.clQ = '';
 
 /* ---------- suscripciones (solo para peluquerías) ---------- */
-let AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null;
+let AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null, WA_UNSUB = null, AV_UNSUB = null;
+const WA_DESDE = Date.now(); const WA_VISTAS = new Set(); S.waAvisos = [];
 function syncPelu() {
   if (!S.user || !esPelu() || !DB.nid) return;
   if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
@@ -3849,6 +3879,17 @@ function syncPelu() {
     AG_DIA = S.agDia;
     AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = l; render(); });
     SUBS.push(AG_UNSUB);
+  }
+  /* citas nuevas que entran por WhatsApp mientras la app está abierta */
+  if (!(WA_UNSUB && SUBS.includes(WA_UNSUB))) {
+    WA_UNSUB = DB.sub('citas', [['creadaEn', '>', WA_DESDE]], l => {
+      l.filter(c => c.canal === 'whatsapp' && !WA_VISTAS.has(c.id)).forEach(c => { WA_VISTAS.add(c.id); toast(`Nueva cita por WhatsApp: ${c.clienteNombre || 'Cliente'} · ${diaTxt(c.fecha)} ${hmTxt(c.hora)}`, 'ok'); });
+    });
+    SUBS.push(WA_UNSUB);
+  }
+  if (!(AV_UNSUB && SUBS.includes(AV_UNSUB))) {
+    AV_UNSUB = DB.sub('waAvisos', [['atendido', '==', false]], l => { S.waAvisos = l.sort((a, b) => (a.creadoEn || 0) - (b.creadoEn || 0)); render(); });
+    SUBS.push(AV_UNSUB);
   }
   if (!(CL_UNSUB && SUBS.includes(CL_UNSUB))) {
     CL_UNSUB = DB.sub('clientes', null, l => { S.clientes = l.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es')); render(); });
@@ -3859,6 +3900,13 @@ setInterval(() => { if (S.screen === 'app' && S.view === 'agenda' && !modalOpen(
 
 /* ===================== AGENDA ===================== */
 const SLOT = 46;
+const WA_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.6 19z" stroke-linejoin="round"/></svg>';
+function waAvisosHTML() {
+  const l = S.waAvisos || []; if (!l.length) return '';
+  return `<div class="wa-aviso" style="margin-bottom:12px"><b>💬 ${l.length === 1 ? 'Un cliente pidió' : l.length + ' clientes pidieron'} hablar con alguien por WhatsApp</b>
+    ${l.slice(0, 6).map(a => `<div class="list-row"><span>${esc(a.nombre || 'Cliente')} <span class="muted small">${esc(String(a.tel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} · ${hhmm(a.creadoEn)}</span></span><span class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/57${esc(String(a.tel || ''))}" target="_blank" rel="noopener">Escribirle</a><button class="btn sm" data-act="waAvisoListo" data-id="${a.id}">Listo</button></span></div>`).join('')}</div>`;
+}
+A.waAvisoListo = el => { DB.update('waAvisos', el.dataset.id, { atendido: true, atendidoEn: now(), atendidoPor: S.user ? S.user.nombre : '' }); };
 function vAgenda() {
   syncPelu();
   const dia = S.agDia, esHoy = dia === hoyStr();
@@ -3874,7 +3922,8 @@ function vAgenda() {
   const bloque = c => {
     const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3;
     const est = c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : '';
-    return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}">
+    const wa = c.canal === 'whatsapp' ? `<span class="ag-wa" title="Agendada por WhatsApp">${WA_ICO}</span>` : '';
+    return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}">${wa}
       ${h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`}</button>`;
   };
   const grid = !cols.length ? `<div class="card empty">Todavía no hay estilistas en la agenda. Agrégalos en <b>Ajustes → Equipo → + Estilista</b>.${S.user && S.user.rol === 'admin' ? ' <button class="btn sm pri" style="margin-left:6px" data-act="agIrEquipo">Agregar estilistas</button>' : ''}</div>` : `
@@ -3899,6 +3948,8 @@ function vAgenda() {
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${capital(diaTxt(dia))}</b><div class="muted small">${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}</div></div>
       <div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div></div>
+    ${waAvisosHTML()}
+    ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. Recuerda su detalle.</div>` : ''; })()}
     <div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>
     <div class="ag-wrap show-${S.agTab}"><div class="ag-main">${grid}</div>${filaHTML}</div></div>`;
@@ -4092,6 +4143,7 @@ A.agVer = el => {
   openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
     ${avisoCumple(S.clientes.find(x => x.id === c.clienteId))}
     <div class="list-row"><span>Estado</span>${tagCita(c)}</div>
+    ${c.canal === 'whatsapp' ? `<div class="list-row"><span>Origen</span><b>Agendada por el cliente en WhatsApp${c.estilistaElegido === false ? ' (pidió quien esté disponible)' : ''}</b></div>` : ''}
     <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
     <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
