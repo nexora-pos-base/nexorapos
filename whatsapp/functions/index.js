@@ -192,7 +192,7 @@ export async function procesarYCloud(ev) {
 }
 
 export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [YC_API_KEY, YC_WEBHOOK_SECRET] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 10, invoker: 'public' }, async (req, res) => {
-  if (!YC_ON) return res.status(503).send('YCloud no está activado');
+  if (!YC_ON) return res.status(200).send('NEXORA Citas · YCloud (sin activar)');   /* responde 200 para que YCloud pueda registrar el webhook antes de activarlo */
   if (req.method === 'GET') return res.status(200).send('NEXORA Citas · YCloud');
   if (req.method !== 'POST') return res.sendStatus(405);
   if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
