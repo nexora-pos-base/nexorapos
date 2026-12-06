@@ -3992,7 +3992,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: dv ? dv.descuento : null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(desc ? { descPromo: desc } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   const id = DB.add('ventas', v);
@@ -4830,7 +4830,9 @@ A.saveCobroCliente = () => {
 function comisionesDe(list) {
   const by = {};
   list.filter(v => v.estado === 'cerrada').forEach(v => {
-    const factor = v.subtotal > 0 ? Math.max(0, (v.subtotal - (v.descuentoValor || 0)) / v.subtotal) : 1;
+    /* los descuentos de promoción (cuponera y cumpleaños) los asume el salón: la comisión se calcula sin ellos */
+    const promo = v.descPromo ?? ((Number(v.cumpleDesc) || 0) + (v.cupon && v.cupon.usado ? Math.max(0, (v.descuentoValor || 0) - (Number(v.cumpleDesc) || 0)) : 0));
+    const factor = v.subtotal > 0 ? Math.max(0, (v.subtotal - Math.max(0, (v.descuentoValor || 0) - promo)) / v.subtotal) : 1;
     const cobro = Number(v.cobroCliente) || 0, atendio = new Set();
     (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => {
       const r = by[i.estilistaId] = by[i.estilistaId] || { id: i.estilistaId, nombre: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '—', ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, nc: 0, dc: 0, det: [], dcDet: [] };
