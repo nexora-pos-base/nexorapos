@@ -86,6 +86,7 @@ textarea.inp{min-height:70px;resize:vertical}
 .tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl tr.click{cursor:pointer}
 .tbl tr.click:hover td{background:#f8fafc}
+.tbl tr.sel td{background:#fdecec}
 .tbl th.num{text-align:right}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
@@ -1720,7 +1721,7 @@ A.crearNegocio = async () => {
   catch (err) { console.error(err); S.setupErr = 'No se pudo crear: ' + (err.code || err.message); render(); }
 };
 A.logoutUser = () => { logAct('sesion', 'Cerró sesión'); salirUsuario(); };
-A.nav = el => { S.view = el.dataset.v; S.editPlano = false; if (S.view === 'caja') S.arqueosHist = null; if (S.view === 'ventas') { S.ventasDiaData = null; S.mData = null; S.aData = null; } if (S.view === 'inventario') S.invmovs = null; render(); $('main') && ($('main').scrollTop = 0); };
+A.nav = el => { S.view = el.dataset.v; S.editPlano = false; S.clSel = null; if (S.view === 'caja') S.arqueosHist = null; if (S.view === 'ventas') { S.ventasDiaData = null; S.mData = null; S.aData = null; } if (S.view === 'inventario') S.invmovs = null; render(); $('main') && ($('main').scrollTop = 0); };
 
 /* ===================== salón ===================== */
 function vSalon() {
@@ -4685,13 +4686,43 @@ function vClientes() {
     .sort((a, b) => (b.ultimaVisita || 0) - (a.ultimaVisita || 0) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
   const verPlata = perm('ventas');
   return topHTML('Clientes', `<span class="tag">${S.clientes.length}</span>`) + `<div class="wrap">
-    <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div><button class="btn pri" data-act="clNuevo">+ Cliente</button></div>
-    ${cuponerasCardHTML()}${cumplesCardHTML()}
-    <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr><th>Cliente</th><th>Celular</th><th>Cumpleaños</th>${cupCfg().activa ? '<th>Cuponera</th>' : ''}<th class="num">Visitas</th><th>Última visita</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
-      ${list.slice(0, 300).map(c => `<tr class="click" data-act="clVer" data-id="${c.id}"><td><b>${esc(c.nombre)}</b>${c.notas ? `<div class="muted small">${esc(c.notas.length > 50 ? c.notas.slice(0, 48) + '…' : c.notas)}</div>` : ''}</td><td>${esc(c.telefono || '')}</td><td>${c.cumple ? `${cumpleCorto(c.cumple)}${cumpleHoy(c) ? ' <span class="tag cumple">Hoy 🎂</span>' : ''}` : '<span class="muted">—</span>'}</td>${cupCfg().activa ? `<td>${sellosHTML(c)}${cuponLleno(c) ? ` <span class="tag ok">${cupCfg().pct}%</span>` : ''}</td>` : ''}<td class="num">${c.visitas || 0}</td><td>${c.ultimaVisita ? fecha(c.ultimaVisita) : '<span class="muted">—</span>'}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`).join('')}
+    <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div>${puedeAdministrar() && S.clientes.length ? (S.clSel ? `<span class="muted small">${S.clSel.size} ${S.clSel.size === 1 ? 'escogido' : 'escogidos'}</span><button class="btn" data-act="clSelSalir">Cancelar</button><button class="btn bad" data-act="clEliminarVarios" ${S.clSel.size ? '' : 'disabled'}>Eliminar${S.clSel.size ? ` (${S.clSel.size})` : ''}</button>` : `<button class="btn" data-act="clSelModo">Eliminar clientes</button>`) : ''}${S.clSel ? '' : '<button class="btn pri" data-act="clNuevo">+ Cliente</button>'}</div>
+    ${S.clSel ? '<p class="muted small" style="margin:-4px 0 12px">Toca los clientes que quieres eliminar y después "Eliminar".</p>' : cuponerasCardHTML() + cumplesCardHTML()}
+    <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr>${S.clSel ? '<th style="width:36px"></th>' : ''}<th>Cliente</th><th>Celular</th><th>Cumpleaños</th>${cupCfg().activa ? '<th>Cuponera</th>' : ''}<th class="num">Visitas</th><th>Última visita</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
+      ${list.slice(0, 300).map(c => `<tr class="click${S.clSel && S.clSel.has(c.id) ? ' sel' : ''}" data-act="${S.clSel ? 'clSelToggle' : 'clVer'}" data-id="${c.id}">${S.clSel ? `<td><input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.clSel.has(c.id) ? 'checked' : ''}></td>` : ''}<td><b>${esc(c.nombre)}</b>${c.notas ? `<div class="muted small">${esc(c.notas.length > 50 ? c.notas.slice(0, 48) + '…' : c.notas)}</div>` : ''}</td><td>${esc(c.telefono || '')}</td><td>${c.cumple ? `${cumpleCorto(c.cumple)}${cumpleHoy(c) ? ' <span class="tag cumple">Hoy 🎂</span>' : ''}` : '<span class="muted">—</span>'}</td>${cupCfg().activa ? `<td>${sellosHTML(c)}${cuponLleno(c) ? ` <span class="tag ok">${cupCfg().pct}%</span>` : ''}</td>` : ''}<td class="num">${c.visitas || 0}</td><td>${c.ultimaVisita ? fecha(c.ultimaVisita) : '<span class="muted">—</span>'}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`).join('')}
     </tbody></table>` : `<div class="empty">${S.clientes.length ? 'Ningún cliente coincide con la búsqueda' : 'Todavía no hay clientes. Se crean solos al agendar una cita o al cobrar, o con "+ Cliente".'}</div>`}</div></div>`;
 }
 IN.clQ = el => { S.clQ = el.value; render(); };
+/* ===================== ELIMINAR CLIENTES =====================
+   Solo el administrador. Se borra la ficha; las ventas y citas que ya existen
+   se quedan con el nombre del cliente, así que los reportes y la caja no cambian. */
+A.clSelModo = () => { S.clSel = new Set(); render(); };
+A.clSelSalir = () => { S.clSel = null; render(); };
+A.clSelToggle = el => { const id = el.dataset.id; if (!S.clSel) return; S.clSel.has(id) ? S.clSel.delete(id) : S.clSel.add(id); render(); };
+async function citasPendientesDe(ids) {
+  const hoy = hoyStr(); let n = 0;
+  for (const id of ids) { try { n += (await DB.query('citas', [['clienteId', '==', id]])).filter(x => x.fecha >= hoy && ['agendada', 'confirmada'].includes(x.estado)).length; } catch (e) {} }
+  return n;
+}
+function borrarClientes(ids) {
+  ids.forEach(id => {
+    const c = gCliente(id); if (!c) return;
+    DB.del('clientes', id);
+    logAct('cliente', `Eliminó al cliente ${c.nombre}${c.telefono ? ' (' + c.telefono + ')' : ''}`, { clienteId: id, visitas: c.visitas || 0 });
+    if (S.vCliente && S.vCliente.id === id) { S.vCliente = null; saveCartMeta(); }
+  });
+}
+A.clEliminar = async el => {
+  if (!puedeAdministrar()) return toast('Solo el administrador puede eliminar clientes', 'err');
+  const c = gCliente(el.dataset.id); if (!c) return;
+  const pend = await citasPendientesDe([c.id]);
+  confirmBox('Eliminar cliente', `¿Eliminar a <b>${esc(c.nombre)}</b>? Se borra su ficha: celular, cumpleaños, notas y cuponera.${c.visitas ? ` Sus ${c.visitas} ${c.visitas === 1 ? 'visita queda' : 'visitas quedan'} en Ventas con su nombre.` : ''}${pend ? ` <b>Tiene ${pend} ${pend === 1 ? 'cita pendiente' : 'citas pendientes'}</b> que se quedan en la agenda.` : ''} Esto no se puede deshacer.`, 'Eliminar', () => { borrarClientes([c.id]); toast('Cliente eliminado', 'ok'); render(); }, true);
+};
+A.clEliminarVarios = async () => {
+  if (!puedeAdministrar() || !S.clSel || !S.clSel.size) return;
+  const ids = [...S.clSel], cs = ids.map(gCliente).filter(Boolean), pend = await citasPendientesDe(ids), conVis = cs.filter(c => c.visitas).length;
+  confirmBox(`Eliminar ${cs.length} ${cs.length === 1 ? 'cliente' : 'clientes'}`, `Se borran estas fichas: <b>${cs.slice(0, 8).map(c => esc(c.nombre)).join(', ')}${cs.length > 8 ? ` y ${cs.length - 8} más` : ''}</b>.${conVis ? ` ${conVis === 1 ? 'Uno tiene' : conVis + ' tienen'} visitas; esas ventas quedan en Ventas con su nombre.` : ''}${pend ? ` <b>Hay ${pend} ${pend === 1 ? 'cita pendiente' : 'citas pendientes'}</b> que se quedan en la agenda.` : ''} Esto no se puede deshacer.`, 'Eliminar', () => { borrarClientes(ids); S.clSel = null; toast(`${cs.length === 1 ? 'Cliente eliminado' : cs.length + ' clientes eliminados'}`, 'ok'); render(); }, true);
+};
 function cumplesCardHTML() {
   const l = proximosCumples(7); if (!l.length) return '';
   const k = cumpleCfg(), hayHoy = l.some(x => x.n === 0);
@@ -4729,7 +4760,7 @@ A.clVer = async el => {
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Próximas citas</h3><div id="cv_citas" class="small muted">Cargando…</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Historial</h3><div id="cv_hist" class="small muted">Cargando…</div>
-  </div><div class="mf" style="flex-wrap:wrap;gap:8px">${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener" style="margin-right:auto">WhatsApp</a>` : ''}${canView('agenda') ? `<button class="btn" data-act="agNueva" data-cliente="${c.id}">Agendar cita</button>` : ''}<button class="btn" data-act="closeModal">Cerrar</button><button class="btn pri" data-act="clGuardar" data-primary>Guardar</button></div>`, true);
+  </div><div class="mf" style="flex-wrap:wrap;gap:8px">${puedeAdministrar() ? `<button class="btn bad" data-act="clEliminar" data-id="${c.id}">Eliminar</button>` : ''}${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener" style="margin-right:auto">WhatsApp</a>` : '<span style="margin-right:auto"></span>'}${canView('agenda') ? `<button class="btn" data-act="agNueva" data-cliente="${c.id}">Agendar cita</button>` : ''}<button class="btn" data-act="closeModal">Cerrar</button><button class="btn pri" data-act="clGuardar" data-primary>Guardar</button></div>`, true);
   try {
     const [vs, cs] = await Promise.all([DB.query('ventas', [['clienteId', '==', c.id]]), DB.query('citas', [['clienteId', '==', c.id]])]);
     if (!MODAL || MODAL.id !== c.id) return;
