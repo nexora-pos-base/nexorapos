@@ -22,8 +22,11 @@ const WA_APP_SECRET = defineSecret('WA_APP_SECRET');   // "clave secreta de la a
 const WA_VERIFY = defineString('WA_VERIFY', { default: 'nexora-citas' });   // palabra para conectar el webhook en Meta
 const WA_NEGOCIO = defineString('WA_NEGOCIO', { default: 'imperial' });    // nombre del link del negocio (el ?n= del link)
 const GRAPH = 'https://graph.facebook.com/v23.0';
-const YC_API_KEY = defineSecret('YC_API_KEY');               // API key de YCloud
-const YC_WEBHOOK_SECRET = defineSecret('YC_WEBHOOK_SECRET'); // secreto del webhook de YCloud (para comprobar que el aviso viene de YCloud)
+/* El canal de YCloud (número real del negocio) se enciende con YC_ACTIVO=1 en functions/.env, cuando ya existan
+   los secretos YC_API_KEY y YC_WEBHOOK_SECRET. Apagado, sus secretos ni se declaran y el deploy no los pide. */
+const YC_ON = process.env.YC_ACTIVO === '1';
+const YC_API_KEY = YC_ON ? defineSecret('YC_API_KEY') : null;               // API key de YCloud
+const YC_WEBHOOK_SECRET = YC_ON ? defineSecret('YC_WEBHOOK_SECRET') : null; // secreto del webhook de YCloud
 const YC = 'https://api.ycloud.com/v2';
 const digitos = s => String(s || '').replace(/\D/g, '');
 
@@ -188,7 +191,8 @@ export async function procesarYCloud(ev) {
   }
 }
 
-export const whatsappyc = onRequest({ region: 'us-central1', secrets: [YC_API_KEY, YC_WEBHOOK_SECRET], memory: '256MiB', timeoutSeconds: 60, maxInstances: 10, invoker: 'public' }, async (req, res) => {
+export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [YC_API_KEY, YC_WEBHOOK_SECRET] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 10, invoker: 'public' }, async (req, res) => {
+  if (!YC_ON) return res.status(503).send('YCloud no está activado');
   if (req.method === 'GET') return res.status(200).send('NEXORA Citas · YCloud');
   if (req.method !== 'POST') return res.sendStatus(405);
   if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
