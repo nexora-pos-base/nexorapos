@@ -577,6 +577,7 @@ body.tema-imperial{
 .cup-sellos.lg{gap:6px;margin:6px 0 2px;display:flex}
 .cup-sellos.lg i{width:20px;height:20px;border-width:2px}
 .cup-venta{display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 11px;border-radius:12px;background:#fbf1e3;border:1px solid #ecd6b4;color:#6b4a1f;font-size:13.5px;cursor:pointer;line-height:1.35}
+.cup-venta.cumple{background:#fdeef3;border-color:#f3c6d6;color:#7a2948}
 .cup-venta input{width:18px;height:18px;accent-color:var(--accent,#7a5636);flex:none}
 .tot.cup-desc{color:#8a5a1f}
 .cup-ficha{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
@@ -1625,7 +1626,7 @@ function appHTML() {
   const badges = {
     pedidos: activePedidos().length,
     cocina: S.comandas.filter(c => c.estado === 'pendiente').length,
-    clientes: esPelu() ? porAvisar().length : 0,
+    clientes: esPelu() ? porAvisar().length + cumplesPorAvisar().length : 0,
     caja: S.arqueo && retiroTope() && efectivoEnCaja() >= retiroTope() ? '$' : 0,
   };
   const items = NAV.filter(([k]) => canView(k)).map(([k, l]) => `<button class="nb ${navOn === k ? 'on' : ''}" data-act="nav" data-v="${k}">${IC[k]}<span>${k === 'cocina' ? esc(S.cfg.nombreCocina || 'Cocina') : l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
@@ -2779,7 +2780,7 @@ A.delCat = () => {
 };
 
 /* ===================== ajustes ===================== */
-const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['cuponera', 'Cuponera'], ['whatsapp', 'WhatsApp'], ['sistema', 'Sistema']];
+const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['cuponera', 'Cuponera y cumpleaños'], ['whatsapp', 'WhatsApp'], ['sistema', 'Sistema']];
 const pv = (bar, pelu) => (esPelu() ? pelu : bar);   /* texto de bar o de peluquería */
 const DIAS_SEM = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
 const diasAtencion = () => (Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]);
@@ -2895,8 +2896,28 @@ function cupAjustesHTML() {
     <div class="field"><label>Mensaje de WhatsApp cuando se llena</label><textarea class="inp" id="cu_msg" rows="3">${esc(k.msg)}</textarea>
       <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {pct} por el descuento y {negocio} por el nombre del salón.</p></div>
     <p class="small" style="margin:4px 0 12px">${nCon} ${nCon === 1 ? 'cliente tiene' : 'clientes tienen'} sellos · ${nLlenas} ${nLlenas === 1 ? 'tiene' : 'tienen'} la cuponera completa.</p>
-    <button class="btn pri" data-act="saveCuponera">Guardar</button></div>`;
+    <button class="btn pri" data-act="saveCuponera">Guardar</button></div>
+    ${cumpleAjustesHTML()}`;
 }
+function cumpleAjustesHTML() {
+  const k = cumpleCfg(), c = (S.cfg.cumpleDesc || {});
+  const hoy = S.clientes.filter(cumpleHoy).length, conFecha = S.clientes.filter(x => x.cumple).length;
+  return `<div class="card pad" style="max-width:640px;margin-top:16px">
+    <h3 class="sec-t" style="margin:0 0 6px">Descuento de cumpleaños</h3>
+    <p class="muted small" style="margin:0 0 12px">El día de su cumpleaños el cliente tiene este descuento en todo lo que se haga ese día. Si paga en varias ventas, se va gastando hasta completar el valor. La caja lo aplica sola cuando escoges al cliente, y la app te avisa quién cumple hoy para felicitarlo por WhatsApp con el mensaje listo.</p>
+    <label class="chk"><input type="checkbox" id="cd_on" ${c.activa !== false ? 'checked' : ''}> Dar descuento de cumpleaños</label>
+    <div class="field" style="margin-top:10px;max-width:260px"><label>Valor del descuento</label><input class="inp money" id="cd_v" inputmode="numeric" value="${num(k.valor)}"></div>
+    <div class="field"><label>Mensaje de WhatsApp</label><textarea class="inp" id="cd_msg" rows="3">${esc(k.msg)}</textarea>
+      <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {valor} por el descuento y {negocio} por el nombre del salón.</p></div>
+    <p class="small" style="margin:4px 0 12px">${conFecha} ${conFecha === 1 ? 'cliente tiene' : 'clientes tienen'} el cumpleaños registrado · ${hoy} ${hoy === 1 ? 'cumple' : 'cumplen'} hoy.</p>
+    <button class="btn pri" data-act="saveCumpleDesc">Guardar</button></div>`;
+}
+A.saveCumpleDesc = () => {
+  let v = parseMoney($('#cd_v').value); if (v > 0 && v < 1000) v *= 1000;
+  DB.update('config', 'general', { cumpleDesc: { activa: $('#cd_on').checked, valor: v, msg: $('#cd_msg').value.trim() || CUMPLE_MSG } });
+  logAct('ajustes', `Descuento de cumpleaños: ${$('#cd_on').checked ? money(v) : 'apagado'}`);
+  toast('Guardado', 'ok');
+};
 A.saveCuponera = () => {
   const meta = Math.min(20, Math.max(2, parseInt($('#cu_meta').value, 10) || 5)), pct = Math.min(100, Math.max(1, parseFloat($('#cu_pct').value) || 10));
   const msg = $('#cu_msg').value.trim() || CUP_MSG;
@@ -3860,7 +3881,7 @@ function vVender() {
   if (esPelu() && metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
   const pelu = esPelu();
   const cart = S.cart, subtotal = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
-  const cupv = pelu ? cuponVenta(subtotal) : null, total = subtotal - (cupv ? cupv.desc : 0);
+  const dv = pelu ? descuentosVenta(subtotal) : null, cupv = dv && dv.cup, cumv = dv && dv.cum, total = subtotal - (dv ? dv.desc : 0);
   const atras = S.vFecha, abierta = !!S.arqueo, puedeCobrar = !!atras || abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
@@ -3889,7 +3910,7 @@ function vVender() {
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}</div>
     <div class="acct-f">
-      ${cupv ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div><div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}
+      ${cupv || cumv ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       <div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
@@ -3928,7 +3949,7 @@ A.vq = el => {
   if (i.cant <= 0) S.cart.splice(S.cart.indexOf(i), 1);
   saveCart(); render();
 };
-A.vVaciar = () => { S.cart = []; saveCart(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; saveCartMeta(); } render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -3949,7 +3970,7 @@ A.vdAbrirCaja = () => {
 A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
-  const subtotal = sum(S.cart, i => i.precio * i.cant), cupv = esPelu() ? cuponVenta(subtotal) : null, desc = cupv ? cupv.desc : 0, total = subtotal - desc;
+  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = esPelu() ? descuentosVenta(subtotal) : null, desc = dv ? dv.desc : 0, total = subtotal - desc;
   const m = el.dataset.m;
   PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0 }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
@@ -3966,19 +3987,19 @@ function vFinalizar(st) {
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
   const items = cart.map(i => ({ ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }));
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
-  const cupv = esPelu() ? cuponVenta(subtotal) : null, desc = cupv ? cupv.desc : 0, cupon = esPelu() ? cuponDeVenta(!!cupv) : null;
+  const dv = esPelu() ? descuentosVenta(subtotal) : null, cupv = dv && dv.cup, cumv = dv && dv.cum, desc = dv ? dv.desc : 0, cupon = esPelu() ? cuponDeVenta(!!cupv) : null;
   const numero = atras ? (atras.n || 0) + 1 : 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
-    items, descuento: cupv ? { tipo: 'pct', valor: cupv.pct, motivo: 'Cuponera completa', por: S.user.nombre } : null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(cupon ? { cupon } : {}),
+    items, descuento: dv ? dv.descuento : null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
   if (esPelu()) cerrarVentaPelu(v, id);
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -4199,7 +4220,7 @@ function vAgenda() {
       <div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div></div>
     ${waAvisosHTML()}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
-    ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. Recuerda su detalle.</div>` : ''; })()}
+    ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
     <div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>
     <div class="ag-wrap show-${S.agTab}"><div class="ag-main">${grid}</div>${filaHTML}</div></div>`;
 }
@@ -4228,7 +4249,7 @@ function leerCumple(id) {
 const cumpleTxt = v => { if (!v) return ''; const [m, d] = v.split('-').map(Number); return `${d} de ${MESES[m - 1]}`; };
 const cumpleCorto = v => { if (!v) return ''; const [m, d] = v.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
 const mmddHoy = () => hoyStr().slice(5);
-const cumpleHoy = c => !!(c && c.cumple && c.cumple === mmddHoy());
+const cumpleHoy = c => !!(c && c.cumple) && diasParaCumple(c) === 0; /* el 29 de febrero se celebra el 1 de marzo en años no bisiestos */
 function diasParaCumple(c) {
   if (!c || !c.cumple) return null;
   const hoy = new Date(hoyStr() + 'T12:00:00'), [m, d] = c.cumple.split('-').map(Number);
@@ -4238,13 +4259,33 @@ function diasParaCumple(c) {
   return Math.round((f - hoy) / 864e5);
 }
 const cuandoCumple = n => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
+/* ===================== DESCUENTO DE CUMPLEAÑOS =====================
+   El día de su cumpleaños el cliente tiene un descuento en pesos (50.000 si no se cambia)
+   para todo lo que se haga ese día: si paga en varias ventas, se va gastando hasta el tope.
+   La app avisa quién cumple hoy para escribirle por WhatsApp con el mensaje listo. */
+const CUMPLE_MSG = '¡Feliz cumpleaños, {nombre}! 🎂 En {negocio} queremos celebrarte: hoy tienes {valor} de descuento en todo lo que te hagas. ¡Te esperamos!';
+const cumpleCfg = () => { const c = (S.cfg && S.cfg.cumpleDesc) || {}; return { activa: esPelu() && c.activa !== false, valor: Math.max(0, Number(c.valor ?? 50000) || 0), msg: c.msg || CUMPLE_MSG }; };
+const cumpleUsadoHoy = c => (c && c.cumpleDesc && c.cumpleDesc.dia === hoyStr() ? Number(c.cumpleDesc.usado) || 0 : 0);
+const cumpleRestante = c => { const k = cumpleCfg(); return k.activa && k.valor > 0 && cumpleHoy(c) ? Math.max(0, k.valor - cumpleUsadoHoy(c)) : 0; };
+const cumpleAvisadoHoy = c => !!(c && c.cumpleAvisado === hoyStr());
 function waCumple(c) {
-  if (!c || !c.telefono) return '';
-  const nom = String(c.nombre || '').split(' ')[0];
-  return `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(`¡Feliz cumpleaños, ${nom}! 🎂 En ${S.cfg.nombre || 'nuestro salón'} queremos celebrarte: tienes un detalle esperándote en tu próxima visita. ¡Te esperamos!`)}`;
+  if (!c || !String(c.telefono || '').replace(/\D/g, '')) return '';
+  const nom = String(c.nombre || '').split(' ')[0], k = cumpleCfg();
+  const t = k.activa && k.valor > 0 ? k.msg.replace(/\{nombre\}/g, nom).replace(/\{negocio\}/g, S.cfg.nombre || 'nuestro salón').replace(/\{valor\}/g, money(k.valor).replace('$ ', '$'))
+    : `¡Feliz cumpleaños, ${nom}! 🎂 En ${S.cfg.nombre || 'nuestro salón'} queremos celebrarte: tienes un detalle esperándote en tu próxima visita. ¡Te esperamos!`;
+  return `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(t)}`;
 }
+const cumplesPorAvisar = () => S.clientes.filter(c => cumpleHoy(c) && !cumpleAvisadoHoy(c));
+A.cumpleAvisar = el => {
+  const c = S.clientes.find(x => x.id === el.dataset.id); if (!c) return;
+  const u = waCumple(c); if (u) window.open(u, '_blank', 'noopener');
+  DB.update('clientes', c.id, { cumpleAvisado: hoyStr(), cumpleAvisadoPor: S.user.nombre });
+  logAct('cliente', `Le escribió por WhatsApp a ${c.nombre} por su cumpleaños`);
+};
+A.cumpleYaAvisado = el => { const c = S.clientes.find(x => x.id === el.dataset.id); if (!c) return; DB.update('clientes', c.id, { cumpleAvisado: hoyStr(), cumpleAvisadoPor: S.user.nombre }); toast('Listo, queda como felicitado', 'ok'); };
+CH.vCumple = el => { S.vCumpleOff = !el.checked; render(); };
 const proximosCumples = (dias = 7) => S.clientes.map(c => ({ c, n: diasParaCumple(c) })).filter(x => x.n != null && x.n <= dias).sort((a, b) => a.n - b.n || String(a.c.nombre).localeCompare(String(b.c.nombre), 'es'));
-const avisoCumple = c => cumpleHoy(c) ? `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> Recuerda su detalle.${waCumple(c) ? ` <a href="${waCumple(c)}" target="_blank" rel="noopener">Felicitar por WhatsApp</a>` : ''}</div>` : '';
+const avisoCumple = c => { if (!cumpleHoy(c)) return ''; const k = cumpleCfg(), r = cumpleRestante(c); return `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> ${k.activa && k.valor ? (r ? `Tiene <b>${money(r)}</b> de descuento en todo lo de hoy.` : 'Ya usó hoy su descuento de cumpleaños.') : 'Recuerda su detalle.'}${waCumple(c) && !cumpleAvisadoHoy(c) ? ` <button class="lnk" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button>` : ''}</div>`; };
 
 /* ---------- selector de cliente (buscar o crear) ---------- */
 function clientePickerHTML(pre) {
@@ -4305,6 +4346,15 @@ A.svToggle = el => {
   else { MODAL.servicios.push({ productoId: p.id, nombre: p.nombre, precio: Number(p.precio) || 0, duracion: Number(p.duracion) || Number(S.cfg.intervaloAgenda) || 30 }); el.classList.add('on'); }
   svTotal();
 };
+/* ===================== QUÉ HACE CADA ESPECIALISTA =====================
+   Cada especialista puede tener marcados los grupos del catálogo que hace (Uñas manos,
+   Pestañas…). Sin nada marcado hace de todo. El asistente de WhatsApp solo ofrece la
+   agenda de quien hace el servicio escogido, y al cobrar se sugiere esa persona. */
+const gruposCatalogo = () => [...new Set(S.categorias.slice().sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)).map(grupoCatDe).filter(Boolean))];
+const grupoDeProd = p => { const x = typeof p === 'string' ? S.productos.find(z => z.id === p) : p; return x ? grupoCatDe(S.categorias.find(c => c.id === x.categoriaId)) : ''; };
+const haceProd = (u, p) => { const l = (u && u.especialidades) || []; if (!l.length) return true; const g = grupoDeProd(p); return !g || l.includes(g); };
+const haceTxt = u => (u.especialidades || []).length ? u.especialidades.join(', ') : 'De todo';
+A.usHace = el => { el.classList.toggle('on'); };
 const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${estilistas().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`;
 function horasHTML(sel) {
   const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00'), paso = Number(S.cfg.intervaloAgenda) || 30;
@@ -4345,6 +4395,8 @@ A.agGuardar = (el, ev, forzar) => {
   const servs = MODAL.servicios || [];
   const dur = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30;
   if (estId && !forzar) {
+    const noHace = servs.filter(z => !haceProd(gUser(estId), z.productoId));
+    if (noHace.length) { const m = { ...MODAL }; return confirmBox('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
     const ini = hm2min(hora), fin = ini + dur;
     const cruce = S.citas.find(x => x.id !== MODAL.id && x.fecha === fecha && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(x.estado) && hm2min(x.hora) < fin && hm2min(x.hora) + (Number(x.duracion) || 30) > ini);
     if (cruce && fecha === S.agDia) {
@@ -4455,11 +4507,15 @@ function vPeluCabecera() {
   const est = estPorDefecto();
   return `<div class="pv-pelu">
     <div class="row between" style="gap:8px"><span class="small muted">Cliente</span>${S.vCliente ? `<span><b>${esc(S.vCliente.nombre)}</b> <button class="lnk small" data-act="vCliente">Cambiar</button></span>` : '<button class="btn sm" data-act="vCliente">+ Cliente</button>'}</div>
-    ${S.vCliente ? avisoCumple(S.clientes.find(x => x.id === S.vCliente.id)) : ''}${S.vCliente ? cuponCabeceraHTML(gCliente(S.vCliente.id)) : ''}
+    ${S.vCliente ? (cumpleCabeceraHTML(gCliente(S.vCliente.id)) || avisoCumple(gCliente(S.vCliente.id))) + cuponCabeceraHTML(gCliente(S.vCliente.id)) : ''}
     <div class="row between" style="gap:8px;margin-top:6px"><span class="small muted">Atiende</span><select class="inp" style="width:auto;min-height:34px;padding:2px 10px" data-ch="vEst">${estilistas().map(u => `<option value="${u.id}" ${u.id === est ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
   </div>`;
 }
 CH.vEst = el => { S.vEst = el.value; saveCartMeta(); };
+function cumpleCabeceraHTML(c) {
+  const r = S.vFecha ? 0 : cumpleRestante(c); if (!r) return '';
+  return `<label class="cup-venta cumple"><input type="checkbox" data-ch="vCumple" ${S.vCumpleOff ? '' : 'checked'}> 🎂 <span><b>Cumpleaños:</b> ${money(r)} de descuento en esta venta${cumpleUsadoHoy(c) ? ' (lo que le queda de hoy)' : ''}</span></label>`;
+}
 function cuponCabeceraHTML(c) {
   const k = cupCfg(); if (!k.activa || !c) return '';
   if (cuponLleno(c)) return `<label class="cup-venta"><input type="checkbox" data-ch="vCupon" ${S.vCuponOff ? '' : 'checked'}> 🎁 <span><b>Cuponera completa:</b> ${k.pct}% de descuento en esta venta</span></label>`;
@@ -4471,17 +4527,18 @@ A.vCliente = () => {
     <div class="mf">${S.vCliente ? '<button class="btn" data-act="vClienteQuitar" style="margin-right:auto">Sin cliente</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vClienteOk" data-primary>Listo</button></div>`);
   setTimeout(() => { const i = $('#ct_q'); if (i) i.focus(); }, 50);
 };
-A.vClienteOk = () => { const nombre = ($('#ct_q').value || '').trim(); if (!nombre) return toast('Escribe el nombre del cliente', 'err'); if (leerCumple('ct_cu') === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err'); S.vCliente = clienteDelModal(); S.vCuponOff = false; saveCartMeta(); closeModal(); render(); };
+A.vClienteOk = () => { const nombre = ($('#ct_q').value || '').trim(); if (!nombre) return toast('Escribe el nombre del cliente', 'err'); if (leerCumple('ct_cu') === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err'); S.vCliente = clienteDelModal(); S.vCuponOff = false; S.vCumpleOff = false; saveCartMeta(); closeModal(); render(); };
 A.vClienteQuitar = () => { S.vCliente = null; saveCartMeta(); closeModal(); render(); };
 A.vItemEst = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vItemEst', id: i.id };
-  openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${esc(u.nombre)}</button>`).join('')}</div></div>`);
+  openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().slice().sort((a, b) => haceProd(b, i.productoId) - haceProd(a, i.productoId)).map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${esc(u.nombre)}${haceProd(u, i.productoId) ? '' : ' <span class="muted small">(no lo hace)</span>'}</button>`).join('')}</div></div>`);
 };
 A.vItemEstOk = el => { const i = S.cart.find(x => x.id === MODAL.id), u = gUser(el.dataset.u); if (i && u) { i.estilistaId = u.id; i.estilistaNombre = u.nombre; saveCart(); } closeModal(); render(); };
 /* datos que se agregan a cada línea y a la venta cuando el negocio es peluquería */
 function itemPelu(p) {
-  const u = gUser(estPorDefecto());
+  let u = gUser(estPorDefecto());
+  if (u && esServicio(p) && !haceProd(u, p)) { const l = estilistas().filter(x => haceProd(x, p)); if (l.length) u = l[0]; }
   return { tipo: esServicio(p) ? 'servicio' : 'producto', estilistaId: u ? u.id : null, estilistaNombre: u ? u.nombre : '' };
 }
 function comisionPct(item) {
@@ -4497,7 +4554,7 @@ function cerrarVentaPelu(v, id) {
   }
   if (S.vCitaId) DB.update('citas', S.vCitaId, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: id, ventaNumero: v.numero });
   cuponTrasVenta(v);
-  S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; saveCartMeta();
+  S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; saveCartMeta();
 }
 
 /* ===================== CUPONERA =====================
@@ -4542,7 +4599,9 @@ function sumarSellos(c, n, extra = {}) {
   return antes < k.meta && despues >= k.meta ? { ...c, ...d } : null;
 }
 function cuponTrasVenta(v) {
-  const cu = v.cupon, c = v.clienteId && gCliente(v.clienteId); if (!cu || !c) return;
+  const c0 = v.clienteId && gCliente(v.clienteId);
+  if (c0 && v.cumpleDesc) DB.update('clientes', c0.id, { cumpleDesc: { dia: dayInput(v.cerradaEn), usado: (c0.cumpleDesc && c0.cumpleDesc.dia === dayInput(v.cerradaEn) ? Number(c0.cumpleDesc.usado) || 0 : 0) + v.cumpleDesc } });
+  const cu = v.cupon, c = c0; if (!cu || !c) return;
   const llenos = [];
   if (cu.usado) sumarSellos(c, -cu.meta, { cuponesUsados: (Number(c.cuponesUsados) || 0) + 1, ultimoCupon: v.cerradaEn });
   else { const x = sumarSellos(c, 1); if (x) llenos.push(x); }
@@ -4553,9 +4612,21 @@ function cuponTrasVenta(v) {
   }
   if (llenos.length) setTimeout(() => cupAvisoModal(llenos), 350);
 }
+/* todos los descuentos automáticos de la venta: primero la cuponera (%), después el cumpleaños ($) */
+function descuentosVenta(subtotal) {
+  const cup = cuponVenta(subtotal), c = S.vCliente && gCliente(S.vCliente.id);
+  const resto = subtotal - (cup ? cup.desc : 0), r = !S.vCumpleOff && !S.vFecha ? cumpleRestante(c) : 0;
+  const cum = r > 0 && resto > 0 ? { desc: Math.min(r, resto) } : null;
+  const desc = (cup ? cup.desc : 0) + (cum ? cum.desc : 0);
+  const descuento = !desc ? null : cup && !cum ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
+    : { tipo: 'valor', valor: desc, motivo: cup ? `Cuponera ${cup.pct}% + cumpleaños` : 'Cumpleaños', por: S.user.nombre };
+  return { cup, cum, desc, descuento };
+}
 /* si se anula la venta, la cuponera vuelve a como estaba */
 function cuponAnular(v) {
-  const cu = v.cupon, c = v.clienteId && gCliente(v.clienteId); if (!cu || !c) return;
+  const c0 = v.clienteId && gCliente(v.clienteId);
+  if (c0 && v.cumpleDesc && c0.cumpleDesc && c0.cumpleDesc.dia === dayInput(v.cerradaEn)) DB.update('clientes', c0.id, { cumpleDesc: { dia: c0.cumpleDesc.dia, usado: Math.max(0, (Number(c0.cumpleDesc.usado) || 0) - v.cumpleDesc) } });
+  const cu = v.cupon, c = c0; if (!cu || !c) return;
   if (cu.usado) DB.update('clientes', c.id, { sellos: sellosDe(c) + cu.meta, cuponesUsados: Math.max(0, (Number(c.cuponesUsados) || 0) - 1), cuponAvisado: true });
   else if (cu.sello) DB.update('clientes', c.id, { sellos: Math.max(0, sellosDe(c) - 1), ...(sellosDe(c) - 1 < cu.meta ? { cuponAvisado: false } : {}) });
   if (cu.ref) { const r = gCliente(cu.ref); DB.update('clientes', c.id, { referidoContado: false }); if (r) DB.update('clientes', r.id, { sellos: Math.max(0, sellosDe(r) - 1), referidos: Math.max(0, (Number(r.referidos) || 0) - 1) }); }
@@ -4623,8 +4694,10 @@ function vClientes() {
 IN.clQ = el => { S.clQ = el.value; render(); };
 function cumplesCardHTML() {
   const l = proximosCumples(7); if (!l.length) return '';
+  const k = cumpleCfg(), hayHoy = l.some(x => x.n === 0);
   return `<div class="card pad cumples" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 8px">Cumpleaños de esta semana</h3>
-    ${l.map(({ c, n }) => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> <span class="muted">· ${cumpleTxt(c.cumple)}</span></span><span class="row" style="gap:8px">${n === 0 ? '<span class="tag cumple">Hoy 🎂</span>' : `<span class="muted small">${cuandoCumple(n)}</span>`}${waCumple(c) ? `<a class="btn sm" href="${waCumple(c)}" target="_blank" rel="noopener">Felicitar</a>` : ''}</span></div>`).join('')}</div>`;
+    ${hayHoy && k.activa && k.valor ? `<p class="muted small" style="margin:-4px 0 8px">Quien cumple hoy tiene ${money(k.valor)} de descuento en todo lo que se haga hoy. Escríbele para que venga.</p>` : ''}
+    ${l.map(({ c, n }) => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> <span class="muted">· ${cumpleTxt(c.cumple)}</span></span><span class="row wrap" style="gap:8px;justify-content:flex-end">${n === 0 ? '<span class="tag cumple">Hoy 🎂</span>' : `<span class="muted small">${cuandoCumple(n)}</span>`}${n !== 0 ? '' : cumpleAvisadoHoy(c) ? '<span class="tag ok">Felicitado ✓</span>' : waCumple(c) ? `<button class="btn sm pri" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button><button class="btn sm" data-act="cumpleYaAvisado" data-id="${c.id}">Ya le escribí</button>` : '<span class="muted small">Sin celular</span>'}</span></div>`).join('')}</div>`;
 }
 A.clNuevo = () => {
   MODAL = { type: 'clNuevo', clienteId: null };
@@ -4712,9 +4785,9 @@ function vComisiones() {
   if (porPago) { // cada persona con su propio periodo de pago
     const ids = [...new Set(list.flatMap(v => (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).map(i => i.estilistaId)))];
     rows = ids.map(id => { const f = formaPago(gUser(id)), pr = periodoPago(f, cual); const r = comisionesDe(list.filter(v => v.cerradaEn >= pr.st && v.cerradaEn < pr.en)).find(x => x.id === id); return r ? { ...r, forma: f, periodo: pr.txt } : null; })
-      .filter(Boolean).sort((a, b) => (b.cs + b.cp) - (a.cs + a.cp));
+      .filter(Boolean).sort((a, b) => netoDe(b) - netoDe(a));
   } else rows = comisionesDe(list).map(r => ({ ...r, forma: formaPago(gUser(r.id)) }));
-  const tot = rows.reduce((a, r) => ({ sv: a.sv + r.sv, pv: a.pv + r.pv, com: a.com + r.cs + r.cp }), { sv: 0, pv: 0, com: 0 });
+  const tot = rows.reduce((a, r) => ({ sv: a.sv + r.sv, pv: a.pv + r.pv, com: a.com + netoDe(r) }), { sv: 0, pv: 0, com: 0 });
   const conComProd = rows.some(r => r.cp > 0) || estilistas().some(u => Number(u.comProd) > 0);
   S.coRows = rows;
   return head + `<div class="wrap">${ventasTabs()}
@@ -4727,22 +4800,47 @@ function vComisiones() {
       <div class="card kpi"><div class="l">Queda para el salón</div><div class="v">${money(tot.sv + tot.pv - tot.com)}</div><div class="muted small">servicios y productos menos comisiones</div></div>
     </div>
     <div class="card" style="overflow:auto">${rows.length ? `<table class="tbl"><thead><tr><th>${esc(rolName('mesero'))}</th><th>Pago</th><th class="num">Servicios</th><th class="num">Comisión servicios</th><th class="num">Productos</th>${conComProd ? '<th class="num">Comisión productos</th>' : ''}<th class="num">Total a pagar</th><th class="num">Para el salón</th></tr></thead><tbody>
-      ${rows.map((r, i) => `<tr class="click" data-act="coVer" data-i="${i}"><td><b>${esc(r.nombre)}</b>${r.periodo ? `<div class="muted small">${esc(r.periodo)}</div>` : ''}</td><td>${r.forma === 'quincenal' ? 'Quincenal' : 'Semanal'}</td><td class="num">${money(r.sv)} <div class="muted small">${r.ns} servicios</div></td><td class="num">${money(r.cs)}</td><td class="num">${money(r.pv)} <div class="muted small">${r.np} und</div></td>${conComProd ? `<td class="num">${money(r.cp)}</td>` : ''}<td class="num"><b>${money(r.cs + r.cp)}</b></td><td class="num">${money(r.sv + r.pv - r.cs - r.cp)}</td></tr>`).join('')}
+      ${rows.map((r, i) => `<tr class="click" data-act="coVer" data-i="${i}"><td><b>${esc(r.nombre)}</b>${r.periodo ? `<div class="muted small">${esc(r.periodo)}</div>` : ''}</td><td>${r.forma === 'quincenal' ? 'Quincenal' : 'Semanal'}</td><td class="num">${money(r.sv)} <div class="muted small">${r.ns} servicios</div></td><td class="num">${money(r.cs)}</td><td class="num">${money(r.pv)} <div class="muted small">${r.np} und</div></td>${conComProd ? `<td class="num">${money(r.cp)}</td>` : ''}<td class="num"><b>${money(netoDe(r))}</b>${r.dc ? `<div class="muted small">− ${money(r.dc)} por ${r.nc} ${r.nc === 1 ? 'cliente' : 'clientes'}</div>` : ''}</td><td class="num">${money(r.sv + r.pv - netoDe(r))}</td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">No hay servicios cobrados en este periodo.</div>'}</div>
     <p class="muted small" style="margin-top:10px">El % de cada persona se configura en Ajustes → Equipo. Cada venta guarda el % que tenía ese día.</p></div>`;
 }
+/* ===================== COBRO POR CLIENTE ATENDIDO =====================
+   A cada especialista se le descuenta un valor fijo (1.000 si no se cambia) por cada
+   cliente que atiende, sin importar cuántos servicios se haga ese cliente: una venta
+   con servicios de esa persona = un descuento. Cada venta guarda el valor de ese día. */
+const cobroCfg = () => { const c = (S.cfg && S.cfg.cobroCliente) || {}; return { activa: esPelu() && c.activa !== false, valor: Math.max(0, Number(c.valor ?? 1000) || 0) }; };
+const cobroClienteVenta = () => { const k = cobroCfg(); return k.activa ? k.valor : 0; };
+const netoDe = r => Math.max(0, r.cs + r.cp - (r.dc || 0));
+function cobroAjustesHTML() {
+  const k = cobroCfg(), c = S.cfg.cobroCliente || {};
+  return `<div class="card pad" style="max-width:760px;margin-top:14px">
+    <h3 class="sec-t" style="margin:0 0 4px">Cobro por cliente atendido</h3>
+    <p class="muted small" style="margin:0 0 10px">A cada especialista se le descuenta este valor por cada cliente que atiende, sin importar cuántos servicios se haga ese cliente. Se resta de lo que gana en <b>Pagos</b>.</p>
+    <div class="row wrap" style="gap:12px;align-items:flex-end"><label class="chk" style="margin:0 0 10px"><input type="checkbox" id="cc_on" ${c.activa !== false ? 'checked' : ''}> Descontar por cliente</label>
+      <div class="field" style="max-width:200px;margin:0"><label>Valor por cliente</label><input class="inp money" id="cc_v" inputmode="numeric" value="${num(k.valor)}"></div>
+      <button class="btn pri" data-act="saveCobroCliente" style="margin-bottom:2px">Guardar</button></div>
+    <p class="muted small" style="margin:8px 0 0">Aplica a las ventas que se cobran desde que se activa; cada venta guarda el valor que tenía ese día.</p></div>`;
+}
+A.saveCobroCliente = () => {
+  const v = parseMoney($('#cc_v').value), on = $('#cc_on').checked;
+  DB.update('config', 'general', { cobroCliente: { activa: on, valor: v } });
+  logAct('ajustes', `Cobro por cliente atendido: ${on ? money(v) : 'apagado'}`);
+  S.pgData = null; toast('Guardado', 'ok');
+};
 function comisionesDe(list) {
   const by = {};
   list.filter(v => v.estado === 'cerrada').forEach(v => {
     const factor = v.subtotal > 0 ? Math.max(0, (v.subtotal - (v.descuentoValor || 0)) / v.subtotal) : 1;
+    const cobro = Number(v.cobroCliente) || 0, atendio = new Set();
     (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => {
-      const r = by[i.estilistaId] = by[i.estilistaId] || { id: i.estilistaId, nombre: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '—', ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, det: [] };
+      const r = by[i.estilistaId] = by[i.estilistaId] || { id: i.estilistaId, nombre: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '—', ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, nc: 0, dc: 0, det: [], dcDet: [] };
+      if (cobro && i.tipo !== 'producto' && !atendio.has(i.estilistaId)) { atendio.add(i.estilistaId); r.nc++; r.dc += cobro; r.dcDet.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', valor: cobro }); }
       const base = Math.round(i.precio * i.cant * factor), pct = i.comPct != null ? Number(i.comPct) : comisionPct(i), com = Math.round(base * pct / 100);
       if (i.tipo === 'producto') { r.np += i.cant; r.pv += base; r.cp += com; } else { r.ns += i.cant; r.sv += base; r.cs += com; }
       r.det.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', nombre: i.nombre, cant: i.cant, base, pct, com, tipo: i.tipo });
     });
   });
-  return Object.values(by).sort((a, b) => (b.cs + b.cp) - (a.cs + a.cp));
+  return Object.values(by).sort((a, b) => netoDe(b) - netoDe(a));
 }
 A.coPer = el => { S.coPer = el.dataset.k; render(); };
 A.coVer = el => {
@@ -4750,14 +4848,14 @@ A.coVer = el => {
   MODAL = { type: 'coVer' };
   openModal(`${mHead('Comisiones de ' + esc(r.nombre))}<div class="mb"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué</th><th class="num">Valor</th><th class="num">%</th><th class="num">Comisión</th></tr></thead><tbody>
     ${r.det.sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td></tr>`).join('')}
-  </tbody></table></div><div class="list-row" style="font-weight:750;margin-top:8px"><span>Total a pagar</span><span>${money(r.cs + r.cp)}</span></div></div>
+  </tbody></table></div>${r.dc ? `<div class="list-row" style="margin-top:8px"><span>Cobro por ${r.nc} ${r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><span>− ${money(r.dc)}</span></div>` : ''}<div class="list-row" style="font-weight:750;margin-top:8px"><span>Total a pagar</span><span>${money(netoDe(r))}</span></div></div>
   <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
 };
 A.coPrint = () => {
   const rows = S.coRows || []; const per = (PERIODOS_CO.find(p => p[0] === (S.coPer || 'pago')) || [, ''])[1];
   printHTML(`${tHead()}<div class="c b l">COMISIONES</div><div class="c">${esc(per)} · ${fechaHora(now())}</div><hr>
-    ${rows.map(r => `<div class="b">${esc(r.nombre)} · pago ${r.forma === 'quincenal' ? 'quincenal' : 'semanal'}</div>${r.periodo ? `<div>${esc(r.periodo)}</div>` : ''}${tl('Servicios (' + r.ns + ')', money(r.sv))}${tl('Comisión servicios', money(r.cs))}${r.np && r.cp ? tl('Productos (' + r.np + ')', money(r.pv)) + tl('Comisión productos', money(r.cp)) : ''}${tl('TOTAL A PAGAR', money(r.cs + r.cp), 'b')}${tl('Para el salón', money(r.sv + r.pv - r.cs - r.cp))}<hr>`).join('')}
-    ${tl('TOTAL COMISIONES', money(sum(rows, r => r.cs + r.cp)), 'b l')}`);
+    ${rows.map(r => `<div class="b">${esc(r.nombre)} · pago ${r.forma === 'quincenal' ? 'quincenal' : 'semanal'}</div>${r.periodo ? `<div>${esc(r.periodo)}</div>` : ''}${tl('Servicios (' + r.ns + ')', money(r.sv))}${tl('Comisión servicios', money(r.cs))}${r.np && r.cp ? tl('Productos (' + r.np + ')', money(r.pv)) + tl('Comisión productos', money(r.cp)) : ''}${r.dc ? tl(`Cobro por ${r.nc} ${r.nc === 1 ? 'cliente' : 'clientes'}`, '− ' + money(r.dc)) : ''}${tl('TOTAL A PAGAR', money(netoDe(r)), 'b')}${tl('Para el salón', money(r.sv + r.pv - netoDe(r)))}<hr>`).join('')}
+    ${tl('TOTAL COMISIONES', money(sum(rows, r => netoDe(r))), 'b l')}`);
 };
 
 /* ===================== PAGOS AL EQUIPO =====================
@@ -4829,9 +4927,9 @@ function estadoPagos() {
   return equipoPago().map(u => {
     const forma = formaPago(u), esEst = ests.includes(u), sueldo = sueldoDe(u);
     const per = periodosDe(u, hoy).map(p => {
-      const r = (esEst ? comisionesDe(ventas.filter(v => v.cerradaEn >= p.st && v.cerradaEn < p.en)).find(x => x.id === u.id) : null) || { ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, det: [] };
+      const r = (esEst ? comisionesDe(ventas.filter(v => v.cerradaEn >= p.st && v.cerradaEn < p.en)).find(x => x.id === u.id) : null) || { ns: 0, sv: 0, cs: 0, np: 0, pv: 0, cp: 0, nc: 0, dc: 0, det: [], dcDet: [] };
       const pago = pagos.find(x => x.estilistaId === u.id && x.desde === p.desde && x.forma === forma);
-      const com = r.cs + r.cp;
+      const com = netoDe(r);
       return { ...p, r, com, sueldo, total: com + sueldo, pago };
     });
     const actual = per[per.length - 1];
@@ -4876,7 +4974,7 @@ function vPagos() {
   const tarjetas = E.map(e => {
     const a = e.actual, dur = diasEntre(a.desde, a.hasta) + 1, pasados = Math.min(dur, Math.max(0, diasEntre(a.desde, hoy) + 1)), f = diasEntre(hoy, a.hasta);
     const estado = a.pago ? `<span class="pg-est ok">Pagado el ${esc(fCorta(a.pago.fechaPago || dayInput(a.pago.pagadoEn)))}</span>` : f === 0 ? '<span class="pg-est hoy">Se paga hoy</span>' : `<span class="pg-est">Faltan ${f} ${f === 1 ? 'día' : 'días'}</span>`;
-    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${Number(e.u.comServ) || 0}% para ${esc(e.u.nombre.split(' ')[0])}${e.sueldo ? ` · + sueldo ${money(e.sueldo)}` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${money(e.sueldo)} cada pago`;
+    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${Number(e.u.comServ) || 0}% para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${e.sueldo ? ` · + sueldo ${money(e.sueldo)}` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${money(e.sueldo)} cada pago`;
     return `<article class="pg-card ${e.esEst ? '' : 'fijo'}">
       <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? '' : 'Sueldo fijo · '}${textoForma(e.forma)}</span></div></header>
       ${e.pendientes.slice(-3).map(p => `<div class="pg-pend"><span>Sin registrar · ${esc(p.txt)}</span><b>${money(p.total)}</b></div>`).join('')}${e.pendientes.length > 3 ? `<div class="pg-pend"><span>y ${e.pendientes.length - 3} más</span><b></b></div>` : ''}
@@ -4913,6 +5011,7 @@ A.pgVer = el => {
   openModal(`${mHead(esc(e.u.nombre) + ' · ' + esc(p.txt))}<div class="mb"><div style="overflow:auto">${p.r.det.length ? `<table class="tbl"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th></tr></thead><tbody>
     ${p.r.det.slice().sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td></tr>`).join('')}
   </tbody></table>` : '<p class="muted">Todavía no tiene servicios cobrados en este periodo.</p>'}</div>
+  ${p.r.dc ? `<div class="list-row" style="margin-top:8px"><span>Comisión</span><span>${money(p.r.cs + p.r.cp)}</span></div><div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'} (${money(p.r.dc / p.r.nc)} c/u)</span><span>− ${money(p.r.dc)}</span></div>` : ''}
   <div class="list-row" style="font-weight:700;margin-top:8px"><span>Le toca</span><span>${money(p.com)}</span></div></div>
   <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
 };
@@ -4923,7 +5022,7 @@ A.pgPagar = el => {
   const efectivo = medios().find(m => /efectivo/i.test(m)) || medios()[0];
   openModal(`${mHead('Pagarle a ' + esc(e.u.nombre))}<div class="mb">
     <div class="list-row"><span>Periodo</span><b>${esc(p.txt)}</b></div>
-    ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${Number(e.u.comServ) || 0}%)</span><b>${money(p.com)}</b></div>` : ''}
+    ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${Number(e.u.comServ) || 0}%)</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
     ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
     ${e.esEst && p.sueldo ? `<div class="list-row"><span>Le toca</span><b>${money(p.total)}</b></div>` : ''}
     <div class="grid2" style="margin-top:12px"><div class="field"><label>Fecha del pago</label><input type="date" class="inp" id="pg_fecha" data-ch="pgFecha" max="${hoy}" value="${fDef}"></div>
@@ -4950,7 +5049,7 @@ A.pgGuardar = () => {
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && S.arqueo && pagado > 0) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
-  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
+  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
   const id = DB.add('pagosEquipo', d);
   logAct('pago', `Le pagó a ${e.u.nombre} ${money(pagado)} · ${p.txt}${desc ? ' · descuento ' + money(desc) : ''} (${medio})${f !== hoy ? ' · fecha del pago ' + fecha(t) : ''}`, { monto: pagado });
   const imp = $('#pg_print') && $('#pg_print').checked;
@@ -4996,7 +5095,7 @@ function imprimirPago(p) {
   printHTML(`${tHead()}<div class="c b l">COMPROBANTE DE PAGO</div><div class="c">${esc(p.periodo || '')}</div><hr>
     ${tl(p.cargo != null ? 'Nombre' : 'Especialista', esc(p.estilistaNombre))}${p.cargo ? tl('Cargo', esc(p.cargo)) : ''}${tl('Fecha de pago', p.fechaPago ? fecha(p.pagadoEn) : fechaHora(p.pagadoEn))}${tl('Forma de pago', p.forma === 'mensual' ? 'Mensual' : p.forma === 'quincenal' ? 'Quincenal' : 'Semanal')}<hr>
     ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
-    ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + tl('Comisión', money(p.comision)) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
+    ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + (p.cobroClientes ? tl('Comisión', money(p.comisionBruta)) + tl(`Cobro por ${p.clientesAtendidos} ${p.clientesAtendidos === 1 ? 'cliente' : 'clientes'}`, '− ' + money(p.cobroClientes)) + tl('Comisión neta', money(p.comision)) : tl('Comisión', money(p.comision))) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
     ${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}
     <div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;text-align:center">Firma de ${esc(p.estilistaNombre)}</div>`);
 }
@@ -5223,7 +5322,7 @@ A.agIrEquipo = () => { S.view = 'ajustes'; S.ajTab = 'usuarios'; render(); };
    contraseña y no salen en la lista de acceso. */
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin' && !u.fijo), fijos = S.usuarios.filter(u => u.fijo);
-  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}`;
+  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>`;
   return `<div class="card" style="max-width:760px;overflow:auto">
     <div class="pad" style="padding-bottom:4px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Solo el administrador maneja la agenda, las reservas, la caja y todo lo demás.</p></div>
     <table class="tbl"><tbody>
@@ -5235,6 +5334,7 @@ function equipoPeluHTML() {
     <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
     ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
     </tbody></table></div>
+    ${cobroAjustesHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Personal de sueldo fijo</h3><p class="muted small" style="margin:0">Recepción, aseo y demás personas que ganan lo mismo en cada pago. No salen en la agenda; en <b>Pagos</b> ves qué día se les paga.</p></div><button class="btn sm pri" data-act="editFijo">+ Persona</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Sueldo</th><th>Estado</th></tr></thead><tbody>
@@ -5282,7 +5382,9 @@ function editUserPelu(u) {
     <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : nuevo ? 0 : ''}" placeholder="0 = no gana por productos"></div></div>
     ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para el estilista y mitad para el salón.</p>' : ''}
     <div class="field"><label>Forma de pago</label><div class="chips" id="us_pago">${FORMAS_PAGO.map(([k, l]) => `<button type="button" class="${formaPago(u) === k ? 'on' : ''}" data-act="usPago" data-k="${k}">${l}</button>`).join('')}</div>
-      <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>`;
+      <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>
+    ${gruposCatalogo().length ? `<div class="field"><label>Qué hace</label><div class="chips" id="us_hace">${gruposCatalogo().map(g => `<button type="button" class="${((u && u.especialidades) || []).includes(g) ? 'on' : ''}" data-act="usHace" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <p class="muted small" style="margin-top:4px">Marca lo que hace. Por WhatsApp solo se ofrece su agenda para esos servicios. Si no marcas nada, hace de todo.</p></div>` : ''}`;
   openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar estilista' : 'Nuevo estilista')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
     ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
@@ -5294,6 +5396,7 @@ function editUserPelu(u) {
 }
 A.usPago = el => { $$('#us_pago button').forEach(b => b.classList.toggle('on', b === el)); };
 const pagoElegido = () => { const b = $('#us_pago button.on'); return b ? b.dataset.k : 'semanal'; };
+const haceElegido = () => $$('#us_hace button.on').map(b => b.dataset.g);
 A.saveUserPelu = async () => {
   const n = $('#us_n').value.trim().replace(/\s+/g, ' ');
   if (!n) return toast('Escribe el nombre', 'err');
@@ -5305,11 +5408,11 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido() });
+    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido() });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
-    const d = { nombre: n, rol: 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido() };
+    const d = { nombre: n, rol: 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido() };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
     if (u0 && !u0.sinAcceso) DB.del('pines', id); // si antes entraba, ya no
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);

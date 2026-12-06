@@ -54,7 +54,8 @@ function storeFirestore(nid) {
       const d = todos.docs.find(x => String(x.get('telefono') || '').replace(/\D/g, '').slice(-10) === t);
       if (!d) return null;
       d.ref.update({ telDigitos: t }).catch(() => {});
-      return { id: d.id, nombre: d.get('nombre') };
+      const full = await d.ref.get();
+      return { id: d.id, ...full.data() };
     },
     crearCliente: async c => (await ref('clientes').add({ ...c, notas: '', visitas: 0, gastado: 0, creado: Date.now(), creadoPor: 'WhatsApp' })).id,
     /* agenda solo si la hora sigue libre (dos clientes no pueden quedar en el mismo espacio) */

@@ -24,6 +24,12 @@ const partes = f => { const [y, m, d] = f.split('-').map(Number); return { y, m,
 export const diaLargo = f => { const p = partes(f); return `${DIAS[dowDe(f)]} ${p.d} de ${MESES[p.m - 1]}`; };
 const diaCorto = f => { const p = partes(f); return `${DIAS_C[dowDe(f)]} ${p.d} ${MESES_C[p.m - 1]}`; };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* cumple 'MM-DD' contra una fecha 'AAAA-MM-DD'; el 29 de febrero cuenta el 1 de marzo en años no bisiestos */
+export function esCumple(cumple, fecha) {
+  if (!cumple || !fecha) return false;
+  const md = fecha.slice(5), y = +fecha.slice(0, 4), bis = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return cumple === md || (cumple === '02-29' && !bis && md === '03-01');
+}
 export const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO').replace(/,/g, '.');
 const corta = (s, n) => { s = String(s || ''); return s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…'; };
 
@@ -227,6 +233,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const negocio = cfg.nombre || 'nuestro salón';
   const servs = cat.servicios, cats = cat.categorias.filter(c => servs.some(x => x.categoriaId === c.id));
   const gServ = id => servs.find(x => x.id === id), gEst = id => ests.find(e => e.id === id), gCat = id => cats.find(c => c.id === id);
+  /* quién hace el servicio escogido: cada especialista puede tener marcados los grupos que hace (vacío = todo) */
+  const hace = (e, x) => { const l = (e && e.especialidades) || []; return !l.length || !x || l.includes(grupoDe(gCat(x.categoriaId))); };
+  const estsServ = () => { const x = gServ(s.d.servId), l = ests.filter(e => hace(e, x)); return l.length ? l : ests; };
   let cliente = s.clienteId ? { id: s.clienteId, nombre: s.nombre } : null;
   if (!cliente) { const c = await store.clientePorTel(tel10); if (c) { cliente = c; s.clienteId = c.id; s.nombre = c.nombre; } }
   const nombre1 = () => (s.nombre || entrada.perfil || '').split(' ')[0];
@@ -264,10 +273,10 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   };
   const pedirEstilista = () => {
     s.paso = 'est';
-    out.push(lista('¿Con quién te gustaría? 💇', 'Escoger', [{ id: 'est:*', titulo: '✨ Quien esté disponible', desc: 'Te doy la primera hora libre' }, ...ests.slice(0, 9).map(e => ({ id: 'est:' + e.id, titulo: e.nombre }))], 'Especialistas'));
+    out.push(lista('¿Con quién te gustaría? 💇', 'Escoger', [{ id: 'est:*', titulo: '✨ Quien esté disponible', desc: 'Te doy la primera hora libre' }, ...estsServ().slice(0, 9).map(e => ({ id: 'est:' + e.id, titulo: e.nombre }))], 'Especialistas'));
   };
   const dur = () => { const x = gServ(s.d.servId); return (x && Number(x.duracion)) || R.paso; };
-  const diasDisponibles = citas => { const l = []; for (let i = 0; i <= R.diasMax; i++) { const f = sumarDias(ahora.fecha, i); const hs = horasLibres({ fecha: f, dur: dur(), estId: s.d.estId, R, ests, citas, ahora }); if (hs.length) l.push({ f, n: hs.length, desde: hs[0].min }); } return l; };
+  const diasDisponibles = citas => { const l = []; for (let i = 0; i <= R.diasMax; i++) { const f = sumarDias(ahora.fecha, i); const hs = horasLibres({ fecha: f, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora }); if (hs.length) l.push({ f, n: hs.length, desde: hs[0].min }); } return l; };
   const pedirDia = async (aviso) => {
     s.paso = 'dia'; const citas = await citasRango(); const l = diasDisponibles(citas); const pag = s.d.pagDia || 0;
     if (!l.length) { out.push(txt(`${aviso ? aviso + '\n\n' : ''}En los próximos ${R.diasMax} días no me quedan espacios${s.d.estId && s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''} 😕. Escoge otra persona o escríbenos para buscarte un hueco.`)); if (s.d.estId && s.d.estId !== '*') { s.d.estId = null; pedirEstilista(); } else { s.paso = 'menu'; out.push(botones('¿Qué hacemos?', MENU_BTNS)); } return; }
@@ -276,13 +285,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   };
   const pedirHora = async (aviso) => {
     s.paso = 'hora'; const citas = await citasRango();
-    let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests, citas, ahora });
+    let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora });
     if (!hs.length) { s.d.fecha = null; return pedirDia(`${aviso ? aviso + ' ' : ''}El ${diaLargo(s.d.fechaPedida || ahora.fecha)} ya no tengo espacio.`.trim()); }
     const fr = s.d.franja; const hf = hs.filter(x => enFranja(x.min, fr)); let nota = '';
     if (fr && hf.length) hs = hf; else if (fr) nota = ` (en la ${fr === 'manana' ? 'mañana' : fr} ya no hay, te muestro todo el día)`;
     const pag = s.d.pagHora || 0;
     const quien = s.d.estId && s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : '';
-    const items = hs.map(x => ({ id: `hora:${x.min}:${x.estId}`, titulo: horaTxt(x.min), desc: (!quien && ests.length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : '') }));
+    const items = hs.map(x => ({ id: `hora:${x.min}:${x.estId}`, titulo: horaTxt(x.min), desc: (!quien && estsServ().length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : '') }));
     out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›'), 'Horas'));
   };
   const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${nomServ(x)}*\n👤 ${e ? 'Con ' + e.nombre : 'Con quien esté disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)} (${dur()} min aprox.)\n💰 ${money(x.precio)}`; };
@@ -294,11 +303,15 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const avanzar = async (aviso) => {
     if (aviso && (!s.d.servId || !s.d.estId)) { out.push(txt(aviso)); aviso = null; }
     if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); if (s.d.grupo) return pedirSub(s.d.grupo); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, '¿Cuál de estos? 👇'); } return pedirCategoria(); }
-    if (!s.d.estId) { if (ests.length <= 1) s.d.estId = ests[0] ? ests[0].id : '*'; else return pedirEstilista(); }
+    if (s.d.estId && s.d.estId !== '*' && !estsServ().some(e => e.id === s.d.estId)) {
+      const e = gEst(s.d.estId), x = gServ(s.d.servId), l = estsServ(); s.d.estId = null; s.d.asignado = null;
+      out.push(txt(`${e ? e.nombre : 'Esa persona'} no hace ${grupoDe(gCat(x.categoriaId)).toLowerCase()}${l.length === 1 ? `; eso lo hace ${l[0].nombre}` : '; te muestro quién sí'}.`));
+    }
+    if (!s.d.estId) { const l = estsServ(); if (l.length <= 1) s.d.estId = l[0] ? l[0].id : '*'; else return pedirEstilista(); }
     if (!s.d.fecha) return pedirDia(aviso);
     if (s.d.hora == null) return pedirHora(aviso);
     if (!s.d.asignado) {
-      const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests, citas, ahora });
+      const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora });
       const h = hs.find(x => x.min === s.d.hora);
       if (!h) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya no tengo espacio${s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''}.`); }
       s.d.asignado = h.estId;
@@ -330,10 +343,15 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
     let extra = '';
-    const cup = cfg.cuponera || {};
+    const cup = cfg.cuponera || {}, cdc = cfg.cumpleDesc || {};
+    const cd = cfg.tipo === 'peluqueria' ? (await store.clientePorTel(tel10)) || {} : {};
+    if (cfg.tipo === 'peluqueria' && cdc.activa !== false && esCumple(cd.cumple, s.d.fecha)) {
+      const val = Number(cdc.valor ?? 50000) || 0;
+      if (val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes *${money(val)} de descuento* en todo lo que te hagas.`;
+    }
     if (cup.activa !== false && cfg.tipo === 'peluqueria') {
       const meta = Number(cup.meta) || 5, pct = Number(cup.pct) || 10;
-      const cd = (await store.clientePorTel(tel10)) || {}, sel = Number(cd.sellos) || 0;
+      const sel = Number(cd.sellos) || 0;
       extra += sel >= meta ? `\n\n🎁 En esta visita tienes *${pct}% de descuento* por completar tu cuponera.`
         : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* sellos en tu cuponera: ${meta - sel === 1 ? 'con la próxima visita ganas' : `te faltan ${meta - sel} para`} ${pct}% de descuento.`
         : `\n\n💗 Cada visita suma un sello en tu cuponera: al completar ${meta} tienes ${pct}% de descuento.`;
