@@ -156,7 +156,7 @@ export const whatsapp = onRequest({ region: 'us-central1', secrets: [WA_TOKEN, W
    YCloud (número real del salón en coexistencia)
    ===================================================================== */
 async function llamarYC(ruta, body) {
-  const r = await fetch(YC + ruta, { method: 'POST', headers: { 'X-API-Key': YC_API_KEY.value(), 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const r = await fetch(YC + ruta, { method: 'POST', headers: { 'X-API-Key': YC_API_KEY.value().trim(), 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
   if (!r.ok) logger.error('YCloud respondió ' + r.status + ' en ' + ruta, await r.text().catch(() => ''));
   return r.ok;
 }
@@ -195,7 +195,7 @@ export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [Y
   if (!YC_ON) return res.status(200).send('NEXORA Citas · YCloud (sin activar)');   /* responde 200 para que YCloud pueda registrar el webhook antes de activarlo */
   if (req.method === 'GET') return res.status(200).send('NEXORA Citas · YCloud');
   if (req.method !== 'POST') return res.sendStatus(405);
-  if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
+  if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value().trim())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
   try { await procesarYCloud(req.body || {}); } catch (e) { logger.error(e); }
   res.sendStatus(200);
 });
