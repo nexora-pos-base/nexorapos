@@ -3911,7 +3911,7 @@ function vVender() {
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}</div>
     <div class="acct-f">
-      ${cupv || cumv ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${cupv || cumv ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}${dv && dv.omitido ? `<div class="muted small" style="text-align:right;margin-top:2px">Se aplica solo el descuento más alto${dv.omitido === 'cuponera' ? ': los sellos se guardan para la próxima visita' : ''}.</div>` : ''}` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       <div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
@@ -4613,15 +4613,18 @@ function cuponTrasVenta(v) {
   }
   if (llenos.length) setTimeout(() => cupAvisoModal(llenos), 350);
 }
-/* todos los descuentos automáticos de la venta: primero la cuponera (%), después el cumpleaños ($) */
+/* descuentos automáticos de la venta: cuponera (%) o cumpleaños ($). No se suman: si coinciden en la
+   misma visita se aplica solo el más alto. Si gana el cumpleaños, el cliente no gasta sus sellos. */
 function descuentosVenta(subtotal) {
-  const cup = cuponVenta(subtotal), c = S.vCliente && gCliente(S.vCliente.id);
-  const resto = subtotal - (cup ? cup.desc : 0), r = !S.vCumpleOff && !S.vFecha ? cumpleRestante(c) : 0;
-  const cum = r > 0 && resto > 0 ? { desc: Math.min(r, resto) } : null;
-  const desc = (cup ? cup.desc : 0) + (cum ? cum.desc : 0);
-  const descuento = !desc ? null : cup && !cum ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
-    : { tipo: 'valor', valor: desc, motivo: cup ? `Cuponera ${cup.pct}% + cumpleaños` : 'Cumpleaños', por: S.user.nombre };
-  return { cup, cum, desc, descuento };
+  const cup0 = cuponVenta(subtotal), c = S.vCliente && gCliente(S.vCliente.id);
+  const r = !S.vCumpleOff && !S.vFecha ? cumpleRestante(c) : 0;
+  const cum0 = r > 0 && subtotal > 0 ? { desc: Math.min(r, subtotal) } : null;
+  let cup = cup0, cum = cum0, omitido = null;
+  if (cup0 && cum0) { if (cum0.desc >= cup0.desc) { cup = null; omitido = 'cuponera'; } else { cum = null; omitido = 'cumpleaños'; } }
+  const desc = cup ? cup.desc : cum ? cum.desc : 0;
+  const descuento = !desc ? null : cup ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
+    : { tipo: 'valor', valor: desc, motivo: 'Cumpleaños', por: S.user.nombre };
+  return { cup, cum, desc, descuento, omitido };
 }
 /* si se anula la venta, la cuponera vuelve a como estaba */
 function cuponAnular(v) {
