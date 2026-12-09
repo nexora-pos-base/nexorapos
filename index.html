@@ -4460,20 +4460,23 @@ function serviciosPickerHTML(sel) {
   const sueltos = servs.filter(p => !S.categorias.some(c => c.id === p.categoriaId));
   return `<div class="field"><label>Servicios</label>
     <input class="inp" id="sv_q" data-in="svBuscar" placeholder="Buscar servicio: uñas, tinte, cejas…" autocomplete="off" style="margin-bottom:6px">
-    <div id="sv_lista">${porCat.map(([c, l]) => `<div class="sv-g"><p class="small muted" style="margin:8px 0 4px;font-weight:650">${esc(c.nombre)}</p><div class="chips">${l.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : ''}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(c.nombre + ' ' + p.nombre))}">${esc(p.nombre)} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div></div>`).join('')}
-    ${sueltos.length ? `<div class="sv-g"><div class="chips">${sueltos.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : ''}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(p.nombre))}">${esc(p.nombre)}</button>`).join('')}</div></div>` : ''}
-    <p class="muted small hidden" id="sv_nada">Ningún servicio coincide.</p></div>
+    <div id="sv_lista">${porCat.map(([c, l]) => `<div class="sv-g ${l.some(p => ids.has(p.id)) ? '' : 'hidden'}"><p class="small muted" style="margin:8px 0 4px;font-weight:650">${esc(c.nombre)}</p><div class="chips">${l.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(c.nombre + ' ' + p.nombre))}">${esc(p.nombre)} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div></div>`).join('')}
+    ${sueltos.length ? `<div class="sv-g ${sueltos.some(p => ids.has(p.id)) ? '' : 'hidden'}"><div class="chips">${sueltos.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(p.nombre))}">${esc(p.nombre)} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div></div>` : ''}
+    <p class="muted small" id="sv_hint" style="margin:2px 0 0">Escribe el nombre del servicio y tócalo para agregarlo.</p>
+    <p class="muted small hidden" id="sv_nada">Ningún servicio coincide. Prueba con otra palabra.</p></div>
     <div class="small" id="sv_tot" style="margin-top:4px"></div></div>`;
 }
 /* filtra los servicios sin volver a dibujar el formulario (no se pierde lo escrito) */
+/* sin escribir nada solo se ven los servicios ya escogidos; al escribir salen los que coinciden */
 IN.svBuscar = el => {
   const t = norm(el.value || '').trim().split(/\s+/).filter(Boolean); let n = 0;
   $$('#sv_lista .sv-g').forEach(g => {
     let vis = 0;
-    g.querySelectorAll('.sv-chip').forEach(b => { const ok = !t.length || t.every(w => (b.dataset.q || '').includes(w)) || b.classList.contains('on'); b.classList.toggle('hidden', !ok); if (ok) vis++; });
-    g.classList.toggle('hidden', !vis); n += vis;
+    g.querySelectorAll('.sv-chip').forEach(b => { const on = b.classList.contains('on'), ok = on || (t.length > 0 && t.every(w => (b.dataset.q || '').includes(w))); b.classList.toggle('hidden', !ok); if (ok) vis++; if (ok && !on) n++; });
+    g.classList.toggle('hidden', !vis);
   });
-  const nd = $('#sv_nada'); if (nd) nd.classList.toggle('hidden', n > 0);
+  const nd = $('#sv_nada'); if (nd) nd.classList.toggle('hidden', !t.length || n > 0);
+  const h = $('#sv_hint'); if (h) h.classList.toggle('hidden', t.length > 0);
 };
 /* ===================== TIEMPO DE ESPERA (tintes, colorimetría) =====================
    Un servicio puede tener un rato de espera (el producto actuando). En ese rato la estilista
@@ -4509,6 +4512,8 @@ A.svToggle = el => {
   if (i >= 0) { MODAL.servicios.splice(i, 1); el.classList.remove('on'); }
   else { MODAL.servicios.push({ productoId: p.id, nombre: p.nombre, precio: Number(p.precio) || 0, duracion: Number(p.duracion) || Number(S.cfg.intervaloAgenda) || 30, ...(p.espera && p.espera.dura ? { espera: p.espera } : {}) }); el.classList.add('on'); }
   svTotal();
+  /* después de escoger, el buscador queda limpio para buscar el siguiente */
+  const q = $('#sv_q'); if (q) { q.value = ''; IN.svBuscar(q); q.focus(); }
 };
 /* ===================== QUÉ HACE CADA ESPECIALISTA =====================
    Cada especialista puede tener marcados los grupos del catálogo que hace (Uñas manos,
