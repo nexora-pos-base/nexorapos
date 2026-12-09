@@ -657,6 +657,15 @@ body.tema-imperial{
 .ga-con{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:12px;align-items:center;padding:6px 0}
 .ga-con .eq-bar i{background:var(--accent)}
 @media (max-width:900px){.ga-row{grid-template-columns:1fr 1fr}.ga-row .ga-n{grid-column:1/-1}.ga-btn{grid-column:1/-1}}
+/* acceso a la app */
+.acc-tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acc-tipo{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.acc-tipo b{font-size:14px}.acc-tipo span{font-size:12px;color:var(--muted);line-height:1.35}
+.acc-tipo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.acc-tipo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acc-perm{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:-4px}
+.acc-perm .chk{margin-top:6px}
+@media (max-width:640px){.acc-tipos{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -1126,6 +1135,7 @@ const perm = k => {
   if (!S.user) return false;
   if (S.user.rol === 'admin') return true;
   if (k === 'ventas' && S.user.verVentas) return true; // permiso especial de esa persona
+  if (S.user.rol === 'cajero' && esPelu()) return permPeluRecep(S.user, k); // recepción: lo que le marcó el administrador
   const v = (S.cfg?.permisos?.[S.user.rol] || {})[k];
   return !!(v ?? (DEFAULT_PERMS[S.user.rol] || {})[k]);
 };
@@ -1377,7 +1387,7 @@ function startSubs() {
     S.usuarios = list.sort(byOrden);
     if (S.user && !S.user.mant) {
       const u = list.find(x => x.id === S.user.id);
-      if (!u || !u.activo) { salirUsuario(); return; }
+      if (!u || !u.activo || (esPelu() && u.rol !== 'admin' && u.sinAcceso)) { salirUsuario(); return; }
       else S.user = u;
     }
     S.usrLoaded = true; mark('usuarios'); render();
@@ -5614,21 +5624,15 @@ async function demoPeluDatos(sd) {
 
 A.agIrEquipo = () => { S.view = 'ajustes'; S.ajTab = 'usuarios'; render(); };
 
-/* ===================== EQUIPO (solo entra el administrador) =====================
-   En la peluquería la app la maneja una sola persona. Los estilistas existen para la
-   agenda, para escoger quién atendió y para las comisiones, pero no entran: no tienen
-   contraseña y no salen en la lista de acceso. */
+/* ===================== EQUIPO =====================
+   Arriba, quién entra a la app y cómo (acceso en pelu2.js). Abajo, los estilistas
+   (agenda, cobro y comisiones) y el personal de sueldo fijo. */
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin' && !u.fijo), fijos = S.usuarios.filter(u => u.fijo);
   const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>`;
-  return `<div class="card" style="max-width:760px;overflow:auto">
-    <div class="pad" style="padding-bottom:4px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Solo el administrador maneja la agenda, las reservas, la caja y todo lo demás.</p></div>
-    <table class="tbl"><tbody>
-    ${admins.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>Administrador${u.atiende ? ' · también atiende (' + com(u) + ')' : ''}</td><td><span class="tag ok">Entra a la app</span></td></tr>`).join('')}
-    <tr><td><div class="row">${avatar(mantUser(), 32)}<b>Mantenimiento</b></div></td><td>Soporte NEXORA</td><td><span class="tag">Fijo</span></td></tr>
-    </tbody></table></div>
+  return `${accesoHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
-    <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Estilistas</h3><p class="muted small" style="margin:0">No entran a la app. Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno.</p></div><button class="btn sm pri" data-act="editUser">+ Estilista</button></div>
+    <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Estilistas</h3><p class="muted small" style="margin:0">Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Estilista</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
     ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
     </tbody></table></div>
@@ -5653,6 +5657,7 @@ A.editFijo = el => {
       <div class="field"><label>Trabaja aquí desde</label><input type="date" class="inp" id="fj_d" max="${diaJornada(now())}" value="${esc(u ? u.desde || '' : diaJornada(now()))}"></div></div>
     <p class="muted small" style="margin:-4px 0 8px">Desde esa fecha se cuentan sus pagos. Si ya le has pagado, pon el día en que empezó y registra en <b>Pagos</b> lo que ya le diste, con su fecha.</p>
     ${funcionesCampoHTML(u)}
+    ${accesoFichaHTML(u)}
     <label class="chk"><input type="checkbox" id="fj_a" ${!u || u.activo !== false ? 'checked' : ''}> Activo</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveFijo" data-primary>Guardar</button></div>`);
 };
@@ -5668,6 +5673,7 @@ A.saveFijo = () => {
   const b = $('#fj_pago button.on'), pago = b ? b.dataset.k : 'mensual', desde = $('#fj_d').value || diaJornada(now());
   if (desde > diaJornada(now())) return toast('La fecha de inicio todavía no llega', 'err');
   const d = { nombre: n, cargo: $('#fj_c').value.trim(), rol: 'mesero', fijo: true, atiende: false, sinAcceso: true, verVentas: false, activo: $('#fj_a').checked, sueldo: sl, pago, desde, comServ: 0, comProd: 0, funciones: funcionesLeidas() || '' };
+  const f0 = MODAL.id ? gUser(MODAL.id) : null; if (f0 && tipoAcceso(f0)) { delete d.rol; delete d.sinAcceso; }
   if (MODAL.id) DB.update('usuarios', MODAL.id, d); else DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
   logAct('ajustes', `${MODAL.id ? 'Editó' : 'Agregó'} a ${n}${d.cargo ? ' (' + d.cargo + ')' : ''} · sueldo fijo ${money(sl)} ${pago}${!d.activo ? ' · inactivo' : ''}`);
   closeModal(); toast('Guardado', 'ok');
@@ -5690,14 +5696,11 @@ function editUserPelu(u) {
       <p class="muted small">Es el único usuario que entra a la app. Para entrar se escribe el nombre tal como está aquí.</p>
       <div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u.atiende ? 'checked' : ''}> También atiende clientes (sale en la agenda y gana comisión)</label>${comHTML}</div>`
     : `${comHTML}${funcionesCampoHTML(u)}
-      <div class="acceso-box"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_acc" data-ch="usAcc" ${u && u.rol === 'estilista' && !u.sinAcceso ? 'checked' : ''}> Puede entrar a la app con su propia contraseña</label>
-        <div id="us_acc_w" class="${u && u.rol === 'estilista' && !u.sinAcceso ? '' : 'hidden'}"><div class="field" style="margin-top:8px"><label>Contraseña (4 números)</label><input class="inp" id="us_pin" inputmode="numeric" maxlength="4" placeholder="${u && u.rol === 'estilista' && !u.sinAcceso ? 'Vacío = no cambiar' : 'Ej: 4821'}"></div>
-          <p class="muted small" style="margin:0">Entra con su nombre y esta contraseña. Solo ve sus citas, sus ventas, lo que lleva ganado y su manual de funciones, y puede pedir su volante de pago. No ve lo de las demás, la caja ni los ajustes.</p></div></div>
+      ${accesoFichaHTML(u)}
       <label class="chk"><input type="checkbox" id="us_a" ${!u || u.activo ? 'checked' : ''}> Activo (sale en la agenda y para cobrar)</label>`}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveUserPelu" data-primary>Guardar</button></div>`);
 }
 A.usPago = el => { $$('#us_pago button').forEach(b => b.classList.toggle('on', b === el)); };
-CH.usAcc = el => { const w = $('#us_acc_w'); if (w) w.classList.toggle('hidden', !el.checked); if (el.checked && $('#us_pin')) $('#us_pin').focus(); };
 const pagoElegido = () => { const b = $('#us_pago button.on'); return b ? b.dataset.k : 'semanal'; };
 const haceElegido = () => $$('#us_hace button.on').map(b => b.dataset.g);
 A.saveUserPelu = async () => {
@@ -5715,14 +5718,10 @@ A.saveUserPelu = async () => {
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
-    const acc = $('#us_acc').checked, pin = $('#us_pin').value.trim(), teniaAcc = !!(u0 && u0.rol === 'estilista' && !u0.sinAcceso);
-    if (acc && pin && !/^\d{4}$/.test(pin)) return toast('La contraseña debe tener 4 números', 'err');
-    if (acc && !pin && !teniaAcc) return toast('Ponle una contraseña de 4 números para que pueda entrar', 'err');
-    const d = { nombre: n, rol: acc ? 'estilista' : 'mesero', activo: $('#us_a').checked, atiende: true, sinAcceso: !acc, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
-    if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
-    if (acc && pin) DB.set('pines', id, { pin: await hashPin(pin, DB.nid) }, false);
-    else if (!acc && u0 && !u0.sinAcceso) DB.del('pines', id); // si antes entraba, ya no
-    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${acc ? ' · entra a la app' + (pin ? ' (contraseña nueva)' : '') : teniaAcc ? ' · ya no entra a la app' : ''}${!d.activo ? ' · inactivo' : ''}`);
+    /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
+    const d = { nombre: n, activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
+    if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
+    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
   closeModal(); toast('Guardado', 'ok');
 };
@@ -6379,13 +6378,120 @@ A.ventaEditarOk = () => {
 };
 
 /* =====================================================================
+   ACCESO A LA APP: quién entra, con qué contraseña y qué puede hacer
+   - Estilista: su panel, sus citas y el checklist.
+   - Recepción: agenda, clientes y checklist, más lo que se le marque
+     (cobrar y caja, gastos, inventario, ver ventas, descuentos, anular).
+   - Administrador: todo.
+   Cada persona entra con su nombre y una contraseña de 4 números.
+   ===================================================================== */
+const PERM_RECEP = [['cobrar', 'Cobrar y abrir o cerrar la caja', 'Caja'], ['gastos', 'Anotar gastos', 'Gastos'], ['inventario', 'Inventario (contar y pedir)', 'Inventario'], ['ventas', 'Ver las ventas y reportes', 'Ventas'], ['descuentos', 'Hacer descuentos y cambiar precios', 'Descuentos'], ['anular', 'Anular ventas', 'Anular']];
+const PERM_RECEP_DEF = { cobrar: 1, gastos: 1, inventario: 1 };
+const TIPOS_ACC = [['est', 'Estilista', 'Ve sus citas, lo que ha vendido, lo que lleva ganado, su volante de pago y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
+const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? 'admin' : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : '';
+const tipoTxt = t => (TIPOS_ACC.find(x => x[0] === t) || [, 'No entra'])[1];
+const permRecep = u => ({ ...PERM_RECEP_DEF, ...((u && u.permisos) || {}) });
+/* qué puede hacer recepción (lo usa perm() en la peluquería) */
+function permPeluRecep(u, k) {
+  const p = permRecep(u);
+  if (k === 'agenda' || k === 'clientes') return true;
+  if (k === 'caja') return !!p.cobrar;
+  if (k === 'anularVenta') return !!p.anular;
+  return !!p[k];
+}
+const puedeTxt = u => { const t = tipoAcceso(u); if (t === 'admin') return 'Todo'; if (t === 'est') return 'Sus citas, sus ventas, su volante y el checklist'; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
+const linkApp = () => { try { return location.origin + location.pathname.replace(/index\.html$/, '') + (LINK_NEG ? '?n=' + LINK_NEG : ''); } catch (e) { return ''; } };
+function accesoHTML() {
+  const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
+  const sin = S.usuarios.filter(u => !tipoAcceso(u) && u.activo !== false);
+  const tag = t => `<span class="tag ${t === 'admin' ? 'ok' : t === 'recep' ? 'info' : ''}">${tipoTxt(t)}</span>`;
+  return `<div class="card acc-card" style="max-width:760px;overflow:auto">
+    <div class="row between pad" style="padding-bottom:8px;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Cada persona entra desde su celular o el computador con su nombre y una contraseña de 4 números. Tú decides qué ve y qué puede hacer.</p></div>${puedeAdministrar() ? '<button class="btn pri" data-act="accNuevo">+ Dar acceso a alguien</button>' : ''}</div>
+    <table class="tbl"><thead><tr><th>Persona</th><th>Entra como</th><th>Puede</th><th></th></tr></thead><tbody>
+    ${con.map(u => { const t = tipoAcceso(u); return `<tr><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${tag(t)}</td><td class="small">${esc(puedeTxt(u))}</td><td class="num" style="white-space:nowrap">${t === 'admin' ? `<button class="btn sm" data-act="editUser" data-id="${u.id}">Datos</button> ` : ''}${puedeAdministrar() ? `<button class="btn sm" data-act="accEditar" data-id="${u.id}">Acceso</button>` : ''}</td></tr>`; }).join('')}
+    <tr><td><div class="row">${avatar(mantUser(), 32)}<b>Mantenimiento</b></div></td><td><span class="tag">Soporte NEXORA</span></td><td class="small muted">Para ayudarte si algo falla</td><td></td></tr>
+    </tbody></table>
+    ${sin.length ? `<p class="muted small" style="padding:10px 16px 14px;margin:0">No entran a la app: ${sin.map(u => esc(u.nombre)).join(', ')}.</p>` : ''}</div>`;
+}
+A.accNuevo = () => A.accEditar({ dataset: {} });
+A.accEditar = el => {
+  if (!puedeAdministrar()) return toast('Solo el administrador maneja el acceso', 'err');
+  const u = el && el.dataset && el.dataset.id ? gUser(el.dataset.id) : null, tiene = !!tipoAcceso(u);
+  const sin = S.usuarios.filter(x => !tipoAcceso(x) && x.activo !== false);
+  const primero = u || sin[0] || null;
+  const t = tipoAcceso(u) || (primero && primero.fijo ? 'recep' : 'est');
+  MODAL = { type: 'acceso', id: u ? u.id : null, tipo: t };
+  const p = permRecep(u);
+  openModal(`${mHead(tiene ? 'Acceso de ' + esc(u.nombre) : 'Dar acceso a la app')}<div class="mb">
+    ${u ? '' : `<div class="field"><label>¿A quién?</label><select class="inp" id="ac_u" data-ch="acQuien">${sin.map(x => `<option value="${x.id}">${esc(x.nombre)}${x.fijo && x.cargo ? ' · ' + esc(x.cargo) : ''}</option>`).join('')}<option value="nuevo">+ Persona nueva…</option></select></div>
+      <div class="field ${sin.length ? 'hidden' : ''}" id="ac_nw"><label>Nombre</label><input class="inp" id="ac_n" data-in="acNombre" placeholder="Ej: Laura Freyle" autocomplete="off"></div>`}
+    <div class="field"><label>Entra como</label><div class="acc-tipos">${TIPOS_ACC.map(([k, l, d]) => `<button type="button" class="acc-tipo ${t === k ? 'on' : ''}" data-act="acTipo" data-k="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>
+    <div id="ac_perm" class="acc-perm ${t === 'recep' ? '' : 'hidden'}"><div class="small" style="font-weight:650;margin-bottom:2px">Qué puede hacer recepción</div>
+      <label class="chk"><input type="checkbox" checked disabled> Agenda, clientes y checklist</label>
+      ${PERM_RECEP.map(([k, l]) => `<label class="chk"><input type="checkbox" class="ac-p" data-k="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+    <div class="field" style="margin-top:12px"><label>Contraseña (4 números)</label><input class="inp" id="ac_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${tiene ? 'Vacío = no cambiar' : 'Ej: 4821'}"></div>
+    <p class="muted small" id="ac_como" style="margin:0">Para entrar abre <b>${esc(linkApp())}</b>, escribe su nombre tal cual (<b id="ac_nom">${esc(primero ? primero.nombre : '')}</b>) y la contraseña.</p>
+  </div><div class="mf">${tiene && u.id !== S.user.id ? '<button class="btn bad" data-act="accQuitar" style="margin-right:auto">Quitar acceso</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="accGuardar" data-primary>${tiene ? 'Guardar' : 'Dar acceso'}</button></div>`);
+};
+CH.acQuien = el => {
+  const nuevo = el.value === 'nuevo', x = gUser(el.value);
+  $('#ac_nw').classList.toggle('hidden', !nuevo); if (nuevo) $('#ac_n').focus();
+  $('#ac_nom').textContent = nuevo ? ($('#ac_n').value || '') : x ? x.nombre : '';
+  if (x) A.acTipo({ dataset: { k: x.fijo ? 'recep' : 'est' } });
+};
+IN.acNombre = el => { const s = $('#ac_nom'); if (s) s.textContent = el.value.trim(); };
+A.acTipo = el => {
+  if (!MODAL || MODAL.type !== 'acceso') return;
+  MODAL.tipo = el.dataset.k;
+  $$('.acc-tipo').forEach(b => b.classList.toggle('on', b.dataset.k === MODAL.tipo));
+  $('#ac_perm').classList.toggle('hidden', MODAL.tipo !== 'recep');
+};
+A.accGuardar = async () => {
+  if (!MODAL || MODAL.type !== 'acceso') return;
+  let id = MODAL.id, u = id ? gUser(id) : null;
+  if (!u && $('#ac_u') && $('#ac_u').value !== 'nuevo') { id = $('#ac_u').value; u = gUser(id); }
+  const t = MODAL.tipo, tenia = !!tipoAcceso(u), pin = $('#ac_pin').value.trim();
+  if (pin && !/^\d{4}$/.test(pin)) return toast('La contraseña debe tener 4 números', 'err');
+  if (!tenia && !pin) { $('#ac_pin').focus(); return toast('Ponle una contraseña de 4 números', 'err'); }
+  const rol = t === 'admin' ? 'admin' : t === 'recep' ? 'cajero' : 'estilista';
+  const nAdmins = S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length;
+  if (u && u.rol === 'admin' && rol !== 'admin') { if (u.id === S.user.id) return toast('No puedes quitarte a ti mismo el acceso de administrador', 'err'); if (nAdmins < 2) return toast('Debe quedar al menos un administrador', 'err'); }
+  const permisos = {}; $$('.ac-p').forEach(c => { permisos[c.dataset.k] = c.checked ? 1 : 0; });
+  const d = { rol, sinAcceso: false, ...(rol === 'cajero' ? { permisos } : {}) };
+  if (!u) {
+    const n = ($('#ac_n').value || '').trim().replace(/\s+/g, ' ');
+    if (!n) { $('#ac_n').focus(); return toast('Escribe el nombre', 'err'); }
+    if (norm(n).replace(/\s+/g, '') === 'mantenimiento') return toast('"Mantenimiento" es el usuario de soporte de NEXORA. Usa otro nombre.', 'err');
+    if (S.usuarios.some(x => norm(x.nombre).trim() === norm(n).trim())) return toast('Ya hay alguien con ese nombre. Escoge a esa persona en la lista o usa el apellido.', 'err');
+    const base = t === 'est' ? { atiende: true, comServ: 50, comProd: 0, pago: 'semanal' } : t === 'recep' ? { fijo: true, cargo: 'Recepción', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : { atiende: false, comServ: 0, comProd: 0 };
+    id = DB.add('usuarios', { nombre: n, activo: true, verVentas: false, ...base, ...d, orden: S.usuarios.length + 1, creadoEn: now() });
+    u = { id, nombre: n };
+  } else DB.update('usuarios', id, d);
+  if (pin) DB.set('pines', id, { pin: await hashPin(pin, DB.nid) }, false);
+  logAct('ajustes', `${tenia ? 'Cambió el acceso de' : 'Dio acceso a la app a'} ${u.nombre}: entra como ${tipoTxt(t)}${t === 'recep' ? ' (' + puedeTxt({ ...u, ...d, activo: true }) + ')' : ''}${pin ? ' · contraseña nueva' : ''}`);
+  closeModal(); toast(tenia ? 'Acceso guardado' : `Listo: ${u.nombre.split(' ')[0]} ya puede entrar con su nombre y su contraseña`, 'ok');
+};
+A.accQuitar = () => {
+  const u = MODAL && gUser(MODAL.id); if (!u || u.id === S.user.id) return;
+  if (u.rol === 'admin' && S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length < 2) return toast('Debe quedar al menos un administrador', 'err');
+  confirmBox('Quitar acceso', `${esc(u.nombre)} ya no podrá entrar a la app. Sigue igual en la agenda, en las ventas y en Pagos.`, 'Quitar acceso', () => {
+    DB.update('usuarios', u.id, { rol: 'mesero', sinAcceso: true }); DB.del('pines', u.id);
+    logAct('ajustes', `Le quitó el acceso a la app a ${u.nombre}`);
+    closeModal(); toast('Acceso quitado');
+  }, true);
+};
+/* desde la ficha de una persona del equipo */
+const accesoFichaHTML = u => u ? `<div class="acceso-box row between wrap" style="gap:8px"><span>Acceso a la app: <b>${tipoTxt(tipoAcceso(u))}</b>${tipoAcceso(u) ? ` <span class="muted small">· ${esc(puedeTxt(u))}</span>` : ''}</span>${puedeAdministrar() ? `<button type="button" class="btn sm" data-act="accDesdeFicha" data-id="${u.id}">${tipoAcceso(u) ? 'Cambiar acceso' : 'Darle acceso'}</button>` : ''}</div>` : '<p class="muted small acceso-box" style="margin:8px 0">Después de guardar, puedes darle acceso a la app en <b>Quién entra a la app</b>.</p>';
+A.accDesdeFicha = el => { closeModal(); A.accEditar({ dataset: { id: el.dataset.id } }); };
+
+/* =====================================================================
    GASTOS DEL SALÓN
    Se anota el nombre del gasto (arriendo, luz, insumos…) y el valor. Queda con la fecha,
    cómo se pagó y quién lo anotó. Si se paga en efectivo hoy con la caja abierta, se puede
    sacar de la caja (queda como salida de dinero en el cierre).
    Arriba: lo vendido en el mes, los gastos, lo pagado al equipo y lo que queda.
    ===================================================================== */
-const puedeGastos = () => esPelu() && !!S.user && (puedeAdministrar() || perm('caja'));
+const puedeGastos = () => esPelu() && !!S.user && (puedeAdministrar() || perm('gastos'));
 S.gaMes = null; S.gastos = []; S.gaCaja = true; S.gaF = null; S.gaM = null; let GA_UNSUB = null, GA_MES = null; S.gaVentas = null;
 const mesActual = () => diaJornada(now()).slice(0, 7);
 const mesTxt = m => { const [y, k] = m.split('-').map(Number); return `${capital(MESES[k - 1])} ${y}`; };
