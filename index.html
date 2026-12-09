@@ -804,7 +804,7 @@ const PERMS = [
   ['comisiones', 'Ver las comisiones de todos'],
   ['ajustes', 'Ajustes, usuarios y configuración del negocio'],
 ];
-const ROLES = { admin: 'Administrador', cajero: 'Cajero', mesero: 'Mesero', cocina: 'Cocina', estilista: 'Estilista' };
+const ROLES = { admin: 'Administrador', cajero: 'Cajero', mesero: 'Mesero', cocina: 'Cocina', estilista: 'Especialista' };
 const DEFAULT_PERMS = {
   cajero: { salon: 1, pedidos: 1, cobrar: 1, descuentos: 1, anular: 1, cocina: 1, caja: 1, ventas: 1 },
   mesero: { salon: 1, cobrarPropias: 1, anularPropias: 1 },
@@ -1130,7 +1130,7 @@ function loadDrafts() { try { S.drafts = JSON.parse(localStorage.getItem(DKEY())
 function saveDrafts() { try { localStorage.setItem(DKEY(), JSON.stringify(S.drafts)); } catch (e) { } }
 
 const byOrden = (a, b) => (a.orden ?? 999) - (b.orden ?? 999) || String(a.nombre).localeCompare(String(b.nombre), 'es', { numeric: true });
-const rolName = r => r === 'cocina' ? (S.cfg.nombreCocina || 'Cocina') : r === 'mesero' && S.cfg.nombreMesero ? S.cfg.nombreMesero : r === 'cajero' && S.cfg.nombreCajero ? S.cfg.nombreCajero : (ROLES[r] || r || '');
+const rolName = r => (r === 'mesero' || r === 'estilista') && typeof esPelu === 'function' && esPelu() ? 'Especialista' : r === 'cocina' ? (S.cfg.nombreCocina || 'Cocina') : r === 'mesero' && S.cfg.nombreMesero ? S.cfg.nombreMesero : r === 'cajero' && S.cfg.nombreCajero ? S.cfg.nombreCajero : (ROLES[r] || r || '');
 const perm = k => {
   if (!S.user) return false;
   if (S.user.rol === 'admin') return true;
@@ -1713,7 +1713,7 @@ function appHTML() {
 function topHTML(title, extra = '', back = '') {
   return `${DB.mode === 'local' ? (window.NEXORA_DEMO_TIPO ? '<div class="demo-bar">Demostración de NEXORA POS · los datos son de ejemplo</div>' : '<div class="demo-bar">Modo demo · los datos quedan solo en este navegador. Configura Firebase para usarlo en varios equipos.</div>') : ''}${licBar()}
   <div class="top">${back ? `<button class="btn sm" data-act="${back}">${IC.back}</button>` : ''}<h1>${title}</h1>${extra}<div class="grow"></div>
-  <div class="uchip">${S.user.mant ? '<span>Soporte NEXORA</span>' : (rolName(S.user.rol)) !== S.user.nombre ? `<span>${esc(rolName(S.user.rol))}</span>` : ''}<b>${esc(S.user.nombre)}</b><button data-act="logoutUser">Cambiar</button></div></div>`;
+  <div class="uchip">${S.user.mant ? '<span>Soporte NEXORA</span>' : (rolName(S.user.rol)) !== S.user.nombre ? `<span>${esc((S.user.oficio && esPelu() ? S.user.oficio : '') || rolName(S.user.rol))}</span>` : ''}<b>${esc(S.user.nombre)}</b><button data-act="logoutUser">Cambiar</button></div></div>`;
 }
 
 function viewHTML() {
@@ -4149,7 +4149,7 @@ A.vAMesa = el => {
    ===================================================================== */
 S.vTab = 'dia'; S.mPer = 'hoy'; S.mData = null; S.aData = null; S.aUser = ''; S.aTipo = '';
 function ventasTabs() {
-  const t = esPelu() ? [['dia', 'Ventas del día'], ...(puedeAdministrar() || perm('comisiones') ? [['equipo', 'Estilistas']] : [])] : [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
+  const t = esPelu() ? [['dia', 'Ventas del día'], ...(puedeAdministrar() || perm('comisiones') ? [['equipo', 'Equipo']] : [])] : [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
   if (perm('actividad')) t.push(['actividad', 'Registro de actividad']);
   return `<div class="tabs" style="margin-bottom:16px">${t.map(([k, l]) => `<button class="${S.vTab === k ? 'on' : ''}" data-act="vTab" data-t="${k}">${l}</button>`).join('')}</div>`;
 }
@@ -4242,6 +4242,10 @@ const esPelu = () => !!S.cfg && S.cfg.tipo === 'peluqueria';
 const esServicio = p => !!p && p.tipo === 'servicio';
 const estilistas = () => S.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero'));
 const gUser = id => S.usuarios.find(u => u.id === id);
+/* oficio de cada persona: manicurista, estilista, cosmiatra, barbero, maquillista… */
+const OFICIOS = ['Manicurista', 'Estilista', 'Cosmiatra', 'Barbero', 'Maquillista'];
+const oficioDe = u => String((u && u.oficio) || '').trim();
+const conOficio = u => u ? esc(u.nombre) + (oficioDe(u) ? ` <span class="muted small">· ${esc(oficioDe(u))}</span>` : '') : '';
 const COLORES_CAT_PELU = ['#7a5636', '#9a5a6e', '#a8742d', '#3e6f6a', '#8a6f9c', '#5a6b8c', '#b07a85', '#6f7d3a', '#8a5a3c', '#5f5248', '#4e7f78', '#94604a'];
 const COLORES_EST = ['#7a5636', '#3e6f6a', '#9a5a6e', '#5a6b8c', '#a8742d', '#6f7d3a', '#8a6f9c', '#5f5248'];
 const colorEst = id => { const i = estilistas().findIndex(u => u.id === id); return i < 0 ? '#868e96' : COLORES_EST[i % COLORES_EST.length]; };
@@ -4313,7 +4317,7 @@ function vAgenda() {
   const citas = S.citas.filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && (!soloYo || c.estilistaId === S.user.id));
   const fila = S.citas.filter(c => c.origen === 'llegada' && (c.estado === 'espera' || c.estado === 'atendiendo')).sort((a, b) => (a.llegadaEn || 0) - (b.llegadaEn || 0));
   const sinAsignar = soloYo ? [] : citas.filter(c => !c.estilistaId || !ests.some(u => u.id === c.estilistaId));
-  const cols = [...ests.map(u => ({ id: u.id, nombre: u.nombre, color: colorEst(u.id) })), ...(sinAsignar.length ? [{ id: '', nombre: 'Sin asignar', color: '#868e96' }] : [])];
+  const cols = [...ests.map(u => ({ id: u.id, nombre: u.nombre, oficio: oficioDe(u), color: colorEst(u.id) })), ...(sinAsignar.length ? [{ id: '', nombre: 'Sin asignar', color: '#868e96' }] : [])];
   const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const lineaAhora = esHoy && minAhora >= ap && minAhora <= ci ? `<div class="ag-now" style="top:${(minAhora - ap) / paso * SLOT}px"></div>` : '';
   const bloque = c => {
@@ -4334,9 +4338,9 @@ function vAgenda() {
       ${i ? `<span class="ag-l1"><span class="ag-h">${hmTxt(min2hm(a))}</span></span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">Sigue</span>` : (h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`)}</button>`; }).join('')
       + hs.map(([a, b]) => `<div class="ag-espera" style="top:${px(a)}px;height:${px(b) - px(a) - 3}px;--c:${colorEst(c.estilistaId)}"><span>⏳ ${esc((c.clienteNombre || '').split(' ')[0])} en espera · libre</span></div>`).join('');
   };
-  const grid = !cols.length ? `<div class="card empty">Todavía no hay estilistas en la agenda. Agrégalos en <b>Ajustes → Equipo → + Estilista</b>.${S.user && S.user.rol === 'admin' ? ' <button class="btn sm pri" style="margin-left:6px" data-act="agIrEquipo">Agregar estilistas</button>' : ''}</div>` : `
+  const grid = !cols.length ? `<div class="card empty">Todavía no hay especialistas en la agenda. Agrégalos en <b>Ajustes → Equipo → + Especialista</b>.${S.user && S.user.rol === 'admin' ? ' <button class="btn sm pri" style="margin-left:6px" data-act="agIrEquipo">Agregar estilistas</button>' : ''}</div>` : `
     <div class="ag-scroll card"><div class="ag-grid" style="--cols:${cols.length}">
-      <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => (x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x))).length)}</span></div>`).join('')}</div>
+      <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${c.oficio ? esc(c.oficio) + ' · ' : ''}${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => (x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x))).length)}</span></div>`).join('')}</div>
       <div class="ag-body">
         <div class="ag-times" style="height:${slots.length * SLOT}px">${slots.map(m => `<div class="ag-t" style="height:${SLOT}px">${m % 60 === 0 || paso < 60 ? hmTxt(min2hm(m)) : ''}</div>`).join('')}</div>
         ${cols.map(col => `<div class="ag-col" style="height:${slots.length * SLOT}px">
@@ -4534,7 +4538,7 @@ const grupoDeProd = p => { const x = typeof p === 'string' ? S.productos.find(z 
 const haceProd = (u, p) => { const l = (u && u.especialidades) || []; if (!l.length) return true; const g = grupoDeProd(p); return !g || l.includes(g); };
 const haceTxt = u => (u.especialidades || []).length ? u.especialidades.join(', ') : 'De todo';
 A.usHace = el => { el.classList.toggle('on'); };
-const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${estilistas().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`;
+const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${estilistas().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}${oficioDe(u) ? ' · ' + esc(oficioDe(u)) : ''}</option>`).join('')}</select>`;
 function horasHTML(sel) {
   const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00'), paso = Number(S.cfg.intervaloAgenda) || 30;
   const o = []; for (let m = ap; m < ci; m += paso) o.push(min2hm(m));
@@ -4717,7 +4721,7 @@ A.vClienteQuitar = () => { S.vCliente = null; saveCartMeta(); closeModal(); rend
 A.vItemEst = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vItemEst', id: i.id };
-  openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().slice().sort((a, b) => haceProd(b, i.productoId) - haceProd(a, i.productoId)).map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${esc(u.nombre)}${haceProd(u, i.productoId) ? '' : ' <span class="muted small">(no lo hace)</span>'}</button>`).join('')}</div></div>`);
+  openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().slice().sort((a, b) => haceProd(b, i.productoId) - haceProd(a, i.productoId)).map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${conOficio(u)}${haceProd(u, i.productoId) ? '' : ' <span class="muted small">(no lo hace)</span>'}</button>`).join('')}</div></div>`);
 };
 A.vItemEstOk = el => { const i = S.cart.find(x => x.id === MODAL.id), u = gUser(el.dataset.u); if (i && u) { i.estilistaId = u.id; i.estilistaNombre = u.nombre; saveCart(); } closeModal(); render(); };
 /* datos que se agregan a cada línea y a la venta cuando el negocio es peluquería */
@@ -5253,7 +5257,7 @@ function vPagos() {
     const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${Number(e.u.comServ) || 0}% para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${a.r.rc ? ` · + ${money(a.r.rc)} por recomendar` : ''}${a.r.mat ? ` · − ${money(a.r.mat)} de material` : ''}${e.sueldo ? ` · + sueldo ${money(e.sueldo)}` : ''}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${money(e.sueldo)} cada pago${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}`;
     const vol = (S.volantes || []).find(x => x.estilistaId === e.u.id && x.desde === a.desde && x.estado === 'pendiente');
     return `<article class="pg-card ${e.esEst ? '' : 'fijo'}">
-      <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? '' : 'Sueldo fijo · '}${textoForma(e.forma)}</span></div></header>
+      <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? (oficioDe(e.u) ? esc(oficioDe(e.u)) + ' · ' : '') : (e.u.cargo ? esc(e.u.cargo) + ' · ' : '') + 'Sueldo fijo · '}${textoForma(e.forma)}</span></div></header>
       ${e.pendientes.slice(-3).map(p => `<div class="pg-pend"><span>Sin registrar · ${esc(p.txt)}</span><b>${money(p.total)}</b></div>`).join('')}${e.pendientes.length > 3 ? `<div class="pg-pend"><span>y ${e.pendientes.length - 3} más</span><b></b></div>` : ''}
       ${e.pendientes.length ? `<button class="lnk small" style="margin:-2px 0 6px" data-act="pgDesdePersona" data-u="${e.u.id}">Ya se le pagó por fuera: contar desde otra fecha</button>` : ''}
       ${vol ? `<div class="pg-vol">📄 Pidió su volante de pago · ${money(vol.total)}</div>` : ''}
@@ -5427,7 +5431,7 @@ const PELU_PERMS = {
   cocina: {},
 };
 function seedPelu(cfg, categorias, productos) {
-  Object.assign(cfg, { tipo: 'peluqueria', nombreMesero: 'Estilista', nombreCajero: 'Recepción', propinaPct: 0, impuestoPct: 0, mostrarImpuesto: false, impuestoNombre: 'IVA', horaApertura: '08:00', horaCierre: '20:00', intervaloAgenda: 30, modPedidos: false, modCocina: false, permisos: PELU_PERMS, pie: '¡Gracias por tu visita! Te esperamos pronto.' });
+  Object.assign(cfg, { tipo: 'peluqueria', nombreMesero: 'Especialista', nombreCajero: 'Recepción', propinaPct: 0, impuestoPct: 0, mostrarImpuesto: false, impuestoNombre: 'IVA', horaApertura: '08:00', horaCierre: '20:00', intervaloAgenda: 30, modPedidos: false, modCocina: false, permisos: PELU_PERMS, pie: '¡Gracias por tu visita! Te esperamos pronto.' });
   const cid = {};
   PELU_EJEMPLO.categorias.forEach(([n, c], i) => { cid[n] = 'c' + (i + 1); categorias[cid[n]] = { nombre: n, color: c, orden: i + 1 }; });
   let o = 0;
@@ -5632,9 +5636,9 @@ function equipoPeluHTML() {
   const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>`;
   return `${accesoHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
-    <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Estilistas</h3><p class="muted small" style="margin:0">Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Estilista</button></div>
+    <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Especialistas</h3><p class="muted small" style="margin:0">Manicuristas, estilistas, cosmiatras, barberos, maquillistas… Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Especialista</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
-    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
+    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${oficioDe(u) ? `<div class="muted small">${esc(oficioDe(u))}</div>` : '<div class="muted small" style="color:var(--warn,#b26a00)">Sin oficio: tócalo para ponerlo</div>'}</div></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
     </tbody></table></div>
     ${cobroAjustesHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
@@ -5678,6 +5682,9 @@ A.saveFijo = () => {
   logAct('ajustes', `${MODAL.id ? 'Editó' : 'Agregó'} a ${n}${d.cargo ? ' (' + d.cargo + ')' : ''} · sueldo fijo ${money(sl)} ${pago}${!d.activo ? ' · inactivo' : ''}`);
   closeModal(); toast('Guardado', 'ok');
 };
+const oficioCampoHTML = u => `<div class="field"><label>Oficio</label><input class="inp" id="us_of" list="us_ofl" value="${esc(oficioDe(u))}" placeholder="Ej: Manicurista" autocomplete="off"><div class="chips" style="margin-top:6px">${OFICIOS.map(o => `<button type="button" class="${oficioDe(u) === o ? 'on' : ''}" data-act="usOficio" data-o="${o}">${o}</button>`).join('')}</div><span class="muted small">Así sale en la agenda, al cobrar, en Pagos y en su panel. Si no está en la lista, escríbelo.</span></div>`;
+const oficioLeido = () => { const x = $('#us_of'); return x ? x.value.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase()) : undefined; };
+A.usOficio = el => { $('#us_of').value = el.dataset.o; $$('[data-act="usOficio"]').forEach(b => b.classList.toggle('on', b === el)); };
 function editUserPelu(u) {
   if (u && u.fijo) return A.editFijo({ dataset: { id: u.id } });
   const admin = !!(u && u.rol === 'admin');
@@ -5685,13 +5692,14 @@ function editUserPelu(u) {
   const nuevo = !u;
   const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : nuevo ? 50 : ''}" placeholder="Ej: 50"></div>
     <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : nuevo ? 0 : ''}" placeholder="0 = no gana por productos"></div></div>
-    ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para el estilista y mitad para el salón.</p>' : ''}
+    ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para quien lo hace y mitad para el salón.</p>' : ''}
     <div class="field"><label>Forma de pago</label><div class="chips" id="us_pago">${FORMAS_PAGO.map(([k, l]) => `<button type="button" class="${formaPago(u) === k ? 'on' : ''}" data-act="usPago" data-k="${k}">${l}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>
     ${gruposCatalogo().length ? `<div class="field"><label>Qué hace</label><div class="chips" id="us_hace">${gruposCatalogo().map(g => `<button type="button" class="${((u && u.especialidades) || []).includes(g) ? 'on' : ''}" data-act="usHace" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Marca lo que hace. Por WhatsApp solo se ofrece su agenda para esos servicios. Si no marcas nada, hace de todo.</p></div>` : ''}`;
-  openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar estilista' : 'Nuevo estilista')}<div class="mb">
+  openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar a ' + esc(u.nombre.split(' ')[0]) : 'Nuevo especialista')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
+    ${oficioCampoHTML(u)}
     ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
       <p class="muted small">Es el único usuario que entra a la app. Para entrar se escribe el nombre tal como está aquí.</p>
       <div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u.atiende ? 'checked' : ''}> También atiende clientes (sale en la agenda y gana comisión)</label>${comHTML}</div>`
@@ -5714,14 +5722,14 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}) });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
+    const d = { nombre: n, oficio: oficioLeido(), activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
-    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} al estilista ${n} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
+    logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
   closeModal(); toast('Guardado', 'ok');
 };
@@ -5814,18 +5822,18 @@ function vEquipoDash() {
     <div class="eq-barras">${porDia.map(d => `<div class="eq-b" title="${fCorta(d.f)}: ${money(d.t)}"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dLocal(d.f).getDate()}</span></div>`).join('')}</div></div>` : '';
   return head + `<div class="wrap">${ventasTabs()}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
-    ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div><div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
+    ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
     ${barras}
-    <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Estilista</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
-      ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${u.especialidades && u.especialidades.length ? `<div class="muted small">${esc(u.especialidades.join(', '))}</div>` : ''}</div></div></td>
+    <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
+      ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${oficioDe(u) || (u.especialidades && u.especialidades.length) ? `<div class="muted small">${esc([oficioDe(u), (u.especialidades || []).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}</div></div></td>
         <td class="num"><b>${money(r.venta)}</b>${r.pv ? `<div class="muted small">${money(r.pv)} en productos</div>` : ''}</td><td><div class="eq-bar"><i style="width:${Math.round(r.venta / max * 100)}%;background:${colorEst(r.id)}"></i></div></td>
         <td class="num">${r.ns}</td><td class="num">${r.cli}</td><td class="num">${money(r.cli ? r.venta / r.cli : 0)}</td><td class="num">${r.nr ? `${r.nr} · ${money(r.rc)}` : '—'}</td>
         <td class="num"><b>${money(netoDe(r))}</b>${r.dc || r.mat ? `<div class="muted small">${r.dc ? '− ' + money(r.dc) + ' clientes' : ''}${r.dc && r.mat ? ' · ' : ''}${r.mat ? '− ' + money(r.mat) + ' material' : ''}</div>` : ''}</td>
         <td><div class="row" style="gap:4px;justify-content:flex-end">${(u.funciones || '').trim() ? `<button class="btn sm" data-act="verFunciones" data-u="${u.id}">Funciones</button>` : ''}${admin && r.venta ? `<button class="btn sm" data-act="bonoNuevo" data-u="${u.id}">Bonificar</button>` : ''}</div></td></tr>`; }).join('')}
     </tbody></table></div>
-    <p class="muted small" style="margin-top:10px">"Vendió" es lo que cobró cada estilista por sus servicios y productos (sin los descuentos de cuponera y cumpleaños, que asume el salón). "Gana" es lo que se le paga por ese periodo. Toca un periodo arriba para cambiarlo.</p>
+    <p class="muted small" style="margin-top:10px">"Vendió" es lo que cobró cada persona por sus servicios y productos (sin los descuentos de cuponera y cumpleaños, que asume el salón). "Gana" es lo que se le paga por ese periodo. Toca un periodo arriba para cambiarlo.</p>
   </div>`;
 }
 A.eqPer = el => { S.eqPer = el.dataset.p; render(); };
@@ -5916,7 +5924,7 @@ function vMio() {
   };
   const anteriores = e ? e.per.filter(p => p.k < 0).slice(-4).reverse() : [];
   return head + `<div class="wrap mio">
-    <div class="mio-hola"><h2>Hola, ${esc(me.nombre.split(' ')[0])}</h2><p class="muted">Aquí ves lo que has vendido, lo que llevas ganado y tus pagos.</p></div>
+    <div class="mio-hola"><h2>Hola, ${esc(me.nombre.split(' ')[0])}</h2>${oficioDe(me) ? `<span class="tag">${esc(oficioDe(me))}</span>` : ''}<p class="muted">Aquí ves lo que has vendido, lo que llevas ganado y tus pagos.</p></div>
     <div class="kpis">${kpis}</div>
     ${a ? bloquePeriodo(a, 'Periodo actual') : ''}
     ${anteriores.length ? `<h3 class="sec-t" style="margin:22px 0 10px">Periodos anteriores</h3>${anteriores.map(p => bloquePeriodo(p, p.pago ? 'Pagado' : p.total > 0 ? 'Sin pagar todavía' : 'Sin servicios')).join('')}` : ''}
@@ -5926,7 +5934,7 @@ function vMio() {
 A.volPedir = el => {
   const e = estadoPagos().find(x => x.u.id === S.user.id), p = e && e.per.find(x => x.desde === el.dataset.d); if (!p) return;
   if ((S.volantes || []).some(v => v.desde === p.desde && v.estado === 'pendiente')) return toast('Ya pediste el volante de ese periodo', 'err');
-  const d = { estilistaId: S.user.id, estilistaNombre: S.user.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, total: p.total,
+  const d = { estilistaId: S.user.id, estilistaNombre: S.user.nombre, oficio: oficioDe(gUser(S.user.id)), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, total: p.total,
     servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, ventasProductos: p.r.pv, comision: p.r.cs + p.r.cp, recomendar: p.r.rc || 0, cobroClientes: p.r.dc || 0, material: p.r.mat || 0, sueldo: p.sueldo || 0, bono: p.bono || 0,
     estado: 'pendiente', creadoEn: now() };
   const id = DB.add('volantes', d);
@@ -5937,7 +5945,7 @@ A.volPedir = el => {
 A.volImprimir = el => { const v = (S.volantes || []).find(x => x.id === el.dataset.id); if (v) imprimirVolante(v); };
 function imprimirVolante(v) {
   printHTML(`${tHead()}<div class="c b l">VOLANTE DE PAGO</div><div class="c">${esc(v.periodo || '')}</div><hr>
-    ${tl('Especialista', esc(v.estilistaNombre))}${tl('Generado', fechaHora(v.creadoEn))}<hr>
+    ${tl(esc(v.oficio || 'Especialista'), esc(v.estilistaNombre))}${tl('Generado', fechaHora(v.creadoEn))}<hr>
     ${tl(`Servicios (${v.servicios || 0})`, money(v.ventasServicios || 0))}${v.productos ? tl(`Productos (${v.productos})`, money(v.ventasProductos || 0)) : ''}
     ${tl('Comisión', money(v.comision || 0))}${v.recomendar ? tl('Por recomendar', '+ ' + money(v.recomendar)) : ''}${v.cobroClientes ? tl('Cobro por clientes', '− ' + money(v.cobroClientes)) : ''}${v.material ? tl('Material aplicado', '− ' + money(v.material)) : ''}${v.sueldo ? tl('Sueldo fijo', '+ ' + money(v.sueldo)) : ''}${v.bono ? tl('Bonificación', '+ ' + money(v.bono)) : ''}<hr>
     ${tl('TOTAL', money(v.total), 'b')}
@@ -6073,7 +6081,7 @@ function vInventarioPelu() {
     cuerpo = `<div class="kpis"><div class="card kpi"><div class="l">🟢 Bien</div><div class="v">${n('verde')}</div></div><div class="card kpi"><div class="l">🟡 Pedir pronto</div><div class="v" style="color:${n('amarillo') ? '#b26a00' : 'inherit'}">${n('amarillo')}</div></div><div class="card kpi"><div class="l">🔴 Pedir ya</div><div class="v" style="color:${n('rojo') ? 'var(--bad)' : 'inherit'}">${n('rojo')}</div></div></div>
       <div class="chips" style="margin-bottom:12px"><button class="${!S.ivArea ? 'on' : ''}" data-act="ivArea" data-a="">Todas las áreas</button>${areas.map(a => { const l = items.filter(p => areaDe(p) === a), peor = l.some(p => luz(p) === 'rojo') ? '🔴' : l.some(p => luz(p) === 'amarillo') ? '🟡' : l.length ? '🟢' : '⚪'; return `<button class="${S.ivArea === a ? 'on' : ''}" data-act="ivArea" data-a="${esc(a)}">${peor} ${esc(a)}</button>`; }).join('')}</div>
       ${ver.map(a => { const l = items.filter(p => areaDe(p) === a).sort((x, y) => ['rojo', 'amarillo', 'verde'].indexOf(luz(x)) - ['rojo', 'amarillo', 'verde'].indexOf(luz(y)) || x.nombre.localeCompare(y.nombre, 'es')); return `<section class="card iv-area"><div class="row between iv-area-h"><h3 class="sec-t" style="margin:0">${esc(a)}</h3><span class="muted small">${l.length} ${l.length === 1 ? 'producto' : 'productos'}</span></div>
-        ${l.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th></th><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th><th class="num">Valor para la estilista</th><th></th></tr></thead><tbody>
+        ${l.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th></th><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th><th class="num">Se le descuenta a quien lo aplica</th><th></th></tr></thead><tbody>
           ${l.map(p => { const z = luz(p); return `<tr><td><span class="iv-luz ${z}" title="${LUZ[z][0]}"></span></td><td><b>${esc(p.nombre)}</b><div class="muted small">${LUZ[z][0]}${esInsumo(p) && p.contenido ? ` · envase de ${num(p.contenido)} ${uCorta(p.unidad)}` : ''}</div></td><td class="num">${cantTxt(p)}</td><td class="num muted">${p.stockMin ? `${num(p.stockMin)} ${uCorta(esInsumo(p) ? p.unidad : 'und')}` : '—'}</td>
             <td class="num">${esInsumo(p) && valorUnidad(p) ? `${money(valorUnidad(p))} por ${uCorta(p.unidad) === 'und' ? 'unidad' : uCorta(p.unidad)}` : '<span class="muted">—</span>'}</td>
             <td class="num"><div class="row" style="gap:4px;justify-content:flex-end">${esInsumo(p) ? `<button class="btn sm" data-act="ivInsumo" data-id="${p.id}">Editar</button>` : `<button class="btn sm" data-act="invAjuste" data-id="${p.id}">Ajustar</button>`}</div></td></tr>`; }).join('')}
@@ -6149,7 +6157,7 @@ A.ivInsumo = el => {
       <div class="field"><label>Hay ahora (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_s" type="number" step="any" value="${p ? Number(p.stock) || 0 : ''}" placeholder="Ej: 300"></div></div>
     <div class="grid2"><div class="field"><label>Amarillo cuando queden (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_m" type="number" min="0" step="any" value="${p && p.stockMin ? p.stockMin : ''}" placeholder="Ej: 120"><span class="muted small">En rojo cuando quede la mitad o menos.</span></div>
       ${perm('costos') ? `<div class="field"><label>Costo de cada envase</label><input class="inp money" id="in_ce" inputmode="numeric" data-in="inCosto" value="${p && p.costoEnvase ? num(p.costoEnvase) : ''}" placeholder="$ 0"></div>` : '<div></div>'}</div>
-    <div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a la estilista</label><input class="inp money" id="in_pu" inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"><span class="muted small" id="in_sug">${p && p.costoEnvase && p.contenido ? `Según el costo del envase: ${money(Math.round(p.costoEnvase / p.contenido))} por ${uCorta(u)}.` : 'Ejemplo: si el tubo de 60 g cuesta $30.000, el gramo vale $500.'}</span></div>
+    <div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a quien lo aplica</label><input class="inp money" id="in_pu" inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"><span class="muted small" id="in_sug">${p && p.costoEnvase && p.contenido ? `Según el costo del envase: ${money(Math.round(p.costoEnvase / p.contenido))} por ${uCorta(u)}.` : 'Ejemplo: si el tubo de 60 g cuesta $30.000, el gramo vale $500.'}</span></div>
   </div><div class="mf">${p ? '<button class="btn bad" data-act="ivInsumoBorrar" style="margin-right:auto">Eliminar</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivInsumoGuardar" data-primary>Guardar</button></div>`);
 };
 CH.inU = el => { $$('.in-u').forEach(x => x.textContent = uCorta(el.value)); $$('.in-u1').forEach(x => x.textContent = el.value === 'und' ? 'unidad' : uCorta(el.value)); };
@@ -6169,7 +6177,7 @@ A.ivInsumoGuardar = () => {
   logAct('inventario', `${old ? 'Editó' : 'Agregó'} el insumo ${n} (${area})${Math.abs(dif) > 0.001 ? ` · ${dif > 0 ? '+' : ''}${num(dif)} ${uCorta(unidad)}` : ''}`);
   closeModal(); toast('Guardado', 'ok');
 };
-A.ivInsumoBorrar = () => { const p = MODAL && gProd(MODAL.id); if (!p) return; confirmBox('Eliminar insumo', `¿Eliminar ${esc(p.nombre)}? Lo que ya se descontó a las estilistas no cambia.`, 'Eliminar', () => { DB.update('productos', p.id, { activo: false }); logAct('inventario', `Eliminó el insumo ${p.nombre}`); closeModal(); }, true); };
+A.ivInsumoBorrar = () => { const p = MODAL && gProd(MODAL.id); if (!p) return; confirmBox('Eliminar insumo', `¿Eliminar ${esc(p.nombre)}? Lo que ya se descontó no cambia.`, 'Eliminar', () => { DB.update('productos', p.id, { activo: false }); logAct('inventario', `Eliminó el insumo ${p.nombre}`); closeModal(); }, true); };
 /* pedido de reposición: sugiere lo que está en amarillo o rojo */
 A.ivPedido = () => {
   const l = invItems().sort((a, b) => areaDe(a).localeCompare(areaDe(b), 'es') || ['rojo', 'amarillo', 'verde'].indexOf(luz(a)) - ['rojo', 'amarillo', 'verde'].indexOf(luz(b)));
@@ -6379,7 +6387,7 @@ A.ventaEditarOk = () => {
 
 /* =====================================================================
    ACCESO A LA APP: quién entra, con qué contraseña y qué puede hacer
-   - Estilista: su panel, sus citas y el checklist.
+   - Especialista (manicurista, estilista, cosmiatra…): su panel, sus citas y el checklist.
    - Recepción: agenda, clientes y checklist, más lo que se le marque
      (cobrar y caja, gastos, inventario, ver ventas, descuentos, anular).
    - Administrador: todo.
@@ -6387,7 +6395,7 @@ A.ventaEditarOk = () => {
    ===================================================================== */
 const PERM_RECEP = [['cobrar', 'Cobrar y abrir o cerrar la caja', 'Caja'], ['gastos', 'Anotar gastos', 'Gastos'], ['inventario', 'Inventario (contar y pedir)', 'Inventario'], ['ventas', 'Ver las ventas y reportes', 'Ventas'], ['descuentos', 'Hacer descuentos y cambiar precios', 'Descuentos'], ['anular', 'Anular ventas', 'Anular']];
 const PERM_RECEP_DEF = { cobrar: 1, gastos: 1, inventario: 1 };
-const TIPOS_ACC = [['est', 'Estilista', 'Ve sus citas, lo que ha vendido, lo que lleva ganado, su volante de pago y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
+const TIPOS_ACC = [['est', 'Especialista', 'Manicurista, estilista, cosmiatra… Ve sus citas, lo que ha vendido, lo que lleva ganado, su volante de pago y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
 const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? 'admin' : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : '';
 const tipoTxt = t => (TIPOS_ACC.find(x => x[0] === t) || [, 'No entra'])[1];
 const permRecep = u => ({ ...PERM_RECEP_DEF, ...((u && u.permisos) || {}) });
@@ -6404,11 +6412,11 @@ const linkApp = () => { try { return location.origin + location.pathname.replace
 function accesoHTML() {
   const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
   const sin = S.usuarios.filter(u => !tipoAcceso(u) && u.activo !== false);
-  const tag = t => `<span class="tag ${t === 'admin' ? 'ok' : t === 'recep' ? 'info' : ''}">${tipoTxt(t)}</span>`;
+  const tag = (t, u) => `<span class="tag ${t === 'admin' ? 'ok' : t === 'recep' ? 'info' : ''}">${t === 'est' && oficioDe(u) ? esc(oficioDe(u)) : tipoTxt(t)}</span>`;
   return `<div class="card acc-card" style="max-width:760px;overflow:auto">
     <div class="row between pad" style="padding-bottom:8px;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Cada persona entra desde su celular o el computador con su nombre y una contraseña de 4 números. Tú decides qué ve y qué puede hacer.</p></div>${puedeAdministrar() ? '<button class="btn pri" data-act="accNuevo">+ Dar acceso a alguien</button>' : ''}</div>
     <table class="tbl"><thead><tr><th>Persona</th><th>Entra como</th><th>Puede</th><th></th></tr></thead><tbody>
-    ${con.map(u => { const t = tipoAcceso(u); return `<tr><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${tag(t)}</td><td class="small">${esc(puedeTxt(u))}</td><td class="num" style="white-space:nowrap">${t === 'admin' ? `<button class="btn sm" data-act="editUser" data-id="${u.id}">Datos</button> ` : ''}${puedeAdministrar() ? `<button class="btn sm" data-act="accEditar" data-id="${u.id}">Acceso</button>` : ''}</td></tr>`; }).join('')}
+    ${con.map(u => { const t = tipoAcceso(u); return `<tr><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b></div></td><td>${tag(t, u)}</td><td class="small">${esc(puedeTxt(u))}</td><td class="num" style="white-space:nowrap">${t === 'admin' ? `<button class="btn sm" data-act="editUser" data-id="${u.id}">Datos</button> ` : ''}${puedeAdministrar() ? `<button class="btn sm" data-act="accEditar" data-id="${u.id}">Acceso</button>` : ''}</td></tr>`; }).join('')}
     <tr><td><div class="row">${avatar(mantUser(), 32)}<b>Mantenimiento</b></div></td><td><span class="tag">Soporte NEXORA</span></td><td class="small muted">Para ayudarte si algo falla</td><td></td></tr>
     </tbody></table>
     ${sin.length ? `<p class="muted small" style="padding:10px 16px 14px;margin:0">No entran a la app: ${sin.map(u => esc(u.nombre)).join(', ')}.</p>` : ''}</div>`;
