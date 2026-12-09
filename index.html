@@ -649,6 +649,14 @@ body.tema-imperial{
 .cat-fila{border-bottom:1px solid var(--line)}
 .cat-fila.sub .opt{padding-left:26px;font-size:14px}
 .cat-flecha{display:inline-block;width:12px;color:var(--muted)}
+/* gastos */
+.ga-row{display:grid;grid-template-columns:minmax(200px,2fr) minmax(130px,1fr) minmax(140px,1fr) minmax(140px,1fr) auto;gap:10px;align-items:end}
+.ga-row .field{margin-bottom:0}
+.ga-btn{min-height:44px}
+.ga-tot td{background:var(--bg)}
+.ga-con{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:12px;align-items:center;padding:6px 0}
+.ga-con .eq-bar i{background:var(--accent)}
+@media (max-width:900px){.ga-row{grid-template-columns:1fr 1fr}.ga-row .ga-n{grid-column:1/-1}.ga-btn{grid-column:1/-1}}
 
 </style>
 </head>
@@ -1073,6 +1081,7 @@ const DEMO_TIPO = () => { if (window.NEXORA_DEMO_TIPO) return window.NEXORA_DEMO
 /* ---------------- íconos ---------------- */
 const IC = {
   mio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  gastos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   checklist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>',
   vender: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6.4"/></svg>',
   salon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -1662,13 +1671,14 @@ function salirUsuario() {
   render();
 }
 
-const NAV = [['mio', 'Mi panel'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
+const NAV = [['mio', 'Mi panel'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
 /* módulos que se pueden apagar por negocio (solo Mantenimiento los ve en Ajustes) */
 const modOn = k => k === 'pedidos' ? !!S.cfg.modPedidos : k === 'cocina' ? !!S.cfg.modCocina : (k === 'salon' || k === 'cobrarPropias' || k === 'anularPropias') ? !esPelu() : (k === 'agenda' || k === 'clientes' || k === 'comisiones' || k === 'pagos') ? esPelu() : true;
 function canView(k) {
   if (esPelu() && S.user && S.user.rol === 'estilista') return k === 'mio' || k === 'agenda' || k === 'checklist';
   if (k === 'mio') return false;
   if (k === 'checklist') return puedeChecklist();
+  if (k === 'gastos') return puedeGastos();
   if (k === 'pedido') return perm('salon') || (perm('pedidos') && modOn('pedidos'));
   if (k === 'vender') return perm('cobrar');
   return NAV.some(n => n[0] === k) && perm(k) && modOn(k);
@@ -1701,6 +1711,7 @@ function viewHTML() {
   switch (S.view) {
     case 'mio': return vMio();
     case 'checklist': return vChecklist();
+    case 'gastos': return vGastos();
     case 'agenda': return vAgenda();
     case 'clientes': return vClientes();
     case 'vender': return vVender();
@@ -6360,6 +6371,130 @@ A.ventaEditarOk = () => {
   logAct('venta', `Corrigió ${tituloVenta(v)}: ${money(antes)} → ${money(total)} · ${motivo}`, { ventaId: v.id, monto: total - antes });
   S.ventasDiaData = null; S.pgData = null; S.eqData = null;
   closeModal(); toast('Venta corregida', 'ok'); render();
+};
+
+/* =====================================================================
+   GASTOS DEL SALÓN
+   Se anota el nombre del gasto (arriendo, luz, insumos…) y el valor. Queda con la fecha,
+   cómo se pagó y quién lo anotó. Si se paga en efectivo hoy con la caja abierta, se puede
+   sacar de la caja (queda como salida de dinero en el cierre).
+   Arriba: lo vendido en el mes, los gastos, lo pagado al equipo y lo que queda.
+   ===================================================================== */
+const puedeGastos = () => esPelu() && !!S.user && (puedeAdministrar() || perm('caja'));
+S.gaMes = null; S.gastos = []; S.gaCaja = true; S.gaF = null; S.gaM = null; let GA_UNSUB = null, GA_MES = null; S.gaVentas = null;
+const mesActual = () => diaJornada(now()).slice(0, 7);
+const mesTxt = m => { const [y, k] = m.split('-').map(Number); return `${capital(MESES[k - 1])} ${y}`; };
+const mesMas = (m, d) => { const [y, k] = m.split('-').map(Number); const x = new Date(y, k - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+function syncGastos() {
+  const m = S.gaMes || mesActual();
+  if (!(GA_UNSUB && SUBS.includes(GA_UNSUB) && GA_MES === m)) {
+    if (GA_UNSUB) { GA_UNSUB(); SUBS = SUBS.filter(x => x !== GA_UNSUB); }
+    GA_MES = m; S.gastos = []; S.gaVentas = null;
+    GA_UNSUB = DB.sub('gastos', [['fecha', '>=', m + '-01'], ['fecha', '<', mesMas(m, 1) + '-01']], l => { S.gastos = l.filter(g => !g.anulado).sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.creadoEn || 0) - (a.creadoEn || 0)); render(); });
+    SUBS.push(GA_UNSUB);
+  }
+  /* lo vendido en el mes (solo para quien ve las ventas) */
+  if (perm('ventas') && (!S.gaVentas || S.gaVentas.m !== m)) {
+    S.gaVentas = { m, total: null };
+    DB.query('ventas', [['cerradaEn', '>=', inicioDia(m + '-01')], ['cerradaEn', '<', inicioDia(mesMas(m, 1) + '-01')]])
+      .then(l => { if (S.gaVentas && S.gaVentas.m === m) { S.gaVentas.total = sum(l.filter(v => v.estado === 'cerrada'), v => v.total || 0); render(); } })
+      .catch(e => { console.error(e); if (S.gaVentas) { S.gaVentas.total = 0; render(); } });
+  }
+  return m;
+}
+const nombresGasto = () => { const c = {}; [...(S.cfg.gastosNombres || []), ...S.gastos.map(g => g.nombre)].forEach(n => { const k = (n || '').trim(); if (k) c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'es')).slice(0, 40); };
+function vGastos() {
+  const m = syncGastos(); if (perm('ventas') || puedeAdministrar()) syncPagos();
+  const hoy = diaJornada(now()), esEste = m === mesActual();
+  const head = topHTML('Gastos');
+  const total = sum(S.gastos, g => g.valor || 0);
+  const pagosEq = (S.pagosEq || []).filter(p => (p.fechaPago || dayInput(p.pagadoEn || 0)).slice(0, 7) === m);
+  const totEq = sum(pagosEq, p => p.pagado || 0);
+  const ven = perm('ventas') && S.gaVentas ? S.gaVentas.total : null;
+  const md = medios(), ef = md.find(x => /efectivo/i.test(x)) || md[0];
+  const medioSel = md.includes(S.gaM) ? S.gaM : ef, fechaSel = S.gaF && S.gaF.slice(0, 7) === m ? S.gaF : (esEste ? hoy : m + '-01');
+  const cajaOk = !!S.arqueo && fechaSel === hoy && /efectivo/i.test(medioSel);
+  /* por concepto */
+  const porNombre = {}; S.gastos.forEach(g => { const k = (g.nombre || '').trim().toLowerCase(); if (!porNombre[k]) porNombre[k] = { n: g.nombre, v: 0, c: 0 }; porNombre[k].v += g.valor || 0; porNombre[k].c++; });
+  const conceptos = Object.values(porNombre).sort((a, b) => b.v - a.v);
+  const kpis = perm('ventas') ? `<div class="kpis ga-kpis" style="margin-bottom:14px">
+      <div class="card kpi"><div class="l">Vendido en ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${ven == null ? '…' : money(ven)}</div></div>
+      <div class="card kpi"><div class="l">Gastos</div><div class="v" style="color:var(--bad)">− ${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}</div></div>
+      <div class="card kpi"><div class="l">Pagado al equipo</div><div class="v" style="color:var(--bad)">− ${money(totEq)}</div><div class="s muted small">${pagosEq.length} ${pagosEq.length === 1 ? 'pago' : 'pagos'} en Pagos</div></div>
+      <div class="card kpi"><div class="l">Queda</div><div class="v" style="color:${ven != null && ven - total - totEq < 0 ? 'var(--bad)' : 'var(--ok)'}">${ven == null ? '…' : money(ven - total - totEq)}</div><div class="s muted small">Vendido − gastos − equipo</div></div></div>`
+    : `<div class="kpis ga-kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l">Gastos de ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}</div></div></div>`;
+  const form = `<div class="card pad ga-form" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Anotar un gasto</h3>
+      <div class="ga-row">
+        <div class="field ga-n"><label for="ga_n">Nombre del gasto</label><input class="inp" id="ga_n" data-keep list="ga_nl" autocomplete="off" placeholder="Ej: Arriendo, luz, toallas, domicilio" data-enter="gaGuardar"><datalist id="ga_nl">${nombresGasto().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+        <div class="field ga-v"><label for="ga_v">Valor</label><input class="inp money" id="ga_v" data-keep inputmode="numeric" placeholder="$ 0" data-enter="gaGuardar"></div>
+        <div class="field ga-f"><label for="ga_f">Fecha</label><input type="date" class="inp" id="ga_f" data-ch="gaRef" max="${hoy}" value="${esc(fechaSel)}"></div>
+        <div class="field ga-m"><label for="ga_m">Cómo se pagó</label><select class="inp" id="ga_m" data-ch="gaRef">${md.map(x => `<option ${x === medioSel ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+        <button class="btn pri ga-btn" data-act="gaGuardar">Agregar gasto</button>
+      </div>
+      ${cajaOk ? `<label class="chk" style="margin-top:4px"><input type="checkbox" data-ch="gaCaja" ${S.gaCaja ? 'checked' : ''}> Sacarlo de la caja de hoy (queda como salida de dinero)</label>` : ''}</div>`;
+  const lista = S.gastos.length ? `<div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Gasto</th><th>Cómo se pagó</th><th>Anotó</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+      ${S.gastos.map(g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.nota ? `<div class="muted small">${esc(g.nota)}</div>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}</td><td class="small muted">${esc(g.creadoPor || '')}</td><td class="num"><b>${money(g.valor)}</b></td>
+        <td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`).join('')}
+      <tr class="ga-tot"><td colspan="4"><b>Total de ${esc(MESES[+m.slice(5) - 1])}</b></td><td class="num"><b>${money(total)}</b></td><td></td></tr>
+    </tbody></table></div>` : `<div class="card empty">${esEste ? 'Todavía no hay gastos este mes. Escribe el nombre y el valor arriba y toca <b>Agregar gasto</b>.' : 'No hay gastos anotados en este mes.'}</div>`;
+  const resumen = conceptos.length > 1 ? `<div class="card pad" style="margin-top:14px"><h3 class="sec-t" style="margin:0 0 8px">En qué se fue la plata</h3>
+      ${conceptos.slice(0, 8).map(c => `<div class="ga-con"><span>${esc(c.n)}${c.c > 1 ? ` <span class="muted small">× ${c.c}</span>` : ''}</span><div class="eq-bar"><i style="width:${Math.round(c.v / (conceptos[0].v || 1) * 100)}%"></i></div><b>${money(c.v)}</b></div>`).join('')}</div>` : '';
+  return head + `<div class="wrap">
+    <div class="row between wrap" style="gap:10px;margin-bottom:14px"><div class="row" style="gap:6px"><button class="btn sm" data-act="gaMes" data-d="-1" aria-label="Mes anterior">‹</button><b style="min-width:150px;text-align:center">${esc(mesTxt(m))}</b><button class="btn sm" data-act="gaMes" data-d="1" ${esEste ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>${esEste ? '' : '<button class="btn sm" data-act="gaMes" data-d="0">Volver a este mes</button>'}</div>
+    ${kpis}${form}${lista}${resumen}</div>`;
+}
+A.gaMes = el => { const d = +el.dataset.d; S.gaMes = d === 0 ? null : mesMas(S.gaMes || mesActual(), d); if (S.gaMes === mesActual()) S.gaMes = null; S.gaF = null; render(); };
+CH.gaRef = () => { S.gaF = $('#ga_f').value || null; S.gaM = $('#ga_m').value; render(); };
+CH.gaCaja = el => { S.gaCaja = el.checked; };
+const leerValor = id => { let v = parseMoney($(id).value); if (v > 0 && v < 1000) v *= 1000; return v; };
+A.gaGuardar = () => {
+  const n = ($('#ga_n').value || '').trim().replace(/\s+/g, ' ');
+  if (!n) { $('#ga_n').focus(); return toast('Escribe el nombre del gasto', 'err'); }
+  const v = leerValor('#ga_v');
+  if (!(v > 0)) { $('#ga_v').focus(); return toast('Escribe el valor', 'err'); }
+  const hoy = diaJornada(now()), f = $('#ga_f').value || hoy, medio = $('#ga_m').value;
+  if (f > hoy) return toast('La fecha no puede ser después de hoy', 'err');
+  const nombre = n.charAt(0).toUpperCase() + n.slice(1);
+  let movId = null;
+  if (S.gaCaja && S.arqueo && f === hoy && /efectivo/i.test(medio)) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Gasto: ${nombre}`, monto: v, medio, usuario: S.user.nombre, fecha: now() });
+  DB.add('gastos', { nombre, valor: v, fecha: f, medio, creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
+  logAct('gasto', `Anotó el gasto ${nombre} · ${money(v)}${movId ? ' (salió de la caja)' : ''}`, { monto: v });
+  $('#ga_n').value = ''; $('#ga_v').value = '';
+  const ym = f.slice(0, 7); if (ym !== (S.gaMes || mesActual())) { S.gaMes = ym === mesActual() ? null : ym; }
+  toast(`Gasto anotado: ${nombre} · ${money(v)}`, 'ok'); render();
+  setTimeout(() => { const x = $('#ga_n'); if (x) x.focus(); }, 60);
+};
+A.gaEditar = el => {
+  const g = S.gastos.find(x => x.id === el.dataset.id); if (!g) return;
+  MODAL = { type: 'gasto', id: g.id };
+  openModal(`${mHead('Editar gasto')}<div class="mb">
+    <div class="field"><label>Nombre del gasto</label><input class="inp" id="ge_n" value="${esc(g.nombre)}"></div>
+    <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="ge_v" inputmode="numeric" value="${num(g.valor)}"></div>
+      <div class="field"><label>Fecha</label><input type="date" class="inp" id="ge_f" max="${diaJornada(now())}" value="${esc(g.fecha)}"></div></div>
+    <div class="grid2"><div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m">${medios().map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="field"><label>Nota (opcional)</label><input class="inp" id="ge_o" value="${esc(g.nota || '')}" placeholder="Ej: factura 1234"></div></div>
+    ${g.movId ? '<p class="muted small">Este gasto salió de la caja. Si cambias el valor, también cambia la salida de la caja (si la caja de ese día sigue abierta).</p>' : ''}
+  </div><div class="mf"><button class="btn bad" data-act="gaBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaEditarOk" data-primary>Guardar</button></div>`);
+};
+A.gaEditarOk = () => {
+  const g = MODAL && S.gastos.find(x => x.id === MODAL.id); if (!g) return closeModal();
+  const n = $('#ge_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre del gasto', 'err');
+  const v = leerValor('#ge_v'); if (!(v > 0)) return toast('Escribe el valor', 'err');
+  const f = $('#ge_f').value || g.fecha; if (f > diaJornada(now())) return toast('La fecha no puede ser después de hoy', 'err');
+  const d = { nombre: n.charAt(0).toUpperCase() + n.slice(1), valor: v, fecha: f, medio: $('#ge_m').value, nota: $('#ge_o').value.trim(), editadoPor: S.user.nombre, editadoEn: now() };
+  DB.update('gastos', g.id, d);
+  if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId) && v !== g.valor) DB.update('movimientos', g.movId, { monto: v, concepto: `Gasto: ${d.nombre}` });
+  logAct('gasto', `Editó el gasto ${g.nombre}${v !== g.valor ? `: ${money(g.valor)} → ${money(v)}` : ''}`, { monto: v - g.valor });
+  closeModal(); toast('Gasto guardado', 'ok');
+};
+A.gaBorrar = () => {
+  const g = MODAL && S.gastos.find(x => x.id === MODAL.id); if (!g) return;
+  confirmBox('Eliminar gasto', `¿Eliminar el gasto <b>${esc(g.nombre)}</b> de ${money(g.valor)}?${g.movId ? ' También se quita la salida de la caja, si la caja de ese día sigue abierta.' : ''}`, 'Eliminar', () => {
+    DB.update('gastos', g.id, { anulado: true, anuladoPor: S.user.nombre, anuladoEn: now() });
+    if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId)) DB.del('movimientos', g.movId);
+    logAct('gasto', `Eliminó el gasto ${g.nombre} · ${money(g.valor)}`, { monto: -g.valor });
+    closeModal(); toast('Gasto eliminado');
+  }, true);
 };
 
 /* ===================== inicio ===================== */
