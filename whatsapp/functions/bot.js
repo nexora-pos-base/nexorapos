@@ -161,8 +161,21 @@ export function interpretar(texto, ctx) {
 
 /* ---------------- disponibilidad ---------------- */
 const ocupa = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(c.estado);
-const cruza = (c, ini, fin) => { const a = hm2min(c.hora), b = a + (Number(c.duracion) || 30); return a < fin && b > ini; };
-export function estaLibre(estId, fecha, ini, dur, citas) { return !citas.some(c => ocupa(c) && c.fecha === fecha && c.estilistaId === estId && cruza(c, ini, ini + dur)); }
+/* tiempo de espera (tintes, colorimetría): la cita guarda "huecos" en minutos desde que empieza;
+   en esos ratos la estilista queda libre y se le puede agendar otra cita */
+export function huecosDe(servs) {
+  const out = []; let t = 0;
+  (servs || []).forEach(s => { const e = s && s.espera, d = Number(s && s.duracion) || 30; if (e && Number(e.dura) > 0) { const a = t + Math.max(0, Number(e.desde) || 0), b = Math.min(t + d, a + Number(e.dura)); if (b > a) out.push([a, b]); } t += d; });
+  return out;
+}
+export function tramos(ini, dur, huecos) {
+  let tr = [[ini, ini + dur]];
+  (huecos || []).forEach(([a, b]) => { const A = ini + a, B = ini + b; tr = tr.flatMap(([x, y]) => (B <= x || A >= y) ? [[x, y]] : [[x, A], [B, y]].filter(([p, q]) => q > p)); });
+  return tr;
+}
+const tramosDe = c => tramos(hm2min(c.hora), Number(c.duracion) || 30, c.huecos);
+const cruza = (c, ini, fin, huecos) => { const mios = tramos(ini, fin - ini, huecos), suyos = tramosDe(c); return mios.some(([a, b]) => suyos.some(([x, y]) => a < y && x < b)); };
+export function estaLibre(estId, fecha, ini, dur, citas, huecos) { return !citas.some(c => ocupa(c) && c.fecha === fecha && c.estilistaId === estId && cruza(c, ini, ini + dur, huecos)); }
 
 export function reglas(cfg) {
   const ap = hm2min(cfg.horaApertura || '08:00'), ci = Math.max(hm2min(cfg.horaCierre || '20:00'), ap + 60);
@@ -177,21 +190,24 @@ export function reglas(cfg) {
 export const abre = (R, fecha) => R.dias.includes(dowDe(fecha)) && !R.cerrados.has(fecha);
 
 /* horas libres de un día: [{min, estId}] (estId '*' = escoger quien esté libre) */
-export function horasLibres({ fecha, dur, estId, R, ests, citas, ahora }) {
+export function horasLibres({ fecha, dur, estId, R, ests, citas, ahora, huecos }) {
   if (!abre(R, fecha)) return [];
   const out = [], delDia = citas.filter(c => ocupa(c) && c.fecha === fecha);
   const carga = id => delDia.filter(c => c.estilistaId === id).length;
   for (let m = R.ap; m + dur <= R.ci; m += R.paso) {
     if (fecha < ahora.fecha || (fecha === ahora.fecha && m < ahora.min + R.anticipacion)) continue;
-    if (estId && estId !== '*') { if (estaLibre(estId, fecha, m, dur, delDia)) out.push({ min: m, estId }); continue; }
-    const libres = ests.filter(e => estaLibre(e.id, fecha, m, dur, delDia));
-    const sinAsignar = delDia.filter(c => (!c.estilistaId || !ests.some(e => e.id === c.estilistaId)) && cruza(c, m, m + dur)).length;
+    if (estId && estId !== '*') { if (estaLibre(estId, fecha, m, dur, delDia, huecos)) out.push({ min: m, estId }); continue; }
+    const libres = ests.filter(e => estaLibre(e.id, fecha, m, dur, delDia, huecos));
+    const sinAsignar = delDia.filter(c => (!c.estilistaId || !ests.some(e => e.id === c.estilistaId)) && cruza(c, m, m + dur, huecos)).length;
     if (libres.length > sinAsignar) { libres.sort((a, b) => carga(a.id) - carga(b.id) || (a.orden ?? 99) - (b.orden ?? 99)); out.push({ min: m, estId: libres[0].id }); }
   }
   return out;
 }
 const enFranja = (m, fr) => !fr || (fr === 'manana' ? m < 720 : fr === 'tarde' ? m >= 720 && m < 1080 : m >= 1080);
 
+/* ---------------- textos que el salón puede cambiar en Ajustes → WhatsApp ---------------- */
+export const POLITICA_BASE = '📋 *Políticas de {negocio}*\n• Si no puedes venir, avísanos con al menos 3 horas de anticipación (escribe *mis citas*).\n• Si llegas más de 15 minutos tarde, puede que tengamos que mover tu cita.\n• Si faltas dos veces sin avisar, para volver a agendar te pediremos un abono.\nGracias por entender 💗';
+export const GRABACION_BASE = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
 /* ---------------- mensajes ---------------- */
 const txt = texto => ({ tipo: 'texto', texto });
 const botones = (texto, bs, pie) => ({ tipo: 'botones', texto, botones: bs.slice(0, 3).map(([id, titulo]) => ({ id, titulo: corta(titulo, 20) })), ...(pie ? { pie } : {}) });
@@ -241,6 +257,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const nombre1 = () => (s.nombre || entrada.perfil || '').split(' ')[0];
   const out = [];
   const guardar = async () => { await store.guardarSesion(tel, s); return out; };
+  /* respuesta al permiso de grabar: queda por escrito en la ficha del cliente */
+  const guardarGrab = async (acepta, como) => {
+    s.esperaGrab = false;
+    const c = cliente || (await store.clientePorTel(tel10));
+    if (c && c.id) await store.actualizarCliente(c.id, { grabacion: { respuesta: acepta ? 'acepta' : 'no acepta', en: ahoraMs, canal: 'WhatsApp', como, texto: String((cfg.grabacion || {}).texto || GRABACION_BASE).replace(/\{negocio\}/g, cfg.nombre || 'nuestro salón') } });
+    out.push(txt(acepta ? '¡Gracias! 💗 Quedó guardado que nos autorizas a grabar tu servicio, sin mostrar tu cara. Si cambias de opinión, solo dinos.' : 'Entendido, no grabaremos tu servicio. Quedó guardado. 🙂'));
+  };
   const citasRango = async () => store.citasEntre(ahora.fecha, sumarDias(ahora.fecha, R.diasMax));
 
   /* ---- pasos ---- */
@@ -276,23 +299,26 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     out.push(lista('¿Con quién te gustaría? 💇', 'Escoger', [{ id: 'est:*', titulo: '✨ Quien esté disponible', desc: 'Te doy la primera hora libre' }, ...estsServ().slice(0, 9).map(e => ({ id: 'est:' + e.id, titulo: e.nombre }))], 'Especialistas'));
   };
   const dur = () => { const x = gServ(s.d.servId); return (x && Number(x.duracion)) || R.paso; };
-  const diasDisponibles = citas => { const l = []; for (let i = 0; i <= R.diasMax; i++) { const f = sumarDias(ahora.fecha, i); const hs = horasLibres({ fecha: f, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora }); if (hs.length) l.push({ f, n: hs.length, desde: hs[0].min }); } return l; };
+  const hue = () => { const x = gServ(s.d.servId); return x ? huecosDe([{ espera: x.espera, duracion: dur() }]) : []; };
+  const diasDisponibles = citas => { const l = []; for (let i = 0; i <= R.diasMax; i++) { const f = sumarDias(ahora.fecha, i); const hs = horasLibres({ fecha: f, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() }); if (hs.length) l.push({ f, n: hs.length, desde: hs[0].min }); } return l; };
   const pedirDia = async (aviso) => {
     s.paso = 'dia'; const citas = await citasRango(); const l = diasDisponibles(citas); const pag = s.d.pagDia || 0;
     if (!l.length) { out.push(txt(`${aviso ? aviso + '\n\n' : ''}En los próximos ${R.diasMax} días no me quedan espacios${s.d.estId && s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''} 😕. Escoge otra persona o escríbenos para buscarte un hueco.`)); if (s.d.estId && s.d.estId !== '*') { s.d.estId = null; pedirEstilista(); } else { s.paso = 'menu'; out.push(botones('¿Qué hacemos?', MENU_BTNS)); } return; }
-    const items = l.map(x => ({ id: 'dia:' + x.f, titulo: (x.f === ahora.fecha ? 'Hoy · ' : x.f === sumarDias(ahora.fecha, 1) ? 'Mañana · ' : '') + diaCorto(x.f), desc: `${x.n} ${x.n === 1 ? 'hora libre' : 'horas libres'} · desde ${horaTxt(x.desde)}` }));
+    const urg = cfg.waUrgencia !== false;
+    const items = l.map(x => ({ id: 'dia:' + x.f, titulo: (x.f === ahora.fecha ? 'Hoy · ' : x.f === sumarDias(ahora.fecha, 1) ? 'Mañana · ' : '') + diaCorto(x.f), desc: urg && x.n <= 3 ? `¡${x.n === 1 ? 'Solo queda 1 hora' : `Solo quedan ${x.n} horas`}! · desde ${horaTxt(x.desde)}` : `${x.n} ${x.n === 1 ? 'hora libre' : 'horas libres'} · desde ${horaTxt(x.desde)}` }));
     out.push(lista(`${aviso ? aviso + '\n\n' : ''}¿Qué día te queda bien? 📅`, 'Ver días', paginar(items, pag, 'diapag:', 'Más días ›'), 'Días con espacio'));
   };
   const pedirHora = async (aviso) => {
     s.paso = 'hora'; const citas = await citasRango();
-    let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora });
+    let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
     if (!hs.length) { s.d.fecha = null; return pedirDia(`${aviso ? aviso + ' ' : ''}El ${diaLargo(s.d.fechaPedida || ahora.fecha)} ya no tengo espacio.`.trim()); }
     const fr = s.d.franja; const hf = hs.filter(x => enFranja(x.min, fr)); let nota = '';
     if (fr && hf.length) hs = hf; else if (fr) nota = ` (en la ${fr === 'manana' ? 'mañana' : fr} ya no hay, te muestro todo el día)`;
     const pag = s.d.pagHora || 0;
     const quien = s.d.estId && s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : '';
     const items = hs.map(x => ({ id: `hora:${x.min}:${x.estId}`, titulo: horaTxt(x.min), desc: (!quien && estsServ().length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : '') }));
-    out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›'), 'Horas'));
+    const pocas = cfg.waUrgencia !== false && hs.length <= 3 ? `\n\n⏳ Ese día ${hs.length === 1 ? 'solo me queda *1 espacio*' : `solo me quedan *${hs.length} espacios*`}${quien}. Si te sirve, apártalo de una vez.` : '';
+    out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒${pocas}`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›'), 'Horas'));
   };
   const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${nomServ(x)}*\n👤 ${e ? 'Con ' + e.nombre : 'Con quien esté disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)} (${dur()} min aprox.)\n💰 ${money(x.precio)}`; };
   const pedirConfirmacion = () => {
@@ -311,7 +337,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!s.d.fecha) return pedirDia(aviso);
     if (s.d.hora == null) return pedirHora(aviso);
     if (!s.d.asignado) {
-      const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora });
+      const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
       const h = hs.find(x => x.min === s.d.hora);
       if (!h) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya no tengo espacio${s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''}.`); }
       s.d.asignado = h.estId;
@@ -339,7 +365,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!x) return empezarReserva();
     if (!cliente) { const id = await store.crearCliente({ nombre: s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10 }); cliente = { id, nombre: s.nombre }; s.clienteId = id; }
     const hora = min2hm(s.d.hora);
-    const cita = { origen: 'cita', canal: 'whatsapp', fecha: s.d.fecha, hora, inicio: inicioMs(s.d.fecha, hora), duracion: dur(), estilistaId: e ? e.id : null, estilistaNombre: e ? e.nombre : '', estilistaElegido: s.d.estId !== '*', clienteId: cliente.id, clienteNombre: cliente.nombre || s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, servicios: [{ productoId: x.id, nombre: x.nombre, precio: Number(x.precio) || 0, duracion: dur() }], total: Number(x.precio) || 0, nota: 'Agendada por WhatsApp', estado: 'confirmada', creadaPor: 'WhatsApp', creadaEn: ahoraMs };
+    const cita = { origen: 'cita', canal: 'whatsapp', fecha: s.d.fecha, hora, inicio: inicioMs(s.d.fecha, hora), duracion: dur(), estilistaId: e ? e.id : null, estilistaNombre: e ? e.nombre : '', estilistaElegido: s.d.estId !== '*', clienteId: cliente.id, clienteNombre: cliente.nombre || s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, servicios: [{ productoId: x.id, nombre: x.nombre, precio: Number(x.precio) || 0, duracion: dur(), ...(x.espera && x.espera.dura ? { espera: x.espera } : {}) }], huecos: hue(), total: Number(x.precio) || 0, nota: 'Agendada por WhatsApp', estado: 'confirmada', creadaPor: 'WhatsApp', creadaEn: ahoraMs };
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
     let extra = '';
@@ -359,6 +385,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (s.d.reprog) { await store.actualizarCita(s.d.reprog, { estado: 'cancelada', canceladaEn: ahoraMs, canceladaPor: 'Cliente (WhatsApp, la cambió)' }); extra = '\n\nTu cita anterior quedó cancelada.'; }
     out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Tu cita quedó agendada ✅\n\n${resumen()}${cfg.direccion ? '\n📍 ' + cfg.direccion : ''}${extra}\n\nSi necesitas cambiarla o cancelarla, escríbeme *mis citas*. ¡Te esperamos!`));
     s.paso = 'menu'; s.d = {};
+    if (cfg.tipo === 'peluqueria') {
+      const pol = cfg.politicas || {};
+      if (pol.activa !== false) out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio)));
+      const gr = cfg.grabacion || {};
+      if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; out.push(botones(String(gr.texto || GRABACION_BASE).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
+    }
   };
   const misCitas = async () => {
     const l = cliente ? (await store.citasDeCliente(cliente.id)).filter(c => ocupa(c) && ['agendada', 'confirmada'].includes(c.estado) && (c.fecha > ahora.fecha || (c.fecha === ahora.fecha && hm2min(c.hora) >= ahora.min))).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)) : [];
@@ -394,6 +426,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (k === 'hora') { const [m, e] = v.split(':'); s.d.hora = +m; if (s.d.estId === '*' || !s.d.estId) s.d.asignado = null; else s.d.asignado = null; await avanzar(); return guardar(); }
     if (k === 'ok') { if (v === 'si' && s.paso === 'ok') await reservar(); else if (v === 'hora') { s.d.hora = null; s.d.asignado = null; s.d.fecha = null; s.d.pagDia = 0; await pedirDia(); } else if (v === 'no') { out.push(txt('Listo, no agendé nada. Cuando quieras, escríbeme 🙂')); menu(false); } else menu(); return guardar(); }
     if (k === 'cita') { await verCita(v); return guardar(); }
+    if (k === 'gr') { await guardarGrab(v === 'si', 'botón'); return guardar(); }
     if (k === 'cc') {
       const id = s.d.citaSel;
       if (v === 'volver' || !id) { await misCitas(); return guardar(); }
@@ -412,6 +445,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
 
   /* ---- 2) texto libre ---- */
   const texto = String(entrada.texto || '').trim();
+  if (s.esperaGrab && texto) { const t = norm(texto); if (/^(si|claro|dale|ok|okay|acepto|autorizo|de una|listo)\b/.test(t)) { await guardarGrab(true, 'texto: ' + texto.slice(0, 60)); return guardar(); } if (/^no\b/.test(t)) { await guardarGrab(false, 'texto: ' + texto.slice(0, 60)); return guardar(); } }
   if (!texto) { if (nueva || !s.paso) menu(); else out.push(txt('Por ahora solo entiendo mensajes de texto 🙈. Escoge una opción o escríbeme qué necesitas.')); return guardar(); }
   if (s.paso === 'nombre') {
     const n = texto.replace(/\s+/g, ' ').replace(/[^\p{L} .'-]/gu, '').trim();
@@ -448,7 +482,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
 export function storeMemoria(data) {
   const D = data; D.sesiones = D.sesiones || {}; D.avisos = D.avisos || [];
   let n = 0; const id = p => p + Date.now().toString(36) + (++n);
-  const solapa = (c, x) => c.fecha === x.fecha && c.estilistaId && c.estilistaId === x.estilistaId && ocupa(c) && cruza(c, hm2min(x.hora), hm2min(x.hora) + x.duracion);
+  const solapa = (c, x) => c.fecha === x.fecha && c.estilistaId && c.estilistaId === x.estilistaId && ocupa(c) && cruza(c, hm2min(x.hora), hm2min(x.hora) + x.duracion, x.huecos);
   return {
     D,
     cfg: async () => D.cfg,
@@ -460,6 +494,7 @@ export function storeMemoria(data) {
     reservar: async cita => { if (D.citas.some(c => solapa(c, cita))) return { ok: false }; const i = id('ct'); D.citas.push({ id: i, ...cita }); return { ok: true, id: i }; },
     citasDeCliente: async cid => D.citas.filter(c => c.clienteId === cid),
     actualizarCita: async (cid, x) => { const c = D.citas.find(z => z.id === cid); if (c) Object.assign(c, x); },
+    actualizarCliente: async (cid, x) => { const c = D.clientes.find(z => z.id === cid); if (c) Object.assign(c, x); },
     sesion: async t => D.sesiones[t] ? JSON.parse(JSON.stringify(D.sesiones[t])) : null,
     guardarSesion: async (t, s) => { D.sesiones[t] = JSON.parse(JSON.stringify(s)); },
     avisarHumano: async a => { D.avisos.push(a); },

@@ -12,7 +12,7 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import crypto from 'node:crypto';
-import { atender, hm2min } from './bot.js';
+import { atender, hm2min, tramos } from './bot.js';
 
 initializeApp();
 const db = getFirestore();
@@ -64,8 +64,8 @@ function storeFirestore(nid) {
     /* agenda solo si la hora sigue libre (dos clientes no pueden quedar en el mismo espacio) */
     reservar: async cita => db.runTransaction(async tx => {
       const q = await tx.get(ref('citas').where('fecha', '==', cita.fecha));
-      const ini = hm2min(cita.hora), fin = ini + cita.duracion;
-      const choca = q.docs.some(d => { const c = d.data(); return c.estilistaId && c.estilistaId === cita.estilistaId && ocupa(c) && hm2min(c.hora) < fin && hm2min(c.hora) + (Number(c.duracion) || 30) > ini; });
+      const mios = tramos(hm2min(cita.hora), cita.duracion, cita.huecos);   /* con el tiempo de espera de los tintes */
+      const choca = q.docs.some(d => { const c = d.data(); if (!(c.estilistaId && c.estilistaId === cita.estilistaId && ocupa(c))) return false; const suyos = tramos(hm2min(c.hora), Number(c.duracion) || 30, c.huecos); return mios.some(([a, b]) => suyos.some(([x, y]) => a < y && x < b)); });
       if (choca) return { ok: false };
       const nueva = ref('citas').doc();
       tx.set(nueva, cita);
@@ -73,6 +73,7 @@ function storeFirestore(nid) {
     }),
     citasDeCliente: async id => lista(await ref('citas').where('clienteId', '==', id).get()),
     actualizarCita: async (id, x) => { await ref('citas').doc(id).update(x); },
+    actualizarCliente: async (id, x) => { await ref('clientes').doc(id).update(x); },
     sesion: async t => (await ref('waSesiones').doc(t).get()).data() || null,
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
