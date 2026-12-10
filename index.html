@@ -193,7 +193,30 @@ textarea.inp{min-height:70px;resize:vertical}
 .vprecio{display:inline-flex;align-items:center;gap:1px;border:1px dashed #b8c2d3;border-radius:7px;padding:0 4px 0 6px;background:var(--bg);color:var(--ink);font-weight:650;cursor:text;vertical-align:middle}
 .vprecio:focus-within{border-style:solid;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent2)}
 .vprecio input{border:0;background:transparent;outline:0;width:76px;min-height:26px;padding:2px 0;font:inherit;font-size:13px;color:inherit;font-variant-numeric:tabular-nums}
-.v-dadd{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+.v-dadd{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 16px;margin:-2px 0 6px}
+.v-falta{font-weight:700;color:var(--ink)}
+.medbtns.one{grid-template-columns:1fr}
+/* gift cards */
+.gc-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.gc-grid{grid-template-columns:minmax(0,1fr)}}
+.gc-valor{font-size:22px;font-weight:650;min-height:52px}
+.gc-chips{margin-top:8px}
+.gc-cod{font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+.gc-modal{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px;align-items:start}
+@media (max-width:700px){.gc-modal{grid-template-columns:1fr}}
+.gc-img{aspect-ratio:1080/1350;border-radius:14px;overflow:hidden;background:#2b2a28;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(43,42,40,.18)}
+.gc-img img{width:100%;height:100%;display:block}
+.gc-img .muted{color:#d4ad7c}
+.gc-info{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gc-saldo{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gc-saldo b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.gc-cod-big{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--accent2)}
+.gc-cod-big b{font-size:22px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.gc-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gc-usos{border-top:1px solid var(--line);padding-top:8px}
+.gc-inp{text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.gc-hall{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--accent2);margin:10px 0 12px}
+.gc-hall .gc-saldo b{font-size:24px}
 .v-dman .lnk{margin-left:6px}
 .it .p{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .it.anulado .n b,.it.anulado .p,.it.anulado .c{text-decoration:line-through;color:#a0a9b8}
@@ -1118,6 +1141,7 @@ const DEMO_TIPO = () => { if (window.NEXORA_DEMO_TIPO) return window.NEXORA_DEMO
 /* ---------------- íconos ---------------- */
 const IC = {
   mio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  regalos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
   tablero: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   gastos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   checklist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>',
@@ -1731,7 +1755,7 @@ function salirUsuario() {
   render();
 }
 
-const NAV = [['mio', 'Mi panel'], ['tablero', 'Tablero'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
+const NAV = [['mio', 'Mi panel'], ['tablero', 'Tablero'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['regalos', 'Gift cards'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
 /* módulos que se pueden apagar por negocio (solo Mantenimiento los ve en Ajustes) */
 const modOn = k => k === 'pedidos' ? !!S.cfg.modPedidos : k === 'cocina' ? !!S.cfg.modCocina : (k === 'salon' || k === 'cobrarPropias' || k === 'anularPropias') ? !esPelu() : (k === 'agenda' || k === 'clientes' || k === 'comisiones' || k === 'pagos') ? esPelu() : true;
 function canView(k) {
@@ -1739,6 +1763,7 @@ function canView(k) {
   if (k === 'mio') return false;
   if (k === 'checklist') return puedeChecklist();
   if (k === 'gastos') return puedeGastos();
+  if (k === 'regalos') return puedeGift();
   if (k === 'tablero') return esPelu() && !!S.user && (puedeAdministrar() || perm('comisiones'));
   if (k === 'pedido') return perm('salon') || (perm('pedidos') && modOn('pedidos'));
   if (k === 'vender') return perm('cobrar');
@@ -1774,6 +1799,7 @@ function viewHTML() {
     case 'mio': return vMio();
     case 'checklist': return vChecklist();
     case 'gastos': return vGastos();
+    case 'regalos': return vRegalos();
     case 'tablero': return vEquipoDash(true);
     case 'agenda': return vAgenda();
     case 'clientes': return vClientes();
@@ -2329,6 +2355,7 @@ function payHTML(v, titulo) {
     <div class="card pad" style="box-shadow:none;margin-bottom:14px">
       <div class="tot"><span>Subtotal</span><span>${money(c.subtotal)}</span></div>
       ${c.desc ? `<div class="tot"><span>Descuento</span><span>− ${money(c.desc)}</span></div>` : ''}
+      ${c.gift ? `<div class="tot cup-desc"><span>🎁 Gift card ${esc(c.giftCodigo || '')}</span><span>− ${money(c.gift)}</span></div>` : ''}
       ${c.envio ? `<div class="tot"><span>Domicilio</span><span>${money(c.envio)}</span></div>` : ''}
       ${esPelu() ? '' : `<div class="row between" style="margin:6px 0">
         <label class="chk" style="min-height:30px"><input type="checkbox" id="pay_pon" data-ch="payPropOn" ${PAY.propinaOn ? 'checked' : ''}> Propina voluntaria</label>
@@ -2508,7 +2535,7 @@ A.comEstado = el => {
 function cajaCalc() {
   const a = S.arqueo;
   const vs = S.ventasCaja.filter(v => v.estado === 'cerrada');
-  const porMedio = {}; vs.forEach(v => (v.pagos || []).forEach(p => porMedio[p.medio] = (porMedio[p.medio] || 0) + (p.monto || 0)));
+  const porMedio = {}; vs.forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card') return; /* ya entró a la caja el día que se vendió */ porMedio[p.medio] = (porMedio[p.medio] || 0) + (p.monto || 0); }));
   const movM = {}; S.movs.forEach(m => movM[m.medio] = (movM[m.medio] || 0) + (m.tipo === 'ingreso' ? m.monto : -m.monto));
   const ms = [...new Set(['Efectivo', ...medios(), ...Object.keys(porMedio), ...Object.keys(movM)])];
   const sistema = {}; ms.forEach(m => sistema[m] = (porMedio[m] || 0) + (movM[m] || 0) + (m === 'Efectivo' ? (a.base || 0) : 0));
@@ -2814,7 +2841,7 @@ A.anularCerrada = () => {
 A.confAnularCerrada = () => {
   const m = $('#ac_m').value.trim(); if (!m) return toast('Escribe el motivo', 'err');
   const id = MODAL.id;
-  const vv = findVenta(id); if (vv && vv.estado === 'cerrada') { moverStock(vv.items, +1, { ref: 'Venta anulada ' + tituloVenta(vv), motivo: m }); if (esPelu()) { cuponAnular(vv); materialAnular(vv); } }
+  const vv = findVenta(id); if (vv && vv.estado === 'cerrada') { moverStock(vv.items, +1, { ref: 'Venta anulada ' + tituloVenta(vv), motivo: m }); if (esPelu()) { cuponAnular(vv); materialAnular(vv); giftAnularVenta(vv); } }
   if (vv) logAct('anulacion', `Anuló la venta ${tituloVenta(vv)} ya cobrada (${money((vv.total || 0) + (vv.propina || 0))})`, { motivo: m, ventaId: id, monto: (vv.total || 0) + (vv.propina || 0) });
   DB.update('ventas', id, { estado: 'anulada', anuladaMotivo: m, anuladaPor: S.user.nombre, anuladaEn: now() });
   const lv = LAST_VENTAS.find(v => v.id === id); if (lv) Object.assign(lv, { estado: 'anulada', anuladaMotivo: m });
@@ -4066,11 +4093,11 @@ function descVender(subtotal) {
 const cambiosPrecio = items => items.filter(i => i.precioLista != null && i.precioLista !== i.precio);
 
 function vVender() {
-  if (cartLoadedFor !== DB.nid) { loadCart(); loadDescMan(); cartLoadedFor = DB.nid; }
+  if (cartLoadedFor !== DB.nid) { loadCart(); loadDescMan(); loadGiftVenta(); cartLoadedFor = DB.nid; }
   if (esPelu() && metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
   const pelu = esPelu();
   const cart = S.cart, subtotal = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
-  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, total = subtotal - dv.desc, pp = puedePrecioVenta();
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, total = subtotal - dv.desc, pp = puedePrecioVenta(), gm = giftMonto(total), falta = total - gm;
   const atras = S.vFecha, abierta = !!S.arqueo, puedeCobrar = !!atras || abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
@@ -4101,10 +4128,12 @@ function vVender() {
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
-      ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>`
-        : (cart.length && pp ? `<div class="v-dadd"><button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button></div>` : '')}
+      ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
+      ${cart.length && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
-      <div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>
+      ${pelu && S.vGift && cart.length ? giftFilaHTML(total) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
+      ${gm && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>🎁 Cobrar con la gift card</button></div>`
+        : `<div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>`}
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
   return topHTML('Vender') + `<div class="mtabs"><button class="${!S.vShowCart ? 'on' : ''}" data-act="vShow" data-v="0">Productos</button><button class="${S.vShowCart ? 'on' : ''}" data-act="vShow" data-v="1">Venta · ${money(total)}${n ? ` <span class="tag warn">${n}</span>` : ''}</button></div>
@@ -4181,7 +4210,7 @@ A.vDescOk = () => {
   closeModal(); render();
 };
 A.vDescQuitar = () => { S.vDescMan = null; saveDescMan(); closeModal(); render(); };
-A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -4203,14 +4232,31 @@ A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
   if (S.cart.some(i => !(i.precio > 0))) return toast('Hay algo en la venta sin precio', 'err');
-  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, total = subtotal - desc;
+  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), total = subtotal - desc - gm;
+  if (gm && total <= 0) return A.vCobrarGift();
   const m = el.dataset.m;
-  PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0 }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
+  PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '' }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
   openModal(payHTML(null, (m ? `Cobrar con ${esc(m)}` : 'Cobrar · pago mixto') + (S.vFecha ? ` · venta del ${esc(fCorta(S.vFecha.dia))}` : '')), true);
   payRefresh();
   setTimeout(() => { const inp = $('#pay_r0'); if (inp && m === 'Efectivo') { inp.focus(); inp.select(); } else { const b = $('#pay_ok'); if (b) b.focus(); } }, 60);
 };
+/* la gift card cubre toda la venta: no hay nada más que cobrar */
+A.vCobrarGift = () => {
+  if (!S.cart.length || !S.vGift) return;
+  if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
+  const subtotal = sum(S.cart, i => i.precio * i.cant), total = subtotal - descVender(subtotal).desc, gm = giftMonto(total);
+  PAY = { cart: true, c: { subtotal, desc: subtotal - total, envio: 0, total: 0, propSug: 0, gift: gm, giftCodigo: S.vGift.codigo }, propinaOn: false, propina: 0, pagos: [], imprimir: prefPrint() };
+  MODAL = { type: 'pay' };
+  openModal(`${mHead('Cobrar con la gift card')}<div class="mb"><div class="card pad" style="box-shadow:none">
+    <div class="tot"><span>Total de la venta</span><span>${money(total)}</span></div>
+    <div class="tot cup-desc"><span>🎁 Gift card ${esc(S.vGift.codigo)}</span><span>− ${money(gm)}</span></div>
+    <div class="tot big"><span>Falta por pagar</span><span>$ 0</span></div>
+    <p class="muted small" style="margin-top:8px">A la gift card le quedan ${money(Math.max(0, S.vGift.saldo - gm))}.</p></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="vCobrarGiftOk" data-primary>Confirmar</button></div>`);
+};
+A.vCobrarGiftOk = () => vFinalizar({ ok: true, cambio: 0 });
 function vFinalizar(st) {
   const cart = S.cart; if (!cart.length) return;
   const atras = S.vFecha;
@@ -4221,6 +4267,8 @@ function vFinalizar(st) {
   const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items);
+  const gm = giftMonto(subtotal - desc), gift = gm ? { ...S.vGift } : null;
+  if (gift) pagos.push({ medio: GC_MEDIO, monto: gm, giftId: gift.id, codigo: gift.codigo });
   const numero = atras ? (atras.n || 0) + 1 : 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
@@ -4230,9 +4278,9 @@ function vFinalizar(st) {
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
-  if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); }
+  if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -6650,9 +6698,7 @@ A.ventaEditarOk = () => {
   let desc = 0; const d = v.descuento;
   if (d && d.tipo === 'pct') desc = Math.round(sub * (Number(d.valor) || 0) / 100); else if (v.descuentoValor) desc = Math.min(sub, v.descuentoValor);
   const total = sub - desc, antes = v.total || 0;
-  const pagos = (v.pagos || []).map(p => ({ ...p }));
-  if (pagos.length === 1) pagos[0].monto = total;
-  else if (pagos.length > 1) { const t0 = sum(pagos, p => p.monto) || 1; let acc = 0; pagos.forEach((p, k) => { p.monto = k === pagos.length - 1 ? total - acc : Math.round(p.monto / t0 * total); acc += p.monto; }); }
+  const pagos = repartirPagos(v.pagos, total, v);
   /* inventario: devuelve lo de antes y descuenta lo de ahora */
   moverStock((v.items || []).filter(i => i.estado !== 'anulado'), +1); moverStock(MODAL.items, -1);
   const cambio = { por: S.user.nombre, en: now(), motivo, antes: antes, despues: total, lineas: (v.items || []).filter(i => i.estado !== 'anulado').length + ' → ' + MODAL.items.length };
@@ -6896,6 +6942,272 @@ A.gaBorrar = () => {
     closeModal(); toast('Gasto eliminado');
   }, true);
 };
+
+/* =====================================================================
+   GIFT CARDS (tarjetas de regalo) — peluquería
+   - Se vende por el valor que pida el cliente. El dinero entra a la caja como
+     "entrada de dinero": todavía no es venta; la venta cuenta (y paga comisión)
+     el día que se usa en un servicio.
+   - Queda con un código único (IMP-7H3K-9QPM) y una imagen lista para mandar por WhatsApp.
+   - Al cobrar en Vender: "Pagar con gift card" → se escribe el código → se descuenta
+     del saldo; se puede usar por partes.
+   - Vigencia mínima de un año (SIC, Circular Única: bonos y tarjetas de regalo).
+   ===================================================================== */
+const GC_MEDIO = 'Gift card';
+const puedeGift = () => esPelu() && !!S.user && (puedeAdministrar() || perm('cobrar'));
+S.giftcards = []; S.gcQ = ''; S.vGift = null; S.gcVig = 12; let GC_UNSUB = null;
+const GC_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';  /* sin 0/O, 1/I/L: que no se confundan al dictarlo */
+const gcPref = () => String((S.cfg && S.cfg.nombre) || '').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GC';
+const gcNorm = t => { const d = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return d.length > 8 ? d.slice(-8) : d; };
+function gcNuevoCodigo() {
+  const usados = new Set(S.giftcards.map(g => g.codigoN)); let c;
+  do { c = Array.from(crypto.getRandomValues(new Uint32Array(8)), n => GC_ABC[n % GC_ABC.length]).join(''); } while (usados.has(c));
+  return c;
+}
+const gcFechaTxt = f => dLocal(f).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+function gcEstado(g) {
+  if (g.anulada) return { k: 'anulada', t: 'Anulada', cls: 'bad' };
+  if (!((Number(g.saldo) || 0) > 0)) return { k: 'usada', t: 'Usada', cls: '' };
+  if (g.vence && g.vence < diaJornada(now())) return { k: 'vencida', t: 'Vencida', cls: 'warn' };
+  return { k: 'activa', t: (Number(g.saldo) || 0) < (Number(g.valor) || 0) ? 'Con saldo' : 'Activa', cls: 'ok' };
+}
+function syncGift() {
+  if (GC_UNSUB && SUBS.includes(GC_UNSUB)) return;
+  GC_UNSUB = DB.sub('giftcards', [], l => { S.giftcards = l.sort((a, b) => (b.creadaEn || 0) - (a.creadaEn || 0)); render(); });
+  SUBS.push(GC_UNSUB);
+}
+
+/* ---------- pantalla Gift cards ---------- */
+function vRegalos() {
+  syncGift();
+  const q = norm(S.gcQ), mes = diaJornada(now()).slice(0, 7);
+  const l = S.giftcards.filter(g => !q || norm([g.codigo, g.codigoN, g.para, g.de, g.deTel].join(' ')).includes(q) || (q.replace(/[^a-z0-9]/g, '').length >= 4 && (g.codigoN || '').toLowerCase().includes(q.replace(/[^a-z0-9]/g, ''))));
+  const vivas = S.giftcards.filter(g => ['activa', 'vencida'].includes(gcEstado(g).k));
+  const delMes = S.giftcards.filter(g => !g.anulada && dayInput(g.creadaEn || 0).slice(0, 7) === mes);
+  const md = medios(), ef = md.find(x => /efectivo/i.test(x)) || md[0];
+  const form = `<div class="card pad gc-form"><h3 class="sec-t" style="margin-top:0">Vender una gift card</h3>
+    <p class="muted small" style="margin:-4px 0 12px">El cliente dice por cuánto la quiere. El dinero entra a la caja y la gift card queda con un código para que la persona que la reciba la use en el salón.</p>
+    <div class="field"><label>Valor</label><input class="inp money gc-valor" id="gc_v" data-keep inputmode="numeric" placeholder="$ 0">
+      <div class="chips gc-chips">${[50000, 100000, 150000, 200000, 300000].map(v => `<button data-act="gcValor" data-v="${v}">${money(v)}</button>`).join('')}</div></div>
+    <div class="grid2"><div class="field"><label>Quién la compra</label><input class="inp" id="gc_de" data-keep placeholder="Nombre" autocomplete="off" list="gc_cli"></div>
+      <div class="field"><label>Su celular <span class="muted small">(para mandársela)</span></label><input class="inp" id="gc_tel" data-keep inputmode="tel" placeholder="300 123 4567"></div></div>
+    <datalist id="gc_cli">${S.clientes.slice(0, 300).map(c => `<option value="${esc(c.nombre || '')}">`).join('')}</datalist>
+    <div class="field"><label>Para quién es <span class="muted small">(opcional)</span></label><input class="inp" id="gc_para" data-keep placeholder="Nombre de quien la recibe"></div>
+    <div class="field"><label>Mensaje <span class="muted small">(opcional)</span></label><input class="inp" id="gc_msg" data-keep maxlength="120" placeholder="Ej: ¡Feliz cumpleaños! Consiéntete mucho"></div>
+    <div class="grid2"><div class="field"><label>Cómo pagó</label><select class="inp" id="gc_m">${md.map(m => `<option ${m === ef ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      <div class="field"><label>Vale hasta</label><select class="inp" id="gc_vig" data-ch="gcVig">${[12, 18, 24].map(m => `<option value="${m}" ${S.gcVig === m ? 'selected' : ''}>${m === 12 ? '1 año' : m === 18 ? '1 año y medio' : '2 años'}</option>`).join('')}</select></div></div>
+    <button class="btn pri lg block" data-act="gcCrear">Crear gift card</button></div>`;
+  const filas = l.map(g => { const e = gcEstado(g); return `<tr class="click" data-act="gcVer" data-id="${g.id}"><td><b class="gc-cod">${esc(g.codigo)}</b></td><td>${esc(g.para || '—')}</td><td>${esc(g.de || '')}</td><td class="num">${money(g.valor)}</td><td class="num"><b>${money(g.saldo)}</b></td><td>${g.vence ? esc(fCorta(g.vence)) + ' ' + g.vence.slice(0, 4) : ''}</td><td><span class="tag ${e.cls}">${e.t}</span></td></tr>`; }).join('');
+  const lista = `<div class="card gc-lista"><div class="pad" style="padding-bottom:6px"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Gift cards</h3>
+      <input class="inp" id="gc_q" data-in="gcQ" data-keep type="search" placeholder="Buscar por código o nombre…" value="${esc(S.gcQ)}" style="max-width:280px;min-height:40px" autocomplete="off"></div></div>
+    ${l.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Código</th><th>Para</th><th>La compró</th><th class="num">Valor</th><th class="num">Saldo</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>`
+      : `<div class="empty">${S.giftcards.length ? 'Ninguna gift card con esa búsqueda' : 'Todavía no hay gift cards. Crea la primera con el formulario.'}</div>`}</div>`;
+  return topHTML('Gift cards') + `<div class="wrap">
+    <div class="kpis"><div class="card kpi"><div class="l">Sin usar todavía</div><div class="v">${money(sum(vivas, g => g.saldo || 0))}</div><div class="muted small">${vivas.length} ${vivas.length === 1 ? 'gift card con saldo' : 'gift cards con saldo'}</div></div>
+      <div class="card kpi"><div class="l">Vendidas este mes</div><div class="v">${money(sum(delMes, g => g.valor || 0))}</div><div class="muted small">${delMes.length} ${delMes.length === 1 ? 'gift card' : 'gift cards'}</div></div></div>
+    <div class="gc-grid">${form}${lista}</div></div>`;
+}
+IN.gcQ = el => { S.gcQ = el.value; render(); };
+CH.gcVig = el => { S.gcVig = parseInt(el.value, 10) || 12; };
+A.gcValor = el => { const i = $('#gc_v'); if (i) { i.value = num(Number(el.dataset.v)); i.focus(); } };
+A.gcCrear = () => {
+  if (!puedeGift()) return toast('No tienes permiso para vender gift cards', 'err');
+  let v = parseMoney($('#gc_v').value); if (v > 0 && v < 1000) v *= 1000;
+  if (!(v >= 1000)) return toast('Escribe el valor de la gift card', 'err');
+  const de = $('#gc_de').value.trim(), para = $('#gc_para').value.trim(), mensaje = $('#gc_msg').value.trim(), medio = $('#gc_m').value;
+  const tel = $('#gc_tel').value.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+  if (!de) return toast('Escribe quién la compra', 'err');
+  if (tel && tel.length !== 10) return toast('Revisa el celular: son 10 números', 'err');
+  if (!S.arqueo && cajaObligatoria()) return toast('Primero abre la caja: el dinero de la gift card entra a la caja', 'err');
+  const meses = parseInt($('#gc_vig').value, 10) || 12, d = dLocal(diaJornada(now())); d.setMonth(d.getMonth() + Math.max(12, meses));
+  const n = gcNuevoCodigo(), codigo = `${gcPref()}-${n.slice(0, 4)}-${n.slice(4)}`, arqueoId = asegurarCaja(), t = now();
+  const g = { codigo, codigoN: n, valor: v, saldo: v, de, deTel: tel, para, mensaje, medio, vence: fISO(d), creadaEn: t, creadaPor: S.user.nombre, arqueoId, usos: [] };
+  const id = DB.add('giftcards', g);
+  DB.add('movimientos', { arqueoId, tipo: 'ingreso', concepto: `Gift card ${codigo}${para ? ' para ' + para : ''}`, monto: v, medio, usuario: S.user.nombre, fecha: t, giftId: id });
+  logAct('giftcard', `Vendió la gift card ${codigo} por ${money(v)} (${medio}) · la compró ${de}${para ? ' para ' + para : ''}`, { monto: v, giftId: id });
+  ['#gc_v', '#gc_de', '#gc_tel', '#gc_para', '#gc_msg'].forEach(s => { const e = $(s); if (e) e.value = ''; });
+  toast(`Gift card ${codigo} creada`, 'ok');
+  gcModal({ id, ...g });
+};
+A.gcVer = el => { const g = S.giftcards.find(x => x.id === el.dataset.id); if (g) gcModal(g); };
+
+/* ---------- la gift card: imagen para mandar, saldo y usos ---------- */
+let GC_IMG = null;  /* { id, blob, url } de la última imagen dibujada */
+function gcModal(g) {
+  const e = gcEstado(g), puedeAnular = puedeAdministrar() && !g.anulada;
+  MODAL = { type: 'gc', id: g.id };
+  const usos = (g.usos || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+  openModal(`${mHead('Gift card ' + esc(g.codigo))}<div class="mb gc-modal">
+    <div class="gc-prev"><div class="gc-img" id="gc_img"><span class="muted small">Preparando la imagen…</span></div></div>
+    <div class="gc-info">
+      <div class="row between"><span class="tag ${e.cls}">${e.t}</span><span class="muted small">Vale hasta el ${esc(gcFechaTxt(g.vence))}</span></div>
+      <div class="gc-saldo"><span>Saldo</span><b>${money(g.saldo)}</b><span class="muted small">de ${money(g.valor)}</span></div>
+      <div class="gc-cod-big"><span class="muted small">Código</span><b>${esc(g.codigo)}</b></div>
+      <div class="small">La compró <b>${esc(g.de || '')}</b>${g.deTel ? ' · ' + esc(g.deTel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')) : ''}${g.para ? ` · es para <b>${esc(g.para)}</b>` : ''}</div>
+      <div class="muted small">${esc(fechaHora(g.creadaEn))} · ${esc(g.creadaPor || '')} · pagó con ${esc(g.medio || '')}</div>
+      <div class="gc-acts">
+        <button class="btn pri" data-act="gcCompartir">Compartir</button>
+        ${g.deTel ? `<button class="btn" data-act="gcWa">Mandar por WhatsApp</button>` : ''}
+        <button class="btn" data-act="gcBajar">Descargar imagen</button>
+        <button class="btn" data-act="gcCopiar">Copiar código</button>
+      </div>
+      ${usos.length ? `<div class="gc-usos"><b class="small">Usos</b>${usos.map(u => `<div class="list-row small"><span>${esc(fechaHora(u.t))}${u.numero ? ' · venta #' + u.numero : ''}${u.por ? ' · ' + esc(u.por) : ''}${u.nota ? ' · ' + esc(u.nota) : ''}</span><b style="color:${u.monto < 0 ? 'var(--ok)' : 'inherit'}">${u.monto < 0 ? '+ ' + money(-u.monto) : '− ' + money(u.monto)}</b></div>`).join('')}</div>` : ''}
+      ${g.anulada ? `<p class="small" style="color:var(--bad)">Anulada por ${esc(g.anuladaPor || '')}${g.anuladaMotivo ? ': ' + esc(g.anuladaMotivo) : ''}</p>` : ''}
+    </div>
+  </div><div class="mf">${puedeAnular ? '<button class="btn bad" data-act="gcAnular" style="margin-right:auto">Anular</button>' : ''}<button class="btn pri" data-act="closeModal">Listo</button></div>`, true);
+  GC_IMG = null;
+  gcImagen(g).then(cv => cv.toBlob(b => {
+    if (!b || !MODAL || MODAL.type !== 'gc' || MODAL.id !== g.id) return;
+    GC_IMG = { id: g.id, blob: b, url: URL.createObjectURL(b), codigo: g.codigo };
+    const box = $('#gc_img'); if (box) box.innerHTML = `<img src="${GC_IMG.url}" alt="Gift card ${esc(g.codigo)} por ${esc(money(g.valor))}">`;
+  }, 'image/png')).catch(err => { console.warn(err); const box = $('#gc_img'); if (box) box.innerHTML = '<span class="muted small">No se pudo dibujar la imagen. El código sigue sirviendo.</span>'; });
+}
+const gcActual = () => MODAL && MODAL.type === 'gc' ? S.giftcards.find(x => x.id === MODAL.id) : null;
+const gcTexto = g => `${g.para ? `¡Hola ${g.para.split(' ')[0]}! ` : ''}Te regalaron una gift card de ${S.cfg.nombre || 'nuestro salón'} por ${money(g.valor)}${g.de ? `, de parte de ${g.de}` : ''}.${g.mensaje ? `\n"${g.mensaje}"` : ''}\n\nCódigo: ${g.codigo}\nVale hasta el ${gcFechaTxt(g.vence)}.\nPara usarla, preséntala en el salón con este código.`;
+A.gcCompartir = async () => {
+  const g = gcActual(); if (!g) return;
+  const archivo = GC_IMG && GC_IMG.id === g.id ? new File([GC_IMG.blob], `gift-card-${g.codigo}.png`, { type: 'image/png' }) : null;
+  try {
+    if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) { await navigator.share({ files: [archivo], text: gcTexto(g) }); return; }
+    if (navigator.share) { await navigator.share({ text: gcTexto(g) }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  A.gcBajar(); A.gcCopiarTexto();
+  toast('Se descargó la imagen y se copió el mensaje: pégalo en WhatsApp con la imagen', 'ok');
+};
+A.gcWa = () => { const g = gcActual(); if (!g || !g.deTel) return; if (GC_IMG && GC_IMG.id === g.id) A.gcBajar(); window.open(`https://wa.me/${telWa(g.deTel)}?text=${encodeURIComponent(gcTexto(g))}`, '_blank', 'noopener'); toast('Adjunta la imagen descargada en el chat de WhatsApp', 'ok'); };
+A.gcBajar = () => { const g = gcActual(); if (!g || !GC_IMG || GC_IMG.id !== g.id) return toast('La imagen se está preparando', 'err'); const a = document.createElement('a'); a.href = GC_IMG.url; a.download = `gift-card-${g.codigo}.png`; document.body.appendChild(a); a.click(); a.remove(); };
+A.gcCopiar = () => { const g = gcActual(); if (!g) return; navigator.clipboard && navigator.clipboard.writeText(g.codigo).then(() => toast('Código copiado', 'ok')).catch(() => toast(g.codigo)); };
+A.gcCopiarTexto = () => { const g = gcActual(); if (!g || !navigator.clipboard) return; navigator.clipboard.writeText(gcTexto(g)).catch(() => { }); };
+A.gcAnular = () => {
+  const g = gcActual(); if (!g || !puedeAdministrar()) return;
+  MODAL = { type: 'gcAnular', id: g.id };
+  openModal(`${mHead('Anular la gift card ' + esc(g.codigo))}<div class="mb">
+    <p class="small">Deja de servir y su saldo de <b>${money(g.saldo)}</b> ya no se puede usar.${g.saldo > 0 ? ' Si le devuelves el dinero al cliente, regístralo en <b>Caja → Salida de dinero</b>.' : ''}</p>
+    <div class="field"><label>Motivo</label><input class="inp" id="gca_m" placeholder="Ej: el cliente pidió la devolución" autofocus></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn bad" data-act="gcAnularOk" data-primary>Anular</button></div>`);
+};
+A.gcAnularOk = () => {
+  const g = S.giftcards.find(x => x.id === (MODAL && MODAL.id)); if (!g) return closeModal();
+  const motivo = $('#gca_m').value.trim(); if (!motivo) return toast('Escribe el motivo', 'err');
+  DB.update('giftcards', g.id, { anulada: true, anuladaEn: now(), anuladaPor: S.user.nombre, anuladaMotivo: motivo });
+  logAct('giftcard', `Anuló la gift card ${g.codigo} (saldo ${money(g.saldo)}): ${motivo}`, { giftId: g.id });
+  closeModal(); toast('Gift card anulada', 'ok');
+};
+
+/* imagen 1080×1350 con la marca del salón (se manda por WhatsApp o Instagram) */
+async function gcImagen(g) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const serif = '"Playfair Display", Georgia, serif', sans = 'Jost, "Segoe UI", Arial, sans-serif';
+  try { await Promise.race([Promise.all(['600 60px "Playfair Display"', 'italic 400 60px "Playfair Display"', '500 30px Jost', '600 30px Jost'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
+  const CREMA = '#f6efe8', ORO = '#d4ad7c', ORO2 = '#b08a62', NUDE = '#ecdccd', CARBON = '#2b2a28';
+  x.fillStyle = CARBON; x.fillRect(0, 0, W, H);
+  const gr = x.createRadialGradient(W / 2, 520, 30, W / 2, 520, 820); gr.addColorStop(0, 'rgba(212,173,124,0.20)'); gr.addColorStop(1, 'rgba(212,173,124,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.strokeStyle = ORO2; x.lineWidth = 3; x.strokeRect(46, 46, W - 92, H - 92); x.lineWidth = 1.2; x.strokeRect(60, 60, W - 120, H - 120);
+  /* corona */
+  x.save(); x.translate(W / 2 - 24 * 3.2, 92); x.scale(3.2, 3.2); x.strokeStyle = ORO; x.lineWidth = 1.7; x.lineJoin = 'round'; x.lineCap = 'round';
+  x.stroke(new Path2D('M12 33 10 18l8 6.4L24 13l6 11.4 8-6.4-2 15')); x.stroke(new Path2D('M12.5 37h23')); x.restore();
+  const txt = (s, y, font, color, sp = 0) => { x.font = font; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; try { x.letterSpacing = sp + 'px'; } catch (e) { } x.fillText(s, W / 2, y); try { x.letterSpacing = '0px'; } catch (e) { } };
+  const ajustar = (s, max, size, peso, fam) => { let z = size; x.font = `${peso} ${z}px ${fam}`; while (x.measureText(s).width > max && z > 20) { z -= 4; x.font = `${peso} ${z}px ${fam}`; } return `${peso} ${z}px ${fam}`; };
+  const nombre = String(S.cfg.nombre || 'Gift card'), i = nombre.search(/\s+by\s+/i);
+  const marca = i > 0 ? nombre.slice(0, i) : nombre, sub = i > 0 ? nombre.slice(i).trim() : '';
+  txt(marca, 300, ajustar(marca, 860, 66, '600', serif), CREMA);
+  if (sub) txt(sub, 346, `500 26px ${sans}`, ORO, 6);
+  x.fillStyle = ORO2; x.fillRect(W / 2 - 60, 392, 120, 2);
+  txt('Gift card', 520, `italic 400 96px ${serif}`, ORO);
+  const val = money(g.valor); txt(val, 690, ajustar(val, 860, 150, '600', serif), CREMA);
+  const par = (lab, val2, y) => {
+    x.font = `500 34px ${sans}`; const a = lab + '  ', wa = x.measureText(a).width; x.font = `600 38px ${sans}`; const wb = x.measureText(val2).width;
+    let s = W / 2 - (wa + wb) / 2; x.textAlign = 'left'; x.font = `500 34px ${sans}`; x.fillStyle = ORO2; x.fillText(a, s, y); x.font = `600 38px ${sans}`; x.fillStyle = CREMA; x.fillText(val2, s + wa, y);
+  };
+  let y = 790;
+  if (g.para) { par('Para', g.para.slice(0, 40), y); y += 54; }
+  if (g.de) { par('De', g.de.slice(0, 40), y); y += 54; }
+  if (g.mensaje) {
+    x.font = `italic 400 34px ${serif}`; const pal = ('“' + g.mensaje + '”').split(/\s+/), lineas = []; let ln = '';
+    pal.forEach(p => { const t = ln ? ln + ' ' + p : p; if (x.measureText(t).width > 780 && ln) { lineas.push(ln); ln = p; } else ln = t; });
+    if (ln) lineas.push(ln);
+    lineas.slice(0, 3).forEach((s, k) => txt(k === 2 && lineas.length > 3 ? s.replace(/\s*\S*$/, '…”') : s, y + 18 + k * 46, `italic 400 34px ${serif}`, NUDE));
+  }
+  /* código */
+  const bx = W / 2 - 330, by = 1052, bw = 660, bh = 150;
+  x.fillStyle = NUDE; x.beginPath(); if (x.roundRect) x.roundRect(bx, by, bw, bh, 22); else x.rect(bx, by, bw, bh); x.fill();
+  txt('Código', by + 46, `500 26px ${sans}`, '#7a5636', 4);
+  txt(g.codigo, by + 116, ajustar(g.codigo, bw - 60, 62, '600', sans), CARBON, 5);
+  txt(`Vale hasta el ${gcFechaTxt(g.vence)}`, 1238, `400 26px ${sans}`, ORO2);
+  txt('Preséntala en el salón con este código', 1272, `400 24px ${sans}`, 'rgba(236,220,205,0.75)');
+  return c;
+}
+
+/* ---------- pagar con gift card en Vender ---------- */
+const GKEY = () => 'nexorapos_vgift_' + DB.nid;
+function loadGiftVenta() { try { S.vGift = JSON.parse(localStorage.getItem(GKEY())) || null; } catch (e) { S.vGift = null; } }
+function saveGiftVenta() { try { if (S.vGift) localStorage.setItem(GKEY(), JSON.stringify(S.vGift)); else localStorage.removeItem(GKEY()); } catch (e) { } }
+const giftMonto = total => S.vGift && esPelu() ? Math.max(0, Math.min(Number(S.vGift.saldo) || 0, total)) : 0;
+function giftFilaHTML(total) {
+  if (!S.vGift) return '';
+  return `<div class="tot cup-desc v-gift"><span>🎁 Gift card ${esc(S.vGift.codigo)} <button class="lnk small" data-act="vGiftQuitar">Quitar</button></span><span>− ${money(giftMonto(total))}</span></div>`;
+}
+A.vGift = () => {
+  MODAL = { type: 'vGift', g: null };
+  openModal(`${mHead('Pagar con gift card')}<div class="mb">
+    <div class="field"><label>Código de la gift card</label><div class="row" style="gap:8px"><input class="inp gc-inp" id="vg_c" data-enter="vGiftBuscar" placeholder="${esc(gcPref())}-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><button class="btn pri" data-act="vGiftBuscar">Buscar</button></div></div>
+    <div id="vg_r"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button></div>`);
+};
+A.vGiftBuscar = async () => {
+  const n = gcNorm($('#vg_c').value), out = $('#vg_r'); if (!out) return;
+  if (n.length !== 8) { out.innerHTML = '<p class="small" style="color:var(--bad)">El código tiene 8 letras y números después del guion. Revísalo.</p>'; return; }
+  out.innerHTML = '<p class="muted small">Buscando…</p>';
+  let g = null;
+  try { const l = await DB.query('giftcards', [['codigoN', '==', n]]); g = l[0] || null; } catch (e) { console.warn(e); out.innerHTML = '<p class="small" style="color:var(--bad)">No se pudo buscar. Revisa la conexión e intenta otra vez.</p>'; return; }
+  if (!MODAL || MODAL.type !== 'vGift') return;
+  if (!g) { out.innerHTML = '<p class="small" style="color:var(--bad)">No hay ninguna gift card con ese código.</p>'; return; }
+  MODAL.g = g;
+  const e = gcEstado(g), sub = sum(S.cart, i => i.precio * i.cant), total = sub - descVender(sub).desc, usa = Math.min(Number(g.saldo) || 0, total);
+  const info = `<div class="gc-hall"><div class="row between"><b>${esc(g.codigo)}</b><span class="tag ${e.cls}">${e.t}</span></div>
+    <div class="small">${g.para ? `Es para <b>${esc(g.para)}</b> · ` : ''}la compró ${esc(g.de || '')}</div>
+    <div class="gc-saldo"><span>Saldo</span><b>${money(g.saldo)}</b><span class="muted small">vale hasta el ${esc(gcFechaTxt(g.vence))}</span></div></div>`;
+  let pie = '';
+  if (e.k === 'anulada') pie = `<p class="small" style="color:var(--bad)">Esta gift card fue anulada${g.anuladaMotivo ? ': ' + esc(g.anuladaMotivo) : ''}.</p>`;
+  else if (e.k === 'usada') pie = '<p class="small" style="color:var(--bad)">Esta gift card ya se usó completa.</p>';
+  else if (!(total > 0)) pie = '<p class="small muted">La venta está en $0.</p>';
+  else if (e.k === 'vencida') pie = `<p class="small" style="color:var(--warn)">Se venció el ${esc(gcFechaTxt(g.vence))}.</p>${puedeAdministrar() ? `<button class="btn block" data-act="vGiftUsar">Usar de todas formas ${money(usa)}</button>` : '<p class="small muted">Solo la administración la puede aceptar vencida.</p>'}`;
+  else pie = `<button class="btn ok lg block" data-act="vGiftUsar">Usar ${money(usa)}${usa < g.saldo ? ` <span class="small" style="font-weight:500">· le quedan ${money(g.saldo - usa)}</span>` : ''}</button>`;
+  out.innerHTML = info + pie;
+};
+A.vGiftUsar = () => {
+  const g = MODAL && MODAL.g; if (!g) return;
+  if (gcEstado(g).k === 'vencida' && !puedeAdministrar()) return;
+  S.vGift = { id: g.id, codigo: g.codigo, saldo: Number(g.saldo) || 0, para: g.para || '' }; saveGiftVenta();
+  closeModal(); render();
+};
+A.vGiftQuitar = () => { S.vGift = null; saveGiftVenta(); render(); };
+/* después de guardar la venta: descuenta el saldo y deja el uso anotado en la gift card */
+function giftTrasVenta(v, ventaId) {
+  (v.pagos || []).filter(p => p.giftId && p.monto > 0).forEach(p => {
+    DB.inc('giftcards', p.giftId, 'saldo', -p.monto);
+    DB.append('giftcards', p.giftId, 'usos', [{ t: v.cerradaEn || now(), monto: p.monto, ventaId, numero: v.numero || null, por: S.user.nombre }], { ultimoUso: now() });
+  });
+  S.vGift = null; saveGiftVenta();
+}
+/* si se anula la venta, lo que se pagó con la gift card vuelve a su saldo */
+function giftAnularVenta(v) {
+  (v.pagos || []).filter(p => p.giftId && p.monto > 0).forEach(p => {
+    DB.inc('giftcards', p.giftId, 'saldo', p.monto);
+    DB.append('giftcards', p.giftId, 'usos', [{ t: now(), monto: -p.monto, ventaId: v.id, numero: v.numero || null, por: S.user.nombre, nota: 'Venta anulada: el saldo volvió' }]);
+  });
+}
+/* al corregir una venta cerrada: lo pagado con gift card se mantiene (si el total baja de ahí, la diferencia vuelve a la gift card) */
+function repartirPagos(pagos0, total, v) {
+  const pagos = (pagos0 || []).map(p => ({ ...p })), gifts = pagos.filter(p => p.giftId), otros = pagos.filter(p => !p.giftId);
+  let resto = total;
+  gifts.forEach(p => { const nuevo = Math.max(0, Math.min(p.monto, resto)); if (nuevo < p.monto) { const dev = p.monto - nuevo; DB.inc('giftcards', p.giftId, 'saldo', dev); DB.append('giftcards', p.giftId, 'usos', [{ t: now(), monto: -dev, ventaId: v.id, numero: v.numero || null, por: S.user.nombre, nota: 'Venta corregida: volvió al saldo' }]); } p.monto = nuevo; resto -= nuevo; });
+  if (otros.length === 1) otros[0].monto = resto;
+  else if (otros.length > 1) { const t0 = sum(otros, p => p.monto) || 1; let acc = 0; otros.forEach((p, k) => { p.monto = k === otros.length - 1 ? resto - acc : Math.round(p.monto / t0 * resto); acc += p.monto; }); }
+  else if (resto > 0) { const md = medios(); pagos.push({ medio: md.find(x => /efectivo/i.test(x)) || md[0], monto: resto, ajuste: true }); } /* solo había gift card y el total subió: la diferencia se cobra aparte */
+  return pagos;
+}
 
 /* ===================== inicio ===================== */
 if (location.hash === '#nexora') bootAdmin(); else boot();
