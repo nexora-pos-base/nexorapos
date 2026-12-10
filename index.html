@@ -867,7 +867,7 @@ const DB = (() => {
       const [appM, authM, fsM] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
       const app = appM.initializeApp(FIREBASE_CONFIG);
       A = authM; F = fsM; auth = A.getAuth(app);
-      try { fdb = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+      try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
       catch (e) { fdb = F.getFirestore(app); }
     },
     onAuth(cb) { if (mode === 'local') { cb({ uid: 'demo' }); return; } A.onAuthStateChanged(auth, cb); },
@@ -900,6 +900,11 @@ const DB = (() => {
     async get(col, id) {
       if (mode === 'local') { const d = (store[col] || {})[id]; return d ? { id, ...d } : null; }
       const s = await F.getDoc(ref(col, id)); return s.exists() ? { id: s.id, ...s.data() } : null;
+    },
+    /* siempre del servidor: para no quedarse con una copia vieja guardada en el equipo */
+    async getFresh(col, id) {
+      if (mode === 'local') return this.get(col, id);
+      const s = await F.getDocFromServer(ref(col, id)); return s.exists() ? { id: s.id, ...s.data() } : null;
     },
     set(col, id, data, merge = true) {
       if (mode === 'local') {
@@ -1616,7 +1621,7 @@ function pinHTML() {
     <div class="field"><label>Contraseña</label><input class="inp" id="pl_p" data-keep data-enter="pinLogin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 números"></div>
     <button class="btn pri block lg" data-act="pinLogin" ${lk ? 'disabled' : ''}>Entrar</button>
     <p class="small" style="color:var(--bad);margin-top:10px;min-height:18px">${lk ? `Demasiados intentos fallidos. Espera ${lk} segundos.` : esc(S.pinErr || '')}</p>
-    ${S.kiosk && S.acceso === null ? `<p class="small" style="color:var(--bad);margin-top:6px">${S.accesoErr ? 'No se pudo leer el negocio (' + esc(S.accesoErr) + '). Revisa el internet o las reglas de Firebase.' : 'Este negocio todavía no está listo para entrar con el link. Abre la app una vez en el equipo principal del negocio.'}</p>` : ''}
+    ${S.kiosk && S.acceso === null ? `<p class="small" style="color:var(--bad);margin-top:6px">${S.accesoErr === 'sin-conexion' || S.accesoErr === 'unavailable' ? 'No hay conexión con el servidor. Revisa el internet y toca Reintentar.' : S.accesoErr ? 'No se pudo leer el negocio (' + esc(S.accesoErr) + '). Toca Reintentar.' : 'Este negocio todavía no está listo para entrar con el link. Abre la app una vez en el equipo principal del negocio.'} <button class="lnk small" data-act="accesoReintentar">Reintentar</button></p>` : ''}
     ${demo}${DB.mode === 'firebase' && !S.kiosk ? '<button class="btn ghost sm" style="margin-top:8px" data-act="logoutNegocioAsk">Desconectar este equipo del negocio</button>' : ''}
     ${pelu ? '<p class="firma">Sistema por NEXORA POS</p>' : ''}
   </div></div>`;
@@ -1627,7 +1632,7 @@ A.pinLogin = async () => {
   if (!name || !/^\d{4}$/.test(pin)) { S.pinErr = 'Escribe tu usuario y tu contraseña de 4 números'; render(); return; }
   const h = await hashPin(pin, DB.nid), key = claveUsuario(name);
   let entry = null;
-  if (S.kiosk) entry = ((S.acceso || {}).usuarios || {})[key] || null;
+  if (S.kiosk) { entry = ((S.acceso || {}).usuarios || {})[key] || null; if (!entry) { S.pinErr = 'Verificando…'; render(); await refrescarAcceso(); entry = ((S.acceso || {}).usuarios || {})[key] || null; } }
   else { const x = S.usuarios.find(x => x.activo && !x.sinAcceso && claveUsuario(x.nombre) === key); if (x) entry = { id: x.id, nombre: x.nombre, rol: x.rol }; }
   if (!entry && key === 'mantenimiento') entry = { id: MANT_ID, nombre: 'Mantenimiento', rol: 'admin' };
   $('#pl_p').value = '';
@@ -1659,11 +1664,14 @@ async function kioskBoot() {
   S.kiosk = true; S.user = null; S.screen = 'loading'; render();
   if (ACCUNSUB) ACCUNSUB();
   S.accesoErr = '';
+  const ponerAcceso = d => { S.acceso = d || null; S.accesoErr = ''; if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) }; render(); };
   ACCUNSUB = DB.subDoc('publico', 'acceso', d => {
-    S.acceso = d || null; S.accesoErr = '';
-    if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) };
-    render();
+    if (d) return ponerAcceso(d);
+    /* puede ser la copia vieja del equipo: se pregunta al servidor antes de decir que no existe */
+    S.acceso = S.acceso || undefined; render();
+    refrescarAcceso();
   }, err => { S.acceso = null; S.accesoErr = err.code || 'error'; render(); });
+  refrescarAcceso();
   let sess = null; try { sess = JSON.parse(localStorage.getItem(SESS_KEY())); } catch (e) { }
   if (sess && sess.nid === DB.nid) {
     let sd = null; try { sd = await withTimeout(DB.get('sesiones', DB.authUid), 8000); } catch (e) { }
@@ -1672,6 +1680,13 @@ async function kioskBoot() {
   localStorage.removeItem(SESS_KEY());
   S.screen = 'pin'; render();
 }
+/* lee la lista de acceso directo del servidor */
+async function refrescarAcceso() {
+  try { const d = await withTimeout(DB.getFresh('publico', 'acceso'), 12000); S.acceso = d || null; S.accesoErr = ''; if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) }; }
+  catch (e) { console.warn('acceso', e); if (!S.acceso) { S.acceso = null; S.accesoErr = e && e.code === 'timeout' ? 'sin-conexion' : ((e && e.code) || 'error'); } }
+  render(); return S.acceso;
+}
+A.accesoReintentar = () => { S.pinErr = ''; refrescarAcceso(); };
 function kioskEntrar() {
   if (LICUNSUB) LICUNSUB();
   S.lic = undefined;
