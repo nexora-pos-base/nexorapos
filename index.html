@@ -5935,6 +5935,19 @@ A.agIrEquipo = () => { S.view = 'ajustes'; S.ajTab = 'usuarios'; render(); };
 /* ===================== EQUIPO =====================
    Arriba, quién entra a la app y cómo (acceso en pelu2.js). Abajo, los estilistas
    (agenda, cobro y comisiones) y el personal de sueldo fijo. */
+/* fecha en que cada persona ingresó a trabajar (solo informativa: no cambia los pagos) */
+const ingresoDe = u => (u && u.ingreso) || '';
+function antiguedadTxt(f) {
+  if (!f) return '';
+  const a = dLocal(f), b = dLocal(diaJornada(now()));
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() < a.getDate()) m--;
+  if (m < 1) { const d = Math.max(0, Math.round((b - a) / 864e5)); return d === 0 ? 'empezó hoy' : `lleva ${d} ${d === 1 ? 'día' : 'días'}`; }
+  const y = Math.floor(m / 12), r = m % 12;
+  return 'lleva ' + [y ? `${y} ${y === 1 ? 'año' : 'años'}` : '', r ? `${r} ${r === 1 ? 'mes' : 'meses'}` : ''].filter(Boolean).join(' y ');
+}
+const ingresoTxt = u => ingresoDe(u) ? `Ingresó el ${dLocal(ingresoDe(u)).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })} · ${antiguedadTxt(ingresoDe(u))}` : '';
+const ingresoCampoHTML = u => `<div class="field"><label>Ingresó a trabajar el</label><input type="date" class="inp" id="us_in" max="${diaJornada(now())}" value="${esc(ingresoDe(u))}"></div>`;
+const ingresoLeido = () => { const x = $('#us_in'); return x ? x.value || '' : undefined; };
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin' && !u.fijo), fijos = S.usuarios.filter(u => u.fijo);
   const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>`;
@@ -5942,13 +5955,13 @@ function equipoPeluHTML() {
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Especialistas</h3><p class="muted small" style="margin:0">Manicuristas, estilistas, cosmiatras, barberos, maquillistas… Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Especialista</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
-    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${oficioDe(u) ? `<div class="muted small">${esc(oficioDe(u))}</div>` : '<div class="muted small" style="color:var(--warn,#b26a00)">Sin oficio: tócalo para ponerlo</div>'}</div></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
+    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${oficioDe(u) ? `<div class="muted small">${esc(oficioDe(u))}</div>` : '<div class="muted small" style="color:var(--warn,#b26a00)">Sin oficio: tócalo para ponerlo</div>'}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}</div></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
     </tbody></table></div>
     ${cobroAjustesHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Personal de sueldo fijo</h3><p class="muted small" style="margin:0">Recepción, aseo y demás personas que ganan lo mismo en cada pago. No salen en la agenda; en <b>Pagos</b> ves qué día se les paga.</p></div><button class="btn sm pri" data-act="editFijo">+ Persona</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Sueldo</th><th>Estado</th></tr></thead><tbody>
-    ${fijos.map(u => `<tr class="click" data-act="editFijo" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${u.cargo ? `<div class="muted small">${esc(u.cargo)}</div>` : ''}</div></div></td><td>${money(sueldoDe(u))} · ${(FORMAS_FIJO.find(f => f[0] === formaPago(u)) || [, 'Semanal'])[1].toLowerCase()}</td><td>${u.activo !== false ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nadie todavía. Agrega con "+ Persona" a quien tenga un pago fijo semanal, quincenal o mensual.</td></tr>'}
+    ${fijos.map(u => `<tr class="click" data-act="editFijo" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${u.cargo ? `<div class="muted small">${esc(u.cargo)}</div>` : ''}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}</div></div></td><td>${money(sueldoDe(u))} · ${(FORMAS_FIJO.find(f => f[0] === formaPago(u)) || [, 'Semanal'])[1].toLowerCase()}</td><td>${u.activo !== false ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nadie todavía. Agrega con "+ Persona" a quien tenga un pago fijo semanal, quincenal o mensual.</td></tr>'}
     </tbody></table></div>`;
 }
 const CARGOS = ['Recepción', 'Aseo', 'Administración', 'Auxiliar'];
@@ -5958,12 +5971,13 @@ A.editFijo = el => {
   const f = u ? formaPago(u) : 'mensual';
   openModal(`${mHead(u ? 'Editar persona de sueldo fijo' : 'Nueva persona de sueldo fijo')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="fj_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
+    ${ingresoCampoHTML(u)}
     <div class="field"><label>Cargo</label><input class="inp" id="fj_c" value="${esc(u ? u.cargo || '' : '')}" placeholder="Ej: Recepción"><div class="chips" style="margin-top:6px">${CARGOS.map(c => `<button type="button" data-act="fjCargo" data-c="${c}">${c}</button>`).join('')}</div></div>
     <div class="field"><label>Forma de pago</label><div class="chips" id="fj_pago">${FORMAS_FIJO.map(([k, l]) => `<button type="button" class="${f === k ? 'on' : ''}" data-act="fjPago" data-k="${k}">${l}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Semanal: cada ${DIAS_NOM[diaPagoSem()]}. Quincenal: el 15 y el último día del mes. Mensual: el último día del mes.</p></div>
     <div class="grid2"><div class="field"><label>Valor de cada pago</label><input class="inp money" id="fj_s" inputmode="numeric" value="${u ? num(sueldoDe(u)) : ''}" placeholder="$ 0"></div>
-      <div class="field"><label>Trabaja aquí desde</label><input type="date" class="inp" id="fj_d" max="${diaJornada(now())}" value="${esc(u ? u.desde || '' : diaJornada(now()))}"></div></div>
-    <p class="muted small" style="margin:-4px 0 8px">Desde esa fecha se cuentan sus pagos. Si ya le has pagado, pon el día en que empezó y registra en <b>Pagos</b> lo que ya le diste, con su fecha.</p>
+      <div class="field"><label>Se le cuentan los pagos desde</label><input type="date" class="inp" id="fj_d" max="${diaJornada(now())}" value="${esc(u ? u.desde || '' : diaJornada(now()))}"></div></div>
+    <p class="muted small" style="margin:-4px 0 8px">Desde esa fecha la app cuenta lo que se le debe. Si ya le has pagado, registra en <b>Pagos</b> lo que ya le diste, con su fecha.</p>
     ${funcionesCampoHTML(u)}
     ${accesoFichaHTML(u)}
     <label class="chk"><input type="checkbox" id="fj_a" ${!u || u.activo !== false ? 'checked' : ''}> Activo</label>
@@ -5980,7 +5994,8 @@ A.saveFijo = () => {
   if (!(sl > 0)) return toast('Escribe el valor de cada pago', 'err');
   const b = $('#fj_pago button.on'), pago = b ? b.dataset.k : 'mensual', desde = $('#fj_d').value || diaJornada(now());
   if (desde > diaJornada(now())) return toast('La fecha de inicio todavía no llega', 'err');
-  const d = { nombre: n, cargo: $('#fj_c').value.trim(), rol: 'mesero', fijo: true, atiende: false, sinAcceso: true, verVentas: false, activo: $('#fj_a').checked, sueldo: sl, pago, desde, comServ: 0, comProd: 0, funciones: funcionesLeidas() || '' };
+  if ((ingresoLeido() || '') > diaJornada(now())) return toast('La fecha de ingreso todavía no llega', 'err');
+  const d = { nombre: n, cargo: $('#fj_c').value.trim(), rol: 'mesero', fijo: true, atiende: false, sinAcceso: true, verVentas: false, activo: $('#fj_a').checked, sueldo: sl, pago, desde, ingreso: ingresoLeido() || '', comServ: 0, comProd: 0, funciones: funcionesLeidas() || '' };
   const f0 = MODAL.id ? gUser(MODAL.id) : null; if (f0 && tipoAcceso(f0)) { delete d.rol; delete d.sinAcceso; }
   if (MODAL.id) DB.update('usuarios', MODAL.id, d); else DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
   logAct('ajustes', `${MODAL.id ? 'Editó' : 'Agregó'} a ${n}${d.cargo ? ' (' + d.cargo + ')' : ''} · sueldo fijo ${money(sl)} ${pago}${!d.activo ? ' · inactivo' : ''}`);
@@ -6004,6 +6019,7 @@ function editUserPelu(u) {
   openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar a ' + esc(u.nombre.split(' ')[0]) : 'Nuevo especialista')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
     ${oficioCampoHTML(u)}
+    ${ingresoCampoHTML(u)}
     ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
       <p class="muted small">Es el único usuario que entra a la app. Para entrar se escribe el nombre tal como está aquí.</p>
       <div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u.atiende ? 'checked' : ''}> También atiende clientes (sale en la agenda y gana comisión)</label>${comHTML}</div>`
@@ -6020,18 +6036,19 @@ A.saveUserPelu = async () => {
   if (!n) return toast('Escribe el nombre', 'err');
   if (norm(n).replace(/\s+/g, '') === 'mantenimiento') return toast('"Mantenimiento" es el usuario de soporte de NEXORA. Usa otro nombre.', 'err');
   if (S.usuarios.some(x => x.id !== MODAL.id && norm(x.nombre).trim() === norm(n).trim())) return toast('Ya hay alguien con ese nombre. Usa otro (por ejemplo con el apellido).', 'err');
+  if ((ingresoLeido() || '') > diaJornada(now())) return toast('La fecha de ingreso todavía no llega', 'err');
   const pct = id => Math.max(0, Math.min(100, parseFloat($(id).value) || 0));
   const u0 = MODAL.id ? S.usuarios.find(x => x.id === MODAL.id) : null;
   let id = MODAL.id;
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}) });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, oficio: oficioLeido(), activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
+    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '' };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
