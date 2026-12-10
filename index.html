@@ -190,6 +190,11 @@ textarea.inp{min-height:70px;resize:vertical}
 .it .n b{font-weight:620;font-size:14.5px}
 .it .n .nt{font-size:12.5px;color:var(--warn);font-weight:600}
 .it .n .x{font-size:12px;color:var(--muted)}
+.vprecio{display:inline-flex;align-items:center;gap:1px;border:1px dashed #b8c2d3;border-radius:7px;padding:0 4px 0 6px;background:var(--bg);color:var(--ink);font-weight:650;cursor:text;vertical-align:middle}
+.vprecio:focus-within{border-style:solid;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent2)}
+.vprecio input{border:0;background:transparent;outline:0;width:76px;min-height:26px;padding:2px 0;font:inherit;font-size:13px;color:inherit;font-variant-numeric:tabular-nums}
+.v-dadd{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+.v-dman .lnk{margin-left:6px}
 .it .p{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .it.anulado .n b,.it.anulado .p,.it.anulado .c{text-decoration:line-through;color:#a0a9b8}
 .it .rm{color:var(--muted);padding:2px 6px;border-radius:7px;font-size:16px;line-height:1}
@@ -4042,13 +4047,30 @@ function loadCart() { try { S.cart = JSON.parse(localStorage.getItem(CKEY())) ||
 function saveCart() { try { localStorage.setItem(CKEY(), JSON.stringify(S.cart)); } catch (e) { } }
 let cartLoadedFor = null, metaLoadedFor = null;
 const prefPrint = () => localStorage.getItem('nexorapos_print') === '1';
+/* ---------- descuento que pone quien cobra (valor o %) y precios cambiados en la misma venta ---------- */
+const VDKEY = () => 'nexorapos_vdesc_' + DB.nid;
+function loadDescMan() { try { S.vDescMan = JSON.parse(localStorage.getItem(VDKEY())) || null; } catch (e) { S.vDescMan = null; } }
+function saveDescMan() { try { if (S.vDescMan) localStorage.setItem(VDKEY(), JSON.stringify(S.vDescMan)); else localStorage.removeItem(VDKEY()); } catch (e) { } }
+const puedePrecioVenta = () => typeof puedeCambiarPrecio === 'function' ? puedeCambiarPrecio() : (puedeAdministrar() || perm('descuentos'));
+/* todos los descuentos de la venta rápida: primero los automáticos de la peluquería (cuponera, cumpleaños) y después el que se escribe a mano */
+function descVender(subtotal) {
+  const auto = esPelu() ? descuentosVenta(subtotal) : { cup: null, cum: null, desc: 0, descuento: null };
+  const m = S.vDescMan, resto = subtotal - auto.desc;
+  const man = m && resto > 0 ? { ...m, desc: Math.min(resto, m.tipo === 'pct' ? Math.round(resto * (Number(m.valor) || 0) / 100) : (Number(m.valor) || 0)) } : null;
+  const desc = auto.desc + (man ? man.desc : 0);
+  const txtMan = man ? (man.tipo === 'pct' ? `Descuento ${num(man.valor)}%` : 'Descuento') + (man.motivo ? ` (${man.motivo})` : '') : '';
+  const descuento = !man ? auto.descuento : !auto.desc ? { tipo: man.tipo, valor: man.valor, motivo: man.motivo || 'Descuento', por: S.user.nombre }
+    : { tipo: 'valor', valor: desc, motivo: `${auto.descuento.motivo} + ${txtMan.toLowerCase()}`, por: S.user.nombre };
+  return { cup: auto.cup, cum: auto.cum, auto: auto.desc, man, txtMan, desc, descuento };
+}
+const cambiosPrecio = items => items.filter(i => i.precioLista != null && i.precioLista !== i.precio);
 
 function vVender() {
-  if (cartLoadedFor !== DB.nid) { loadCart(); cartLoadedFor = DB.nid; }
+  if (cartLoadedFor !== DB.nid) { loadCart(); loadDescMan(); cartLoadedFor = DB.nid; }
   if (esPelu() && metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
   const pelu = esPelu();
   const cart = S.cart, subtotal = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
-  const dv = pelu ? descuentosVenta(subtotal) : null, cupv = dv && dv.cup, cumv = dv && dv.cum, total = subtotal - (dv ? dv.desc : 0);
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, total = subtotal - dv.desc, pp = puedePrecioVenta();
   const atras = S.vFecha, abierta = !!S.arqueo, puedeCobrar = !!atras || abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
@@ -4073,12 +4095,14 @@ function vVender() {
   const right = `<div class="pv-right">
     <div class="acct-h">${cajaOFecha}${pelu ? vPeluCabecera() : ''}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
     <div class="acct-items" data-sk="vi">${cart.length ? cart.map(i => `<div class="it">
-        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${money(i.precio)} c/u${pelu && i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</span>` : ''}</div></div>
+        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${pp ? `<label class="vprecio" title="Toca para cambiar el precio">$<input class="money" id="vp_${i.id}" data-in="vPrecio" data-ch="vPrecioOk" data-id="${i.id}" inputmode="numeric" value="${i.precio ? num(i.precio) : ''}" placeholder="0" aria-label="Precio de ${esc(i.nombre)}"></label>` : money(i.precio)} c/u${i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</span>` : ''}</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
-      ${cupv || cumv ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>`
+        : (cart.length && pp ? `<div class="v-dadd"><button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button></div>` : '')}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       <div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
@@ -4105,7 +4129,7 @@ A.vAdd = el => {
   const p = gProd(el.dataset.id); if (!p) return;
   pedirOpcion(p, op => {
     const extra = esPelu() ? itemPelu(p) : {};
-    const ex = S.cart.find(i => i.productoId === p.id && (i.nota || '') === op && (i.estilistaId || null) === (extra.estilistaId || null));
+    const ex = S.cart.find(i => i.productoId === p.id && (i.nota || '') === op && (i.estilistaId || null) === (extra.estilistaId || null) && (i.precioLista == null || i.precioLista === i.precio));
     if (ex) ex.cant++;
     else S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: Number(p.costo) || 0, cant: 1, nota: op || '', cocina: p.cocina !== false, ...extra });
     saveCart(); render();
@@ -4117,7 +4141,47 @@ A.vq = el => {
   if (i.cant <= 0) S.cart.splice(S.cart.indexOf(i), 1);
   saveCart(); render();
 };
-A.vVaciar = () => { S.cart = []; saveCart(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
+/* precio cambiado ahí mismo en la venta: se escribe y el total se actualiza mientras tanto */
+IN.vPrecio = el => {
+  const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
+  if (!puedePrecioVenta()) return;
+  if (i.precioLista == null) i.precioLista = i.precio;
+  i.precio = parseMoney(el.value) || 0;
+  saveCart(); render();
+};
+CH.vPrecioOk = el => {
+  const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
+  if (!(parseMoney(el.value) > 0)) { i.precio = i.precioLista != null ? i.precioLista : i.precio; toast('Sin precio no se puede: quedó el de la lista', 'err'); }
+  if (i.precioLista === i.precio) delete i.precioLista;
+  saveCart(); render();
+};
+A.vDescuento = () => {
+  if (!puedePrecioVenta()) return toast('Solo el administrador o quien tenga permiso de descuentos', 'err');
+  const d = S.vDescMan || { tipo: 'valor', valor: '' };
+  MODAL = { type: 'vDesc', tipo: d.tipo };
+  openModal(`${mHead('Descuento al cliente')}<div class="mb">
+    <div class="seg" style="margin-bottom:12px"><button class="${d.tipo === 'valor' ? 'on' : ''}" data-act="vDescTipo" data-t="valor">Valor $</button><button class="${d.tipo === 'pct' ? 'on' : ''}" data-act="vDescTipo" data-t="pct">Porcentaje %</button></div>
+    <div class="field"><label id="vds_l">${d.tipo === 'pct' ? 'Porcentaje' : 'Cuánto se le descuenta'}</label><input class="inp ${d.tipo === 'valor' ? 'money' : ''}" id="vds_v" inputmode="numeric" value="${d.valor ? (d.tipo === 'valor' ? num(d.valor) : d.valor) : ''}" placeholder="${d.tipo === 'pct' ? 'Ej: 10' : '$ 0'}" autofocus></div>
+    <div class="field"><label>Motivo <span class="muted small">(opcional)</span></label><input class="inp" id="vds_m" value="${esc(d.motivo || '')}" placeholder="Ej: cliente frecuente"></div>
+  </div><div class="mf">${S.vDescMan ? '<button class="btn" data-act="vDescQuitar" style="margin-right:auto">Quitar descuento</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vDescOk" data-primary>Aplicar</button></div>`);
+};
+A.vDescTipo = el => {
+  MODAL.tipo = el.dataset.t;
+  $$('.seg button', $('#modal')).forEach(b => b.classList.toggle('on', b.dataset.t === MODAL.tipo));
+  $('#vds_l').textContent = MODAL.tipo === 'pct' ? 'Porcentaje' : 'Cuánto se le descuenta';
+  const inp = $('#vds_v'); inp.classList.toggle('money', MODAL.tipo === 'valor'); inp.placeholder = MODAL.tipo === 'pct' ? 'Ej: 10' : '$ 0'; inp.value = ''; inp.focus();
+};
+A.vDescOk = () => {
+  const raw = $('#vds_v').value; let val = MODAL.tipo === 'pct' ? parseFloat(String(raw).replace(',', '.')) : parseMoney(raw);
+  if (MODAL.tipo === 'valor' && val > 0 && val < 1000) val *= 1000;
+  if (!(val > 0) || (MODAL.tipo === 'pct' && val > 100)) return toast(MODAL.tipo === 'pct' ? 'Escribe un porcentaje entre 1 y 100' : 'Escribe cuánto se le descuenta', 'err');
+  const sub = sum(S.cart, i => i.precio * i.cant);
+  if (MODAL.tipo === 'valor' && val > sub) return toast(`El descuento no puede ser mayor que la venta (${money(sub)})`, 'err');
+  S.vDescMan = { tipo: MODAL.tipo, valor: val, motivo: $('#vds_m').value.trim(), por: S.user.nombre }; saveDescMan();
+  closeModal(); render();
+};
+A.vDescQuitar = () => { S.vDescMan = null; saveDescMan(); closeModal(); render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -4138,7 +4202,8 @@ A.vdAbrirCaja = () => {
 A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
-  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = esPelu() ? descuentosVenta(subtotal) : null, desc = dv ? dv.desc : 0, total = subtotal - desc;
+  if (S.cart.some(i => !(i.precio > 0))) return toast('Hay algo en la venta sin precio', 'err');
+  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, total = subtotal - desc;
   const m = el.dataset.m;
   PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0 }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
@@ -4153,25 +4218,25 @@ function vFinalizar(st) {
   const t = atras ? msDe(atras.dia, atras.hora) : now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
-  const items = cart.map(i => ({ ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }));
+  const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
-  const dv = esPelu() ? descuentosVenta(subtotal) : null, cupv = dv && dv.cup, cumv = dv && dv.cum, desc = dv ? dv.desc : 0, cupon = esPelu() ? cuponDeVenta(!!cupv) : null;
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items);
   const numero = atras ? (atras.n || 0) + 1 : 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
-    items, descuento: dv ? dv.descuento : null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(desc ? { descPromo: desc } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
+    items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
-  S.cart = []; saveCart(); closeModal(); PAY = null; S.vShowCart = false;
+  S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); closeModal(); PAY = null; S.vShowCart = false;
   if (imprimir) printComprobante(v);
   toast(atras ? `Venta del ${fCorta(atras.dia)} registrada` : cambio > 0 ? `Venta #${numero} · Cambio ${money(cambio)}` : `Venta #${numero} registrada`, 'ok');
   render();
@@ -4189,6 +4254,7 @@ A.vAMesa = el => {
   const mid = el.dataset.id; let v = ventaDeMesa(mid);
   const id = v ? v.id : crearVenta({ tipo: 'mesa', mesaId: mid, personas: 1, meseroId: S.user.id, meseroNombre: S.user.nombre });
   S.drafts[id] = [...(S.drafts[id] || []), ...S.cart.map(i => ({ ...i, id: uid() }))]; saveDrafts();
+  if (S.vDescMan) { const m = S.vDescMan; DB.update('ventas', id, { descuento: { tipo: m.tipo, valor: m.valor, motivo: m.motivo || 'Descuento', por: S.user.nombre } }); S.vDescMan = null; saveDescMan(); }
   S.cart = []; saveCart(); closeModal(); openPedido(id);
   toast('Productos pasados a la mesa · toca "Enviar" para confirmarlos');
 };
