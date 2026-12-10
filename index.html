@@ -261,6 +261,11 @@ b.pos,.bal-d.pos{color:var(--ok)}
 .bal-h{align-items:flex-start;gap:12px}
 .pl-movs.con-dia .pl-mov{grid-template-columns:118px 1fr auto auto}
 .bal-movs-t td,.bal-movs-t th{white-space:nowrap}
+.pg-mes td{background:var(--accent2);font-weight:700;font-size:13px}
+.pg-del{color:var(--bad)}
+.pg-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.pg-res div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.pg-res b{font-size:17px;font-variant-numeric:tabular-nums}
 .v-cita{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--info2);font-size:13px;line-height:1.35}
 .v-cita span{flex:1;min-width:0}
 .v-cita.on{background:var(--ok2)}
@@ -2916,13 +2921,18 @@ A.anularCerrada = () => {
     <div class="field"><label>Motivo (obligatorio)</label><input class="inp" id="ac_m" autofocus></div></div>
     <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn bad" data-act="confAnularCerrada" data-primary>Anular</button></div>`);
 };
-A.confAnularCerrada = () => {
-  const m = $('#ac_m').value.trim(); if (!m) return toast('Escribe el motivo', 'err');
-  const id = MODAL.id;
-  const vv = findVenta(id); if (vv && vv.estado === 'cerrada') { moverStock(vv.items, +1, { ref: 'Venta anulada ' + tituloVenta(vv), motivo: m }); if (esPelu()) { cuponAnular(vv); materialAnular(vv); giftAnularVenta(vv); } }
+/* anular una venta ya cobrada: devuelve inventario, cuponera, material y gift card; queda con el motivo */
+function anularVentaCerrada(id, m, vv) {
+  vv = vv || findVenta(id);
+  if (vv && vv.estado === 'cerrada') { moverStock(vv.items, +1, { ref: 'Venta anulada ' + tituloVenta(vv), motivo: m }); if (esPelu()) { cuponAnular(vv); materialAnular(vv); giftAnularVenta(vv); } }
   if (vv) logAct('anulacion', `Anuló la venta ${tituloVenta(vv)} ya cobrada (${money((vv.total || 0) + (vv.propina || 0))})`, { motivo: m, ventaId: id, monto: (vv.total || 0) + (vv.propina || 0) });
   DB.update('ventas', id, { estado: 'anulada', anuladaMotivo: m, anuladaPor: S.user.nombre, anuladaEn: now() });
   const lv = LAST_VENTAS.find(v => v.id === id); if (lv) Object.assign(lv, { estado: 'anulada', anuladaMotivo: m });
+  if (vv) Object.assign(vv, { estado: 'anulada', anuladaMotivo: m });
+}
+A.confAnularCerrada = () => {
+  const m = $('#ac_m').value.trim(); if (!m) return toast('Escribe el motivo', 'err');
+  anularVentaCerrada(MODAL.id, m);
   closeModal(); toast('Venta anulada'); render();
 };
 A.exportVentas = () => {
@@ -5465,7 +5475,7 @@ function comisionesDe(list) {
       if (cobro && i.tipo !== 'producto' && !atendio.has(i.estilistaId)) { atendio.add(i.estilistaId); r.nc++; r.dc += cobro; r.dcDet.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', valor: cobro }); }
       const base = Math.round(i.precio * i.cant * factor), pct = i.comPct != null ? Number(i.comPct) : comisionPct(i), com = Math.round(base * pct / 100);
       if (i.tipo === 'producto') { r.np += i.cant; r.pv += base; r.cp += com; } else { r.ns += i.cant; r.sv += base; r.cs += com; }
-      r.det.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', nombre: i.nombre, cant: i.cant, base, pct, com, tipo: i.tipo });
+      r.det.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', nombre: i.nombre, cant: i.cant, base, pct, com, tipo: i.tipo, vid: v.id });
     });
     /* material que aplicó cada estilista (por gramos): se le descuenta */
     (v.materiales || []).filter(m => m.estilistaId && Number(m.valor) > 0).forEach(m => { const r = de(m.estilistaId, m.estilistaNombre); r.mat += Math.round(Number(m.valor)); r.matDet.push({ t: v.cerradaEn, cliente: cli, nombre: m.nombre, gramos: m.gramos, valor: Math.round(Number(m.valor)) }); });
@@ -5659,15 +5669,76 @@ CH.pgDesde = el => {
   DB.update('config', 'general', { pagosDesde: v }); S.cfg.pagosDesde = v; S.pgData = null;
   toast(v ? 'Listo: los pagos se cuentan desde el ' + fLarga(v).toLowerCase() : 'Listo', 'ok'); render();
 };
+/* lo que hizo cada especialista: el periodo que se le va a pagar o todo su historial */
+let PG_HIST = null;
 A.pgVer = el => {
   const x = pgBuscar(el.dataset.u, el.dataset.d); if (!x) return;
+  MODAL = { type: 'pgVer', uid: el.dataset.u, desde: el.dataset.d, tab: 'per' };
+  openModal(`${mHead(esc(x.e.u.nombre))}<div class="mb" id="pgv_b"></div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
+  pgVerPintar();
+};
+A.pgVerTab = el => { if (!MODAL || MODAL.type !== 'pgVer') return; MODAL.tab = el.dataset.t; MODAL.n = 150; pgVerPintar(); };
+A.pgVerMas = () => { if (!MODAL || MODAL.type !== 'pgVer') return; MODAL.n = (MODAL.n || 150) + 150; pgVerPintar(); };
+const pgFilaDet = (d, borrar) => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(dayInput(d.t)))}<div class="muted">${hhmm(d.t)}</div></td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td>${borrar ? `<td class="num">${d.vid ? `<button class="lnk small pg-del" data-act="pgVentaBorrar" data-v="${d.vid}">Eliminar</button>` : ''}</td>` : ''}</tr>`;
+const pgCab = '<thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th></tr></thead>';
+const pgCabB = '<thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th><th></th></tr></thead>';
+function pgVerPintar() {
+  const box = $('#pgv_b'); if (!box || !MODAL) return;
+  const x = pgBuscar(MODAL.uid, MODAL.desde); if (!x) return;
   const { e, p } = x;
-  openModal(`${mHead(esc(e.u.nombre) + ' · ' + esc(p.txt))}<div class="mb"><div style="overflow:auto">${p.r.det.length ? `<table class="tbl"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th></tr></thead><tbody>
-    ${p.r.det.slice().sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td></tr>`).join('')}
-  </tbody></table>` : '<p class="muted">Todavía no tiene servicios cobrados en este periodo.</p>'}</div>
-  ${p.r.dc ? `<div class="list-row" style="margin-top:8px"><span>Comisión</span><span>${money(p.r.cs + p.r.cp)}</span></div><div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'} (${money(p.r.dc / p.r.nc)} c/u)</span><span>− ${money(p.r.dc)}</span></div>` : ''}
-  <div class="list-row" style="font-weight:700;margin-top:8px"><span>Le toca</span><span>${money(p.com)}</span></div></div>
-  <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
+  const tabs = `<div class="tabs" style="margin-bottom:12px"><button class="${MODAL.tab === 'per' ? 'on' : ''}" data-act="pgVerTab" data-t="per">${esc(p.txt)}</button><button class="${MODAL.tab === 'todo' ? 'on' : ''}" data-act="pgVerTab" data-t="todo">Historial completo</button></div>`;
+  if (MODAL.tab === 'per') {
+    box.innerHTML = tabs + `<div style="overflow:auto">${p.r.det.length ? `<table class="tbl">${pgCab}<tbody>${p.r.det.slice().sort((a, b) => b.t - a.t).map(pgFilaDet).join('')}</tbody></table>` : '<p class="muted">Todavía no tiene servicios cobrados en este periodo.</p>'}</div>
+      ${p.r.dc ? `<div class="list-row" style="margin-top:8px"><span>Comisión</span><span>${money(p.r.cs + p.r.cp)}</span></div><div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'} (${money(p.r.dc / p.r.nc)} c/u)</span><span>− ${money(p.r.dc)}</span></div>` : ''}
+      <div class="list-row" style="font-weight:700;margin-top:8px"><span>Le toca</span><span>${money(p.com)}</span></div>`;
+    return;
+  }
+  /* historial completo: todas las ventas cobradas */
+  if (!PG_HIST || now() - PG_HIST.t > 60000) {
+    if (!PG_HIST || !PG_HIST.cargando) {
+      PG_HIST = { t: now(), cargando: true, l: PG_HIST ? PG_HIST.l : null };
+      DB.query('ventas', [['estado', '==', 'cerrada']]).then(l => { PG_HIST = { t: now(), cargando: false, l }; if (MODAL && MODAL.type === 'pgVer' && MODAL.tab === 'todo') pgVerPintar(); }).catch(err => { console.warn(err); PG_HIST = { t: now(), cargando: false, l: [] }; if (MODAL && MODAL.type === 'pgVer') pgVerPintar(); });
+    }
+    if (!PG_HIST.l) { box.innerHTML = tabs + '<p class="muted">Cargando todo el historial…</p>'; return; }
+  }
+  const r = comisionesDe(PG_HIST.l).find(z => z.id === e.u.id);
+  const det = r ? r.det.slice().sort((a, b) => b.t - a.t) : [];
+  if (!det.length) { box.innerHTML = tabs + '<p class="muted">Todavía no tiene servicios cobrados.</p>'; return; }
+  const serv = det.filter(d => d.tipo !== 'producto'), tot = sum(det, d => d.base), com = sum(det, d => d.com);
+  const pagos = (S.pagosEq || []).filter(q => q.estilistaId === e.u.id).sort((a, b) => (b.pagadoEn || 0) - (a.pagadoEn || 0));
+  const n = MODAL.n || 150; let mes = '', filas = '';
+  const porMes = {}; det.forEach(d => { const k = dayInput(d.t).slice(0, 7); const o = porMes[k] = porMes[k] || { n: 0, v: 0, c: 0 }; o.n += d.tipo === 'producto' ? 0 : d.cant || 1; o.v += d.base; o.c += d.com; });
+  const bo = puedeAdministrar();
+  det.slice(0, n).forEach(d => { const k = dayInput(d.t).slice(0, 7); if (k !== mes) { mes = k; const o = porMes[k]; filas += `<tr class="pg-mes"><td colspan="3">${esc(mesTxt(k))} · ${o.n} ${o.n === 1 ? 'servicio' : 'servicios'}</td><td class="num">${money(o.v)}</td><td></td><td class="num">${money(o.c)}</td>${bo ? '<td></td>' : ''}</tr>`; } filas += pgFilaDet(d, bo); });
+  box.innerHTML = tabs + `<div class="pg-res"><div><span class="muted small">Ingresó a trabajar</span>${ingresoDe(e.u) ? `<b>${esc(fecha(dLocal(ingresoDe(e.u)).getTime()))}</b><span class="muted small">${esc(antiguedadTxt(ingresoDe(e.u)))}</span>` : (puedeAdministrar() ? `<button class="lnk small" data-act="editUser" data-id="${e.u.id}" style="text-align:left">Poner la fecha</button>` : '<b>—</b>')}</div><div><span class="muted small">Primer servicio</span><b>${esc(fecha(det[det.length - 1].t))}</b></div><div><span class="muted small">Servicios</span><b>${sum(serv, d => d.cant || 1)}</b></div><div><span class="muted small">Vendió</span><b>${money(tot)}</b></div><div><span class="muted small">Le ha tocado de comisión</span><b>${money(com)}</b></div><div><span class="muted small">Se le ha pagado</span><b>${money(sum(pagos, q => q.pagado || 0))}</b></div></div>
+    <div style="overflow:auto"><table class="tbl">${bo ? pgCabB : pgCab}<tbody>${filas}</tbody></table></div>
+    ${det.length > n ? `<button class="btn block" data-act="pgVerMas" style="margin-top:10px">Ver más (${det.length - n} más)</button>` : ''}
+    ${pagos.length ? `<h3 class="sec-t" style="margin:16px 0 6px">Pagos que se le han hecho</h3>${pagos.map(q => `<div class="list-row"><span>${esc(fecha(q.pagadoEn))} · <span class="muted">${esc(q.periodo || '')}</span></span><b>${money(q.pagado)} <span class="muted small" style="font-weight:500">${esc(q.medio || '')}</span></b></div>`).join('')}` : ''}`;
+}
+/* eliminar (anular) una venta desde el historial de una especialista, con el motivo */
+A.pgVentaBorrar = el => {
+  if (!puedeAdministrar()) return toast('Solo la administración puede eliminar ventas', 'err');
+  const v = PG_HIST && (PG_HIST.l || []).find(x => x.id === el.dataset.v); if (!v) return;
+  const volver = { uid: MODAL.uid, desde: MODAL.desde, n: MODAL.n };
+  MODAL = { type: 'pgVentaBorrar', id: v.id, volver };
+  openModal(`${mHead('Eliminar venta')}<div class="mb">
+    <div class="list-row"><span>Venta${v.numero ? ' #' + v.numero : ''} · ${esc(fechaHora(v.cerradaEn))}</span><b>${money((v.total || 0) + (v.propina || 0))}</b></div>
+    ${v.cliente && v.cliente.nombre ? `<div class="list-row"><span>Cliente</span><b>${esc(v.cliente.nombre)}</b></div>` : ''}
+    <div class="list-row" style="align-items:flex-start"><span>Servicios</span><span style="text-align:right">${(v.items || []).filter(i => i.estado !== 'anulado').map(i => `${i.cant > 1 ? i.cant + ' ' : ''}${esc(i.nombre)}${i.estilistaNombre ? ` <span class="muted small">(${esc(i.estilistaNombre)})</span>` : ''}`).join('<br>')}</span></div>
+    <div class="field" style="margin-top:10px"><label>¿Por qué se elimina?</label><input class="inp" id="pgb_m" placeholder="Ej: se registró dos veces" autofocus></div>
+    <p class="muted small">La venta completa deja de contar en ventas, comisiones y caja. No se borra: queda anulada con el motivo y quién lo hizo.</p>
+  </div><div class="mf"><button class="btn" data-act="pgVentaBorrarNo">Cancelar</button><button class="btn bad" data-act="pgVentaBorrarOk" data-primary>Eliminar venta</button></div>`);
+};
+const pgVolver = vo => { if (!vo) return; MODAL = { type: 'pgVer', uid: vo.uid, desde: vo.desde, tab: 'todo', n: vo.n }; const x = pgBuscar(vo.uid, vo.desde); openModal(`${mHead(esc(x ? x.e.u.nombre : ''))}<div class="mb" id="pgv_b"></div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true); pgVerPintar(); };
+A.pgVentaBorrarNo = () => { const vo = MODAL && MODAL.volver; closeModal(); pgVolver(vo); };
+A.pgVentaBorrarOk = () => {
+  const m = $('#pgb_m').value.trim(); if (!m) return toast('Escribe por qué se elimina', 'err');
+  const id = MODAL.id, vo = MODAL.volver, v = PG_HIST && (PG_HIST.l || []).find(x => x.id === id);
+  anularVentaCerrada(id, m, v);
+  if (PG_HIST) PG_HIST.l = (PG_HIST.l || []).filter(x => x.id !== id);
+  const enPagos = S.pgData && (S.pgData.list || []).find(x => x.id === id); if (enPagos) Object.assign(enPagos, { estado: 'anulada', anuladaMotivo: m });
+  S.plData = null; S.balData = null;
+  closeModal(); toast('Venta eliminada', 'ok'); pgVolver(vo);
 };
 A.pgPagar = el => {
   const x = pgBuscar(el.dataset.u, el.dataset.d); if (!x || !(x.p.total > 0)) return toast('No hay nada por pagar en ese periodo', 'err');
