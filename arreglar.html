@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisar este equipo · NEXORA POS</title>
+<style>
+  body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4efe9;color:#2b2622}
+  main{max-width:520px;margin:0 auto;padding:24px 18px 40px}
+  h1{font-size:22px;margin:0 0 6px}
+  p{margin:0 0 14px;color:#6b625b}
+  .card{background:#fff;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row b{text-align:right;word-break:break-all}
+  .ok{color:#127a3a}.bad{color:#b01c1c}
+  button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:#7a5636;color:#fff;font:600 17px system-ui;cursor:pointer}
+  button:disabled{opacity:.5}
+  a.btn{display:block;text-align:center;margin-top:10px;color:#7a5636;font-weight:600}
+  #res{font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Revisar este equipo</h1>
+  <p>Esta página revisa por qué este celular no entra a la app y la deja lista.</p>
+  <div class="card" id="diag"><div class="row"><span>Revisando…</span><b></b></div></div>
+  <button id="fix" disabled>Arreglar este celular</button>
+  <a class="btn" id="ir" href="./?n=imperial">Ir a la app sin arreglar</a>
+  <p id="res" style="margin-top:16px"></p>
+</main>
+<script type="module">
+const negocio = (new URLSearchParams(location.search).get('n') || 'imperial').toLowerCase();
+document.getElementById('ir').href = './?n=' + encodeURIComponent(negocio) + '&v=' + Date.now();
+const cfg = { apiKey: "AIzaSyCnBZoQCA5MruqLNvFuK-5oB5VsZ-isJ1A", authDomain: "nexora-pos-4bc3b.firebaseapp.com", projectId: "nexora-pos-4bc3b", storageBucket: "nexora-pos-4bc3b.firebasestorage.app", messagingSenderId: "99456077026", appId: "1:99456077026:web:91e7429d704dc2eb33e2bb" };
+const filas = [];
+const pinta = () => { document.getElementById('diag').innerHTML = filas.map(([a, b, c]) => `<div class="row"><span>${a}</span><b class="${c || ''}">${b}</b></div>`).join(''); };
+const add = (a, b, c) => { filas.push([a, b, c]); pinta(); };
+/* lo que este equipo tiene guardado */
+const guardado = {};
+try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^nexorapos|^pelu_demo/.test(k)) guardado[k] = localStorage.getItem(k); } } catch (e) { }
+add('Link guardado', guardado['nexorapos_link'] || '—');
+add('Negocio guardado', (guardado['nexorapos_linknid:' + negocio] || '—').slice(0, 8));
+let bdNombres = [];
+try { if (indexedDB.databases) bdNombres = (await indexedDB.databases()).map(d => d.name).filter(Boolean); } catch (e) { }
+add('Datos guardados de la app', bdNombres.filter(n => /firestore|firebase/i.test(n)).length + ' bases');
+/* lo que dice el servidor */
+let nidServidor = null;
+try {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [appM, authM, fsM] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+  const app = appM.initializeApp(cfg, 'revision');
+  const auth = authM.initializeAuth(app, { persistence: authM.inMemoryPersistence });
+  const db = fsM.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  const a = await fsM.getDocFromServer(fsM.doc(db, 'alias', negocio));
+  nidServidor = a.exists() ? a.data().nid : null;
+  add('Negocio en el servidor', nidServidor ? nidServidor.slice(0, 8) : 'no existe', nidServidor ? 'ok' : 'bad');
+  const c = await authM.signInAnonymously(auth);
+  const p = await fsM.getDocFromServer(fsM.doc(db, 'negocios', nidServidor, 'publico', 'acceso'));
+  const us = p.exists() ? Object.values(p.data().usuarios || {}).map(x => x.nombre) : [];
+  add('Pueden entrar', us.length ? us.join(', ') : 'nadie', us.length ? 'ok' : 'bad');
+  try { await c.user.delete(); } catch (e) { }
+} catch (e) { add('Conexión con el servidor', 'falló (' + (e.code || e.message) + ')', 'bad'); }
+const malo = guardado['nexorapos_linknid:' + negocio] && nidServidor && guardado['nexorapos_linknid:' + negocio] !== nidServidor;
+add('Diagnóstico', malo ? 'Este celular apuntaba a otro negocio' : 'Puede tener datos viejos guardados', malo ? 'bad' : '');
+const fix = document.getElementById('fix'); fix.disabled = false;
+fix.onclick = async () => {
+  fix.disabled = true; fix.textContent = 'Arreglando…';
+  try { Object.keys(guardado).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) { }
+  try { await Promise.all(bdNombres.filter(n => /firestore|firebase/i.test(n)).map(n => new Promise(r => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); }))); } catch (e) { }
+  try { if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) { }
+  document.getElementById('res').textContent = 'Listo. Abriendo la app…';
+  setTimeout(() => { location.href = './?n=' + encodeURIComponent(negocio) + '&v=' + Date.now(); }, 800);
+};
+</script>
+</body>
+</html>
