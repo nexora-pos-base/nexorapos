@@ -818,7 +818,7 @@ const PERMS = [
   ['comisiones', 'Ver las comisiones de todos'],
   ['ajustes', 'Ajustes, usuarios y configuración del negocio'],
 ];
-const ROLES = { admin: 'Administrador', cajero: 'Cajero', mesero: 'Mesero', cocina: 'Cocina', estilista: 'Especialista' };
+const ROLES = { admin: 'Administrador', cajero: 'Cajero', mesero: 'Mesero', cocina: 'Cocina', estilista: 'Especialista', aseo: 'Aseo' };
 const DEFAULT_PERMS = {
   cajero: { salon: 1, pedidos: 1, cobrar: 1, descuentos: 1, anular: 1, cocina: 1, caja: 1, ventas: 1 },
   mesero: { salon: 1, cobrarPropias: 1, anularPropias: 1 },
@@ -1158,6 +1158,7 @@ const rolName = r => (r === 'mesero' || r === 'estilista') && typeof esPelu === 
 const perm = k => {
   if (!S.user) return false;
   if (S.user.rol === 'admin') return true;
+  if (S.user.rol === 'aseo') return false; // aseo: solo su checklist
   if (k === 'ventas' && S.user.verVentas) return true; // permiso especial de esa persona
   if (S.user.rol === 'cajero' && esPelu()) return permPeluRecep(S.user, k); // recepción: lo que le marcó el administrador
   const v = (S.cfg?.permisos?.[S.user.rol] || {})[k];
@@ -1481,7 +1482,7 @@ function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); 
  /* lista pública para la pantalla de entrada (solo nombres y roles, nunca contraseñas) */
 let ACC_LAST = null;
 /* en la peluquería, con alguien en la app, administra solo quien tiene el rol de administrador (aunque el equipo sea el del negocio) */
-const puedeAdministrar = () => (!!S.user && S.user.rol === 'admin') || (DB.isOwner && !(S.user && typeof esPelu === 'function' && esPelu()));
+const puedeAdministrar = () => (!!S.user && (S.user.rol === 'admin' || (S.user.rol === 'cajero' && !!(S.user.permisos && S.user.permisos.todo) && typeof esPelu === 'function' && esPelu()))) || (DB.isOwner && !(S.user && typeof esPelu === 'function' && esPelu()));
 function syncAcceso() {
   if (!puedeAdministrar() || !S.usrLoaded || !S.cfg || !S.cfg.permisos || S.screen === 'setup') return;
   const usuarios = {};
@@ -6019,6 +6020,9 @@ const CK_BASE = [
 ];
 const ckAreas = () => { const l = S.cfg && S.cfg.checklist && Array.isArray(S.cfg.checklist.areas) ? S.cfg.checklist.areas : null; return l || CK_BASE.map(([id, nombre, tareas]) => ({ id, nombre, tareas })); };
 const lunesDe = f => masDias(f, -((dLocal(f).getDay() + 6) % 7));
+/* aseo va por día; las demás áreas por semana */
+const frecDe = a => (a && a.frecuencia) || (a && a.id === 'aseo' ? 'dia' : 'semana');
+const diaCk = () => { const hoy = diaJornada(now()), sem = S.ckSem || lunesDe(hoy); return S.ckDia && lunesDe(S.ckDia) === sem ? S.ckDia : (sem === lunesDe(hoy) ? hoy : masDias(sem, 6)); };
 S.ckSem = null; S.ckQuien = ''; let CK_UNSUB = null, CK_SEM = null; S.ckDocs = [];
 function syncChecklist() {
   const sem = S.ckSem || lunesDe(diaJornada(now()));
@@ -6030,12 +6034,14 @@ function syncChecklist() {
   }
   return sem;
 }
-const puedeChecklist = () => esPelu() && !!S.user && (puedeAdministrar() || perm('agenda') || esEstilistaUser());
+const puedeChecklist = () => esPelu() && !!S.user && (puedeAdministrar() || perm('agenda') || esEstilistaUser() || S.user.rol === 'aseo');
+const esAseo = () => !!S.user && S.user.rol === 'aseo';
 /* quién aprueba: recepción (rol de recepción) y la administradora */
 const esRecepcion = () => !!S.user && S.user.rol === 'cajero';
 const hayRecepcion = () => S.usuarios.some(u => u.rol === 'cajero' && u.activo !== false && !u.sinAcceso);
 const apruebaChecklist = () => esPelu() && !!S.user && (esRecepcion() || puedeAdministrar());
-const puedeAprobarComo = rol => rol === 'admin' ? puedeAdministrar() : (esRecepcion() || (puedeAdministrar() && !hayRecepcion()));
+const esAdminRol = () => !!S.user && S.user.rol === 'admin';
+const puedeAprobarComo = rol => rol === 'admin' ? esAdminRol() : (esRecepcion() || (esAdminRol() && !hayRecepcion()));
 /* qué áreas le tocan a cada especialista según su oficio (o lo que hace) */
 const OFICIO_AREAS = { manicurista: ['unas', 'pies'], estilista: ['pelo'], cosmiatra: ['depilacion', 'cejas'], barbero: ['barberia'], barbera: ['barberia'], maquillista: ['maquillaje'] };
 function areasDeUsuario(u, areas) {
@@ -6067,13 +6073,16 @@ const CK_EST = { enviado: ['Enviado a recepción', 'warn'], aprobado: ['Aprobado
 function vChecklist() {
   const sem = syncChecklist(), hoy = diaJornada(now()), esta = lunesDe(hoy);
   syncCkPend(); syncInvPelu();
-  const head = topHTML('Checklist semanal');
+  const aseo = esAseo(), dia = diaCk();
+  const head = topHTML(aseo ? 'Checklist del día' : 'Checklist semanal');
   const yo = gUser(S.user.id);
   let areas = ckAreas();
   if (esEstilistaUser()) areas = areasDeUsuario(yo, areas);
+  if (aseo) { const l = areas.filter(a => frecDe(a) === 'dia' || /aseo|limpieza/i.test(a.nombre)); areas = l; }
   const equipo = S.usuarios.filter(u => u.activo !== false && u.nombre && !/^mantenimiento$/i.test(u.nombre));
   const quien = S.ckQuien && equipo.some(u => u.nombre === S.ckQuien) ? S.ckQuien : S.user.nombre;
-  const docDe = a => S.ckDocs.find(d => d.area === a.id) || { marcas: {} };
+  const docDe = a => S.ckDocs.find(d => d.id === ckId(a.id)) || { marcas: {} };
+  const actualDe = a => frecDe(a) === 'dia' ? dia === hoy : sem === esta;
   const tot = sum(areas, a => a.tareas.length), hechas = sum(areas, a => a.tareas.filter((t, i) => (docDe(a).marcas || {})[i]).length);
   const semTxt = `${fCorta(sem)} al ${fCorta(masDias(sem, 6))}`;
   const actual = sem === esta;
@@ -6081,17 +6090,17 @@ function vChecklist() {
   return head + `<div class="wrap">
     ${porAprobar}
     <div class="row wrap between" style="gap:10px;margin-bottom:14px">
-      <div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>
-      <div class="row wrap" style="gap:8px">${esEstilistaUser() ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeAdministrar() ? '<button class="btn sm" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
+      ${aseo ? `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckDia" data-d="-1" aria-label="Día anterior">‹</button><b style="min-width:170px;text-align:center">${dia === hoy ? 'Hoy, ' : ''}${esc(fLarga ? fLarga(dia) : fCorta(dia))}</b><button class="btn sm" data-act="ckDia" data-d="1" ${dia >= hoy ? 'disabled' : ''} aria-label="Día siguiente">›</button></div>` : `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>`}
+      <div class="row wrap" style="gap:8px">${esEstilistaUser() || aseo ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeAdministrar() ? '<button class="btn sm" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
     <div class="card pad" style="margin-bottom:14px"><div class="row between"><b>${hechas} de ${tot} tareas hechas</b><span class="muted small">${tot ? Math.round(hechas / tot * 100) : 0}%</span></div><div class="ck-barra"><i style="width:${tot ? Math.round(hechas / tot * 100) : 0}%"></i></div></div>
-    <div class="ck-grid">${areas.map(a => ckAreaHTML(a, docDe(a), actual)).join('')}</div>
-    <p class="muted small" style="margin-top:12px">Cada lunes empieza una lista nueva. Al terminar un área, toca <b>Terminé: enviar a recepción</b>. Las semanas anteriores quedan guardadas: usa ‹ para verlas.</p></div>`;
+    <div class="ck-grid">${areas.length ? areas.map(a => ckAreaHTML(a, docDe(a), actualDe(a))).join('') : '<div class="card empty">No hay una lista de aseo. La administración la crea en Checklist → Editar listas.</div>'}</div>
+    <p class="muted small" style="margin-top:12px">${aseo ? 'Cada día empieza una lista nueva. Al terminar, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves los días anteriores.' : 'Las áreas van por semana (cada lunes empieza una lista nueva) y el aseo va por día. Al terminar un área, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves las semanas anteriores.'}</p></div>`;
 }
 function ckAreaHTML(a, d, actual) {
   const m = d.marcas || {}, n = a.tareas.filter((t, i) => m[i]).length, est = CK_EST[d.estado], cerrado = d.estado === 'enviado' || d.estado === 'aprobado';
   const faltan = d.faltan || [];
   return `<section class="card pad ck-area ${n === a.tareas.length && n ? 'lista' : ''}">
-    <div class="row between" style="margin-bottom:6px;gap:6px"><h3 class="sec-t" style="margin:0">${esc(a.nombre)}</h3><span class="row" style="gap:4px">${est ? `<span class="tag ${est[1]}">${est[0]}</span>` : ''}<span class="tag ${n === a.tareas.length && n ? 'ok' : ''}">${n}/${a.tareas.length}</span></span></div>
+    <div class="row between" style="margin-bottom:6px;gap:6px"><h3 class="sec-t" style="margin:0">${esc(a.nombre)}${frecDe(a) === 'dia' ? ` <span class="muted small" style="font-weight:500">· ${diaCk() === diaJornada(now()) ? 'hoy' : esc(fCorta(diaCk()))}</span>` : ''}</h3><span class="row" style="gap:4px">${est ? `<span class="tag ${est[1]}">${est[0]}</span>` : ''}<span class="tag ${n === a.tareas.length && n ? 'ok' : ''}">${n}/${a.tareas.length}</span></span></div>
     ${d.estado === 'devuelto' && d.nota ? `<p class="small ck-nota">↩︎ ${esc(d.devueltoPor || 'Recepción')}: ${esc(d.nota)}</p>` : ''}
     ${a.tareas.map((t, i) => `<label class="ck-it ${m[i] ? 'on' : ''}"><input type="checkbox" data-ch="ckMarca" data-a="${esc(a.id)}" data-i="${i}" ${m[i] ? 'checked' : ''} ${cerrado || !actual ? 'disabled' : ''}><span>${esc(t)}${m[i] ? `<small>${esc(m[i].por || '')} · ${esc(new Date(m[i].en).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' }))} ${hhmm(m[i].en)}</small>` : ''}</span></label>`).join('')}
     ${ckInvHTML(a, d, cerrado || !actual)}
@@ -6114,17 +6123,18 @@ IN.ckQueda = el => { const p = gProd(el.dataset.p); if (!p) return; const v = el
 CH.ckQuedaG = el => { const a = el.dataset.a, d = ckDoc(a), c = { ...((d && d.conteo) || {}) }; if (el.value === '' || isNaN(parseFloat(el.value))) delete c[el.dataset.p]; else c[el.dataset.p] = Math.max(0, parseFloat(el.value)); ckGuardar(a, { conteo: c }); };
 A.ckSem = el => { const d = +el.dataset.d, base = S.ckSem || lunesDe(diaJornada(now())); S.ckSem = d === 0 ? null : masDias(base, d); render(); };
 CH.ckQuien = el => { S.ckQuien = el.value; };
-const ckId = a => (S.ckSem || lunesDe(diaJornada(now()))) + '_' + a;
+const ckId = a => frecDe(ckAreas().find(x => x.id === a)) === 'dia' ? diaCk() + '_' + a : (S.ckSem || lunesDe(diaJornada(now()))) + '_' + a;
 const ckDoc = a => S.ckDocs.find(x => x.id === ckId(a));
+A.ckDia = el => { const hoy = diaJornada(now()), nd = masDias(diaCk(), +el.dataset.d); if (nd > hoy) return; S.ckDia = nd; S.ckSem = lunesDe(nd) === lunesDe(hoy) ? null : lunesDe(nd); render(); };
 /* actualiza el checklist de un área sin borrar lo demás (marcas, conteo, estado) */
 function ckGuardar(a, patch) {
   const id = ckId(a), d = S.ckDocs.find(x => x.id === id);
-  if (d) DB.update('checklist', id, patch); else DB.set('checklist', id, { semana: S.ckSem || lunesDe(diaJornada(now())), area: a, ...patch }, true);
+  if (d) DB.update('checklist', id, patch); else DB.set('checklist', id, { semana: S.ckSem || lunesDe(diaJornada(now())), area: a, ...(frecDe(ckAreas().find(x => x.id === a)) === 'dia' ? { dia: diaCk() } : {}), ...patch }, true);
 }
 const insumosDeArea = a => S.productos.filter(p => esInsumo(p) && p.activo !== false && norm(areaDe(p)) === norm(a.nombre)).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
 CH.ckMarca = el => {
-  const sem = S.ckSem || lunesDe(diaJornada(now())), a = el.dataset.a, i = el.dataset.i, id = sem + '_' + a;
-  const quien = esEstilistaUser() ? S.user.nombre : (S.ckQuien || S.user.nombre);
+  const sem = S.ckSem || lunesDe(diaJornada(now())), a = el.dataset.a, i = el.dataset.i, id = ckId(a);
+  const quien = esEstilistaUser() || esAseo() ? S.user.nombre : (S.ckQuien || S.user.nombre);
   const d = S.ckDocs.find(x => x.id === id), marcas = { ...((d && d.marcas) || {}) };
   if (el.checked) marcas[i] = { por: quien, en: now() }; else delete marcas[i];
   ckGuardar(a, { marcas });
@@ -6188,7 +6198,7 @@ function ckPorAprobarHTML() {
   const nomArea = id => (ckAreas().find(x => x.id === id) || { nombre: id }).nombre;
   const repDe = d => d.reporteId ? (S.conteosInv || []).find(x => x.id === d.reporteId) : null;
   return `<section class="card pad ck-aprobar"><h3 class="sec-t" style="margin:0 0 10px">Por aprobar <span class="tag warn">${pend.length + reps.length}</span></h3>
-    ${pend.map(d => { const r = repDe(d); return `<article class="ck-ap"><div class="row between wrap" style="gap:8px"><div><b>${esc(nomArea(d.area))}</b> · ${d.tareasHechas ?? '?'}/${d.tareasTotal ?? '?'} tareas<div class="muted small">Lo envió ${esc(d.enviadoPor || '')} · ${fechaHora(d.enviadoEn)}${d.semana !== lunesDe(diaJornada(now())) ? ' · semana del ' + esc(fCorta(d.semana)) : ''}</div></div>
+    ${pend.map(d => { const r = repDe(d); return `<article class="ck-ap"><div class="row between wrap" style="gap:8px"><div><b>${esc(nomArea(d.area))}</b>${d.dia ? ' · ' + esc(d.dia === diaJornada(now()) ? 'hoy' : fCorta(d.dia)) : ''} · ${d.tareasHechas ?? '?'}/${d.tareasTotal ?? '?'} tareas<div class="muted small">Lo envió ${esc(d.enviadoPor || '')} · ${fechaHora(d.enviadoEn)}${d.semana !== lunesDe(diaJornada(now())) ? ' · semana del ' + esc(fCorta(d.semana)) : ''}</div></div>
         <div class="row" style="gap:6px"><button class="btn sm" data-act="ckDevolver" data-id="${d.id}">Devolver</button><button class="btn sm ok" data-act="ckAprobar" data-id="${d.id}">Aprobar checklist</button></div></div>
         ${r ? reporteHTML(r) : ''}</article>`; }).join('')}
     ${reps.map(r => `<article class="ck-ap"><b>Lo que hace falta · ${esc(r.area)}</b><div class="muted small">Lo reportó ${esc(r.creadoPor || '')} · ${fechaHora(r.creadoEn)}</div>${reporteHTML(r)}</article>`).join('')}
@@ -6220,13 +6230,13 @@ A.ckEditar = () => {
   MODAL = { type: 'ckEditar' };
   openModal(`${mHead('Listas del checklist')}<div class="mb">
     <p class="muted small" style="margin-top:0">Una tarea por línea. Para quitar un área, borra todas sus tareas.</p>
-    ${ckAreas().map((a, k) => `<div class="field ck-ed"><input class="inp" data-ck-n="${k}" value="${esc(a.nombre)}" style="font-weight:600;margin-bottom:4px"><textarea class="inp" data-ck-t="${k}" rows="${Math.max(3, a.tareas.length)}">${esc(a.tareas.join('\n'))}</textarea></div>`).join('')}
+    ${ckAreas().map((a, k) => `<div class="field ck-ed"><input class="inp" data-ck-n="${k}" value="${esc(a.nombre)}" style="font-weight:600;margin-bottom:4px"><textarea class="inp" data-ck-t="${k}" rows="${Math.max(3, a.tareas.length)}">${esc(a.tareas.join('\n'))}</textarea><label class="chk small" style="margin-top:4px"><input type="checkbox" data-ck-f="${k}" ${frecDe(a) === 'dia' ? 'checked' : ''}> Se hace todos los días</label></div>`).join('')}
     <div class="field ck-ed"><input class="inp" data-ck-n="nuevo" placeholder="Área nueva (opcional), ej: Spa" style="margin-bottom:4px"><textarea class="inp" data-ck-t="nuevo" rows="3" placeholder="Tareas del área nueva, una por línea"></textarea></div>
   </div><div class="mf"><button class="btn" data-act="ckRestaurar" style="margin-right:auto">Volver a las listas de ejemplo</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ckGuardar" data-primary>Guardar</button></div>`, true);
 };
 A.ckGuardar = () => {
   const actuales = ckAreas(), areas = [];
-  actuales.forEach((a, k) => { const n = ($(`[data-ck-n="${k}"]`).value || '').trim() || a.nombre, t = ($(`[data-ck-t="${k}"]`).value || '').split('\n').map(x => x.trim()).filter(Boolean); if (t.length) areas.push({ id: a.id, nombre: n, tareas: t }); });
+  actuales.forEach((a, k) => { const n = ($(`[data-ck-n="${k}"]`).value || '').trim() || a.nombre, t = ($(`[data-ck-t="${k}"]`).value || '').split('\n').map(x => x.trim()).filter(Boolean); if (t.length) areas.push({ id: a.id, frecuencia: ($(`[data-ck-f="${k}"]`) || {}).checked ? 'dia' : 'semana', nombre: n, tareas: t }); });
   const nn = ($('[data-ck-n="nuevo"]').value || '').trim(), nt = ($('[data-ck-t="nuevo"]').value || '').split('\n').map(x => x.trim()).filter(Boolean);
   if (nn && nt.length) areas.push({ id: 'a' + Date.now().toString(36), nombre: nn, tareas: nt });
   if (!areas.length) return toast('Deja al menos un área con tareas', 'err');
@@ -6595,26 +6605,27 @@ A.ventaEditarOk = () => {
    - Administrador: todo.
    Cada persona entra con su nombre y una contraseña de 4 números.
    ===================================================================== */
-const PERM_RECEP = [['cobrar', 'Cobrar y abrir o cerrar la caja', 'Caja'], ['gastos', 'Anotar gastos', 'Gastos'], ['inventario', 'Inventario (contar y pedir)', 'Inventario'], ['ventas', 'Ver las ventas y reportes', 'Ventas'], ['descuentos', 'Hacer descuentos y cambiar precios', 'Descuentos'], ['anular', 'Anular ventas', 'Anular']];
-const PERM_RECEP_DEF = { cobrar: 1, gastos: 1, inventario: 1 };
-const TIPOS_ACC = [['est', 'Especialista', 'Manicurista, estilista, cosmiatra… Ve sus citas, lo que ha vendido, lo que lleva ganado, su volante de pago y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
-const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? 'admin' : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : '';
+const PERM_RECEP = [['todo', 'Acceso total: ve y maneja todo, igual que la administración', 'Todo'], ['cobrar', 'Cobrar y abrir o cerrar la caja', 'Caja'], ['gastos', 'Anotar gastos', 'Gastos'], ['inventario', 'Inventario (contar y pedir)', 'Inventario'], ['ventas', 'Ver las ventas y reportes', 'Ventas'], ['descuentos', 'Hacer descuentos y cambiar precios', 'Descuentos'], ['anular', 'Anular ventas', 'Anular']];
+const PERM_RECEP_DEF = { todo: 1, cobrar: 1, gastos: 1, inventario: 1 };
+const TIPOS_ACC = [['aseo', 'Aseo', 'Solo ve su checklist del día: lo que tiene que hacer y lo que se está acabando.'], ['est', 'Especialista', 'Manicurista, estilista, cosmiatra… Ve sus citas, lo que ha vendido, lo que lleva ganado, su volante de pago y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
+const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? 'admin' : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : u.rol === 'aseo' ? 'aseo' : '';
 const tipoTxt = t => (TIPOS_ACC.find(x => x[0] === t) || [, 'No entra'])[1];
 const permRecep = u => ({ ...PERM_RECEP_DEF, ...((u && u.permisos) || {}) });
 /* qué puede hacer recepción (lo usa perm() en la peluquería) */
 function permPeluRecep(u, k) {
   const p = permRecep(u);
+  if (p.todo) return true;
   if (k === 'agenda' || k === 'clientes') return true;
   if (k === 'caja') return !!p.cobrar;
   if (k === 'anularVenta') return !!p.anular;
   return !!p[k];
 }
-const puedeTxt = u => { const t = tipoAcceso(u); if (t === 'admin') return 'Todo'; if (t === 'est') return 'Sus citas, sus ventas, su volante y el checklist'; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
+const puedeTxt = u => { const t = tipoAcceso(u); if (t === 'admin') return 'Todo'; if (t === 'aseo') return 'Su checklist del día'; if (t === 'recep' && permRecep(u).todo) return 'Todo (igual que la administración)'; if (t === 'est') return 'Sus citas, sus ventas, su volante y el checklist'; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
 const linkApp = () => { try { return location.origin + location.pathname.replace(/index\.html$/, '') + (LINK_NEG ? '?n=' + LINK_NEG : ''); } catch (e) { return ''; } };
 function accesoHTML() {
-  const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
+  const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est', 'aseo'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est', 'aseo'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
   const sin = S.usuarios.filter(u => !tipoAcceso(u) && u.activo !== false);
-  const tag = (t, u) => `<span class="tag ${t === 'admin' ? 'ok' : t === 'recep' ? 'info' : ''}">${t === 'est' && oficioDe(u) ? esc(oficioDe(u)) : tipoTxt(t)}</span>`;
+  const tag = (t, u) => `<span class="tag ${t === 'admin' || (t === 'recep' && permRecep(u).todo) ? 'ok' : t === 'recep' ? 'info' : ''}">${t === 'est' && oficioDe(u) ? esc(oficioDe(u)) : tipoTxt(t)}</span>`;
   return `<div class="card acc-card" style="max-width:760px;overflow:auto">
     <div class="row between pad" style="padding-bottom:8px;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3 class="sec-t" style="margin:0 0 4px">Quién entra a la app</h3><p class="muted small" style="margin:0">Cada persona entra desde su celular o el computador con su nombre y una contraseña de 4 números. Tú decides qué ve y qué puede hacer.</p></div>${puedeAdministrar() ? '<button class="btn pri" data-act="accNuevo">+ Dar acceso a alguien</button>' : ''}</div>
     <table class="tbl"><thead><tr><th>Persona</th><th>Entra como</th><th>Puede</th><th></th></tr></thead><tbody>
@@ -6629,7 +6640,8 @@ A.accEditar = el => {
   const u = el && el.dataset && el.dataset.id ? gUser(el.dataset.id) : null, tiene = !!tipoAcceso(u);
   const sin = S.usuarios.filter(x => !tipoAcceso(x) && x.activo !== false);
   const primero = u || sin[0] || null;
-  const t = tipoAcceso(u) || (primero && primero.fijo ? 'recep' : 'est');
+  const tipoSug = x => !x ? 'est' : /aseo|limpieza|servicios generales/i.test(x.cargo || '') ? 'aseo' : x.fijo ? 'recep' : 'est';
+  const t = tipoAcceso(u) || tipoSug(primero);
   MODAL = { type: 'acceso', id: u ? u.id : null, tipo: t };
   const p = permRecep(u);
   openModal(`${mHead(tiene ? 'Acceso de ' + esc(u.nombre) : 'Dar acceso a la app')}<div class="mb">
@@ -6638,7 +6650,7 @@ A.accEditar = el => {
     <div class="field"><label>Entra como</label><div class="acc-tipos">${TIPOS_ACC.map(([k, l, d]) => `<button type="button" class="acc-tipo ${t === k ? 'on' : ''}" data-act="acTipo" data-k="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></div>
     <div id="ac_perm" class="acc-perm ${t === 'recep' ? '' : 'hidden'}"><div class="small" style="font-weight:650;margin-bottom:2px">Qué puede hacer recepción</div>
       <label class="chk"><input type="checkbox" checked disabled> Agenda, clientes y checklist</label>
-      ${PERM_RECEP.map(([k, l]) => `<label class="chk"><input type="checkbox" class="ac-p" data-k="${k}" ${p[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      ${PERM_RECEP.map(([k, l]) => `<label class="chk" ${k === 'todo' ? 'style="font-weight:650"' : ''}><input type="checkbox" class="ac-p" data-k="${k}" ${k === 'todo' ? 'data-ch="acTodo"' : ''} ${p[k] ? 'checked' : ''} ${k !== 'todo' && p.todo ? 'disabled' : ''}> ${l}</label>`).join('')}</div>
     <div class="field" style="margin-top:12px"><label>Contraseña (4 números)</label><input class="inp" id="ac_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${tiene ? 'Vacío = no cambiar' : 'Ej: 4821'}"></div>
     <p class="muted small" id="ac_como" style="margin:0">Para entrar abre <b>${esc(linkApp())}</b>, escribe su nombre tal cual (<b id="ac_nom">${esc(primero ? primero.nombre : '')}</b>) y la contraseña.</p>
   </div><div class="mf">${tiene && u.id !== S.user.id ? '<button class="btn bad" data-act="accQuitar" style="margin-right:auto">Quitar acceso</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="accGuardar" data-primary>${tiene ? 'Guardar' : 'Dar acceso'}</button></div>`);
@@ -6647,9 +6659,10 @@ CH.acQuien = el => {
   const nuevo = el.value === 'nuevo', x = gUser(el.value);
   $('#ac_nw').classList.toggle('hidden', !nuevo); if (nuevo) $('#ac_n').focus();
   $('#ac_nom').textContent = nuevo ? ($('#ac_n').value || '') : x ? x.nombre : '';
-  if (x) A.acTipo({ dataset: { k: x.fijo ? 'recep' : 'est' } });
+  if (x) A.acTipo({ dataset: { k: /aseo|limpieza|servicios generales/i.test(x.cargo || '') ? 'aseo' : x.fijo ? 'recep' : 'est' } });
 };
 IN.acNombre = el => { const s = $('#ac_nom'); if (s) s.textContent = el.value.trim(); };
+CH.acTodo = el => { $$('.ac-p').forEach(c => { if (c.dataset.k !== 'todo') { c.disabled = el.checked; if (el.checked) c.checked = true; } }); };
 A.acTipo = el => {
   if (!MODAL || MODAL.type !== 'acceso') return;
   MODAL.tipo = el.dataset.k;
@@ -6663,7 +6676,7 @@ A.accGuardar = async () => {
   const t = MODAL.tipo, tenia = !!tipoAcceso(u), pin = $('#ac_pin').value.trim();
   if (pin && !/^\d{4}$/.test(pin)) return toast('La contraseña debe tener 4 números', 'err');
   if (!tenia && !pin) { $('#ac_pin').focus(); return toast('Ponle una contraseña de 4 números', 'err'); }
-  const rol = t === 'admin' ? 'admin' : t === 'recep' ? 'cajero' : 'estilista';
+  const rol = t === 'admin' ? 'admin' : t === 'recep' ? 'cajero' : t === 'aseo' ? 'aseo' : 'estilista';
   const nAdmins = S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length;
   if (u && u.rol === 'admin' && rol !== 'admin') { if (u.id === S.user.id) return toast('No puedes quitarte a ti mismo el acceso de administrador', 'err'); if (nAdmins < 2) return toast('Debe quedar al menos un administrador', 'err'); }
   const permisos = {}; $$('.ac-p').forEach(c => { permisos[c.dataset.k] = c.checked ? 1 : 0; });
@@ -6673,7 +6686,7 @@ A.accGuardar = async () => {
     if (!n) { $('#ac_n').focus(); return toast('Escribe el nombre', 'err'); }
     if (norm(n).replace(/\s+/g, '') === 'mantenimiento') return toast('"Mantenimiento" es el usuario de soporte de NEXORA. Usa otro nombre.', 'err');
     if (S.usuarios.some(x => norm(x.nombre).trim() === norm(n).trim())) return toast('Ya hay alguien con ese nombre. Escoge a esa persona en la lista o usa el apellido.', 'err');
-    const base = t === 'est' ? { atiende: true, comServ: 50, comProd: 0, pago: 'semanal' } : t === 'recep' ? { fijo: true, cargo: 'Recepción', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : { atiende: false, comServ: 0, comProd: 0 };
+    const base = t === 'aseo' ? { fijo: true, cargo: 'Aseo', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : t === 'est' ? { atiende: true, comServ: 50, comProd: 0, pago: 'semanal' } : t === 'recep' ? { fijo: true, cargo: 'Recepción', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : { atiende: false, comServ: 0, comProd: 0 };
     id = DB.add('usuarios', { nombre: n, activo: true, verVentas: false, ...base, ...d, orden: S.usuarios.length + 1, creadoEn: now() });
     u = { id, nombre: n };
   } else DB.update('usuarios', id, d);
