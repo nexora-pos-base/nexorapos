@@ -1113,6 +1113,7 @@ const DEMO_TIPO = () => { if (window.NEXORA_DEMO_TIPO) return window.NEXORA_DEMO
 /* ---------------- íconos ---------------- */
 const IC = {
   mio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  tablero: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   gastos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   checklist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>',
   vender: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6.4"/></svg>',
@@ -1724,7 +1725,7 @@ function salirUsuario() {
   render();
 }
 
-const NAV = [['mio', 'Mi panel'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
+const NAV = [['mio', 'Mi panel'], ['tablero', 'Tablero'], ['agenda', 'Agenda'], ['vender', 'Vender'], ['clientes', 'Clientes'], ['salon', 'Salón'], ['pedidos', 'Pedidos'], ['cocina', 'Cocina'], ['caja', 'Caja'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['checklist', 'Checklist'], ['ventas', 'Ventas'], ['inventario', 'Inventario'], ['productos', 'Productos'], ['ajustes', 'Ajustes']];
 /* módulos que se pueden apagar por negocio (solo Mantenimiento los ve en Ajustes) */
 const modOn = k => k === 'pedidos' ? !!S.cfg.modPedidos : k === 'cocina' ? !!S.cfg.modCocina : (k === 'salon' || k === 'cobrarPropias' || k === 'anularPropias') ? !esPelu() : (k === 'agenda' || k === 'clientes' || k === 'comisiones' || k === 'pagos') ? esPelu() : true;
 function canView(k) {
@@ -1732,6 +1733,7 @@ function canView(k) {
   if (k === 'mio') return false;
   if (k === 'checklist') return puedeChecklist();
   if (k === 'gastos') return puedeGastos();
+  if (k === 'tablero') return esPelu() && !!S.user && (puedeAdministrar() || perm('comisiones'));
   if (k === 'pedido') return perm('salon') || (perm('pedidos') && modOn('pedidos'));
   if (k === 'vender') return perm('cobrar');
   return NAV.some(n => n[0] === k) && perm(k) && modOn(k);
@@ -1766,6 +1768,7 @@ function viewHTML() {
     case 'mio': return vMio();
     case 'checklist': return vChecklist();
     case 'gastos': return vGastos();
+    case 'tablero': return vEquipoDash(true);
     case 'agenda': return vAgenda();
     case 'clientes': return vClientes();
     case 'vender': return vVender();
@@ -5846,10 +5849,10 @@ const ventasEn = (list, k) => { const r = rangoEq(k); return list.filter(v => v.
 const clientesDe = vs => new Set(vs.map(v => v.clienteId || (v.cliente && v.cliente.nombre) || v.id)).size;
 
 /* ---------- tablero de estilistas (Ventas → Estilistas) ---------- */
-function vEquipoDash() {
-  const head = topHTML('Ventas');
+function vEquipoDash(tablero) {
+  const head = topHTML(tablero ? 'Tablero' : 'Ventas'), tabs = tablero ? '' : ventasTabs();
   const list = datosEq();
-  if (!list) return head + `<div class="wrap">${ventasTabs()}<div class="card empty">Cargando…</div></div>`;
+  if (!list) return head + `<div class="wrap">${tabs}<div class="card empty">Cargando…</div></div>`;
   const kpi = k => { const vs = ventasEn(list, k); return `<div class="kpi ${S.eqPer === k ? 'on' : ''}" data-act="eqPer" data-p="${k}" role="button" tabindex="0"><div class="l">${perTxt(k)}</div><div class="v">${money(sum(vs, v => v.total || 0))}</div><div class="s muted small">${vs.length} ${vs.length === 1 ? 'venta' : 'ventas'} · ${clientesDe(vs)} ${clientesDe(vs) === 1 ? 'cliente' : 'clientes'}</div></div>`; };
   const vs = ventasEn(list, S.eqPer), ests = estilistas();
   const rows = comisionesDe(vs).filter(r => r.ns || r.np || r.nr || r.mat);
@@ -5866,7 +5869,7 @@ function vEquipoDash() {
   const maxD = Math.max(1, ...porDia.map(d => d.t));
   const barras = porDia.length > 1 ? `<div class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Ventas por día · ${perTxt(S.eqPer).toLowerCase()}</h3>
     <div class="eq-barras">${porDia.map(d => `<div class="eq-b" title="${fCorta(d.f)}: ${money(d.t)}"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dLocal(d.f).getDate()}</span></div>`).join('')}</div></div>` : '';
-  return head + `<div class="wrap">${ventasTabs()}
+  return head + `<div class="wrap">${tabs}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
     ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
