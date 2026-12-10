@@ -666,6 +666,20 @@ body.tema-imperial{
 .acc-perm{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:-4px}
 .acc-perm .chk{margin-top:6px}
 @media (max-width:640px){.acc-tipos{grid-template-columns:1fr}}
+/* checklist: inventario del área y aprobaciones */
+.ck-inv{border-top:1px dashed var(--line);margin-top:10px}
+.ck-ir{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ck-ir:last-child{border-bottom:0}
+.ck-in{display:flex;flex-direction:column;min-width:0}.ck-in b{font-size:13.5px}
+.ck-iq{display:flex;align-items:center;gap:6px}.ck-iq .inp{width:92px;min-height:38px;text-align:right}
+.ck-falta{margin-top:4px}
+.ck-f{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0}
+.ck-env{margin-top:12px;width:100%}
+.ck-nota{background:var(--bad2);border-radius:10px;padding:6px 10px;margin:4px 0 8px}
+.ck-aprobar{margin-bottom:16px;border:1.5px solid var(--warn,#e0a100)}
+.ck-ap{padding:12px 0;border-top:1px solid var(--line)}.ck-ap:first-of-type{border-top:0;padding-top:0}
+.ck-rep{margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:12px}
+.ck-rep .iv-luz{display:inline-block;vertical-align:middle}
 
 </style>
 </head>
@@ -1454,7 +1468,8 @@ let rq = false;
 function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); }
  /* lista pública para la pantalla de entrada (solo nombres y roles, nunca contraseñas) */
 let ACC_LAST = null;
-const puedeAdministrar = () => DB.isOwner || (!!S.user && S.user.rol === 'admin');
+/* en la peluquería, con alguien en la app, administra solo quien tiene el rol de administrador (aunque el equipo sea el del negocio) */
+const puedeAdministrar = () => (!!S.user && S.user.rol === 'admin') || (DB.isOwner && !(S.user && typeof esPelu === 'function' && esPelu()));
 function syncAcceso() {
   if (!puedeAdministrar() || !S.usrLoaded || !S.cfg || !S.cfg.permisos || S.screen === 'setup') return;
   const usuarios = {};
@@ -1705,6 +1720,7 @@ function appHTML() {
     cocina: S.comandas.filter(c => c.estado === 'pendiente').length,
     clientes: esPelu() ? porAvisar().length + cumplesPorAvisar().length : 0,
     caja: S.arqueo && retiroTope() && efectivoEnCaja() >= retiroTope() ? '$' : 0,
+    checklist: esPelu() ? ckBadge() : 0,
   };
   const items = NAV.filter(([k]) => canView(k)).map(([k, l]) => `<button class="nb ${navOn === k ? 'on' : ''}" data-act="nav" data-v="${k}">${IC[k]}<span>${k === 'cocina' ? esc(S.cfg.nombreCocina || 'Cocina') : k === 'agenda' && S.user && S.user.rol === 'estilista' ? 'Mis citas' : l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
   return `<div id="app"><nav class="nav">${esPelu() ? marcaNav() : `<div class="brand">${LOGO}<span>NEXORA</span></div>`}${items}<div class="sp"></div></nav><main data-sk="main">${viewHTML()}</main></div>`;
@@ -2811,7 +2827,8 @@ function vProductos() {
     </div></div></div>`;
 }
 A.noop = () => { };
-A.prodCat = el => { S.prodCat = el.dataset.id; render(); };
+/* tocar otra vez un grupo abierto lo recoge (y vuelve a mostrar todos) */
+A.prodCat = el => { const id = el.dataset.id; S.prodCat = id.startsWith('g:') && S.prodCat === id ? 'all' : id; S.catAbierta = null; render(); };
 A.editProd = el => {
   const p = el.dataset.id ? gProd(el.dataset.id) : null;
   if (!S.categorias.length) return toast('Primero crea una categoría', 'err');
@@ -4267,6 +4284,7 @@ let AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null, WA_UNSUB = null, AV_UNSUB =
 const WA_DESDE = Date.now(); const WA_VISTAS = new Set(); S.waAvisos = [];
 function syncPelu() {
   if (!S.user || !esPelu() || !DB.nid) return;
+  syncCkPend(); // checklist enviados por aprobar (aviso en el menú)
   if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
     if (AG_UNSUB) { AG_UNSUB(); SUBS = SUBS.filter(x => x !== AG_UNSUB); }
     AG_DIA = S.agDia;
@@ -5963,6 +5981,8 @@ const CK_BASE = [
   ['depilacion', 'Depilación', ['Limpiar y desinfectar la camilla', 'Cambiar el papel de la camilla', 'Limpiar el calentador y revisar la cera', 'Botar paletas y bandas usadas', 'Revisar el inventario del área']],
   ['cejas', 'Cejas y pestañas', ['Desinfectar pinzas, cepillos y espátulas', 'Revisar vencimiento de adhesivos, henna y tintes', 'Limpiar la camilla y el aro de luz', 'Revisar el inventario del área']],
   ['pelo', 'Peluquería', ['Lavar y desinfectar peines, cepillos y tijeras', 'Limpiar el lavacabezas y los secadores', 'Revisar tintes, oxidantes y tratamientos', 'Revisar el inventario del área']],
+  ['barberia', 'Barbería', ['Desinfectar máquinas, tijeras y navajas', 'Cambiar las cuchillas usadas', 'Limpiar la silla y el puesto', 'Revisar el inventario del área']],
+  ['maquillaje', 'Maquillaje', ['Lavar brochas y esponjas', 'Revisar vencimiento de bases, polvos y labiales', 'Desinfectar y ordenar el puesto', 'Revisar el inventario del área']],
   ['recepcion', 'Recepción', ['Revisar la agenda de la semana', 'Confirmar las citas de mañana por WhatsApp', 'Revisar que la caja cuadre', 'Ordenar productos de la vitrina']],
   ['aseo', 'Aseo general', ['Lavar el baño y reponer papel y jabón', 'Trapear y desinfectar pisos', 'Limpiar espejos y vidrios', 'Sacar la basura y lavar las canecas', 'Limpiar la sala de espera']],
 ];
@@ -5980,38 +6000,189 @@ function syncChecklist() {
   return sem;
 }
 const puedeChecklist = () => esPelu() && !!S.user && (puedeAdministrar() || perm('agenda') || esEstilistaUser());
+/* quién aprueba: recepción (rol de recepción) y la administradora */
+const esRecepcion = () => !!S.user && S.user.rol === 'cajero';
+const hayRecepcion = () => S.usuarios.some(u => u.rol === 'cajero' && u.activo !== false && !u.sinAcceso);
+const apruebaChecklist = () => esPelu() && !!S.user && (esRecepcion() || puedeAdministrar());
+const puedeAprobarComo = rol => rol === 'admin' ? puedeAdministrar() : (esRecepcion() || (puedeAdministrar() && !hayRecepcion()));
+/* qué áreas le tocan a cada especialista según su oficio (o lo que hace) */
+const OFICIO_AREAS = { manicurista: ['unas', 'pies'], estilista: ['pelo'], cosmiatra: ['depilacion', 'cejas'], barbero: ['barberia'], barbera: ['barberia'], maquillista: ['maquillaje'] };
+function areasDeUsuario(u, areas) {
+  if (!u) return areas;
+  const of = norm(oficioDe(u)), ids = Object.entries(OFICIO_AREAS).filter(([k]) => of.includes(k)).flatMap(([, v]) => v);
+  let l = areas.filter(a => ids.includes(a.id));
+  if (!l.length && (u.especialidades || []).length) { const g = u.especialidades.map(norm); l = areas.filter(a => g.some(x => x.includes(norm(a.nombre)) || norm(a.nombre).includes(x.split(' ')[0]))); }
+  return l.length ? l : areas;
+}
+/* checklist enviados que esperan aprobación (para el aviso del menú) */
+let CKP_UNSUB = null; S.ckPend = []; const CK_VISTOS = new Set(); let CKP_PRIMERA = true;
+function syncCkPend() {
+  if (!apruebaChecklist()) return;
+  syncInvPelu();
+  if (!(CKP_UNSUB && SUBS.includes(CKP_UNSUB))) {
+    CKP_PRIMERA = true;
+    CKP_UNSUB = DB.sub('checklist', [['estado', '==', 'enviado']], l => {
+      S.ckPend = l.sort((a, b) => (a.enviadoEn || 0) - (b.enviadoEn || 0));
+      l.forEach(d => { if (!CK_VISTOS.has(d.id)) { CK_VISTOS.add(d.id); if (!CKP_PRIMERA) { const a = ckAreas().find(x => x.id === d.area); toast(`${d.enviadoPor || 'Alguien'} terminó el checklist de ${a ? a.nombre : d.area}: falta que lo apruebes`, 'ok'); } } });
+      CKP_PRIMERA = false; render();
+    });
+    SUBS.push(CKP_UNSUB);
+  }
+}
+/* reportes de lo que hace falta que todavía puedo aprobar */
+const reportesPorAprobar = () => (S.conteosInv || []).filter(d => d.estado === 'pendiente' && ['recepcion', 'admin'].some(r => !(d.aprobaciones || {})[r] && puedeAprobarComo(r)));
+const ckBadge = () => apruebaChecklist() ? (S.ckPend || []).length + reportesPorAprobar().length : 0;
+const CK_EST = { enviado: ['Enviado a recepción', 'warn'], aprobado: ['Aprobado', 'ok'], devuelto: ['Devuelto', 'bad'] };
 function vChecklist() {
   const sem = syncChecklist(), hoy = diaJornada(now()), esta = lunesDe(hoy);
+  syncCkPend(); syncInvPelu();
   const head = topHTML('Checklist semanal');
   const yo = gUser(S.user.id);
   let areas = ckAreas();
-  if (esEstilistaUser() && yo && (yo.especialidades || []).length) { const g = yo.especialidades.map(norm); const mias = areas.filter(a => g.some(x => x.includes(norm(a.nombre)) || norm(a.nombre).includes(x.split(' ')[0]))); if (mias.length) areas = mias; }
+  if (esEstilistaUser()) areas = areasDeUsuario(yo, areas);
   const equipo = S.usuarios.filter(u => u.activo !== false && u.nombre && !/^mantenimiento$/i.test(u.nombre));
   const quien = S.ckQuien && equipo.some(u => u.nombre === S.ckQuien) ? S.ckQuien : S.user.nombre;
   const docDe = a => S.ckDocs.find(d => d.area === a.id) || { marcas: {} };
   const tot = sum(areas, a => a.tareas.length), hechas = sum(areas, a => a.tareas.filter((t, i) => (docDe(a).marcas || {})[i]).length);
   const semTxt = `${fCorta(sem)} al ${fCorta(masDias(sem, 6))}`;
+  const actual = sem === esta;
+  const porAprobar = apruebaChecklist() ? ckPorAprobarHTML() : '';
   return head + `<div class="wrap">
+    ${porAprobar}
     <div class="row wrap between" style="gap:10px;margin-bottom:14px">
-      <div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button>${sem !== esta ? '<button class="btn sm" data-act="ckSem" data-d="0">Esta semana</button>' : ''}</div>
-      <div class="row wrap" style="gap:8px">${esEstilistaUser() ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeAdministrar() ? '<button class="btn" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
+      <div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>
+      <div class="row wrap" style="gap:8px">${esEstilistaUser() ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeAdministrar() ? '<button class="btn sm" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
     <div class="card pad" style="margin-bottom:14px"><div class="row between"><b>${hechas} de ${tot} tareas hechas</b><span class="muted small">${tot ? Math.round(hechas / tot * 100) : 0}%</span></div><div class="ck-barra"><i style="width:${tot ? Math.round(hechas / tot * 100) : 0}%"></i></div></div>
-    <div class="ck-grid">${areas.map(a => { const m = docDe(a).marcas || {}, n = a.tareas.filter((t, i) => m[i]).length; return `<section class="card pad ck-area ${n === a.tareas.length && n ? 'lista' : ''}">
-      <div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">${esc(a.nombre)}</h3><span class="tag ${n === a.tareas.length && n ? 'ok' : ''}">${n}/${a.tareas.length}</span></div>
-      ${a.tareas.map((t, i) => `<label class="ck-it ${m[i] ? 'on' : ''}"><input type="checkbox" data-ch="ckMarca" data-a="${esc(a.id)}" data-i="${i}" ${m[i] ? 'checked' : ''}><span>${esc(t)}${m[i] ? `<small>${esc(m[i].por || '')} · ${esc(new Date(m[i].en).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' }))} ${hhmm(m[i].en)}</small>` : ''}</span></label>`).join('')}
-    </section>`; }).join('')}</div>
-    <p class="muted small" style="margin-top:12px">Cada lunes empieza una lista nueva. Las semanas anteriores quedan guardadas: usa ‹ para verlas.</p></div>`;
+    <div class="ck-grid">${areas.map(a => ckAreaHTML(a, docDe(a), actual)).join('')}</div>
+    <p class="muted small" style="margin-top:12px">Cada lunes empieza una lista nueva. Al terminar un área, toca <b>Terminé: enviar a recepción</b>. Las semanas anteriores quedan guardadas: usa ‹ para verlas.</p></div>`;
 }
+function ckAreaHTML(a, d, actual) {
+  const m = d.marcas || {}, n = a.tareas.filter((t, i) => m[i]).length, est = CK_EST[d.estado], cerrado = d.estado === 'enviado' || d.estado === 'aprobado';
+  const faltan = d.faltan || [];
+  return `<section class="card pad ck-area ${n === a.tareas.length && n ? 'lista' : ''}">
+    <div class="row between" style="margin-bottom:6px;gap:6px"><h3 class="sec-t" style="margin:0">${esc(a.nombre)}</h3><span class="row" style="gap:4px">${est ? `<span class="tag ${est[1]}">${est[0]}</span>` : ''}<span class="tag ${n === a.tareas.length && n ? 'ok' : ''}">${n}/${a.tareas.length}</span></span></div>
+    ${d.estado === 'devuelto' && d.nota ? `<p class="small ck-nota">↩︎ ${esc(d.devueltoPor || 'Recepción')}: ${esc(d.nota)}</p>` : ''}
+    ${a.tareas.map((t, i) => `<label class="ck-it ${m[i] ? 'on' : ''}"><input type="checkbox" data-ch="ckMarca" data-a="${esc(a.id)}" data-i="${i}" ${m[i] ? 'checked' : ''} ${cerrado || !actual ? 'disabled' : ''}><span>${esc(t)}${m[i] ? `<small>${esc(m[i].por || '')} · ${esc(new Date(m[i].en).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' }))} ${hhmm(m[i].en)}</small>` : ''}</span></label>`).join('')}
+    ${ckInvHTML(a, d, cerrado || !actual)}
+    <div class="ck-falta">${faltan.length ? `<div class="small" style="font-weight:650;margin:8px 0 4px">Otras cosas que se están acabando</div>` + faltan.map((f, k) => `<div class="ck-f"><span>🧴 <b>${esc(f.nombre)}</b> · queda ${esc(f.hayTxt || '')}</span>${!cerrado && actual ? `<button class="lnk small" data-act="ckFaltaQuitar" data-a="${esc(a.id)}" data-k="${k}" aria-label="Quitar ${esc(f.nombre)}">Quitar</button>` : ''}</div>`).join('') : ''}
+      ${!cerrado && actual ? `<button class="lnk small" style="margin-top:6px" data-act="ckFalta" data-a="${esc(a.id)}">+ Algo que no está en la lista</button>` : ''}</div>
+    ${actual ? (cerrado ? `<p class="muted small" style="margin:10px 0 0">${d.estado === 'aprobado' ? `✓ Aprobado por ${esc(d.aprobadoPor || '')} · ${fechaHora(d.aprobadoEn)}` : `Enviado por ${esc(d.enviadoPor || '')} · ${fechaHora(d.enviadoEn)}. Falta que recepción lo apruebe.`}</p>` : `<button class="btn pri sm ck-env" data-act="ckEnviar" data-a="${esc(a.id)}">Terminé: enviar a recepción</button>`) : ''}
+  </section>`;
+}
+/* inventario de los productos del área: la especialista anota cuánto queda de cada uno
+   y el semáforo se ve de una vez; el inventario cambia cuando recepción y administración aprueban */
+function ckInvHTML(a, d, bloqueado) {
+  const prods = insumosDeArea(a), c = d.conteo || {};
+  if (!prods.length) return `<div class="ck-inv"><div class="small" style="font-weight:650;margin:10px 0 4px">Inventario de ${esc(a.nombre)}</div><p class="muted small" style="margin:0">Todavía no hay productos de esta área en el inventario. La administradora los agrega en <b>Inventario → + Insumo</b> con el área ${esc(a.nombre)}. Mientras tanto, anota abajo lo que se está acabando.</p></div>`;
+  return `<div class="ck-inv"><div class="row between" style="margin:10px 0 4px"><span class="small" style="font-weight:650">Inventario de ${esc(a.nombre)}</span><span class="muted small">¿Cuánto queda?</span></div>
+    ${prods.map(p => { const v = c[p.id], z = luz(v != null ? { ...p, stock: v } : p); return `<div class="ck-ir"><span class="iv-luz ${z}" id="ckl_${p.id}" title="${LUZ[z][0]}"></span><div class="ck-in"><b>${esc(p.nombre)}</b><span class="muted small" id="ckt_${p.id}">${LUZ[z][0]} · la app dice ${num(Math.round((Number(p.stock) || 0) * 10) / 10)} ${uCorta(p.unidad)}</span></div><div class="ck-iq"><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-in="ckQueda" data-ch="ckQuedaG" data-a="${esc(a.id)}" data-p="${p.id}" value="${v != null ? v : ''}" placeholder="${num(Math.round((Number(p.stock) || 0) * 10) / 10)}" aria-label="Cuánto queda de ${esc(p.nombre)}" ${bloqueado ? 'disabled' : ''}><span class="small">${uCorta(p.unidad)}</span></div></div>`; }).join('')}
+  </div>`;
+}
+/* mientras escribe, el semáforo cambia */
+IN.ckQueda = el => { const p = gProd(el.dataset.p); if (!p) return; const v = el.value === '' ? null : parseFloat(el.value), z = luz(v != null && !isNaN(v) ? { ...p, stock: v } : p); const l = $('#ckl_' + p.id); if (l) { l.className = 'iv-luz ' + z; l.title = LUZ[z][0]; } const t = $('#ckt_' + p.id); if (t) t.textContent = `${LUZ[z][0]} · la app dice ${num(Math.round((Number(p.stock) || 0) * 10) / 10)} ${uCorta(p.unidad)}`; };
+CH.ckQuedaG = el => { const a = el.dataset.a, d = ckDoc(a), c = { ...((d && d.conteo) || {}) }; if (el.value === '' || isNaN(parseFloat(el.value))) delete c[el.dataset.p]; else c[el.dataset.p] = Math.max(0, parseFloat(el.value)); ckGuardar(a, { conteo: c }); };
 A.ckSem = el => { const d = +el.dataset.d, base = S.ckSem || lunesDe(diaJornada(now())); S.ckSem = d === 0 ? null : masDias(base, d); render(); };
 CH.ckQuien = el => { S.ckQuien = el.value; };
+const ckId = a => (S.ckSem || lunesDe(diaJornada(now()))) + '_' + a;
+const ckDoc = a => S.ckDocs.find(x => x.id === ckId(a));
+/* actualiza el checklist de un área sin borrar lo demás (marcas, conteo, estado) */
+function ckGuardar(a, patch) {
+  const id = ckId(a), d = S.ckDocs.find(x => x.id === id);
+  if (d) DB.update('checklist', id, patch); else DB.set('checklist', id, { semana: S.ckSem || lunesDe(diaJornada(now())), area: a, ...patch }, true);
+}
+const insumosDeArea = a => S.productos.filter(p => esInsumo(p) && p.activo !== false && norm(areaDe(p)) === norm(a.nombre)).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
 CH.ckMarca = el => {
   const sem = S.ckSem || lunesDe(diaJornada(now())), a = el.dataset.a, i = el.dataset.i, id = sem + '_' + a;
   const quien = esEstilistaUser() ? S.user.nombre : (S.ckQuien || S.user.nombre);
   const d = S.ckDocs.find(x => x.id === id), marcas = { ...((d && d.marcas) || {}) };
   if (el.checked) marcas[i] = { por: quien, en: now() }; else delete marcas[i];
-  DB.set('checklist', id, { semana: sem, area: a, marcas }, false);
+  ckGuardar(a, { marcas });
   const ar = ckAreas().find(x => x.id === a);
   if (el.checked && ar) logAct('checklist', `${quien} marcó "${ar.tareas[i] || ''}" (${ar.nombre})`);
+};
+/* lo que se está acabando: un insumo del inventario (o escrito a mano) y cuánto queda */
+A.ckFalta = el => {
+  const a = ckAreas().find(x => x.id === el.dataset.a); if (!a) return;
+  const ins = S.productos.filter(p => esInsumo(p) && p.activo !== false), delArea = ins.filter(p => norm(areaDe(p)) === norm(a.nombre));
+  const lista = (delArea.length ? delArea : ins).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
+  MODAL = { type: 'ckFalta', area: a.id };
+  openModal(`${mHead('Algo que se está acabando · ' + esc(a.nombre))}<div class="mb">
+    <div class="field"><label>¿Qué se está acabando?</label><select class="inp" id="cf_p" data-ch="cfProd">${lista.map(p => `<option value="${p.id}">${esc(p.nombre)}${delArea.length ? '' : ' · ' + esc(areaDe(p))}</option>`).join('')}<option value="">Otra cosa (escribirla)…</option></select></div>
+    <div class="field ${lista.length ? 'hidden' : ''}" id="cf_nw"><label>Nombre</label><input class="inp" id="cf_n" placeholder="Ej: Shampoo hidratante" autocomplete="off"></div>
+    <div class="field"><label>¿Cuánto queda ahora?</label><div class="row" style="gap:8px"><input class="inp" id="cf_c" ${lista.length ? 'type="number" min="0" step="any"' : ''} placeholder="${lista.length ? 'Ej: 200' : 'Ej: medio frasco'}" style="max-width:200px"><span class="small" id="cf_u">${lista.length ? uCorta(lista[0].unidad) : ''}</span></div>
+      <span class="muted small" id="cf_h">${lista.length ? `La app dice que hay ${cantTxt(lista[0])}.` : 'Escribe lo que queda (por ejemplo: medio frasco, 2 unidades).'}</span></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ckFaltaOk" data-primary>Agregar</button></div>`);
+  if (!lista.length) $('#cf_n').focus(); else $('#cf_c').focus();
+};
+CH.cfProd = el => {
+  const p = gProd(el.value), nuevo = !p, c = $('#cf_c');
+  $('#cf_nw').classList.toggle('hidden', !nuevo);
+  if (nuevo) { c.type = 'text'; c.placeholder = 'Ej: medio frasco'; $('#cf_u').textContent = ''; $('#cf_h').textContent = 'Escribe lo que queda (por ejemplo: medio frasco, 2 unidades).'; $('#cf_n').focus(); }
+  else { c.type = 'number'; c.placeholder = 'Ej: 200'; $('#cf_u').textContent = uCorta(p.unidad); $('#cf_h').innerHTML = `La app dice que hay ${cantTxt(p)}.`; c.focus(); }
+};
+A.ckFaltaOk = () => {
+  if (!MODAL || MODAL.type !== 'ckFalta') return;
+  const a = MODAL.area, p = gProd($('#cf_p') ? $('#cf_p').value : ''), raw = $('#cf_c').value.trim();
+  let f;
+  if (p) { if (raw === '' || isNaN(parseFloat(raw))) return toast('Escribe cuánto queda', 'err'); f = { productoId: p.id, nombre: p.nombre, unidad: uCorta(p.unidad), hay: Math.max(0, parseFloat(raw)), sistema: Number(p.stock) || 0 }; }
+  else { const n = ($('#cf_n').value || '').trim(); if (!n) return toast('Escribe qué se está acabando', 'err'); if (!raw) return toast('Escribe cuánto queda', 'err'); f = { productoId: null, nombre: n.charAt(0).toUpperCase() + n.slice(1), hayTxt: raw }; }
+  const d = ckDoc(a), faltan = [...((d && d.faltan) || []).filter(x => !(p && x.productoId === p.id)), { ...f, por: S.user.nombre, en: now() }];
+  ckGuardar(a, { faltan });
+  closeModal(); render();
+};
+A.ckFaltaQuitar = el => { const d = ckDoc(el.dataset.a); if (!d) return; ckGuardar(el.dataset.a, { faltan: (d.faltan || []).filter((x, k) => k !== +el.dataset.k) }); };
+/* terminar: se envía a recepción (y lo que hace falta, a aprobación de recepción y administración) */
+A.ckEnviar = el => {
+  const a = ckAreas().find(x => x.id === el.dataset.a); if (!a) return;
+  const d = ckDoc(a.id) || { marcas: {} }, n = a.tareas.filter((t, i) => (d.marcas || {})[i]).length, faltan = d.faltan || [];
+  const conteo = Object.entries(d.conteo || {}).map(([pid, v]) => { const p = gProd(pid); return p ? { productoId: p.id, nombre: p.nombre, unidad: uCorta(p.unidad), sistema: Number(p.stock) || 0, contado: v, falta: luz({ ...p, stock: v }) !== 'verde' } : null; }).filter(Boolean);
+  const items = [...conteo, ...faltan.filter(f => !f.productoId).map(f => ({ productoId: null, nombre: f.nombre, hayTxt: f.hayTxt, falta: true }))];
+  const enviar = () => {
+    const sem = S.ckSem || lunesDe(diaJornada(now()));
+    let reporteId = d.reporteId || null;
+    const viejo = reporteId && (S.conteosInv || []).find(x => x.id === reporteId);
+    if (items.length) { const rep = { origen: 'checklist', checklistId: ckId(a.id), area: a.nombre, semana: sem, items, estado: 'pendiente', aprobaciones: {}, creadoPor: S.user.nombre, creadoEn: now() }; if (viejo && viejo.estado === 'pendiente') DB.update('conteosInv', reporteId, rep); else reporteId = DB.add('conteosInv', rep); }
+    ckGuardar(a.id, { estado: 'enviado', enviadoPor: S.user.nombre, enviadoEn: now(), tareasHechas: n, tareasTotal: a.tareas.length, nota: '', ...(reporteId ? { reporteId } : {}) });
+    const bajos = items.filter(i => i.falta);
+    logAct('checklist', `${S.user.nombre} terminó el checklist de ${a.nombre} (${n}/${a.tareas.length})${conteo.length ? ` · contó ${conteo.length} productos` : ''}${bajos.length ? ` · se acaba: ${bajos.map(i => i.nombre).join(', ')}` : ''}`);
+    toast(`Enviado a recepción${items.length ? '. El inventario cambia cuando recepción y la administradora lo aprueben' : ''}`, 'ok');
+  };
+  if (n < a.tareas.length) confirmBox('Faltan tareas', `En ${esc(a.nombre)} faltan ${a.tareas.length - n} ${a.tareas.length - n === 1 ? 'tarea' : 'tareas'} por marcar. ¿Enviarlo así a recepción?`, 'Enviar así', enviar);
+  else enviar();
+};
+/* recepción: lo que llegó para aprobar */
+function ckPorAprobarHTML() {
+  const pend = S.ckPend || [], reps = reportesPorAprobar().filter(r => !pend.some(p => p.reporteId === r.id));
+  if (!pend.length && !reps.length) return '';
+  const nomArea = id => (ckAreas().find(x => x.id === id) || { nombre: id }).nombre;
+  const repDe = d => d.reporteId ? (S.conteosInv || []).find(x => x.id === d.reporteId) : null;
+  return `<section class="card pad ck-aprobar"><h3 class="sec-t" style="margin:0 0 10px">Por aprobar <span class="tag warn">${pend.length + reps.length}</span></h3>
+    ${pend.map(d => { const r = repDe(d); return `<article class="ck-ap"><div class="row between wrap" style="gap:8px"><div><b>${esc(nomArea(d.area))}</b> · ${d.tareasHechas ?? '?'}/${d.tareasTotal ?? '?'} tareas<div class="muted small">Lo envió ${esc(d.enviadoPor || '')} · ${fechaHora(d.enviadoEn)}${d.semana !== lunesDe(diaJornada(now())) ? ' · semana del ' + esc(fCorta(d.semana)) : ''}</div></div>
+        <div class="row" style="gap:6px"><button class="btn sm" data-act="ckDevolver" data-id="${d.id}">Devolver</button><button class="btn sm ok" data-act="ckAprobar" data-id="${d.id}">Aprobar checklist</button></div></div>
+        ${r ? reporteHTML(r) : ''}</article>`; }).join('')}
+    ${reps.map(r => `<article class="ck-ap"><b>Lo que hace falta · ${esc(r.area)}</b><div class="muted small">Lo reportó ${esc(r.creadoPor || '')} · ${fechaHora(r.creadoEn)}</div>${reporteHTML(r)}</article>`).join('')}
+  </section>`;
+}
+function reporteHTML(r) {
+  return `<div class="ck-rep"><div class="small" style="font-weight:650;margin-bottom:4px">Inventario que reporta</div>${(r.items || []).map(i => `<div class="list-row small"><span>${i.productoId ? `<span class="iv-luz ${luz({ ...(gProd(i.productoId) || {}), stock: i.contado })}"></span> ` : '🧴 '}${esc(i.nombre)}</span><span>queda ${esc(i.hayTxt || (num(i.contado) + ' ' + (i.unidad || '')))}${i.productoId && Math.abs((i.contado || 0) - (i.sistema || 0)) > 0.001 ? ` <span class="muted">(la app decía ${num(i.sistema)})</span>` : ''}</span></div>`).join('')}
+    ${aprobacionesHTML('conteosInv', r)}</div>`;
+}
+A.ckAprobar = el => {
+  const d = (S.ckPend || []).find(x => x.id === el.dataset.id); if (!d || !apruebaChecklist()) return;
+  DB.update('checklist', d.id, { estado: 'aprobado', aprobadoPor: S.user.nombre, aprobadoEn: now() });
+  logAct('checklist', `${S.user.nombre} aprobó el checklist de ${(ckAreas().find(x => x.id === d.area) || { nombre: d.area }).nombre} que envió ${d.enviadoPor || ''}`);
+  toast('Checklist aprobado', 'ok');
+};
+A.ckDevolver = el => {
+  const d = (S.ckPend || []).find(x => x.id === el.dataset.id); if (!d) return;
+  MODAL = { type: 'ckDevolver', id: d.id };
+  openModal(`${mHead('Devolver checklist')}<div class="mb"><p style="margin-top:0">Vuelve a ${esc(d.enviadoPor || 'la persona')} para que lo corrija y lo envíe otra vez.</p><div class="field"><label>¿Qué hay que corregir?</label><input class="inp" id="cd_n" placeholder="Ej: falta lavar las toallas" autofocus></div></div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ckDevolverOk" data-primary>Devolver</button></div>`);
+};
+A.ckDevolverOk = () => {
+  const n = ($('#cd_n').value || '').trim(); if (!n) return toast('Escribe qué hay que corregir', 'err');
+  DB.update('checklist', MODAL.id, { estado: 'devuelto', nota: n, devueltoPor: S.user.nombre, devueltoEn: now() });
+  logAct('checklist', `${S.user.nombre} devolvió un checklist: ${n}`);
+  closeModal(); toast('Devuelto', 'ok');
 };
 A.ckEditar = () => {
   if (!puedeAdministrar()) return;
@@ -6107,33 +6278,33 @@ function vInventarioPelu() {
 A.ivTab = el => { S.ivTab = el.dataset.t; if (S.ivTab === 'movs') S.invmovs = null; render(); };
 A.ivArea = el => { S.ivArea = el.dataset.a; render(); };
 /* aprobaciones: administradora y recepción. Se escoge quién aprueba (puede ser en el mismo equipo de la recepción) */
-const quienesPara = rol => { const t = S.usuarios.filter(u => u.activo !== false && !/^mantenimiento$/i.test(u.nombre || '')); const l = rol === 'admin' ? t.filter(u => u.rol === 'admin') : t.filter(u => /recep/i.test(u.cargo || '') || u.rol === 'cajero'); return l.length ? l : t; };
 function aprobacionesHTML(col, d) {
   const ap = d.aprobaciones || {}, fin = d.estado !== 'pendiente';
-  const slot = (rol, titulo) => `<div class="iv-ap ${ap[rol] ? 'ok' : ''}"><span class="muted small">${titulo}</span><b>${ap[rol] ? '✓ ' + aprobTxt(ap[rol]) : 'Falta aprobar'}</b>${!ap[rol] && !fin && (rol !== 'admin' || puedeAdministrar()) ? `<button class="btn sm" data-act="ivAprobar" data-c="${col}" data-id="${d.id}" data-r="${rol}">Aprobar</button>` : ''}</div>`;
-  return `<div class="iv-aps">${slot('admin', 'Administradora')}${slot('recepcion', 'Recepción')}</div>${!fin && puedeAdministrar() ? `<button class="lnk small" style="margin-top:6px;color:var(--bad)" data-act="ivRechazar" data-c="${col}" data-id="${d.id}">Rechazar</button>` : ''}`;
+  const slot = (rol, titulo) => `<div class="iv-ap ${ap[rol] ? 'ok' : ''}"><span class="muted small">${titulo}</span><b>${ap[rol] ? '✓ ' + aprobTxt(ap[rol]) : 'Falta aprobar'}</b>${!ap[rol] && !fin && puedeAprobarComo(rol) ? `<button class="btn sm" data-act="ivAprobar" data-c="${col}" data-id="${d.id}" data-r="${rol}">Aprobar</button>` : ''}</div>`;
+  return `<div class="iv-aps">${slot('recepcion', 'Recepción')}${slot('admin', 'Administradora')}</div>${!fin && (puedeAdministrar() || esRecepcion()) ? `<button class="lnk small" style="margin-top:6px;color:var(--bad)" data-act="ivRechazar" data-c="${col}" data-id="${d.id}">Rechazar</button>` : ''}`;
 }
+/* aprueba la persona que está en la app: recepción aprueba como recepción y la administradora como administradora */
 A.ivAprobar = el => {
-  const col = el.dataset.c, rol = el.dataset.r, d = (col === 'pedidosInv' ? S.pedidosInv : S.conteosInv).find(x => x.id === el.dataset.id); if (!d) return;
-  const l = quienesPara(rol);
-  MODAL = { type: 'ivAprobar', col, id: d.id, rol };
-  openModal(`${mHead(rol === 'admin' ? 'Aprobación de la administradora' : 'Aprobación de recepción')}<div class="mb">
-    <div class="field"><label>¿Quién aprueba?</label><select class="inp" id="iva_q">${l.map(u => `<option ${u.id === S.user.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
-    <p class="muted small">${col === 'conteosInv' ? 'Cuando aprueben las dos, el inventario queda con lo que se contó.' : 'Cuando aprueben las dos, el pedido queda listo para comprarse.'}</p>
-  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivAprobarOk" data-primary>Aprobar</button></div>`);
-};
-A.ivAprobarOk = () => {
-  if (!MODAL || MODAL.type !== 'ivAprobar') return;
-  const { col, id, rol } = MODAL, d = (col === 'pedidosInv' ? S.pedidosInv : S.conteosInv).find(x => x.id === id); if (!d) return closeModal();
-  const ap = { ...(d.aprobaciones || {}), [rol]: { por: $('#iva_q').value, en: now() } };
+  const col = el.dataset.c, rol = el.dataset.r, d = (col === 'pedidosInv' ? S.pedidosInv : S.conteosInv).find(x => x.id === el.dataset.id); if (!d || d.estado !== 'pendiente') return;
+  if (!puedeAprobarComo(rol)) return toast(rol === 'admin' ? 'Esto lo aprueba la administradora' : 'Esto lo aprueba recepción', 'err');
+  const ap = { ...(d.aprobaciones || {}), [rol]: { por: S.user.nombre, en: now() } };
   const patch = { aprobaciones: ap };
-  if (col === 'conteosInv' && ap.admin && ap.recepcion) { aplicarConteo(d); patch.estado = 'aplicado'; }
-  DB.update(col, id, patch);
-  logAct('inventario', `${ap[rol].por} aprobó ${col === 'pedidosInv' ? 'el pedido' : 'el conteo'} de ${d.area || 'inventario'} (${rol === 'admin' ? 'administradora' : 'recepción'})`);
-  closeModal(); toast(patch.estado === 'aplicado' ? 'Aprobado: el inventario quedó con lo contado' : 'Aprobado', 'ok');
+  if (col === 'conteosInv' && ap.admin && ap.recepcion) {
+    aplicarConteo(d); patch.estado = 'aplicado';
+    /* lo que quedó en amarillo o rojo (y lo escrito a mano) pasa a un pedido ya aprobado */
+    const fal = (d.items || []).filter(i => i.falta);
+    if (d.origen === 'checklist' && fal.length) {
+      const items = fal.map(i => { const p = gProd(i.productoId); return { productoId: p ? p.id : null, nombre: i.nombre, area: d.area, envases: 1, contenido: p ? Number(p.contenido) || 1 : 1, unidad: p ? p.unidad || 'g' : 'und', ...(i.hayTxt ? { nota: 'queda ' + i.hayTxt } : {}) }; });
+      patch.pedidoId = DB.add('pedidosInv', { items, area: d.area, nota: `Del checklist de ${d.creadoPor || ''}`, estado: 'pendiente', aprobaciones: ap, origen: 'checklist', conteoId: d.id, creadoPor: d.creadoPor || S.user.nombre, creadoEn: now() });
+    }
+  }
+  DB.update(col, d.id, patch);
+  logAct('inventario', `${S.user.nombre} aprobó ${col === 'pedidosInv' ? 'el pedido' : 'el inventario reportado'} de ${d.area || 'inventario'} (${rol === 'admin' ? 'administradora' : 'recepción'})`);
+  toast(patch.estado === 'aplicado' ? `Aprobado: el inventario quedó con lo que se contó${patch.pedidoId ? ' y lo que se acaba pasó a Pedidos' : ''}` : 'Aprobado. Falta la otra aprobación', 'ok');
 };
 A.ivRechazar = el => {
   const col = el.dataset.c, d = (col === 'pedidosInv' ? S.pedidosInv : S.conteosInv).find(x => x.id === el.dataset.id); if (!d) return;
+  if (!puedeAdministrar() && !esRecepcion()) return;
   confirmBox('Rechazar', `¿Rechazar ${col === 'pedidosInv' ? 'este pedido' : 'este conteo'}? No cambia el inventario.`, 'Rechazar', () => { DB.update(col, d.id, { estado: 'rechazado', rechazadoPor: S.user.nombre, rechazadoEn: now() }); logAct('inventario', `Rechazó ${col === 'pedidosInv' ? 'el pedido' : 'el conteo'} de ${d.area || 'inventario'}`); }, true);
 };
 function aplicarConteo(d) {
