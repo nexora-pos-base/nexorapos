@@ -206,6 +206,19 @@ textarea.inp{min-height:70px;resize:vertical}
 .iv-gan-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
 .iv-gan-kpis div{display:flex;flex-direction:column;gap:2px}
 .iv-gan-kpis b{font-size:22px;font-variant-numeric:tabular-nums}
+.kpi-medios{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.kpi-medios b{color:var(--ink);font-weight:650}
+.pl-card{margin-bottom:16px}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 12px}
+.pl-caja{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:14px;border:1px solid var(--line)}
+.pl-caja.ef{background:var(--ok2)}
+.pl-caja.tr{background:var(--info2)}
+.pl-n{font-weight:650;font-size:14px}
+.pl-v{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15}
+.pl-medios{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13px}
+.pl-medios b{font-weight:650}
+.pl-tbl .pl-tot td{font-weight:750;border-top:2px solid var(--line)}
+.pl-per{flex-wrap:nowrap;overflow:auto}
 .v-cita{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--info2);font-size:13px;line-height:1.35}
 .v-cita span{flex:1;min-width:0}
 .v-cita.on{background:var(--ok2)}
@@ -2628,7 +2641,7 @@ function vCaja() {
         <h3 class="sec-t">Abrir la caja del ${pv('turno', 'día')}</h3><p class="muted small" style="margin-bottom:12px">Cuenta el efectivo con el que arranca el ${pv('turno', 'día')} (la base) y escríbelo aquí. Después vende desde <b>Vender</b>.${cajaObligatoria() ? '' : ' Si nadie la abre, la caja se abre sola con la primera venta (con base $0).'}</p>
         <div class="field"><label>Base en efectivo</label><input class="inp money" id="cj_base" data-keep inputmode="numeric" placeholder="$ 0"></div>
         ${perm('caja') ? '<button class="btn pri lg block" data-act="abrirCaja">Abrir caja</button>' : '<p class="muted">No tienes permiso para abrir la caja.</p>'}
-      </div>${histHTML}</div>`;
+      </div>${plataHTML() ? '<div style="margin-top:16px">' + plataHTML() + '</div>' : ''}${histHTML}</div>`;
   }
   const a = S.arqueo, k = cajaCalc();
   const abiertas = ventasAbiertas().length;
@@ -2644,9 +2657,10 @@ function vCaja() {
     </div>
     <div class="kpis">
       <div class="card kpi"><div class="l">${pv('Vendido en este turno', 'Vendido hoy')}</div><div class="v">${money(k.ventasTotal + k.propinas)}</div><div class="muted small">${vs.length} ${vs.length === 1 ? 'venta' : 'ventas'}${k.propinas ? ' · incluye ' + money(k.propinas) + ' de propinas' : ''}</div></div>
-      <div class="card kpi"><div class="l">Debe haber en efectivo</div><div class="v">${money(k.sistema.Efectivo)}</div><div class="muted small">base ${money(a.base)} + ventas ${money(k.porMedio.Efectivo || 0)}${(k.movM.Efectivo || 0) + k.retiros ? ((k.movM.Efectivo || 0) + k.retiros > 0 ? ' + entradas ' : ' − salidas ') + money(Math.abs((k.movM.Efectivo || 0) + k.retiros)) : ''}${k.retiros ? ' − retiros ' + money(k.retiros) : ''}</div></div>
-      <div class="card kpi"><div class="l">Pagos electrónicos</div><div class="v">${money(totElec)}</div><div class="muted small">${electro.filter(m => k.sistema[m]).map(m => esc(m) + ' ' + money(k.sistema[m])).join(' · ') || 'Nequi, tarjeta, transferencias…'}</div></div>
+      <div class="card kpi"><div class="l">💵 Efectivo en la caja ahora</div><div class="v">${money(k.sistema.Efectivo)}</div><div class="muted small">base ${money(a.base)} + ventas ${money(k.porMedio.Efectivo || 0)}${(k.movM.Efectivo || 0) + k.retiros ? ((k.movM.Efectivo || 0) + k.retiros > 0 ? ' + entradas ' : ' − salidas ') + money(Math.abs((k.movM.Efectivo || 0) + k.retiros)) : ''}${k.retiros ? ' − retiros ' + money(k.retiros) : ''}</div></div>
+      <div class="card kpi"><div class="l">📲 Transferencias y otros ${pv('en este turno', 'hoy')}</div><div class="v">${money(totElec)}</div>${electro.filter(m => k.sistema[m]).length ? `<div class="kpi-medios">${electro.filter(m => k.sistema[m]).map(m => `<span>${esc(m)} <b>${money(k.sistema[m])}</b></span>`).join('')}</div>` : '<div class="muted small">Nequi, tarjeta, transferencias…</div>'}</div>
     </div>
+    ${plataHTML()}
     ${nocheDeCaja(a) !== diaJornada(now()) ? `<div class="lic-bar bad" style="border-radius:12px;margin-bottom:16px;text-align:left">Esta caja es ${pv('de la <b>noche del', 'del <b>')} ${esc(fechaNoche(a.abiertoEn))}</b> y quedó abierta. Ciérrala ahora con el conteo; si no, se cierra sola con la primera venta de ${pv('esta noche', 'hoy')}.</div>` : ''}
     ${retiroTope() && k.sistema.Efectivo >= retiroTope() ? `<div class="lic-bar warn retiro-bar" style="border-radius:12px;margin-bottom:16px;text-align:left"><span>💵 Ya hay <b>${money(k.sistema.Efectivo)}</b> en efectivo. Llama para que vengan por el retiro y regístralo aquí.</span>${perm('caja') ? '<button class="btn sm" data-act="retiro">Registrar retiro</button>' : ''}</div>` : ''}
     ${abiertas ? `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:16px;text-align:left">Hay ${abiertas} ${abiertas === 1 ? 'cuenta abierta' : 'cuentas abiertas'} sin cobrar (mesas o pedidos). Lo ideal es cobrarlas antes de cerrar; si cierras igual, pasan al próximo turno.</div>` : ''}
@@ -6073,6 +6087,7 @@ function vEquipoDash(tablero) {
     <div class="eq-barras">${porDia.map(d => `<div class="eq-b" title="${fCorta(d.f)}: ${money(d.t)}"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dLocal(d.f).getDate()}</span></div>`).join('')}</div></div>` : '';
   return head + `<div class="wrap">${tabs}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
+    ${tablero ? plataHTML('Efectivo y transferencias') : ''}
     ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
@@ -7361,6 +7376,70 @@ function repartirPagos(pagos0, total, v) {
   else if (resto > 0) { const md = medios(); pagos.push({ medio: md.find(x => /efectivo/i.test(x)) || md[0], monto: resto, ajuste: true }); } /* solo había gift card y el total subió: la diferencia se cobra aparte */
   return pagos;
 }
+
+/* =====================================================================
+   PLATA POR MEDIO DE PAGO — cuánto hay en efectivo y cuánto en transferencias
+   Por periodo (hoy, esta semana, este mes): lo que entró por cada medio (ventas,
+   gift cards y entradas de dinero) y lo que salió (gastos, pagos al equipo y salidas).
+   Los retiros de efectivo se muestran aparte: es plata del negocio que salió de la caja.
+   ===================================================================== */
+S.plPer = 'hoy'; S.plData = null;
+const puedePlata = () => !!S.user && (puedeAdministrar() || perm('ventas'));
+const esEfectivo = m => /efectivo/i.test(m || '');
+function plRango(per) {
+  const hoy = diaJornada(now()), d = dLocal(hoy);
+  if (per === 'semana') { const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); }
+  else if (per === 'mes') d.setDate(1);
+  const desde = fISO(d), fin = dLocal(hoy); fin.setDate(fin.getDate() + 1);
+  return { desde, hasta: fISO(fin), a: inicioDia(desde), b: inicioDia(fISO(fin)) };
+}
+function plCargar(per) {
+  const r = plRango(per), key = per + '|' + r.desde;
+  const prev = S.plData && S.plData.key === key ? S.plData : null;
+  if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
+  S.plData = { key, per, t: now(), cargando: !prev, m: prev ? prev.m : null };
+  const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
+  Promise.all([
+    q('ventas', [['cerradaEn', '>=', r.a], ['cerradaEn', '<', r.b]]),
+    q('movimientos', [['fecha', '>=', r.a], ['fecha', '<', r.b]]),
+    esPelu() ? q('gastos', [['fecha', '>=', r.desde], ['fecha', '<', r.hasta]]) : Promise.resolve([]),
+    esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', r.a], ['pagadoEn', '<', r.b]]) : Promise.resolve([]),
+  ]).then(([vs, mv, gs, pe]) => {
+    const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0 };
+    [...new Set(['Efectivo', ...medios()])].forEach(de);
+    vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card') return; de(p.medio).ventas += Number(p.monto) || 0; }));
+    mv.forEach(x => { const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0; if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n; });
+    gs.filter(g => !g.anulado && !g.movId).forEach(g => { de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; });
+    pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; });
+    if (S.plData && S.plData.key === key) { Object.assign(S.plData, { m, cargando: false, t: now() }); render(); }
+  });
+  return S.plData;
+}
+function plataHTML(titulo) {
+  if (!puedePlata()) return '';
+  const d = plCargar(S.plPer), m = d.m || {};
+  const filas = Object.entries(m).map(([k, o]) => ({ k, ...o, entro: o.ventas + o.entradas, neto: o.ventas + o.entradas - o.salidas })).filter(x => x.entro || x.salidas || x.retiros || esEfectivo(x.k));
+  filas.sort((x, y) => esEfectivo(y.k) - esEfectivo(x.k) || y.entro - x.entro);
+  const ef = filas.filter(x => esEfectivo(x.k)), el = filas.filter(x => !esEfectivo(x.k));
+  const tot = l => ({ entro: sum(l, x => x.entro), salio: sum(l, x => x.salidas), neto: sum(l, x => x.neto), retiros: sum(l, x => x.retiros) });
+  const E = tot(ef), T = tot(el), per = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[S.plPer];
+  const caja = (cls, icono, nombre, t, extra) => `<div class="pl-caja ${cls}"><span class="pl-n">${icono} ${nombre}</span><b class="pl-v">${money(t.neto)}</b>
+    <span class="muted small">Entró ${money(t.entro)}${t.salio ? ` · salió ${money(t.salio)}` : ''}</span>${extra || ''}</div>`;
+  return `<section class="card pad pl-card"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">${titulo || 'Plata por medio de pago'}</h3>
+      <div class="chips pl-per">${[['hoy', 'Hoy'], ['semana', 'Esta semana'], ['mes', 'Este mes']].map(([k, l]) => `<button class="${S.plPer === k ? 'on' : ''}" data-act="plPer" data-p="${k}">${l}</button>`).join('')}</div></div>
+    ${d.cargando && !d.m ? '<p class="muted small" style="margin:12px 0 0">Calculando…</p>' : `
+    <div class="pl-grid">
+      ${caja('ef', '💵', 'Efectivo', E, E.retiros ? `<span class="muted small">De eso se retiraron ${money(E.retiros)} de la caja</span>` : '')}
+      ${caja('tr', '📲', 'Transferencias y otros', T, el.filter(x => x.neto || x.entro).length ? `<div class="pl-medios">${el.filter(x => x.neto || x.entro || x.salidas).map(x => `<span>${esc(x.k)} <b>${money(x.neto)}</b></span>`).join('')}</div>` : '')}
+    </div>
+    <div style="overflow:auto"><table class="tbl pl-tbl"><thead><tr><th>Medio</th><th class="num">Ventas</th><th class="num">Otras entradas</th><th class="num">Gastos y pagos</th><th class="num">Queda</th></tr></thead><tbody>
+      ${filas.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="num">${money(x.ventas)}</td><td class="num">${x.entradas ? money(x.entradas) : '<span class="muted">—</span>'}</td><td class="num">${x.salidas ? '− ' + money(x.salidas) : '<span class="muted">—</span>'}</td><td class="num"><b>${money(x.neto)}</b></td></tr>`).join('')}
+      <tr class="pl-tot"><td>Total ${per}</td><td class="num">${money(sum(filas, x => x.ventas))}</td><td class="num">${sum(filas, x => x.entradas) ? money(sum(filas, x => x.entradas)) : '—'}</td><td class="num">${sum(filas, x => x.salidas) ? '− ' + money(sum(filas, x => x.salidas)) : '—'}</td><td class="num">${money(E.neto + T.neto)}</td></tr>
+    </tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0">Otras entradas: gift cards vendidas y entradas de dinero en la caja. Gastos y pagos: gastos, pagos al equipo y salidas de dinero. Lo que se pagó con gift card no se cuenta aquí: esa plata entró el día que se vendió.</p>`}
+  </section>`;
+}
+A.plPer = el => { S.plPer = el.dataset.p; render(); };
 
 /* ===================== inicio ===================== */
 if (location.hash === '#nexora') bootAdmin(); else boot();
