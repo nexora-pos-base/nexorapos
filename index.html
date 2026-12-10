@@ -195,6 +195,11 @@ textarea.inp{min-height:70px;resize:vertical}
 .vprecio input{border:0;background:transparent;outline:0;width:76px;min-height:26px;padding:2px 0;font:inherit;font-size:13px;color:inherit;font-variant-numeric:tabular-nums}
 .v-dadd{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 16px;margin:-2px 0 6px}
 .v-falta{font-weight:700;color:var(--ink)}
+.v-cita{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--info2);font-size:13px;line-height:1.35}
+.v-cita span{flex:1;min-width:0}
+.v-cita.on{background:var(--ok2)}
+.ya-cobro{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ok2);font-size:13.5px;line-height:1.4}
+.ya-cobro > span{flex:1;min-width:0}
 .medbtns.one{grid-template-columns:1fr}
 /* gift cards */
 .gc-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;align-items:start}
@@ -4426,11 +4431,18 @@ const serviciosTxt = c => (c.servicios || []).map(s => s.nombre).join(', ');
 S.agDia = hoyStr(); S.agTab = 'agenda'; S.citas = []; S.citasProx = []; S.clientes = []; S.clQ = '';
 
 /* ---------- suscripciones (solo para peluquerías) ---------- */
-let AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null, WA_UNSUB = null, AV_UNSUB = null, PX_UNSUB = null, PX_DIA = null;
+let HOY_UNSUB = null, HOY_DIA = null, AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null, WA_UNSUB = null, AV_UNSUB = null, PX_UNSUB = null, PX_DIA = null;
 const WA_DESDE = Date.now(); const WA_VISTAS = new Set(); S.waAvisos = [];
 function syncPelu() {
   if (!S.user || !esPelu() || !DB.nid) return;
   syncCkPend(); // checklist enviados por aprobar (aviso en el menú)
+  /* las citas de hoy (para unir cada cobro con su cita aunque se cobre directo en Vender) */
+  if (!(HOY_UNSUB && SUBS.includes(HOY_UNSUB) && HOY_DIA === hoyStr())) {
+    if (HOY_UNSUB) { HOY_UNSUB(); SUBS = SUBS.filter(x => x !== HOY_UNSUB); }
+    HOY_DIA = hoyStr();
+    HOY_UNSUB = DB.sub('citas', [['fecha', '==', HOY_DIA]], l => { S.citasHoy = l; render(); });
+    SUBS.push(HOY_UNSUB);
+  }
   if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
     if (AG_UNSUB) { AG_UNSUB(); SUBS = SUBS.filter(x => x !== AG_UNSUB); }
     AG_DIA = S.agDia;
@@ -4807,6 +4819,7 @@ A.agVer = el => {
     ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(c.telefono)}</b></div>` : ''}
     ${c.nota ? `<div class="list-row"><span>Nota</span><span>${esc(c.nota)}</span></div>` : ''}
     ${c.clienteId ? `<div class="list-row"><span>Cliente</span><button class="lnk" data-act="clVer" data-id="${c.clienteId}">Ver historial</button></div>` : ''}
+    ${ventasParaCita(c).map(v => `<div class="ya-cobro">💡 <span><b>Ya se cobró en la venta #${v.numero || ''}</b> · ${hhmm(v.cerradaEn)} · ${money((v.total || 0) + (v.propina || 0))}<br><span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span></span><button class="btn ok sm" data-act="agUnirVenta" data-id="${c.id}" data-v="${v.id}">Es esta: marcar cobrada</button></div>`).join('')}
     ${wa && !['terminada', 'cancelada'].includes(c.estado) ? `<a class="btn block" style="margin-top:12px" href="${wa}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>` : ''}
   </div><div class="mf" style="flex-wrap:wrap;gap:8px">${acts}${c.estado === 'terminada' ? '<span class="muted small" style="margin-right:auto">Esta cita ya se cobró.</span>' : ''}<button class="btn" data-act="closeModal">Cerrar</button></div>`);
 };
@@ -4858,7 +4871,7 @@ function estPorDefecto() {
 }
 function vPeluCabecera() {
   const est = estPorDefecto();
-  return `<div class="pv-pelu">
+  return `${vCitaCabeceraHTML()}<div class="pv-pelu">
     <div class="row between" style="gap:8px"><span class="small muted">Cliente</span>${S.vCliente ? `<span><b>${esc(S.vCliente.nombre)}</b> <button class="lnk small" data-act="vCliente">Cambiar</button></span>` : '<button class="btn sm" data-act="vCliente">+ Cliente</button>'}</div>
     ${S.vCliente ? (cumpleCabeceraHTML(gCliente(S.vCliente.id)) || avisoCumple(gCliente(S.vCliente.id))) + cuponCabeceraHTML(gCliente(S.vCliente.id)) : ''}
     <div class="row between" style="gap:8px;margin-top:6px"><span class="small muted">Atiende</span><select class="inp" style="width:auto;min-height:34px;padding:2px 10px" data-ch="vEst">${estilistas().map(u => `<option value="${u.id}" ${u.id === est ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select></div>
@@ -4888,6 +4901,63 @@ A.vItemEst = el => {
   openModal(`${mHead('¿Quién hizo ' + esc(i.nombre) + '?')}<div class="mb"><div class="chips">${estilistas().slice().sort((a, b) => haceProd(b, i.productoId) - haceProd(a, i.productoId)).map(u => `<button class="${u.id === i.estilistaId ? 'on' : ''}" data-act="vItemEstOk" data-u="${u.id}">${conOficio(u)}${haceProd(u, i.productoId) ? '' : ' <span class="muted small">(no lo hace)</span>'}</button>`).join('')}</div></div>`);
 };
 A.vItemEstOk = el => { const i = S.cart.find(x => x.id === MODAL.id), u = gUser(el.dataset.u); if (i && u) { i.estilistaId = u.id; i.estilistaNombre = u.nombre; saveCart(); } closeModal(); render(); };
+/* ---------- unir el cobro con su cita de hoy ----------
+   Si se cobra directo en Vender (sin pasar por la agenda), se busca la cita de hoy que corresponde:
+   el mismo cliente con el mismo servicio, o —sin cliente— una sola cita con exactamente esos servicios y esa estilista. */
+const telDiez = t => String(t || '').replace(/\D/g, '').slice(-10);
+const citaPorCobrar = c => ['agendada', 'confirmada', 'atendiendo', 'espera'].includes(c.estado || 'agendada') && !c.ventaId;
+function citasParaVenta(items, cli) {
+  const its = (items || []).filter(i => i.estado !== 'anulado'), prods = new Set(its.map(i => i.productoId).filter(Boolean)), ests = new Set(its.map(i => i.estilistaId).filter(Boolean));
+  const tel = cli ? telDiez(cli.telefono) : '', nom = cli ? norm(cli.nombre || '') : '';
+  return (S.citasHoy || []).filter(citaPorCobrar).map(c => {
+    const sv = (c.servicios || []).filter(s => s.productoId), comun = sv.filter(s => prods.has(s.productoId)).length;
+    const mismoCli = !!cli && ((!!c.clienteId && c.clienteId === cli.id) || (tel.length === 10 && telDiez(c.telefono) === tel) || (!!nom && norm(c.clienteNombre || '') === nom));
+    const mismaEst = !!c.estilistaId && ests.has(c.estilistaId);
+    const ok = mismoCli ? (comun > 0 || !sv.length) : (!cli && sv.length > 0 && comun === sv.length && (mismaEst || !c.estilistaId));
+    return { c, ok, mismoCli, score: (mismoCli ? 100 : 0) + comun * 10 + (mismaEst ? 5 : 0) + (c.estado === 'atendiendo' ? 3 : 0) };
+  }).filter(x => x.ok).sort((a, b) => b.score - a.score);
+}
+/* al cerrar la venta: solo se une sola cuando no hay duda */
+function citaAutoParaVenta(v) {
+  const l = citasParaVenta(v.items, v.cliente);
+  if (!l.length) return null;
+  if (l[0].mismoCli && (l.length === 1 || l[1].score < l[0].score)) return l[0].c.id;
+  if (!l[0].mismoCli && l.length === 1) return l[0].c.id;
+  return null;
+}
+const citaTxt = c => `${c.origen === 'llegada' ? 'llegó ' + hhmm(c.llegadaEn) : hmTxt(c.hora)}${serviciosTxt(c) ? ' · ' + serviciosTxt(c) : ''}${c.estilistaNombre ? ' con ' + c.estilistaNombre.split(' ')[0] : ''}`;
+function vCitaCabeceraHTML() {
+  if (S.vFecha || !S.cart.length) return '';
+  if (S.vCitaId) { const c = (S.citasHoy || []).find(x => x.id === S.vCitaId) || S.citas.find(x => x.id === S.vCitaId); return c ? `<div class="v-cita on">📅 <span>Es el cobro de la cita de <b>${esc(c.clienteNombre || 'cliente')}</b> · ${esc(citaTxt(c))}</span><button class="lnk small" data-act="vCitaNo">Quitar</button></div>` : ''; }
+  const l = citasParaVenta(S.cart, S.vCliente).slice(0, 2);
+  return l.map(x => `<div class="v-cita">📅 <span>¿Es la cita de <b>${esc(x.c.clienteNombre || 'cliente')}</b> · ${esc(citaTxt(x.c))}?</span><button class="btn sm" data-act="vCitaSi" data-id="${x.c.id}">Sí, es esa</button></div>`).join('');
+}
+A.vCitaSi = el => {
+  const c = (S.citasHoy || []).find(x => x.id === el.dataset.id); if (!c) return;
+  S.vCitaId = c.id;
+  if (!S.vCliente && c.clienteId) S.vCliente = { id: c.clienteId, nombre: c.clienteNombre, telefono: c.telefono || '' };
+  saveCartMeta(); render();
+};
+A.vCitaNo = () => { S.vCitaId = null; saveCartMeta(); render(); };
+/* en la agenda: la cita sigue pendiente pero ya se cobró hoy en Vender → unirla con esa venta */
+function ventasParaCita(c) {
+  if (!c || c.fecha !== hoyStr() || !citaPorCobrar(c)) return [];
+  const unidas = new Set([...(S.citasHoy || []), ...S.citas].map(x => x.ventaId).filter(Boolean));
+  const tel = telDiez(c.telefono), nom = norm(c.clienteNombre || ''), sv = (c.servicios || []).filter(s => s.productoId);
+  return (S.ventasCaja || []).filter(v => v.estado === 'cerrada' && !unidas.has(v.id) && (v.cerradaEn || 0) >= inicioDia(c.fecha)).filter(v => {
+    const its = (v.items || []).filter(i => i.estado !== 'anulado'), prods = new Set(its.map(i => i.productoId)), comun = sv.filter(s => prods.has(s.productoId)).length;
+    const vc = v.cliente || {}, mismoCli = (!!c.clienteId && v.clienteId === c.clienteId) || (tel.length === 10 && telDiez(vc.telefono) === tel) || (!!nom && norm(vc.nombre || '') === nom);
+    if (mismoCli) return comun > 0 || !sv.length;
+    return !v.clienteId && sv.length > 0 && comun === sv.length && (!c.estilistaId || its.some(i => i.estilistaId === c.estilistaId));
+  }).sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0)).slice(0, 3);
+}
+A.agUnirVenta = el => {
+  const c = [...(S.citasHoy || []), ...S.citas].find(x => x.id === el.dataset.id), v = (S.ventasCaja || []).find(x => x.id === el.dataset.v); if (!c || !v) return;
+  DB.update('citas', c.id, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: v.id, ventaNumero: v.numero || null });
+  logAct('agenda', `Marcó como cobrada la cita de ${c.clienteNombre || ''} (${hmTxt(c.hora)}) con la venta #${v.numero || ''}`);
+  closeModal(); toast('Listo: la cita quedó cobrada', 'ok'); render();
+};
+
 /* datos que se agregan a cada línea y a la venta cuando el negocio es peluquería */
 function itemPelu(p) {
   let u = gUser(estPorDefecto());
@@ -4912,7 +4982,11 @@ function cerrarVentaPelu(v, id) {
     const c0 = S.clientes.find(c => c.id === v.clienteId);
     if (!c0 || !(c0.ultimaVisita > v.cerradaEn)) DB.update('clientes', v.clienteId, { ultimaVisita: v.cerradaEn, ultimaVentaId: id, ultimoServicio: resumenVisita(v) });
   }
-  if (S.vCitaId) DB.update('citas', S.vCitaId, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: id, ventaNumero: v.numero });
+  const citaId = S.vCitaId || (!S.vFecha ? citaAutoParaVenta(v) : null);
+  if (citaId) {
+    DB.update('citas', citaId, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: id, ventaNumero: v.numero });
+    if (!S.vCitaId) { const c = (S.citasHoy || []).find(x => x.id === citaId); setTimeout(() => toast(`También quedó cobrada la cita de ${(c && c.clienteNombre) || 'este cliente'} en la agenda`, 'ok'), 900); logAct('agenda', `La venta #${v.numero} quedó como el cobro de la cita de ${(c && c.clienteNombre) || ''}${c ? ' · ' + hmTxt(c.hora) : ''}`); }
+  }
   cuponTrasVenta(v);
   S.vCliente = null; S.vCitaId = null; S.vCuponOff = false; S.vCumpleOff = false; saveCartMeta();
 }
