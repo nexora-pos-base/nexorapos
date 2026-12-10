@@ -219,6 +219,26 @@ textarea.inp{min-height:70px;resize:vertical}
 .pl-medios b{font-weight:650}
 .pl-tbl .pl-tot td{font-weight:750;border-top:2px solid var(--line)}
 .pl-per{flex-wrap:nowrap;overflow:auto}
+.pl-per button{white-space:nowrap}
+.pl-lista{margin-bottom:16px}
+.pl-res{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 6px;font-size:14px}
+.pl-res b{font-variant-numeric:tabular-nums}
+.pl-res b.in{color:var(--ok)}
+.pl-res b.out{color:var(--bad)}
+.pl-dia{margin:12px 0 2px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.pl-mov{display:grid;grid-template-columns:84px 1fr auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pl-h{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-c{display:flex;flex-direction:column;min-width:0}
+.pl-c b{font-weight:620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-c .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-m{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pl-m.ef{background:var(--ok2);color:var(--ok)}
+.pl-m.tr{background:var(--info2);color:var(--info)}
+.pl-monto{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:96px}
+.pl-mov.in .pl-monto{color:var(--ok)}
+.pl-mov.out .pl-monto{color:var(--bad)}
+.pl-mov.ret .pl-monto{color:var(--warn)}
+@media (max-width:600px){.pl-mov{grid-template-columns:1fr auto;}.pl-h{display:none}.pl-m{grid-column:1;justify-self:start}.pl-monto{grid-row:1;grid-column:2}}
 .v-cita{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--info2);font-size:13px;line-height:1.35}
 .v-cita span{flex:1;min-width:0}
 .v-cita.on{background:var(--ok2)}
@@ -6087,7 +6107,7 @@ function vEquipoDash(tablero) {
     <div class="eq-barras">${porDia.map(d => `<div class="eq-b" title="${fCorta(d.f)}: ${money(d.t)}"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dLocal(d.f).getDate()}</span></div>`).join('')}</div></div>` : '';
   return head + `<div class="wrap">${tabs}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
-    ${tablero ? plataHTML('Efectivo y transferencias') : ''}
+    ${tablero ? plataHTML('Efectivo y transferencias') + plListaHTML() : ''}
     ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
@@ -7383,7 +7403,7 @@ function repartirPagos(pagos0, total, v) {
    gift cards y entradas de dinero) y lo que salió (gastos, pagos al equipo y salidas).
    Los retiros de efectivo se muestran aparte: es plata del negocio que salió de la caja.
    ===================================================================== */
-S.plPer = 'hoy'; S.plData = null;
+S.plPer = 'hoy'; S.plData = null; S.plVer = 'todo'; S.plMedio = ''; S.plN = 30;
 const puedePlata = () => !!S.user && (puedeAdministrar() || perm('ventas'));
 const esEfectivo = m => /efectivo/i.test(m || '');
 function plRango(per) {
@@ -7405,13 +7425,24 @@ function plCargar(per) {
     esPelu() ? q('gastos', [['fecha', '>=', r.desde], ['fecha', '<', r.hasta]]) : Promise.resolve([]),
     esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', r.a], ['pagadoEn', '<', r.b]]) : Promise.resolve([]),
   ]).then(([vs, mv, gs, pe]) => {
-    const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0 };
+    const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0 }, lista = [];
+    const mediodia = f => new Date(f + 'T12:00:00').getTime();
     [...new Set(['Efectivo', ...medios()])].forEach(de);
-    vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card') return; de(p.medio).ventas += Number(p.monto) || 0; }));
-    mv.forEach(x => { const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0; if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n; });
-    gs.filter(g => !g.anulado && !g.movId).forEach(g => { de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; });
-    pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; });
-    if (S.plData && S.plData.key === key) { Object.assign(S.plData, { m, cargando: false, t: now() }); render(); }
+    vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => {
+      if (p.medio === 'Gift card') return;
+      de(p.medio).ventas += Number(p.monto) || 0;
+      const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
+      lista.push({ t: v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
+    }));
+    mv.forEach(x => {
+      const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
+      if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n;
+      lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n });
+    });
+    gs.filter(g => !g.anulado && !g.movId).forEach(g => { de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t: g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha), tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0 }); });
+    pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
+    lista.sort((a, b) => (b.t || 0) - (a.t || 0));
+    if (S.plData && S.plData.key === key) { Object.assign(S.plData, { m, lista, cargando: false, t: now() }); render(); }
   });
   return S.plData;
 }
@@ -7439,7 +7470,31 @@ function plataHTML(titulo) {
     <p class="muted small" style="margin:8px 0 0">Otras entradas: gift cards vendidas y entradas de dinero en la caja. Gastos y pagos: gastos, pagos al equipo y salidas de dinero. Lo que se pagó con gift card no se cuenta aquí: esa plata entró el día que se vendió.</p>`}
   </section>`;
 }
-A.plPer = el => { S.plPer = el.dataset.p; render(); };
+A.plPer = el => { S.plPer = el.dataset.p; S.plN = 30; render(); };
+/* listado sencillo de todo lo que entró y salió en el periodo (va en el Tablero, debajo del resumen) */
+function plListaHTML() {
+  if (!puedePlata()) return '';
+  const d = plCargar(S.plPer), per = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[S.plPer];
+  const l = (d.lista || []).filter(x => (S.plVer === 'todo' || (S.plVer === 'in' ? x.tipo === 'in' : x.tipo !== 'in')) && (!S.plMedio || (S.plMedio === 'ef' ? esEfectivo(x.medio) : !esEfectivo(x.medio))));
+  const entro = sum(l.filter(x => x.tipo === 'in'), x => x.monto), salio = sum(l.filter(x => x.tipo === 'out'), x => x.monto), ret = sum(l.filter(x => x.tipo === 'retiro'), x => x.monto);
+  let dia = '';
+  const filas = l.slice(0, S.plN).map(x => {
+    const f = dayInput(x.t || 0), cab = S.plPer !== 'hoy' && f !== dia ? `<div class="pl-dia">${esc(capital(fLarga(f)))}</div>` : ''; dia = f;
+    const signo = x.tipo === 'in' ? '+' : '−', cls = x.tipo === 'in' ? 'in' : x.tipo === 'retiro' ? 'ret' : 'out';
+    return `${cab}<div class="pl-mov ${cls}"><span class="pl-h">${hhmm(x.t)}</span><span class="pl-c"><b>${esc(x.concepto)}</b>${x.detalle ? `<span class="muted small">${esc(x.detalle)}</span>` : ''}</span><span class="pl-m ${esEfectivo(x.medio) ? 'ef' : 'tr'}">${esc(x.medio)}</span><b class="pl-monto">${signo} ${money(x.monto)}</b></div>`;
+  }).join('');
+  return `<section class="card pad pl-lista"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Pagos y gastos · ${per}</h3>
+      <div class="row wrap" style="gap:8px"><div class="chips pl-per">${[['todo', 'Todo'], ['in', 'Lo que entró'], ['out', 'Lo que salió']].map(([k, t]) => `<button class="${S.plVer === k ? 'on' : ''}" data-act="plVer" data-v="${k}">${t}</button>`).join('')}</div>
+        <div class="chips pl-per">${[['', 'Todos los medios'], ['ef', '💵 Efectivo'], ['tr', '📲 Transferencias']].map(([k, t]) => `<button class="${S.plMedio === k ? 'on' : ''}" data-act="plMedio" data-m="${k}">${t}</button>`).join('')}</div></div></div>
+    ${d.cargando && !d.lista ? '<p class="muted small" style="margin:12px 0 0">Cargando…</p>' : l.length ? `
+    <div class="pl-res"><span>Entró <b class="in">${money(entro)}</b></span><span>Salió <b class="out">${money(salio)}</b></span>${ret ? `<span>Retiros <b>${money(ret)}</b></span>` : ''}<span>${l.length} ${l.length === 1 ? 'movimiento' : 'movimientos'}</span></div>
+    <div class="pl-movs">${filas}</div>
+    ${l.length > S.plN ? `<button class="btn block" data-act="plMas" style="margin-top:10px">Ver ${Math.min(30, l.length - S.plN)} más</button>` : ''}` : `<div class="empty">No hay movimientos ${per}${S.plVer !== 'todo' || S.plMedio ? ' con ese filtro' : ''}.</div>`}
+  </section>`;
+}
+A.plVer = el => { S.plVer = el.dataset.v; S.plN = 30; render(); };
+A.plMedio = el => { S.plMedio = el.dataset.m; S.plN = 30; render(); };
+A.plMas = () => { S.plN += 30; render(); };
 
 /* ===================== inicio ===================== */
 if (location.hash === '#nexora') bootAdmin(); else boot();
