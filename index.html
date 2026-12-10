@@ -7186,11 +7186,12 @@ A.gaBorrar = () => {
    - Queda con un código único (IMP-7H3K-9QPM) y una imagen lista para mandar por WhatsApp.
    - Al cobrar en Vender: "Pagar con gift card" → se escribe el código → se descuenta
      del saldo; se puede usar por partes.
-   - Vigencia mínima de un año (SIC, Circular Única: bonos y tarjetas de regalo).
+   - Vigencia: 1 mes por defecto (decisión del salón). Al vencerse queda cancelada sola y ya no se puede usar.
+     Ojo: la SIC (Circular Única) pide mínimo un año para bonos y tarjetas de regalo; se puede escoger 1 año.
    ===================================================================== */
 const GC_MEDIO = 'Gift card';
 const puedeGift = () => esPelu() && !!S.user && (puedeAdministrar() || perm('cobrar'));
-S.giftcards = []; S.gcQ = ''; S.vGift = null; S.gcVig = 12; let GC_UNSUB = null;
+S.giftcards = []; S.gcQ = ''; S.vGift = null; S.gcVig = 1; let GC_UNSUB = null;
 const GC_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';  /* sin 0/O, 1/I/L: que no se confundan al dictarlo */
 const gcPref = () => String((S.cfg && S.cfg.nombre) || '').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GC';
 const gcNorm = t => { const d = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return d.length > 8 ? d.slice(-8) : d; };
@@ -7203,7 +7204,7 @@ const gcFechaTxt = f => dLocal(f).toLocaleDateString('es-CO', { day: 'numeric', 
 function gcEstado(g) {
   if (g.anulada) return { k: 'anulada', t: 'Anulada', cls: 'bad' };
   if (!((Number(g.saldo) || 0) > 0)) return { k: 'usada', t: 'Usada', cls: '' };
-  if (g.vence && g.vence < diaJornada(now())) return { k: 'vencida', t: 'Vencida', cls: 'warn' };
+  if (g.vence && g.vence < diaJornada(now())) return { k: 'vencida', t: 'Vencida · cancelada', cls: 'bad' };
   return { k: 'activa', t: (Number(g.saldo) || 0) < (Number(g.valor) || 0) ? 'Con saldo' : 'Activa', cls: 'ok' };
 }
 function syncGift() {
@@ -7217,7 +7218,7 @@ function vRegalos() {
   syncGift();
   const q = norm(S.gcQ), mes = diaJornada(now()).slice(0, 7);
   const l = S.giftcards.filter(g => !q || norm([g.codigo, g.codigoN, g.para, g.de, g.deTel].join(' ')).includes(q) || (q.replace(/[^a-z0-9]/g, '').length >= 4 && (g.codigoN || '').toLowerCase().includes(q.replace(/[^a-z0-9]/g, ''))));
-  const vivas = S.giftcards.filter(g => ['activa', 'vencida'].includes(gcEstado(g).k));
+  const vivas = S.giftcards.filter(g => gcEstado(g).k === 'activa'), vencidas = S.giftcards.filter(g => gcEstado(g).k === 'vencida' && (Number(g.saldo) || 0) > 0);
   const delMes = S.giftcards.filter(g => !g.anulada && dayInput(g.creadaEn || 0).slice(0, 7) === mes);
   const md = medios(), ef = md.find(x => /efectivo/i.test(x)) || md[0];
   const form = `<div class="card pad gc-form"><h3 class="sec-t" style="margin-top:0">Vender una gift card</h3>
@@ -7230,7 +7231,8 @@ function vRegalos() {
     <div class="field"><label>Para quién es <span class="muted small">(opcional)</span></label><input class="inp" id="gc_para" data-keep placeholder="Nombre de quien la recibe"></div>
     <div class="field"><label>Mensaje <span class="muted small">(opcional)</span></label><input class="inp" id="gc_msg" data-keep maxlength="120" placeholder="Ej: ¡Feliz cumpleaños! Consiéntete mucho"></div>
     <div class="grid2"><div class="field"><label>Cómo pagó</label><select class="inp" id="gc_m">${md.map(m => `<option ${m === ef ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
-      <div class="field"><label>Vale hasta</label><select class="inp" id="gc_vig" data-ch="gcVig">${[12, 18, 24].map(m => `<option value="${m}" ${S.gcVig === m ? 'selected' : ''}>${m === 12 ? '1 año' : m === 18 ? '1 año y medio' : '2 años'}</option>`).join('')}</select></div></div>
+      <div class="field"><label>Vale por</label><select class="inp" id="gc_vig" data-ch="gcVig">${[[1, '1 mes'], [3, '3 meses'], [6, '6 meses'], [12, '1 año']].map(([m, t]) => `<option value="${m}" ${S.gcVig === m ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <p class="muted small" style="margin:-4px 0 10px">Al vencerse queda cancelada sola y ya no se puede usar.</p>
     <button class="btn pri lg block" data-act="gcCrear">Crear gift card</button></div>`;
   const filas = l.map(g => { const e = gcEstado(g); return `<tr class="click" data-act="gcVer" data-id="${g.id}"><td><b class="gc-cod">${esc(g.codigo)}</b></td><td>${esc(g.para || '—')}</td><td>${esc(g.de || '')}</td><td class="num">${money(g.valor)}</td><td class="num"><b>${money(g.saldo)}</b></td><td>${g.vence ? esc(fCorta(g.vence)) + ' ' + g.vence.slice(0, 4) : ''}</td><td><span class="tag ${e.cls}">${e.t}</span></td></tr>`; }).join('');
   const lista = `<div class="card gc-lista"><div class="pad" style="padding-bottom:6px"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Gift cards</h3>
@@ -7239,11 +7241,12 @@ function vRegalos() {
       : `<div class="empty">${S.giftcards.length ? 'Ninguna gift card con esa búsqueda' : 'Todavía no hay gift cards. Crea la primera con el formulario.'}</div>`}</div>`;
   return topHTML('Gift cards') + `<div class="wrap">
     <div class="kpis"><div class="card kpi"><div class="l">Sin usar todavía</div><div class="v">${money(sum(vivas, g => g.saldo || 0))}</div><div class="muted small">${vivas.length} ${vivas.length === 1 ? 'gift card con saldo' : 'gift cards con saldo'}</div></div>
-      <div class="card kpi"><div class="l">Vendidas este mes</div><div class="v">${money(sum(delMes, g => g.valor || 0))}</div><div class="muted small">${delMes.length} ${delMes.length === 1 ? 'gift card' : 'gift cards'}</div></div></div>
+      <div class="card kpi"><div class="l">Vendidas este mes</div><div class="v">${money(sum(delMes, g => g.valor || 0))}</div><div class="muted small">${delMes.length} ${delMes.length === 1 ? 'gift card' : 'gift cards'}</div></div>
+      ${vencidas.length ? `<div class="card kpi"><div class="l">Se vencieron sin usar</div><div class="v">${money(sum(vencidas, g => g.saldo || 0))}</div><div class="muted small">${vencidas.length} ${vencidas.length === 1 ? 'gift card cancelada' : 'gift cards canceladas'}</div></div>` : ''}</div>
     <div class="gc-grid">${form}${lista}</div></div>`;
 }
 IN.gcQ = el => { S.gcQ = el.value; render(); };
-CH.gcVig = el => { S.gcVig = parseInt(el.value, 10) || 12; };
+CH.gcVig = el => { S.gcVig = parseInt(el.value, 10) || 1; };
 A.gcValor = el => { const i = $('#gc_v'); if (i) { i.value = num(Number(el.dataset.v)); i.focus(); } };
 A.gcCrear = () => {
   if (!puedeGift()) return toast('No tienes permiso para vender gift cards', 'err');
@@ -7254,7 +7257,7 @@ A.gcCrear = () => {
   if (!de) return toast('Escribe quién la compra', 'err');
   if (tel && tel.length !== 10) return toast('Revisa el celular: son 10 números', 'err');
   if (!S.arqueo && cajaObligatoria()) return toast('Primero abre la caja: el dinero de la gift card entra a la caja', 'err');
-  const meses = parseInt($('#gc_vig').value, 10) || 12, d = dLocal(diaJornada(now())); d.setMonth(d.getMonth() + Math.max(12, meses));
+  const meses = parseInt($('#gc_vig').value, 10) || 1, d = dLocal(diaJornada(now())); d.setMonth(d.getMonth() + Math.max(1, meses));
   const n = gcNuevoCodigo(), codigo = `${gcPref()}-${n.slice(0, 4)}-${n.slice(4)}`, arqueoId = asegurarCaja(), t = now();
   const g = { codigo, codigoN: n, valor: v, saldo: v, de, deTel: tel, para, mensaje, medio, vence: fISO(d), creadaEn: t, creadaPor: S.user.nombre, arqueoId, usos: [] };
   const id = DB.add('giftcards', g);
@@ -7298,7 +7301,7 @@ function gcModal(g) {
   }, 'image/png')).catch(err => { console.warn(err); const box = $('#gc_img'); if (box) box.innerHTML = '<span class="muted small">No se pudo dibujar la imagen. El código sigue sirviendo.</span>'; });
 }
 const gcActual = () => MODAL && MODAL.type === 'gc' ? S.giftcards.find(x => x.id === MODAL.id) : null;
-const gcTexto = g => `${g.para ? `¡Hola ${g.para.split(' ')[0]}! ` : ''}Te regalaron una gift card de ${S.cfg.nombre || 'nuestro salón'} por ${money(g.valor)}${g.de ? `, de parte de ${g.de}` : ''}.${g.mensaje ? `\n"${g.mensaje}"` : ''}\n\nCódigo: ${g.codigo}\nVale hasta el ${gcFechaTxt(g.vence)}.\nPara usarla, preséntala en el salón con este código.`;
+const gcTexto = g => `${g.para ? `¡Hola ${g.para.split(' ')[0]}! ` : ''}Te regalaron una gift card de ${S.cfg.nombre || 'nuestro salón'} por ${money(g.valor)}${g.de ? `, de parte de ${g.de}` : ''}.${g.mensaje ? `\n"${g.mensaje}"` : ''}\n\nCódigo: ${g.codigo}\nVale hasta el ${gcFechaTxt(g.vence)}; después de esa fecha queda cancelada.\nPara usarla, preséntala en el salón con este código.`;
 A.gcCompartir = async () => {
   const g = gcActual(); if (!g) return;
   const archivo = GC_IMG && GC_IMG.id === g.id ? new File([GC_IMG.blob], `gift-card-${g.codigo}.png`, { type: 'image/png' }) : null;
@@ -7370,7 +7373,7 @@ async function gcImagen(g) {
   txt('Código', by + 46, `500 26px ${sans}`, '#7a5636', 4);
   txt(g.codigo, by + 116, ajustar(g.codigo, bw - 60, 62, '600', sans), CARBON, 5);
   txt(`Vale hasta el ${gcFechaTxt(g.vence)}`, 1238, `400 26px ${sans}`, ORO2);
-  txt('Preséntala en el salón con este código', 1272, `400 24px ${sans}`, 'rgba(236,220,205,0.75)');
+  txt('Preséntala en el salón con este código · después de esa fecha queda cancelada', 1272, ajustar('Preséntala en el salón con este código · después de esa fecha queda cancelada', 900, 22, '400', sans), 'rgba(236,220,205,0.75)');
   return c;
 }
 
@@ -7407,13 +7410,13 @@ A.vGiftBuscar = async () => {
   if (e.k === 'anulada') pie = `<p class="small" style="color:var(--bad)">Esta gift card fue anulada${g.anuladaMotivo ? ': ' + esc(g.anuladaMotivo) : ''}.</p>`;
   else if (e.k === 'usada') pie = '<p class="small" style="color:var(--bad)">Esta gift card ya se usó completa.</p>';
   else if (!(total > 0)) pie = '<p class="small muted">La venta está en $0.</p>';
-  else if (e.k === 'vencida') pie = `<p class="small" style="color:var(--warn)">Se venció el ${esc(gcFechaTxt(g.vence))}.</p>${puedeAdministrar() ? `<button class="btn block" data-act="vGiftUsar">Usar de todas formas ${money(usa)}</button>` : '<p class="small muted">Solo la administración la puede aceptar vencida.</p>'}`;
+  else if (e.k === 'vencida') pie = `<p class="small" style="color:var(--bad)">Se venció el ${esc(gcFechaTxt(g.vence))} y quedó cancelada: ya no se puede usar.</p>`;
   else pie = `<button class="btn ok lg block" data-act="vGiftUsar">Usar ${money(usa)}${usa < g.saldo ? ` <span class="small" style="font-weight:500">· le quedan ${money(g.saldo - usa)}</span>` : ''}</button>`;
   out.innerHTML = info + pie;
 };
 A.vGiftUsar = () => {
   const g = MODAL && MODAL.g; if (!g) return;
-  if (gcEstado(g).k === 'vencida' && !puedeAdministrar()) return;
+  if (gcEstado(g).k !== 'activa') return;
   S.vGift = { id: g.id, codigo: g.codigo, saldo: Number(g.saldo) || 0, para: g.para || '' }; saveGiftVenta();
   closeModal(); render();
 };
