@@ -1009,6 +1009,10 @@ const DB = (() => {
       if (mode === 'local') return Object.entries(store['R:' + col] || {}).map(([id, d]) => ({ id, ...d }));
       const s = await F.getDocs(F.collection(fdb, col)); return s.docs.map(d => ({ id: d.id, ...d.data() }));
     },
+    async rgetFresh(path) {
+      if (mode === 'local') return this.rget(path);
+      const s = await F.getDocFromServer(F.doc(fdb, path)); return s.exists() ? { id: s.id, ...s.data() } : null;
+    },
     async rget(path) {
       if (mode === 'local') { const p = path.split('/'); const id = p.pop(); const d = (store['R:' + p.join('/')] || {})[id]; return d ? { id, ...d } : null; }
       const s = await F.getDoc(F.doc(fdb, path)); return s.exists() ? { id: s.id, ...s.data() } : null;
@@ -1201,7 +1205,9 @@ async function resolverLink() {
   if (!LINK_NEG) return null;
   const k = 'nexorapos_linknid:' + LINK_NEG.toLowerCase();
   let nid = null;
-  try { const a = await withTimeout(DB.rget('alias/' + LINK_NEG.toLowerCase()), 10000); if (a && a.nid) nid = a.nid; } catch (e) { console.warn('alias', e); }
+  /* primero el servidor (la copia guardada en el equipo puede ser vieja) */
+  try { const a = await withTimeout(DB.rgetFresh('alias/' + LINK_NEG.toLowerCase()), 10000); if (a && a.nid) nid = a.nid; } catch (e) { console.warn('alias servidor', e); }
+  if (!nid) try { const a = await withTimeout(DB.rget('alias/' + LINK_NEG.toLowerCase()), 6000); if (a && a.nid) nid = a.nid; } catch (e) { console.warn('alias', e); }
   if (!nid) { try { nid = localStorage.getItem(k); } catch (e) { } }
   if (!nid && LINK_NEG.length >= 20) nid = LINK_NEG;
   if (nid) try { localStorage.setItem(k, nid); } catch (e) { }
@@ -1621,7 +1627,7 @@ function pinHTML() {
     <div class="field"><label>Contraseña</label><input class="inp" id="pl_p" data-keep data-enter="pinLogin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 números"></div>
     <button class="btn pri block lg" data-act="pinLogin" ${lk ? 'disabled' : ''}>Entrar</button>
     <p class="small" style="color:var(--bad);margin-top:10px;min-height:18px">${lk ? `Demasiados intentos fallidos. Espera ${lk} segundos.` : esc(S.pinErr || '')}</p>
-    ${S.kiosk && S.acceso === null ? `<p class="small" style="color:var(--bad);margin-top:6px">${S.accesoErr === 'sin-conexion' || S.accesoErr === 'unavailable' ? 'No hay conexión con el servidor. Revisa el internet y toca Reintentar.' : S.accesoErr ? 'No se pudo leer el negocio (' + esc(S.accesoErr) + '). Toca Reintentar.' : 'Este negocio todavía no está listo para entrar con el link. Abre la app una vez en el equipo principal del negocio.'} <button class="lnk small" data-act="accesoReintentar">Reintentar</button></p>` : ''}
+    ${S.kiosk && S.acceso === null ? `<p class="small" style="color:var(--bad);margin-top:6px">${S.accesoErr === 'sin-conexion' || S.accesoErr === 'unavailable' ? 'No hay conexión con el servidor. Revisa el internet y toca Reintentar.' : S.accesoErr ? 'No se pudo leer el negocio (' + esc(S.accesoErr) + '). Toca Reintentar.' : 'Este negocio todavía no está listo para entrar con el link. Abre la app una vez en el equipo principal del negocio.'} <button class="lnk small" data-act="accesoReintentar">Reintentar</button><span class="muted" style="display:block;font-size:11px;margin-top:4px">Link: ${esc(LINK_NEG || '—')} · equipo ${esc(String(DB.nid || '').slice(0, 6))}</span></p>` : ''}
     ${demo}${DB.mode === 'firebase' && !S.kiosk ? '<button class="btn ghost sm" style="margin-top:8px" data-act="logoutNegocioAsk">Desconectar este equipo del negocio</button>' : ''}
     ${pelu ? '<p class="firma">Sistema por NEXORA POS</p>' : ''}
   </div></div>`;
@@ -1682,11 +1688,18 @@ async function kioskBoot() {
 }
 /* lee la lista de acceso directo del servidor */
 async function refrescarAcceso() {
-  try { const d = await withTimeout(DB.getFresh('publico', 'acceso'), 12000); S.acceso = d || null; S.accesoErr = ''; if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) }; }
+  try {
+    const d = await withTimeout(DB.getFresh('publico', 'acceso'), 12000);
+    /* si este equipo quedó apuntando a otro negocio, vuelve a buscar el link en el servidor */
+    if (!d && LINK_NEG && !S.accesoReLink) {
+      S.accesoReLink = true;
+      try { const a = await withTimeout(DB.rgetFresh('alias/' + LINK_NEG.toLowerCase()), 10000); if (a && a.nid && a.nid !== DB.nid) { localStorage.setItem('nexorapos_linknid:' + LINK_NEG.toLowerCase(), a.nid); localStorage.removeItem(SESS_KEY()); location.reload(); return null; } } catch (e) { console.warn('alias', e); }
+    }
+    S.acceso = d || null; S.accesoErr = ''; if (d && !S.user) S.cfg = { ...(S.cfg || {}), nombre: d.nombre || '', ...(d.tipo ? { tipo: d.tipo } : {}) }; }
   catch (e) { console.warn('acceso', e); if (!S.acceso) { S.acceso = null; S.accesoErr = e && e.code === 'timeout' ? 'sin-conexion' : ((e && e.code) || 'error'); } }
   render(); return S.acceso;
 }
-A.accesoReintentar = () => { S.pinErr = ''; refrescarAcceso(); };
+A.accesoReintentar = () => { S.pinErr = ''; S.accesoReLink = false; refrescarAcceso(); };
 function kioskEntrar() {
   if (LICUNSUB) LICUNSUB();
   S.lic = undefined;
