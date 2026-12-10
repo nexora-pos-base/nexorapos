@@ -287,7 +287,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   };
   const nomServ = x => nomCliente(x.nombre, gCat(x.categoriaId));
   const nomZ = z => { const x = gServ(z.productoId); return x ? nomServ(x) : nomCliente(z.nombre); };
-  const filaServ = x => { const t = nomServ(x); return { id: 'srv:' + x.id, titulo: t, desc: `${money(x.precio)} · ${x.duracion || R.paso} min${t.length > 24 ? ' · ' + t : ''}` }; };
+  /* "Ritual Total Diamante - Axila + Pierna…": el nombre arriba y lo que incluye abajo (WhatsApp corta los títulos en 24 letras) */
+  const filaServ = x => { const t = nomServ(x), i = t.indexOf(' - '), cab = i > 0 ? t.slice(0, i).trim() : t, inc = i > 0 ? t.slice(i + 3).trim() : ''; return { id: 'srv:' + x.id, titulo: cab, desc: `${money(x.precio)} · ${x.duracion || R.paso} min${inc ? ' · ' + inc : cab.length > 24 ? ' · ' + cab : ''}` }; };
   const pedirServicio = (ids, encabezado) => {
     s.paso = 'srv'; s.d.cand = ids; const pag = s.d.pag || 0;
     const xs = ids.map(gServ).filter(Boolean), mezcla = new Set(xs.map(x => grupoDe(gCat(x.categoriaId)))).size > 1;
