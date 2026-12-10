@@ -3384,7 +3384,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('focusout', e => {
   const el = e.target;
-  if (el.classList && el.classList.contains('money')) {
+  if (el.classList && el.classList.contains('money') && !el.hasAttribute('data-exacto')) {  /* data-exacto: valores pequeños de verdad (precio por gramo) */
     const v = parseMoney(el.value);
     if (v > 0 && v < 1000) { el.value = num(v * 1000); el.dispatchEvent(new Event('input', { bubbles: true })); }
   }
@@ -6557,7 +6557,7 @@ A.ivInsumo = el => {
       <div class="field"><label>Hay ahora (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_s" type="number" step="any" value="${p ? Number(p.stock) || 0 : ''}" placeholder="Ej: 300"></div></div>
     <div class="grid2"><div class="field"><label>Amarillo cuando queden (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_m" type="number" min="0" step="any" value="${p && p.stockMin ? p.stockMin : ''}" placeholder="Ej: 120"><span class="muted small">En rojo cuando quede la mitad o menos.</span></div>
       ${perm('costos') ? `<div class="field"><label>Costo de cada envase</label><input class="inp money" id="in_ce" inputmode="numeric" data-in="inCosto" value="${p && p.costoEnvase ? num(p.costoEnvase) : ''}" placeholder="$ 0"></div>` : '<div></div>'}</div>
-    <div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a quien lo aplica</label><input class="inp money" id="in_pu" inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"><span class="muted small" id="in_sug">${p && p.costoEnvase && p.contenido ? `Según el costo del envase: ${money(Math.round(p.costoEnvase / p.contenido))} por ${uCorta(u)}.` : 'Ejemplo: si el tubo de 60 g cuesta $30.000, el gramo vale $500.'}</span></div>
+    <div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a quien lo aplica</label><input class="inp money" id="in_pu" data-exacto inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"><span class="muted small" id="in_sug">${p && p.costoEnvase && p.contenido ? `Según el costo del envase: ${money(Math.round(p.costoEnvase / p.contenido))} por ${uCorta(u)}.` : 'Ejemplo: si el tubo de 60 g cuesta $30.000, el gramo vale $500.'}</span></div>
   </div><div class="mf">${p ? '<button class="btn bad" data-act="ivInsumoBorrar" style="margin-right:auto">Eliminar</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivInsumoGuardar" data-primary>Guardar</button></div>`);
 };
 CH.inU = el => { $$('.in-u').forEach(x => x.textContent = uCorta(el.value)); $$('.in-u1').forEach(x => x.textContent = el.value === 'und' ? 'unidad' : uCorta(el.value)); };
