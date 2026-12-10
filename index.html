@@ -5319,8 +5319,45 @@ A.clVer = async el => {
     const prox = cs.filter(x => x.fecha >= hoy && ['agendada', 'confirmada'].includes(x.estado)).sort((a, b) => (a.inicio || 0) - (b.inicio || 0));
     $('#cv_citas').innerHTML = prox.length ? prox.map(x => `<div class="list-row"><span>${diaTxt(x.fecha)} · ${hmTxt(x.hora)}</span><span>${esc(serviciosTxt(x))}${x.estilistaNombre ? ' · ' + esc(x.estilistaNombre) : ''}</span></div>`).join('') : 'No tiene citas pendientes.';
     const hist = vs.filter(v => v.estado === 'cerrada').sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0));
-    $('#cv_hist').innerHTML = hist.length ? hist.slice(0, 30).map(v => `<div class="list-row" style="align-items:flex-start"><span><b>${fecha(v.cerradaEn)}</b><div>${(v.items || []).filter(i => i.estado !== 'anulado').map(i => `${i.cant > 1 ? i.cant + ' ' : ''}${esc(i.nombre)}${i.estilistaNombre ? ` <span class="muted">(${esc(i.estilistaNombre)})</span>` : ''}`).join(', ')}</div></span><b>${money((v.total || 0) + (v.propina || 0))}</b></div>`).join('') : 'Todavía no tiene servicios cobrados.';
+    hist.forEach(v => { HIST_V[v.id] = v; });
+    $('#cv_hist').innerHTML = hist.length ? hist.slice(0, 30).map(v => `<div class="list-row" style="align-items:flex-start"><span><b>${fecha(v.cerradaEn)}</b>${puedeAdministrar() ? ` <button class="lnk small" data-act="vtFecha" data-id="${v.id}" data-cl="${c.id}">Cambiar fecha</button>` : ''}${v.fechaCambiada && v.fechaCambiada.length ? ' <span class="muted small">(fecha corregida)</span>' : ''}<div>${(v.items || []).filter(i => i.estado !== 'anulado').map(i => `${i.cant > 1 ? i.cant + ' ' : ''}${esc(i.nombre)}${i.estilistaNombre ? ` <span class="muted">(${esc(i.estilistaNombre)})</span>` : ''}`).join(', ')}</div></span><b>${money((v.total || 0) + (v.propina || 0))}</b></div>`).join('') : 'Todavía no tiene servicios cobrados.';
   } catch (e) { const h = $('#cv_hist'); if (h) h.textContent = 'No se pudo cargar el historial.'; }
+};
+/* corregir el día en que se hizo un servicio (cuando se registró con otra fecha) */
+const HIST_V = {};
+A.vtFecha = el => {
+  if (!puedeAdministrar()) return toast('Solo la administración puede corregir la fecha', 'err');
+  const v = HIST_V[el.dataset.id]; if (!v) return;
+  const d0 = new Date(v.cerradaEn), p2 = n => String(n).padStart(2, '0');
+  MODAL = { type: 'vtFecha', id: v.id, cl: el.dataset.cl };
+  openModal(`${mHead('Cambiar la fecha del servicio')}<div class="mb">
+    <div class="list-row"><span>${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span><b>${money((v.total || 0) + (v.propina || 0))}</b></div>
+    <div class="list-row"><span>Fecha registrada</span><b>${esc(fechaHora(v.cerradaEn))}</b></div>
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>Fecha correcta</label><input type="date" class="inp" id="vf_dia" max="${hoyStr()}" value="${dayInput(v.cerradaEn)}"></div>
+      <div class="field"><label>Hora</label><input type="time" class="inp" id="vf_hora" value="${p2(d0.getHours())}:${p2(d0.getMinutes())}"></div></div>
+    <div class="field"><label>Motivo</label><input class="inp" id="vf_m" placeholder="Ej: se registró el día que no era"></div>
+    <p class="muted small">Las ventas, las comisiones y el historial del cliente pasan a esa fecha. La plata sigue contando el día en que se cobró, en la caja y en los saldos.</p>
+  </div><div class="mf"><button class="btn" data-act="vtFechaCancel">Cancelar</button><button class="btn pri" data-act="vtFechaOk" data-primary>Guardar</button></div>`);
+};
+A.vtFechaCancel = () => { const cl = MODAL && MODAL.cl; closeModal(); if (cl) A.clVer({ dataset: { id: cl } }); };
+A.vtFechaOk = async () => {
+  const v = HIST_V[MODAL && MODAL.id]; if (!v) return closeModal();
+  const dia = $('#vf_dia').value, hora = $('#vf_hora').value || '12:00', motivo = $('#vf_m').value.trim();
+  if (!dia) return toast('Escoge la fecha', 'err');
+  if (dia > hoyStr()) return toast('Esa fecha todavía no llega', 'err');
+  if (!motivo) return toast('Escribe el motivo del cambio', 'err');
+  const t = msDe(dia, hora); if (t > now()) return toast('Esa hora todavía no llega', 'err');
+  if (t === v.cerradaEn) return A.vtFechaCancel();
+  const cambio = { antes: v.cerradaEn, despues: t, por: S.user.nombre, en: now(), motivo };
+  const patch = { cerradaEn: t, cobradaEn: v.cobradaEn || v.cerradaEn, fechaCambiada: [...(v.fechaCambiada || []), cambio], ...(v.abiertaEn > t ? { abiertaEn: t } : {}) };
+  DB.update('ventas', v.id, patch); Object.assign(v, patch);
+  logAct('venta', `Cambió la fecha de la venta${v.numero ? ' #' + v.numero : ''}${v.cliente && v.cliente.nombre ? ' de ' + v.cliente.nombre : ''}: ${fechaHora(cambio.antes)} → ${fechaHora(t)} · ${motivo}`, { ventaId: v.id });
+  /* la última visita del cliente puede cambiar */
+  const cl = MODAL.cl;
+  if (v.clienteId) { try { const l = (await DB.query('ventas', [['clienteId', '==', v.clienteId]])).filter(x => x.estado === 'cerrada').map(x => x.id === v.id ? { ...x, ...patch } : x); const u = l.sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0))[0]; if (u) DB.update('clientes', v.clienteId, { ultimaVisita: u.cerradaEn, ultimaVentaId: u.id, ultimoServicio: resumenVisita(u) }); } catch (e) { console.warn(e); } }
+  S.ventasDiaData = null; S.plData = null; S.balData = null;
+  closeModal(); toast('Fecha corregida', 'ok');
+  if (cl) A.clVer({ dataset: { id: cl } });
 };
 A.clGuardar = () => {
   const n = $('#cv_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
@@ -7467,13 +7504,17 @@ function plRango(per) {
 async function plDatos(a, b) {
   const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
   const fin = isFinite(b) ? b : now() + 864e5 * 365, dA = dayInput(a), dB = dayInput(fin), enRango = t => t >= a && t < fin;
-  const [vs, mv, gs, pe, tr] = await Promise.all([
+  const [vs0, vsC, mv, gs, pe, tr] = await Promise.all([
     q('ventas', [['cerradaEn', '>=', a], ['cerradaEn', '<', fin]]),
+    q('ventas', [['cobradaEn', '>=', a], ['cobradaEn', '<', fin]]),
     q('movimientos', [['fecha', '>=', a], ['fecha', '<', fin]]),
     esPelu() ? q('gastos', [['fecha', '>=', dA], ['fecha', '<=', dB]]) : [],
     esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', a], ['pagadoEn', '<', fin]]) : [],
     q('traslados', [['t', '>=', a], ['t', '<', fin]]),
   ]);
+  /* la plata cuenta el día en que se cobró (cobradaEn), aunque después se haya corregido la fecha del servicio */
+  const vsM = {}; [...vs0, ...vsC].forEach(v => { vsM[v.id] = v; });
+  const vs = Object.values(vsM).filter(v => enRango(v.cobradaEn || v.cerradaEn));
   const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0, mov: 0 }, lista = [];
   const mediodia = f => new Date(f + 'T12:00:00').getTime();
   [...new Set(['Efectivo', ...medios()])].forEach(de);
@@ -7481,7 +7522,7 @@ async function plDatos(a, b) {
     if (p.medio === 'Gift card') return;
     de(p.medio).ventas += Number(p.monto) || 0;
     const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
-    lista.push({ t: v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
+    lista.push({ t: v.cobradaEn || v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}${v.cobradaEn && dayInput(v.cobradaEn) !== dayInput(v.cerradaEn) ? ' (servicio del ' + fCorta(dayInput(v.cerradaEn)) + ')' : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
   }));
   mv.forEach(x => {
     const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
