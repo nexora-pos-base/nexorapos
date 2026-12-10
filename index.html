@@ -250,6 +250,17 @@ textarea.inp{min-height:70px;resize:vertical}
 .bal-fila{gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .bal-fila label{display:flex;flex-direction:column;font-weight:600;font-size:14px}
 .bal-fila .inp{max-width:170px;text-align:right}
+.bal-difs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.bal-dif{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;border-radius:12px;background:var(--warn2);font-size:13.5px;line-height:1.45}
+.bal-ok{padding:9px 14px;border-radius:12px;background:var(--ok2);color:var(--ok);font-size:13.5px;font-weight:600}
+b.neg,.bal-d.neg{color:var(--bad)}
+b.pos,.bal-d.pos{color:var(--ok)}
+.bal-d.ok{color:var(--ok)}
+.bal-in{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.bal-d{font-size:12.5px;font-weight:650;min-height:16px}
+.bal-h{align-items:flex-start;gap:12px}
+.pl-movs.con-dia .pl-mov{grid-template-columns:118px 1fr auto auto}
+.bal-movs-t td,.bal-movs-t th{white-space:nowrap}
 .v-cita{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--info2);font-size:13px;line-height:1.35}
 .v-cita span{flex:1;min-width:0}
 .v-cita.on{background:var(--ok2)}
@@ -7449,39 +7460,43 @@ function plRango(per) {
   const desde = fISO(d), fin = dLocal(hoy); fin.setDate(fin.getDate() + 1);
   return { desde, hasta: fISO(fin), a: inicioDia(desde), b: inicioDia(fISO(fin)) };
 }
+/* todos los movimientos de plata entre dos momentos: por medio y en una lista (los usa el resumen, el listado y los cuadres) */
+async function plDatos(a, b) {
+  const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
+  const fin = isFinite(b) ? b : now() + 864e5 * 365, dA = dayInput(a), dB = dayInput(fin), enRango = t => t >= a && t < fin;
+  const [vs, mv, gs, pe, tr] = await Promise.all([
+    q('ventas', [['cerradaEn', '>=', a], ['cerradaEn', '<', fin]]),
+    q('movimientos', [['fecha', '>=', a], ['fecha', '<', fin]]),
+    esPelu() ? q('gastos', [['fecha', '>=', dA], ['fecha', '<=', dB]]) : [],
+    esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', a], ['pagadoEn', '<', fin]]) : [],
+    q('traslados', [['t', '>=', a], ['t', '<', fin]]),
+  ]);
+  const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0, mov: 0 }, lista = [];
+  const mediodia = f => new Date(f + 'T12:00:00').getTime();
+  [...new Set(['Efectivo', ...medios()])].forEach(de);
+  vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => {
+    if (p.medio === 'Gift card') return;
+    de(p.medio).ventas += Number(p.monto) || 0;
+    const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
+    lista.push({ t: v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
+  }));
+  mv.forEach(x => {
+    const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
+    if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n;
+    lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n });
+  });
+  gs.filter(g => !g.anulado && !g.movId).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0 }); });
+  pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
+  tr.forEach(x => { const n = Number(x.monto) || 0; de(x.de).mov -= n; de(x.a).mov += n; lista.push({ t: x.t, tipo: 'tras', concepto: `Movió plata: ${x.de} → ${x.a}`, detalle: [x.nota, x.por].filter(Boolean).join(' · '), medio: x.de + ' → ' + x.a, monto: n, de: x.de, a: x.a }); });
+  lista.sort((x, y) => (y.t || 0) - (x.t || 0));
+  return { m, lista };
+}
 function plCargar(per) {
   const r = plRango(per), key = per + '|' + r.desde;
   const prev = S.plData && S.plData.key === key ? S.plData : null;
   if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
-  S.plData = { key, per, t: now(), cargando: !prev, m: prev ? prev.m : null };
-  const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
-  Promise.all([
-    q('ventas', [['cerradaEn', '>=', r.a], ['cerradaEn', '<', r.b]]),
-    q('movimientos', [['fecha', '>=', r.a], ['fecha', '<', r.b]]),
-    esPelu() ? q('gastos', [['fecha', '>=', r.desde], ['fecha', '<', r.hasta]]) : Promise.resolve([]),
-    esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', r.a], ['pagadoEn', '<', r.b]]) : Promise.resolve([]),
-    q('traslados', [['t', '>=', r.a], ['t', '<', r.b]]),
-  ]).then(([vs, mv, gs, pe, tr]) => {
-    const m = {}, de = k => m[k] = m[k] || { ventas: 0, entradas: 0, salidas: 0, retiros: 0, mov: 0 }, lista = [];
-    const mediodia = f => new Date(f + 'T12:00:00').getTime();
-    [...new Set(['Efectivo', ...medios()])].forEach(de);
-    vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => {
-      if (p.medio === 'Gift card') return;
-      de(p.medio).ventas += Number(p.monto) || 0;
-      const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
-      lista.push({ t: v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
-    }));
-    mv.forEach(x => {
-      const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
-      if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n;
-      lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n });
-    });
-    gs.filter(g => !g.anulado && !g.movId).forEach(g => { de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t: g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha), tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0 }); });
-    pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
-    tr.forEach(x => { const n = Number(x.monto) || 0; de(x.de).mov -= n; de(x.a).mov += n; lista.push({ t: x.t, tipo: 'tras', concepto: `Movió plata: ${x.de} → ${x.a}`, detalle: [x.nota, x.por].filter(Boolean).join(' · '), medio: x.de + ' → ' + x.a, monto: n }); });
-    lista.sort((a, b) => (b.t || 0) - (a.t || 0));
-    if (S.plData && S.plData.key === key) { Object.assign(S.plData, { m, lista, cargando: false, t: now() }); render(); }
-  });
+  S.plData = { key, per, t: now(), cargando: !prev, m: prev ? prev.m : null, lista: prev ? prev.lista : null };
+  plDatos(r.a, r.b).then(({ m, lista }) => { if (S.plData && S.plData.key === key) { Object.assign(S.plData, { m, lista, cargando: false, t: now() }); render(); } });
   return S.plData;
 }
 function plataHTML(titulo) {
@@ -7545,31 +7560,28 @@ A.plMas = () => { S.plN += 30; render(); };
 S.balData = null;
 const puedeCuadrar = () => !!S.user && puedeAdministrar();
 const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...(extra || [])])].filter(m => m !== 'Gift card');
+/* lo que debería haber en cada medio a partir de un cuadre: saldos del cuadre + entradas − salidas ± lo movido (los retiros no restan) */
+const saldoDesde = (saldos, m) => { const sal = { ...(saldos || {}) }; Object.entries(m).forEach(([k, o]) => { sal[k] = (Number(sal[k]) || 0) + o.ventas + o.entradas - o.salidas + (o.mov || 0); }); return sal; };
 function balCargar() {
   const prev = S.balData;
   if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
   S.balData = { ...(prev || {}), t: now(), cargando: true };
-  const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
   (async () => {
-    const cuadres = await q('saldos', []), base = cuadres.sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
-    if (!base) { S.balData = { t: now(), cargando: false, listo: true, base: null }; render(); return; }
-    const desde = base.t, dDia = dayInput(desde);
-    const [vs, mv, gs, pe, tr] = await Promise.all([
-      q('ventas', [['cerradaEn', '>=', desde]]), q('movimientos', [['fecha', '>=', desde]]),
-      esPelu() ? q('gastos', [['fecha', '>=', dDia]]) : [], esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', desde]]) : [], q('traslados', [['t', '>=', desde]]),
-    ]);
-    const sal = { ...(base.saldos || {}) }, add = (k, n) => { sal[k] = (Number(sal[k]) || 0) + n; };
-    let entro = 0, salio = 0, retiros = 0;
-    vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card') return; const n = Number(p.monto) || 0; add(p.medio, n); entro += n; }));
-    mv.forEach(x => { const n = Number(x.monto) || 0; if (x.tipo === 'ingreso') { add(x.medio || 'Efectivo', n); entro += n; } else if (x.retiro) retiros += n; else { add(x.medio || 'Efectivo', -n); salio += n; } });
-    gs.filter(g => !g.anulado && !g.movId && (g.fecha > dDia || (g.creadoEn || 0) >= desde)).forEach(g => { const n = Number(g.valor) || 0; add(g.medio || 'Efectivo', -n); salio += n; });
-    pe.filter(x => !x.movId && !x.anulado).forEach(x => { const n = Number(x.pagado) || 0; add(x.medio || 'Efectivo', -n); salio += n; });
-    tr.forEach(x => { const n = Number(x.monto) || 0; add(x.de, -n); add(x.a, n); });
-    S.balData = { t: now(), cargando: false, listo: true, base, sal, entro, salio, retiros };
+    const cuadres = (await DB.query('saldos', []).catch(() => [])).sort((a, b) => (b.t || 0) - (a.t || 0)), base = cuadres[0] || null;
+    if (!base) { S.balData = { t: now(), cargando: false, listo: true, base: null, cuadres }; render(); return; }
+    const { m } = await plDatos(base.t, Infinity);
+    const sal = saldoDesde(base.saldos, m);
+    const entro = sum(Object.values(m), o => o.ventas + o.entradas), salio = sum(Object.values(m), o => o.salidas), retiros = sum(Object.values(m), o => o.retiros);
+    /* cierres de caja después del cuadre: si lo contado no dio con lo del sistema, se avisa la diferencia */
+    const cierres = (await DB.query('arqueos', [['cerradoEn', '>=', base.t]]).catch(() => [])).filter(x => x.estado === 'cerrado' && x.contado && x.sistema)
+      .map(x => ({ t: x.cerradoEn, por: x.cerradoPor || '', difs: Object.keys(x.contado).map(k => [k, Math.round((Number(x.contado[k]) || 0) - (Number(x.sistema[k]) || 0))]).filter(([, d]) => d) })).filter(x => x.difs.length);
+    S.balData = { t: now(), cargando: false, listo: true, base, cuadres, sal, entro, salio, retiros, cierres };
     render();
   })();
   return S.balData;
 }
+const difTxt = d => d < 0 ? `faltan ${money(-d)}` : d > 0 ? `sobran ${money(d)}` : 'cuadra';
+const difsDe = c => c && c.antes ? Object.keys(c.saldos || {}).map(k => [k, Math.round((Number(c.saldos[k]) || 0) - (Number(c.antes[k]) || 0))]).filter(([, d]) => d) : [];
 function balanceHTML() {
   if (!puedePlata()) return '';
   const d = balCargar();
@@ -7581,21 +7593,22 @@ function balanceHTML() {
   const E = sum(ef, m => Number(sal[m]) || 0), C = sum(ms.filter(m => !esEfectivo(m)), m => Number(sal[m]) || 0);
   const enCaja = S.arqueo && typeof cajaCalc === 'function' ? cajaCalc().sistema.Efectivo || 0 : null;
   return `<section class="card pad bal-card"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">¿Cuánto tenemos hoy?</h3>
-      ${puedeCuadrar() ? '<div class="row wrap" style="gap:8px"><button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm" data-act="balCuadrar">Cuadrar saldos</button></div>' : ''}</div>
+      <div class="row wrap" style="gap:8px">${d.cuadres && d.cuadres.length > 1 ? '<button class="btn sm" data-act="balHist">Historial de cuadres</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm pri" data-act="balCuadrar">Cuadrar saldos</button>' : ''}</div></div>
     <div class="pl-grid">
-      <div class="pl-caja ef"><span class="pl-n">💵 Efectivo</span><b class="pl-v ${E < 0 ? 'neg' : ''}">${money(E)}</b>${enCaja != null ? `<span class="muted small">En la caja ahora ${money(enCaja)}${E - enCaja > 0 ? ` · fuera de la caja ${money(E - enCaja)}` : ''}</span>` : ''}</div>
-      <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas</span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span>${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}</div>
+      <div class="pl-caja ef"><span class="pl-n">💵 Efectivo <span class="muted small">debería haber</span></span><b class="pl-v ${E < 0 ? 'neg' : ''}">${money(E)}</b>${enCaja != null ? (enCaja > E + 1 ? `<span class="small"><b class="neg">La caja dice ${money(enCaja)}: ${money(enCaja - E)} más de lo que debería haber en total.</b> Revisa el último cuadre.</span>` : `<span class="muted small">En la caja ahora ${money(enCaja)}${E - enCaja > 0 ? ` · fuera de la caja ${money(E - enCaja)}` : ''}</span>`) : ''}</div>
+      <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas <span class="muted small">debería haber</span></span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span>${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}</div>
     </div>
-    <p class="muted small" style="margin:0">Cuadrado el ${esc(fechaHora(d.base.t))}${d.base.por ? ' por ' + esc(d.base.por) : ''}. Desde entonces entró ${money(d.entro)} y salió ${money(d.salio)}${d.retiros ? ` · se retiraron ${money(d.retiros)} de la caja (siguen contando en efectivo)` : ''}. Si algo no cuadra con lo que tienen en la mano o en el banco, toca <b>Cuadrar saldos</b>.</p>
+    ${balDifsHTML(d)}
+    <p class="muted small" style="margin:8px 0 0">Último cuadre: ${esc(fechaHora(d.base.t))}${d.base.por ? ' por ' + esc(d.base.por) : ''}. Desde entonces entró ${money(d.entro)} y salió ${money(d.salio)}${d.retiros ? ` · se retiraron ${money(d.retiros)} de la caja (siguen contando en efectivo)` : ''}. Para comprobar, cuenten la plata y miren los saldos, y toquen <b>Cuadrar saldos</b>: la app dice si falta o sobra y cuánto.</p>
   </section>`;
 }
 A.balCuadrar = () => {
   if (!puedeCuadrar()) return toast('Solo la administración cuadra los saldos', 'err');
   const d = S.balData || {}, sal = d.sal || {}, ms = mediosBal(Object.keys(sal));
-  MODAL = { type: 'balCuadrar', ms };
+  MODAL = { type: 'balCuadrar', ms, antes: d.base ? sal : null };
   openModal(`${mHead('¿Cuánto tienen de verdad?')}<div class="mb">
-    <p class="muted small" style="margin-bottom:12px">Cuenta el efectivo y mira el saldo de cada cuenta en el celular o el banco. Escribe lo que hay <b>en este momento</b>. Desde aquí la app sigue sumando y restando sola.</p>
-    ${ms.map((m, i) => `<div class="row between bal-fila"><label for="bc_${i}">${esEfectivo(m) ? '💵' : '🏦'} ${esc(m)}${d.base ? `<span class="muted small">La app dice ${money(Number(sal[m]) || 0)}</span>` : ''}</label><input class="inp money" id="bc_${i}" inputmode="numeric" placeholder="$ 0" value="${d.base ? num(Math.max(0, Number(sal[m]) || 0)) : ''}"></div>`).join('')}
+    <p class="muted small" style="margin-bottom:12px">Cuenta el efectivo y mira el saldo de cada cuenta en el celular o el banco. Escribe lo que hay <b>en este momento</b>${d.base ? ': al lado sale si falta o sobra plata comparado con lo que dice la app' : ''}. Desde aquí la app sigue sumando y restando sola.</p>
+    ${ms.map((m, i) => `<div class="row between bal-fila"><label for="bc_${i}">${esEfectivo(m) ? '💵' : '🏦'} ${esc(m)}${d.base ? `<span class="muted small">La app dice ${money(Math.round(Number(sal[m]) || 0))}</span>` : ''}</label><div class="bal-in"><input class="inp money" id="bc_${i}" data-in="balDif" data-i="${i}" data-selall inputmode="numeric" placeholder="$ 0" value="${d.base ? num(Math.max(0, Math.round(Number(sal[m]) || 0))) : ''}"><span class="bal-d" id="bcd_${i}"></span></div></div>`).join('')}
     <div class="field" style="margin-top:10px"><label>Nota <span class="muted small">(opcional)</span></label><input class="inp" id="bc_n" placeholder="Ej: conté la caja y revisé Nequi"></div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="balCuadrarOk" data-primary>Guardar</button></div>`);
 };
@@ -7604,8 +7617,8 @@ A.balCuadrarOk = () => {
   ms.forEach((m, i) => { saldos[m] = parseMoney($('#bc_' + i).value) || 0; });
   DB.add('saldos', { t: now(), saldos, por: S.user.nombre, nota: $('#bc_n').value.trim(), ...(antes ? { antes } : {}) });
   const difs = antes ? ms.filter(m => (saldos[m] || 0) !== Math.round(Number(antes[m]) || 0)).map(m => `${m}: ${money(Math.round(Number(antes[m]) || 0))} → ${money(saldos[m] || 0)}`) : [];
-  logAct('caja', `Cuadró los saldos: ${ms.map(m => `${m} ${money(saldos[m] || 0)}`).join(' · ')}${difs.length ? ' (ajustes: ' + difs.join(', ') + ')' : ''}`);
-  S.balData = null; closeModal(); toast('Saldos guardados', 'ok'); render();
+  logAct('caja', `Cuadró los saldos: ${ms.map(m => `${m} ${money(saldos[m] || 0)}`).join(' · ')}${difs.length ? ' (diferencias: ' + difs.join(', ') + ')' : ''}`);
+  S.balData = null; closeModal(); toast(difs.length ? 'Guardado. Hubo diferencias: quedan anotadas en el Tablero' : 'Guardado: todo cuadra', difs.length ? '' : 'ok'); render();
 };
 A.balMover = () => {
   if (!puedeCuadrar()) return;
@@ -7627,6 +7640,55 @@ A.balMoverOk = () => {
   DB.add('traslados', { t: now(), de, a, monto: v, nota, por: S.user.nombre });
   logAct('caja', `Movió ${money(v)} de ${de} a ${a}${nota ? ' · ' + nota : ''}`, { monto: v });
   S.balData = null; S.plData = null; closeModal(); toast('Listo, quedó movida', 'ok'); render();
+};
+
+/* diferencias: las del último cuadre (lo que había vs lo que decía la app) y las de los cierres de caja desde entonces */
+function balDifsHTML(d) {
+  const ult = difsDe(d.base), cierres = d.cierres || [];
+  if (!ult.length && !cierres.length) return d.base.antes ? `<div class="bal-ok">✓ En el último cuadre todo dio exacto con lo que decía la app.</div>` : '';
+  return `<div class="bal-difs">${ult.length ? `<div class="bal-dif"><span>⚠️ <b>En el último cuadre (${esc(fechaHora(d.base.t))}) no dio exacto:</b> ${ult.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</span><button class="btn sm" data-act="balVerMovs" data-c="${d.base.id || ''}">Ver los movimientos de ese periodo</button></div>` : ''}
+    ${cierres.map(c => `<div class="bal-dif"><span>⚠️ <b>Cierre de caja del ${esc(fechaHora(c.t))}${c.por ? ' (' + esc(c.por) + ')' : ''}:</b> ${c.difs.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${x < 0 ? 'faltaron ' + money(-x) : 'sobraron ' + money(x)}</b>`).join(' · ')}</span></div>`).join('')}</div>`;
+}
+/* movimientos entre el cuadre anterior y este: para buscar de dónde salió la diferencia */
+A.balVerMovs = async el => {
+  const cs = (S.balData && S.balData.cuadres) || [], i = Math.max(0, cs.findIndex(c => c.id === el.dataset.c)), c = cs[i], ant = cs[i + 1];
+  if (!c) return;
+  const a = ant ? ant.t : c.t - 7 * 864e5;
+  MODAL = { type: 'balMovs', medio: '' };
+  openModal(`${mHead('Movimientos entre cuadres')}<div class="mb"><p class="muted small">Cargando…</p></div><div class="mf"><button class="btn pri" data-act="closeModal">Listo</button></div>`, true);
+  const { m, lista } = await plDatos(a, c.t);
+  if (!MODAL || MODAL.type !== 'balMovs') return;
+  MODAL.lista = lista; MODAL.c = c; MODAL.ant = ant; MODAL.m = m;
+  balMovsPintar();
+};
+function balMovsPintar() {
+  const { lista, c, ant, m } = MODAL, difs = difsDe(c), medio = MODAL.medio;
+  const ms = [...new Set([...Object.keys(c.saldos || {}), ...Object.keys(m)])].filter(k => (c.saldos || {})[k] || (c.antes || {})[k] || (m[k] && (m[k].ventas || m[k].entradas || m[k].salidas || m[k].mov)));
+  const l = lista.filter(x => !medio || x.medio === medio || x.de === medio || x.a === medio);
+  const body = `<p class="muted small" style="margin:0 0 10px">${ant ? `Desde el cuadre del ${esc(fechaHora(ant.t))}` : 'Los 7 días antes'} hasta el cuadre del ${esc(fechaHora(c.t))}. Revisa si falta registrar algo (un gasto, un pago, una consignación) o si algo quedó con otro medio de pago.</p>
+    <div style="overflow:auto"><table class="tbl bal-movs-t"><thead><tr><th>Medio</th><th class="num">La app decía</th><th class="num">Había</th><th class="num">Diferencia</th><th class="num">Cuadre anterior</th><th class="num">Entró</th><th class="num">Salió</th><th class="num">Movido</th></tr></thead><tbody>
+      ${ms.map(k => { const o = m[k] || { ventas: 0, entradas: 0, salidas: 0, mov: 0 }, dif = Math.round((Number((c.saldos || {})[k]) || 0) - (Number((c.antes || {})[k]) || 0)); return `<tr><td><b>${esc(k)}</b></td><td class="num">${money(Math.round(Number((c.antes || {})[k]) || 0))}</td><td class="num">${money(Number((c.saldos || {})[k]) || 0)}</td><td class="num"><b class="${dif < 0 ? 'neg' : dif > 0 ? 'pos' : ''}">${dif ? difTxt(dif) : '✓'}</b></td><td class="num muted">${ant ? money(Number((ant.saldos || {})[k]) || 0) : '—'}</td><td class="num">${money(o.ventas + o.entradas)}</td><td class="num">${o.salidas ? '− ' + money(o.salidas) : '—'}</td><td class="num">${o.mov ? (o.mov > 0 ? '+ ' : '− ') + money(Math.abs(o.mov)) : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="chips pl-per" style="margin:12px 0 4px"><button class="${!medio ? 'on' : ''}" data-act="balMovsMedio" data-m="">Todos</button>${ms.map(k => `<button class="${medio === k ? 'on' : ''}" data-act="balMovsMedio" data-m="${esc(k)}">${esc(k)}${difs.some(([x]) => x === k) ? ' ⚠️' : ''}</button>`).join('')}</div>
+    <div class="pl-movs con-dia">${l.length ? l.map(x => `<div class="pl-mov ${x.tipo === 'in' ? 'in' : x.tipo === 'retiro' ? 'ret' : x.tipo === 'tras' ? 'tras' : 'out'}"><span class="pl-h">${esc(fCorta(dayInput(x.t)))} ${hhmm(x.t)}</span><span class="pl-c"><b>${esc(x.concepto)}</b>${x.detalle ? `<span class="muted small">${esc(x.detalle)}</span>` : ''}</span><span class="pl-m ${x.tipo === 'tras' ? 'mv' : esEfectivo(x.medio) ? 'ef' : 'tr'}">${esc(x.medio)}</span><b class="pl-monto">${x.tipo === 'in' ? '+' : x.tipo === 'tras' ? '↔' : '−'} ${money(x.monto)}</b></div>`).join('') : '<div class="empty">No hubo movimientos con ese medio en ese periodo.</div>'}</div>`;
+  const mb = $('#modal .mb'); if (mb) mb.innerHTML = body;
+}
+A.balMovsMedio = el => { if (!MODAL || MODAL.type !== 'balMovs') return; MODAL.medio = el.dataset.m; balMovsPintar(); };
+A.balHist = () => {
+  const cs = (S.balData && S.balData.cuadres) || [];
+  MODAL = { type: 'balHist' };
+  openModal(`${mHead('Historial de cuadres')}<div class="mb">
+    ${cs.map(c => { const difs = difsDe(c); return `<div class="list-row bal-h"><span><b>${esc(fechaHora(c.t))}</b>${c.por ? ` · ${esc(c.por)}` : ''}${c.nota ? `<div class="muted small">${esc(c.nota)}</div>` : ''}<div class="small">${Object.entries(c.saldos || {}).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${money(v)}`).join(' · ') || '<span class="muted">Todo en $0</span>'}</div>
+      ${!c.antes ? '<div class="muted small">Primer cuadre</div>' : difs.length ? `<div class="small">${difs.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</div>` : '<div class="small" style="color:var(--ok)">✓ Dio exacto</div>'}</span>
+      ${c.antes ? `<button class="btn sm" data-act="balVerMovs" data-c="${c.id}">Movimientos</button>` : ''}</div>`; }).join('')}
+  </div><div class="mf"><button class="btn pri" data-act="closeModal">Listo</button></div>`, true);
+};
+/* al cuadrar: la diferencia de cada medio mientras se escribe */
+IN.balDif = el => {
+  const i = el.dataset.i, out = $('#bcd_' + i), ant = MODAL && MODAL.antes; if (!out || !ant) return;
+  if (el.value === '') { out.textContent = ''; return; }
+  const d = Math.round(parseMoney(el.value) - (Number(ant[MODAL.ms[i]]) || 0));
+  out.textContent = d ? (d < 0 ? 'Faltan ' + money(-d) : 'Sobran ' + money(d)) : '✓ Cuadra'; out.className = 'bal-d ' + (d < 0 ? 'neg' : d > 0 ? 'pos' : 'ok');
 };
 
 /* ===================== inicio ===================== */
