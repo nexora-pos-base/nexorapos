@@ -4291,7 +4291,7 @@ const esServicio = p => !!p && p.tipo === 'servicio';
 const estilistas = () => S.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero'));
 const gUser = id => S.usuarios.find(u => u.id === id);
 /* oficio de cada persona: manicurista, estilista, cosmiatra, barbero, maquillista… */
-const OFICIOS = ['Manicurista', 'Estilista', 'Cosmiatra', 'Barbero', 'Maquillista'];
+const OFICIOS = ['Manicurista', 'Estilista', 'Cosmetóloga cosmiatra', 'Barbero', 'Maquillista'];
 const oficioDe = u => String((u && u.oficio) || '').trim();
 const conOficio = u => u ? esc(u.nombre) + (oficioDe(u) ? ` <span class="muted small">· ${esc(oficioDe(u))}</span>` : '') : '';
 const COLORES_CAT_PELU = ['#7a5636', '#9a5a6e', '#a8742d', '#3e6f6a', '#8a6f9c', '#5a6b8c', '#b07a85', '#6f7d3a', '#8a5a3c', '#5f5248', '#4e7f78', '#94604a'];
