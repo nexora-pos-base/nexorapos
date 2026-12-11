@@ -131,6 +131,7 @@ async function procesar(body) {
     const perfiles = Object.fromEntries((v.contacts || []).map(c => [c.wa_id, (c.profile && c.profile.name) || '']));
     for (const m of v.messages || []) {
       const e = { tel: m.from, id: m.id, perfil: perfiles[m.from] || '' };
+      if (m.referral) e.referral = m.referral;
       if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
       else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
       else if (m.type === 'button') e.texto = (m.button && m.button.text) || '';
@@ -174,6 +175,7 @@ export function firmaYCloudOk(raw, cabecera, secreto, ahora = Date.now()) {
 }
 export function entradaYCloud(m) {
   const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '' };
+  if (m.referral) e.referral = m.referral;   /* llegó desde un anuncio o una publicación de Facebook o Instagram */
   if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
   else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
   else if (m.type === 'button') e.texto = (m.button && m.button.text) || '';

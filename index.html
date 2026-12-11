@@ -3282,6 +3282,8 @@ function waAjustesHTML() {
     <h3 class="sec-t" style="margin:0 0 6px">Citas por WhatsApp</h3>
     <p class="muted small" style="margin:0 0 12px">Cuando un cliente escribe al WhatsApp del salón, el asistente le muestra los servicios, las personas y las horas libres de verdad, y la cita queda sola en esta agenda (con el ícono de WhatsApp). El cliente también puede ver, cambiar o cancelar su cita, o pedir que le escriba una persona.</p>
     <label class="chk"><input type="checkbox" id="wa_on" ${on ? 'checked' : ''}> El asistente responde y agenda por WhatsApp</label>
+    <div class="field" style="margin-top:10px"><label>Nombre del asistente</label><input class="inp" id="wa_asis" value="${esc(c.asistenteNombre || '')}" placeholder="Ej: Valentina, Sofía, Reina…" maxlength="24">
+      <p class="muted small" style="margin-top:4px">Saluda así: "¡Hola! 👋 Soy <b>${esc(c.asistenteNombre || 'Valentina')}</b>, la asistente virtual de ${esc(c.nombre || 'tu salón')}". Vacío: "Te escribe el asistente de…".</p></div>
     <div class="grid2" style="margin-top:10px"><div class="field"><label>Anticipación mínima</label>${opt('wa_ant', [[0, 'Sin mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [1440, '1 día']], c.waAnticipacion ?? 60)}</div>
       <div class="field"><label>Agenda hasta</label>${opt('wa_max', [[7, '7 días adelante'], [14, '14 días adelante'], [21, '21 días adelante'], [30, '30 días adelante']], c.waDiasMax || 14)}</div></div>
     <p class="muted small" style="margin:2px 0 12px">Usa el horario, los días que abre y la duración de cada servicio de <b>Ajustes → Negocio</b> y <b>Productos</b>. Solo ofrece las personas activas del <b>Equipo</b>.</p>
@@ -3292,13 +3294,42 @@ function waAjustesHTML() {
     <div class="field" style="margin-top:6px"><textarea class="inp" id="wa_pol" rows="5">${esc(pol.texto || WA_POLITICA)}</textarea>
       <p class="muted small" style="margin-top:4px">Se manda apenas el cliente confirma la cita. {negocio} se cambia por el nombre del salón.</p></div>
     <label class="chk"><input type="checkbox" id="wa_gr_on" ${gr.activa !== false ? 'checked' : ''}> Pedir permiso para grabar el servicio</label>
-    <div class="field" style="margin-top:6px"><textarea class="inp" id="wa_gr" rows="3">${esc(gr.texto || WA_GRABACION)}</textarea>
+    <div class="field" style="margin-top:6px"><textarea class="inp" id="wa_gr" rows="4">${esc(!gr.texto || gr.texto === WA_GRABACION_VIEJA ? WA_GRABACION : gr.texto)}</textarea>
       <p class="muted small" style="margin-top:4px">El cliente contesta con un botón (Sí / No). La respuesta queda guardada por escrito en su ficha, con la fecha.</p></div>
+    <label class="chk"><input type="checkbox" id="wa_orig" ${c.preguntarOrigen !== false ? 'checked' : ''}> Preguntar "¿Por dónde nos conociste?" a quien agenda por primera vez</label>
     <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="wa_urg" ${c.waUrgencia !== false ? 'checked' : ''}> Avisar cuando de verdad quedan pocos espacios ese día</label>
-    <button class="btn pri" data-act="saveWhatsApp">Guardar</button></div>`;
+    <div class="field"><label>Link para calificar en Google</label><input class="inp" id="wa_gres" value="${esc(c.googleResenas || '')}" placeholder="Ej: https://g.page/r/XXXXXXXX/review">
+      <p class="muted small" style="margin-top:4px">En Google Maps: tu perfil del salón → <b>Pedir reseñas</b> → copiar el link. Con él sale el QR para imprimir.</p></div>
+    <button class="btn pri" data-act="saveWhatsApp">Guardar</button></div>
+    ${linksRedesHTML()}`;
+}
+/* links de WhatsApp para cada red (así se sabe de dónde llega cada cliente) y QR para imprimir */
+const REDES_LINK = [['IG', 'Instagram', 'Para la bio y las historias de Instagram'], ['TT', 'TikTok', 'Para la bio de TikTok'], ['FB', 'Facebook', 'Para la página de Facebook'], ['GM', 'Google / Maps', 'Para el perfil de Google'], ['QR', 'Volante o QR', 'Para volantes, tarjetas y el QR del salón'], ['WEB', 'Página web', 'Para la página web']];
+const waNumSalon = () => telWa(S.cfg.telefono || '');
+const linkRed = k => `https://wa.me/${waNumSalon()}?text=${encodeURIComponent(`Hola 👋 quiero agendar una cita (${k})`)}`;
+const qrSrc = (txt, n = 600) => `https://api.qrserver.com/v1/create-qr-code/?size=${n}x${n}&margin=10&data=${encodeURIComponent(txt)}`;
+function linksRedesHTML() {
+  const num = waNumSalon(), g = (S.cfg.googleResenas || '').trim();
+  return `<div class="card pad" style="max-width:640px;margin-top:14px"><h3 class="sec-t" style="margin:0 0 6px">Links para tus redes</h3>
+    <p class="muted small" style="margin:0 0 10px">Pon en cada red su propio link de WhatsApp. Cuando alguien escribe desde ese link, el asistente sabe de qué red viene y queda en su ficha; en el Tablero ves cuál red trae más clientes. Si llegan por un anuncio de Facebook o Instagram, se sabe solo.</p>
+    ${num.length < 12 ? '<p class="small" style="color:var(--bad)">Primero escribe el celular del salón en <b>Ajustes → Negocio → Teléfono</b> (el de WhatsApp).</p>' : REDES_LINK.map(([k, n, d]) => `<div class="list-row"><span><b>${esc(n)}</b><div class="muted small">${esc(d)}</div></span><span class="row" style="gap:6px"><button class="btn sm" data-act="redCopiar" data-k="${k}">Copiar link</button><button class="btn sm" data-act="redQR" data-k="${k}" data-n="${esc(n)}">QR</button></span></div>`).join('')}
+    <h3 class="sec-t" style="margin:16px 0 6px">QR para calificar en Google</h3>
+    ${g ? `<div class="row wrap" style="gap:10px;align-items:center"><img src="${qrSrc(g, 240)}" alt="QR de Google" width="120" height="120" style="border-radius:10px;border:1px solid var(--line)"><div style="flex:1;min-width:200px"><p class="small" style="margin:0 0 8px">Para la recepción y los puestos: la clienta escanea y deja sus estrellas y comentarios en Google.</p><button class="btn sm pri" data-act="qrGoogle">Imprimir el QR</button></div></div>` : '<p class="muted small" style="margin:0">Pega arriba el link para calificar en Google y guarda: aquí sale el QR para imprimir.</p>'}</div>`;
+}
+A.redCopiar = async el => { const l = linkRed(el.dataset.k); try { await navigator.clipboard.writeText(l); toast('Link copiado: pégalo en la bio o en el botón de WhatsApp', 'ok'); } catch (e) { prompt('Copia este link:', l); } };
+A.redQR = el => {
+  const n = el.dataset.n, l = linkRed(el.dataset.k);
+  openModal(`${mHead('QR de WhatsApp · ' + esc(n))}<div class="mb" style="text-align:center"><img src="${qrSrc(l)}" alt="QR" style="width:min(320px,80vw);border-radius:14px;border:1px solid var(--line)"><p class="muted small">Quien lo escanea abre el WhatsApp del salón y queda marcado que llegó por ${esc(n)}.</p></div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button><button class="btn pri" data-act="qrImprimir" data-t="${esc('Agenda tu cita por WhatsApp')}" data-u="${esc(l)}">Imprimir</button></div>`);
+};
+A.qrGoogle = () => qrImprimirHTML('¿Cómo te atendimos?', 'Escanea y déjanos tus estrellas ⭐⭐⭐⭐⭐ y tus comentarios en Google. ¡Nos ayudas muchísimo!', S.cfg.googleResenas);
+A.qrImprimir = el => qrImprimirHTML(el.dataset.t, 'Escanea con la cámara de tu celular', el.dataset.u);
+function qrImprimirHTML(titulo, sub, url) {
+  if (!url) return;
+  printHTML(`<div style="text-align:center;font-family:Georgia,serif;padding:24px"><div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase">${esc(S.cfg.nombre || '')}</div><h1 style="font-size:30px;margin:14px 0 6px">${esc(titulo)}</h1><p style="font-size:16px;margin:0 0 18px">${esc(sub)}</p><img src="${qrSrc(url, 800)}" style="width:300px;height:300px"></div>`, true);
 }
 const WA_POLITICA = '📋 *Políticas de {negocio}*\n• Si no puedes venir, avísanos con al menos 3 horas de anticipación (escribe *mis citas*).\n• Si llegas más de 15 minutos tarde, puede que tengamos que mover tu cita.\n• Si faltas dos veces sin avisar, para volver a agendar te pediremos un abono.\nGracias por entender 💗';
-const WA_GRABACION = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
+const WA_GRABACION_VIEJA = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
+const WA_GRABACION = '🎥 A veces grabamos o tomamos fotos de los servicios para mostrar nuestro trabajo en redes. En uñas y pies solo salen tus manos o tus pies; en cabello, cejas o maquillaje puede salir tu rostro. ¿Nos autorizas a grabar tu servicio?';
 function cupAjustesHTML() {
   const k = cupCfg(), c = (S.cfg.cuponera || {});
   const nLlenas = S.clientes.filter(cuponLleno).length, nCon = S.clientes.filter(x => sellosDe(x) > 0).length;
@@ -3345,7 +3376,7 @@ A.saveWhatsApp = () => {
   DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc,
     politicas: { activa: $('#wa_pol_on').checked, texto: $('#wa_pol').value.trim() || WA_POLITICA },
     grabacion: { activa: $('#wa_gr_on').checked, texto: $('#wa_gr').value.trim() || WA_GRABACION },
-    waUrgencia: $('#wa_urg').checked });
+    waUrgencia: $('#wa_urg').checked, asistenteNombre: ($('#wa_asis') ? $('#wa_asis').value.trim() : ''), preguntarOrigen: $('#wa_orig') ? $('#wa_orig').checked : true, googleResenas: ($('#wa_gres') ? $('#wa_gres').value.trim() : '') });
   toast('Guardado', 'ok');
 };
 A.goAjustes = el => { S.view = 'ajustes'; S.ajTab = el.dataset.tab || 'negocio'; render(); };
@@ -4914,6 +4945,7 @@ function clienteDelModal() {
   else id = DB.add('clientes', { nombre, telefono: tel, ...(mail ? { email: mail } : {}), notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) });
   return { id, nombre, telefono: tel, email: mail };
 }
+const ORIGEN_REDES = ['Instagram', 'TikTok', 'Facebook', 'Google / Maps', 'Anuncio de Meta', 'Me recomendaron', 'Pasé por el salón', 'Página web', 'Volante o QR', 'Otro'];
 const mailOk = m => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 
 /* ---------- servicios a escoger ---------- */
@@ -5489,7 +5521,7 @@ A.clCrear = () => {
 function grabFichaHTML(c) {
   const g = c.grabacion || {}, si = g.respuesta === 'acepta', no = g.respuesta === 'no acepta';
   const det = g.en ? ` · ${fecha(g.en)}${g.canal === 'salón' ? ' en el salón' : g.canal ? ' por ' + esc(g.canal) : ''}` : '';
-  return `<div class="list-row" style="margin:-2px 0 10px"><span>🎥 Grabar el servicio (sin mostrar la cara)</span><span class="row" style="gap:6px">${si ? `<span class="tag ok">Autorizó${det}</span>` : no ? `<span class="tag bad">No autorizó${det}</span>` : '<span class="tag">Sin respuesta</span>'}${!si ? `<button class="btn sm" data-act="clGrab" data-v="acepta">Marcar sí</button>` : ''}${!no ? `<button class="btn sm" data-act="clGrab" data-v="no acepta">Marcar no</button>` : ''}</span></div>`;
+  return `<div class="list-row" style="margin:-2px 0 10px"><span>🎥 Autoriza grabar o fotografiar su servicio para redes</span><span class="row" style="gap:6px">${si ? `<span class="tag ok">Autorizó${det}</span>` : no ? `<span class="tag bad">No autorizó${det}</span>` : '<span class="tag">Sin respuesta</span>'}${!si ? `<button class="btn sm" data-act="clGrab" data-v="acepta">Marcar sí</button>` : ''}${!no ? `<button class="btn sm" data-act="clGrab" data-v="no acepta">Marcar no</button>` : ''}</span></div>`;
 }
 A.clGrab = el => {
   const c = S.clientes.find(x => x.id === MODAL.id); if (!c) return;
@@ -5558,6 +5590,7 @@ A.clVer = async el => {
     ${novedadesFichaHTML(c)}
     <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
     ${cuponFichaHTML(c)}${refFieldHTML('cv_ref', c)}${grabFichaHTML(c)}
+    <div class="field"><label>¿Por dónde nos conoció?</label><select class="inp" id="cv_or"><option value="">Sin dato</option>${ORIGEN_REDES.map(r => `<option ${c.origen && c.origen.red === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}${c.origen && c.origen.red && !ORIGEN_REDES.includes(c.origen.red) ? `<option selected>${esc(c.origen.red)}</option>` : ''}</select>${c.origen && c.origen.como ? `<p class="muted small" style="margin-top:4px">${c.origen.como === 'anuncio' ? `Llegó por un anuncio${c.origen.detalle ? ': ' + esc(c.origen.detalle) : ''}` : c.origen.como === 'link' ? 'Llegó por el link de WhatsApp de esa red' : c.origen.como === 'pregunta' ? 'Lo respondió en WhatsApp' : 'Lo anotó el salón'}${c.origen.t ? ' · ' + fecha(c.origen.t) : ''}</p>` : ''}</div>
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Próximas citas</h3><div id="cv_citas" class="small muted">Cargando…</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Historial</h3><div id="cv_hist" class="small muted">Cargando…</div>
@@ -5614,7 +5647,8 @@ A.clGuardar = () => {
   const cu = leerCumple('cv_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
   const ref = leerReferido('cv_ref', MODAL.id); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
   const mail = ($('#cv_mail') ? $('#cv_mail').value : '').trim().toLowerCase(); if (mail && !mailOk(mail)) return toast('Revisa el correo: debe ser como nombre@gmail.com', 'err');
-  DB.update('clientes', MODAL.id, { nombre: n, telefono: $('#cv_t').value.trim(), email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}) });
+  const c0 = gCliente(MODAL.id) || {}, orSel = $('#cv_or') ? $('#cv_or').value : '', orNuevo = orSel && (!c0.origen || c0.origen.red !== orSel) ? { origen: { red: orSel, como: 'salón', t: now(), por: S.user.nombre } } : !orSel && c0.origen ? { origen: null } : {};
+  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: $('#cv_t').value.trim(), email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}) });
   closeModal(); toast('Cliente guardado', 'ok');
 };
 
@@ -6642,6 +6676,16 @@ function carteraHTML() {
   return `<div class="card pad eq-cartera"><div class="row between wrap" style="gap:8px"><div><div class="muted small">💰 Cartera pendiente: lo agendado que falta cobrar</div><div class="eq-cartera-v">${money(tot)}</div><div class="muted small">${l.length} ${l.length === 1 ? 'cita' : 'citas'} por venir${sinPrecio ? ` · ${sinPrecio} sin servicios escogidos (no suman)` : ''}</div></div>
     <div class="eq-cartera-k"><div><span class="muted small">Hoy</span><b>${money(sum(hoyL, valorCita))}</b><span class="muted small">${hoyL.length} citas</span></div><div><span class="muted small">Próximos 7 días</span><b>${money(sum(en7, valorCita))}</b><span class="muted small">${en7.length} citas</span></div></div></div></div>`;
 }
+/* de dónde llegan los clientes nuevos y cuántos ya vinieron */
+function origenesHTML() {
+  const r = rangoEq(S.eqPer), nuevos = (S.clientes || []).filter(c => (c.creado || 0) >= r.st && (c.creado || 0) < r.en);
+  if (!nuevos.length) return '';
+  const g = {}; nuevos.forEach(c => { const k = (c.origen && c.origen.red) || 'Sin dato'; const x = g[k] = g[k] || { red: k, n: 0, vino: 0, anuncio: 0 }; x.n++; if ((c.visitas || 0) > 0) x.vino++; if (c.origen && c.origen.como === 'anuncio') x.anuncio++; });
+  const l = Object.values(g).sort((a, b) => (a.red === 'Sin dato') - (b.red === 'Sin dato') || b.n - a.n), max = Math.max(1, ...l.map(x => x.n));
+  return `<div class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">¿De dónde llegan los clientes nuevos? · ${perTxt(S.eqPer).toLowerCase()}</h3><p class="muted small" style="margin:0 0 10px">${nuevos.length} ${nuevos.length === 1 ? 'cliente nuevo' : 'clientes nuevos'}. "Ya vinieron" son los que ya se hicieron algo: así ves qué red convierte más.</p>
+    <table class="tbl"><thead><tr><th>Red</th><th></th><th class="num">Nuevos</th><th class="num">Ya vinieron</th><th class="num">Convierte</th></tr></thead><tbody>${l.map(x => `<tr><td><b>${esc(x.red)}</b>${x.anuncio ? ` <span class="muted small">· ${x.anuncio} por anuncio</span>` : ''}</td><td style="min-width:110px"><div class="eq-bar"><i style="width:${Math.round(x.n / max * 100)}%"></i></div></td><td class="num">${x.n}</td><td class="num">${x.vino}</td><td class="num"><b>${Math.round(x.vino / x.n * 100)}%</b></td></tr>`).join('')}</tbody></table>
+    ${g['Sin dato'] ? '<p class="muted small" style="margin:8px 0 0">"Sin dato": se crearon sin saber de dónde venían. Recepción lo puede anotar en la ficha del cliente, y por WhatsApp se pregunta solo.</p>' : ''}</div>`;
+}
 /* metas de venta del día, la semana y el mes */
 const metasCfg = () => ({ dia: 0, semana: 0, mes: 0, ...(S.cfg.metas || {}) });
 function metasHTML(list) {
@@ -6697,6 +6741,7 @@ function vEquipoDash(tablero) {
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
     ${barras}
     ${areasVentaHTML(vs)}
+    ${tablero && admin ? origenesHTML() : ''}
     <h3 class="sec-t" style="margin:18px 0 10px">Ranking del equipo · ${perTxt(S.eqPer).toLowerCase()}</h3>
     <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th>Lo que más vende</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${oficioDe(u) || (u.especialidades && u.especialidades.length) ? `<div class="muted small">${esc([oficioDe(u), (u.especialidades || []).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}</div></div></td>

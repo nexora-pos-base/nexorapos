@@ -207,7 +207,18 @@ const enFranja = (m, fr) => !fr || (fr === 'manana' ? m < 720 : fr === 'tarde' ?
 
 /* ---------------- textos que el salón puede cambiar en Ajustes → WhatsApp ---------------- */
 export const POLITICA_BASE = '📋 *Políticas de {negocio}*\n• Si no puedes venir, avísanos con al menos 3 horas de anticipación (escribe *mis citas*).\n• Si llegas más de 15 minutos tarde, puede que tengamos que mover tu cita.\n• Si faltas dos veces sin avisar, para volver a agendar te pediremos un abono.\nGracias por entender 💗';
-export const GRABACION_BASE = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
+export const GRABACION_VIEJA = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
+export const GRABACION_BASE = '🎥 A veces grabamos o tomamos fotos de los servicios para mostrar nuestro trabajo en redes. En uñas y pies solo salen tus manos o tus pies; en cabello, cejas o maquillaje puede salir tu rostro. ¿Nos autorizas a grabar tu servicio?';
+const textoGrab = cfg => { const t = String(((cfg && cfg.grabacion) || {}).texto || '').trim(); return !t || t === GRABACION_VIEJA ? GRABACION_BASE : t; };
+/* de qué red llega cada cliente: anuncio de Meta (referral), link con código o la respuesta a "¿cómo nos conociste?" */
+export const ORIGENES = [['instagram', 'Instagram', /\binstagram\b|\binsta\b|[(\[]ig[)\]]/i], ['tiktok', 'TikTok', /tik ?tok|[(\[]tt[)\]]/i], ['facebook', 'Facebook', /\bfacebook\b|[(\[]fb[)\]]/i], ['google', 'Google / Maps', /\bgoogle\b|\bmaps\b|[(\[]gm[)\]]/i], ['web', 'Página web', /p[aá]gina web|[(\[]web[)\]]/i], ['qr', 'Volante o QR', /[(\[]qr[)\]]|\bvolante\b/i]];
+export function origenDe(entrada) {
+  const r = entrada && entrada.referral;
+  if (r) { const url = r.sourceUrl || r.source_url || '', tipo = r.sourceType || r.source_type || ''; return { red: /instagram/i.test(url) ? 'Instagram' : /facebook|fb\.(me|com)/i.test(url) ? 'Facebook' : 'Anuncio de Meta', como: tipo === 'ad' ? 'anuncio' : 'publicación', detalle: String(r.headline || '').slice(0, 120), url: String(url).slice(0, 300) }; }
+  const t = String((entrada && entrada.texto) || ''); const m = ORIGENES.find(([, , re]) => re.test(t));
+  return m ? { red: m[1], como: 'link' } : null;
+}
+const ORIGEN_OPC = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['google', 'Google / Maps'], ['recomendado', 'Me recomendaron'], ['paso', 'Pasé por el salón'], ['otro', 'Otro']];
 /* ---------------- mensajes ---------------- */
 const txt = texto => ({ tipo: 'texto', texto });
 const botones = (texto, bs, pie) => ({ tipo: 'botones', texto, botones: bs.slice(0, 3).map(([id, titulo]) => ({ id, titulo: corta(titulo, 20) })), ...(pie ? { pie } : {}) });
@@ -255,21 +266,25 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   let cliente = s.clienteId ? { id: s.clienteId, nombre: s.nombre } : null;
   if (!cliente) { const c = await store.clientePorTel(tel10); if (c) { cliente = c; s.clienteId = c.id; s.nombre = c.nombre; } }
   const nombre1 = () => (s.nombre || entrada.perfil || '').split(' ')[0];
+  const og = origenDe(entrada); if (og && !s.origen) s.origen = { ...og, t: ahoraMs };
+  if (s.origen && cliente && cliente.id && !s.origenGuardado) { const c0 = cliente.origen !== undefined ? cliente : (await store.clientePorTel(tel10)) || {}; if (!c0.origen) await store.actualizarCliente(cliente.id, { origen: s.origen }); s.origenGuardado = true; }
   const out = [];
   const guardar = async () => { await store.guardarSesion(tel, s); return out; };
   /* respuesta al permiso de grabar: queda por escrito en la ficha del cliente */
   const guardarGrab = async (acepta, como) => {
     s.esperaGrab = false;
     const c = cliente || (await store.clientePorTel(tel10));
-    if (c && c.id) await store.actualizarCliente(c.id, { grabacion: { respuesta: acepta ? 'acepta' : 'no acepta', en: ahoraMs, canal: 'WhatsApp', como, texto: String((cfg.grabacion || {}).texto || GRABACION_BASE).replace(/\{negocio\}/g, cfg.nombre || 'nuestro salón') } });
-    out.push(txt(acepta ? '¡Gracias! 💗 Quedó guardado que nos autorizas a grabar tu servicio, sin mostrar tu cara. Si cambias de opinión, solo dinos.' : 'Entendido, no grabaremos tu servicio. Quedó guardado. 🙂'));
+    if (c && c.id) await store.actualizarCliente(c.id, { grabacion: { respuesta: acepta ? 'acepta' : 'no acepta', en: ahoraMs, canal: 'WhatsApp', como, texto: textoGrab(cfg).replace(/\{negocio\}/g, cfg.nombre || 'nuestro salón') } });
+    out.push(txt(acepta ? '¡Gracias! 💗 Quedó guardado que nos autorizas a grabar tu servicio. Si en algún servicio prefieres no salir, solo dinos.' : 'Entendido, no grabaremos tu servicio. Quedó guardado. 🙂'));
+    if (s.preguntarOrigen) { s.preguntarOrigen = false; preguntarOrigen(); }
   };
   const citasRango = async () => store.citasEntre(ahora.fecha, sumarDias(ahora.fecha, R.diasMax));
+  const preguntarOrigen = () => { s.esperaOrigen = true; out.push(lista('Una última pregunta para mejorar 🙏 ¿Por dónde nos conociste?', 'Escoger', ORIGEN_OPC.map(([id, t]) => ({ id: 'or:' + id, titulo: t })), 'Nos conociste por')); };
 
   /* ---- pasos ---- */
   const menu = (saludo = true) => {
     s.paso = 'menu'; s.d = {};
-    out.push(botones(saludo ? `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Te escribe el asistente de *${negocio}*.\n\nAquí puedes agendar tu cita en un minuto, a cualquier hora. ¿Qué quieres hacer?` : '¿Te ayudo con algo más?', MENU_BTNS));
+    out.push(botones(saludo ? `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 ${String(cfg.asistenteNombre || '').trim() ? `Soy *${String(cfg.asistenteNombre).trim()}*, la asistente virtual de *${negocio}*.` : `Te escribe el asistente de *${negocio}*.`}\n\nAquí puedes agendar tu cita en un minuto, a cualquier hora. ¿Qué quieres hacer?` : '¿Te ayudo con algo más?', MENU_BTNS));
   };
   /* grupos en el orden de las categorías; si un grupo tiene una sola categoría se entra directo */
   const grupos = () => { const g = []; cats.forEach(c => { const n = grupoDe(c); let x = g.find(z => z.n === n); if (!x) g.push(x = { n, cats: [] }); x.cats.push(c); }); return g; };
@@ -364,7 +379,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const reservar = async () => {
     const x = gServ(s.d.servId), e = gEst(s.d.asignado);
     if (!x) return empezarReserva();
-    if (!cliente) { const id = await store.crearCliente({ nombre: s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10 }); cliente = { id, nombre: s.nombre }; s.clienteId = id; }
+    if (!cliente) { const id = await store.crearCliente({ nombre: s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, ...(s.origen ? { origen: s.origen } : {}) }); cliente = { id, nombre: s.nombre, origen: s.origen || null }; s.clienteId = id; if (s.origen) s.origenGuardado = true; }
     const hora = min2hm(s.d.hora);
     const cita = { origen: 'cita', canal: 'whatsapp', fecha: s.d.fecha, hora, inicio: inicioMs(s.d.fecha, hora), duracion: dur(), estilistaId: e ? e.id : null, estilistaNombre: e ? e.nombre : '', estilistaElegido: s.d.estId !== '*', clienteId: cliente.id, clienteNombre: cliente.nombre || s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, servicios: [{ productoId: x.id, nombre: x.nombre, precio: Number(x.precio) || 0, duracion: dur(), ...(x.espera && x.espera.dura ? { espera: x.espera } : {}) }], huecos: hue(), total: Number(x.precio) || 0, nota: 'Agendada por WhatsApp', estado: 'confirmada', creadaPor: 'WhatsApp', creadaEn: ahoraMs };
     const r = await store.reservar(cita);
@@ -390,7 +405,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
       const pol = cfg.politicas || {};
       if (pol.activa !== false) out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio)));
       const gr = cfg.grabacion || {};
-      if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; out.push(botones(String(gr.texto || GRABACION_BASE).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
+      if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; out.push(botones(textoGrab(cfg).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
+      if (cfg.preguntarOrigen !== false && !cd.origen && !s.origen) { if (s.esperaGrab) s.preguntarOrigen = true; else preguntarOrigen(); }
     }
   };
   const misCitas = async () => {
@@ -428,6 +444,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (k === 'ok') { if (v === 'si' && s.paso === 'ok') await reservar(); else if (v === 'hora') { s.d.hora = null; s.d.asignado = null; s.d.fecha = null; s.d.pagDia = 0; await pedirDia(); } else if (v === 'no') { out.push(txt('Listo, no agendé nada. Cuando quieras, escríbeme 🙂')); menu(false); } else menu(); return guardar(); }
     if (k === 'cita') { await verCita(v); return guardar(); }
     if (k === 'gr') { await guardarGrab(v === 'si', 'botón'); return guardar(); }
+    if (k === 'or') {
+      s.esperaOrigen = false; const o = ORIGEN_OPC.find(x => x[0] === v), red = o ? o[1] : 'Otro';
+      s.origen = { red, como: 'pregunta', t: ahoraMs };
+      const c = cliente || (await store.clientePorTel(tel10)); if (c && c.id) { await store.actualizarCliente(c.id, { origen: s.origen }); s.origenGuardado = true; }
+      out.push(txt('¡Gracias por contarnos! 💗')); return guardar();
+    }
     if (k === 'cc') {
       const id = s.d.citaSel;
       if (v === 'volver' || !id) { await misCitas(); return guardar(); }
