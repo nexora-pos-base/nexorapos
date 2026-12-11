@@ -615,6 +615,7 @@ body.tema-imperial{
 .pv-pelu .cumple-aviso{margin:8px 0 0;font-size:13px;padding:8px 10px}
 /* citas por WhatsApp */
 .ag-cita .ag-wa{position:absolute;top:4px;right:5px;color:#1f9d55;display:flex}
+.ag-cita .ag-ab{position:absolute;top:2px;right:20px;font-size:12px;line-height:1}
 .wa-aviso{background:#ecf8f0;border:1px solid #bfe6cd;color:#155d33;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .wa-aviso .list-row{border-color:#cdeed9}
 
@@ -2547,6 +2548,7 @@ function payHTML(v, titulo) {
       <div class="tot"><span>Subtotal</span><span>${money(c.subtotal)}</span></div>
       ${c.desc ? `<div class="tot"><span>Descuento</span><span>− ${money(c.desc)}</span></div>` : ''}
       ${c.gift ? `<div class="tot cup-desc"><span>🎁 Gift card ${esc(c.giftCodigo || '')}</span><span>− ${money(c.gift)}</span></div>` : ''}
+      ${c.abono ? `<div class="tot cup-desc"><span>💳 Abono que ya pagó</span><span>− ${money(c.abono)}</span></div>` : ''}
       ${c.envio ? `<div class="tot"><span>Domicilio</span><span>${money(c.envio)}</span></div>` : ''}
       ${esPelu() ? '' : `<div class="row between" style="margin:6px 0">
         <label class="chk" style="min-height:30px"><input type="checkbox" id="pay_pon" data-ch="payPropOn" ${PAY.propinaOn ? 'checked' : ''}> Propina voluntaria</label>
@@ -2726,7 +2728,7 @@ A.comEstado = el => {
 function cajaCalc() {
   const a = S.arqueo;
   const vs = S.ventasCaja.filter(v => v.estado === 'cerrada');
-  const porMedio = {}; vs.forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card') return; /* ya entró a la caja el día que se vendió */ porMedio[p.medio] = (porMedio[p.medio] || 0) + (p.monto || 0); }));
+  const porMedio = {}; vs.forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card' || p.medio === 'Abono') return; /* ya entró a la caja el día que se vendió o se abonó */ porMedio[p.medio] = (porMedio[p.medio] || 0) + (p.monto || 0); }));
   const movM = {}; S.movs.forEach(m => movM[m.medio] = (movM[m.medio] || 0) + (m.tipo === 'ingreso' ? m.monto : -m.monto));
   const ms = [...new Set(['Efectivo', ...medios(), ...Object.keys(porMedio), ...Object.keys(movM)])];
   const sistema = {}; ms.forEach(m => sistema[m] = (porMedio[m] || 0) + (movM[m] || 0) + (m === 'Efectivo' ? (a.base || 0) : 0));
@@ -3293,6 +3295,11 @@ function waAjustesHTML() {
       <p class="muted small" style="margin-top:4px">El equipo, proveedores, familia… Con ellos sigues hablando normal desde el celular y el asistente no se mete.</p></div>
     <div class="field"><label>Cuando alguien del salón contesta un chat desde el celular</label>${opt('wa_pausa', [[2, 'El asistente se calla 2 horas en ese chat'], [6, 'Se calla 6 horas en ese chat'], [12, 'Se calla 12 horas en ese chat'], [24, 'Se calla 24 horas en ese chat'], [72, 'Se calla 3 días en ese chat']], c.waPausaHoras || 24)}
       <p class="muted small" style="margin-top:4px">Apenas tú o tu equipo responden a mano, el asistente deja de mandar mensajes automáticos en esa conversación, aunque el cliente escriba "cita" o toque un botón. Cada mensaje tuyo vuelve a contar el tiempo. Tampoco contesta un "gracias", un "ok", reacciones ni stickers.</p></div>
+    <h4 style="margin:16px 0 6px;font-size:14px">Abono para apartar</h4>
+    <label class="chk"><input type="checkbox" id="wa_ab_on" ${(c.waAbono || {}).activo !== false ? 'checked' : ''}> El asistente aparta la cita y pide un abono antes de confirmarla</label>
+    <div class="grid2" style="margin-top:6px"><div class="field"><label>Abono</label>${opt('wa_ab_pct', [[20, '20 % del servicio'], [30, '30 % del servicio'], [40, '40 % del servicio'], [50, '50 % del servicio'], [100, 'El 100 %']], (c.waAbono || {}).pct || 30)}</div>
+      <div class="field"><label>Datos de pago (opcional)</label><textarea class="inp" id="wa_ab_pago" rows="2" placeholder="Ej: Nequi 301 293 8007 · o el link de pago">${esc((c.waAbono || {}).pago || '')}</textarea></div></div>
+    <p class="muted small" style="margin:2px 0 12px">La cita queda en la agenda con <b>💳 Falta abono</b> y te sale un aviso para mandarle el link. Si escribes los datos de pago, el asistente se los manda de una. Cuando pague, en la cita tocas <b>Abono recibido</b>: entra a la caja y se descuenta solo al cobrar.</p>
     <h4 style="margin:16px 0 6px;font-size:14px">Después de agendar</h4>
     <label class="chk"><input type="checkbox" id="wa_pol_on" ${pol.activa !== false ? 'checked' : ''}> Enviar las políticas de cancelación</label>
     <div class="field" style="margin-top:6px"><textarea class="inp" id="wa_pol" rows="5">${esc(pol.texto || WA_POLITICA)}</textarea>
@@ -3377,7 +3384,7 @@ A.saveCuponera = () => {
 };
 A.saveWhatsApp = () => {
   const exc = [...new Set(($('#wa_exc') ? $('#wa_exc').value : '').split(/[\n,;]+/).map(x => x.replace(/\D/g, '').slice(-10)).filter(x => x.length === 10))];
-  DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waPausaHoras: parseInt(($('#wa_pausa') || {}).value, 10) || 24, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc,
+  DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waPausaHoras: parseInt(($('#wa_pausa') || {}).value, 10) || 24, waAbono: { activo: !!($('#wa_ab_on') || {}).checked, pct: parseInt(($('#wa_ab_pct') || {}).value, 10) || 30, pago: (($('#wa_ab_pago') || {}).value || '').trim() }, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc,
     politicas: { activa: $('#wa_pol_on').checked, texto: $('#wa_pol').value.trim() || WA_POLITICA },
     grabacion: { activa: $('#wa_gr_on').checked, texto: $('#wa_gr').value.trim() || WA_GRABACION },
     waUrgencia: $('#wa_urg').checked, asistenteNombre: ($('#wa_asis') ? $('#wa_asis').value.trim() : ''), waBienvenida: ($('#wa_bien') ? $('#wa_bien').value.trim() : ''), preguntarOrigen: $('#wa_orig') ? $('#wa_orig').checked : true, googleResenas: ($('#wa_gres') ? $('#wa_gres').value.trim() : '') });
@@ -4354,7 +4361,7 @@ function vVender() {
   if (esPelu() && metaLoadedFor !== DB.nid) { loadCartMeta(); metaLoadedFor = DB.nid; }
   const pelu = esPelu();
   const cart = S.cart, subtotal = sum(cart, i => i.precio * i.cant), n = sum(cart, i => i.cant);
-  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, total = subtotal - dv.desc, pp = puedePrecioVenta(), gm = giftMonto(total), falta = total - gm;
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, total = subtotal - dv.desc, pp = puedePrecioVenta(), gm = giftMonto(total), am = abonoMonto(total - gm), falta = total - gm - am;
   const atras = S.vFecha, abierta = !!S.arqueo, puedeCobrar = !!atras || abierta || !cajaObligatoria();
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
@@ -4388,8 +4395,8 @@ function vVender() {
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
       ${cart.length && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
-      ${pelu && S.vGift && cart.length ? giftFilaHTML(total) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
-      ${gm && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>🎁 Cobrar con la gift card</button></div>`
+      ${pelu && (S.vGift || am) && cart.length ? giftFilaHTML(total) + abonoFilaHTML(am) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
+      ${(gm || am) && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>${gm ? '🎁 Cobrar con la gift card' : '💳 Cobrar con el abono'}</button></div>`
         : `<div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>`}
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
@@ -4489,10 +4496,10 @@ A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
   if (S.cart.some(i => !(i.precio > 0))) return toast('Hay algo en la venta sin precio', 'err');
-  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), total = subtotal - desc - gm;
-  if (gm && total <= 0) return A.vCobrarGift();
+  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), am = abonoMonto(subtotal - desc - gm), total = subtotal - desc - gm - am;
+  if ((gm || am) && total <= 0) return A.vCobrarGift();
   const m = el.dataset.m;
-  PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '' }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
+  PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '', abono: am }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
   openModal(payHTML(null, (m ? `Cobrar con ${esc(m)}` : 'Cobrar · pago mixto') + (S.vFecha ? ` · venta del ${esc(fCorta(S.vFecha.dia))}` : '')), true);
   payRefresh();
@@ -4500,16 +4507,16 @@ A.vCobrar = el => {
 };
 /* la gift card cubre toda la venta: no hay nada más que cobrar */
 A.vCobrarGift = () => {
-  if (!S.cart.length || !S.vGift) return;
+  if (!S.cart.length || !(S.vGift || abonoCita())) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
-  const subtotal = sum(S.cart, i => i.precio * i.cant), total = subtotal - descVender(subtotal).desc, gm = giftMonto(total);
-  PAY = { cart: true, c: { subtotal, desc: subtotal - total, envio: 0, total: 0, propSug: 0, gift: gm, giftCodigo: S.vGift.codigo }, propinaOn: false, propina: 0, pagos: [], imprimir: prefPrint() };
+  const subtotal = sum(S.cart, i => i.precio * i.cant), total = subtotal - descVender(subtotal).desc, gm = giftMonto(total), am = abonoMonto(total - gm);
+  PAY = { cart: true, c: { subtotal, desc: subtotal - total, envio: 0, total: 0, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '', abono: am }, propinaOn: false, propina: 0, pagos: [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
-  openModal(`${mHead('Cobrar con la gift card')}<div class="mb"><div class="card pad" style="box-shadow:none">
+  openModal(`${mHead(gm ? 'Cobrar con la gift card' : 'Cobrar con el abono')}<div class="mb"><div class="card pad" style="box-shadow:none">
     <div class="tot"><span>Total de la venta</span><span>${money(total)}</span></div>
-    <div class="tot cup-desc"><span>🎁 Gift card ${esc(S.vGift.codigo)}</span><span>− ${money(gm)}</span></div>
+    ${gm ? `<div class="tot cup-desc"><span>🎁 Gift card ${esc(S.vGift.codigo)}</span><span>− ${money(gm)}</span></div>` : ''}${abonoFilaHTML(am)}
     <div class="tot big"><span>Falta por pagar</span><span>$ 0</span></div>
-    <p class="muted small" style="margin-top:8px">A la gift card le quedan ${money(Math.max(0, S.vGift.saldo - gm))}.</p></div>
+    ${gm ? `<p class="muted small" style="margin-top:8px">A la gift card le quedan ${money(Math.max(0, S.vGift.saldo - gm))}.</p>` : ''}</div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="vCobrarGiftOk" data-primary>Confirmar</button></div>`);
 };
@@ -4526,6 +4533,8 @@ function vFinalizar(st) {
   const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items);
   const gm = giftMonto(subtotal - desc), gift = gm ? { ...S.vGift } : null;
   if (gift) pagos.push({ medio: GC_MEDIO, monto: gm, giftId: gift.id, codigo: gift.codigo });
+  const abc = abonoCita(), am = abonoMonto(subtotal - desc - gm);
+  if (am) pagos.push({ medio: AB_MEDIO, monto: am, citaId: abc.id });
   const numero = atras ? (atras.n || 0) + 1 : 1 + ventas().filter(v => v.abiertaEn >= S.dayStart).length;
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
@@ -4677,7 +4686,7 @@ const sumarDias = (dia, n) => { const d = new Date(dia + 'T12:00:00'); d.setDate
 const diaTxt = dia => new Date(dia + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 const capital = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const ESTADO_CITA = { agendada: ['Agendada', ''], confirmada: ['Confirmada', 'info'], atendiendo: ['Atendiendo', 'warn'], terminada: ['Cobrada', 'ok'], noasistio: ['No asistió', 'bad'], cancelada: ['Cancelada', 'bad'], espera: ['En espera', 'warn'] };
-const tagCita = c => { const [l, k] = ESTADO_CITA[c.estado] || [c.estado, '']; return `<span class="tag ${k}">${l}</span>`; };
+const tagCita = c => { const [l, k] = ESTADO_CITA[c.estado] || [c.estado, '']; return `<span class="tag ${k}">${l}</span>${c.abonoPendiente && ['agendada', 'confirmada'].includes(c.estado) ? ' <span class="tag warn">💳 Falta abono</span>' : c.abono && c.abono.monto ? ` <span class="tag ok">Abonó ${money(c.abono.monto)}</span>` : ''}`; };
 const serviciosTxt = c => (c.servicios || []).map(s => s.nombre).join(', ');
 
 S.agDia = hoyStr(); S.agTab = 'agenda'; S.agVista = 'dia'; S.citasRango = null; S.citas = []; S.citasProx = []; S.clientes = []; S.clQ = '';
@@ -4744,10 +4753,37 @@ const SLOT = 46;
 const WA_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.6 19z" stroke-linejoin="round"/></svg>';
 function waAvisosHTML() {
   const l = S.waAvisos || []; if (!l.length) return '';
-  return `<div class="wa-aviso" style="margin-bottom:12px"><b>💬 ${l.length === 1 ? 'Un cliente pidió' : l.length + ' clientes pidieron'} hablar con alguien por WhatsApp</b>
-    ${l.slice(0, 6).map(a => `<div class="list-row"><span>${esc(a.nombre || 'Cliente')} <span class="muted small">${esc(String(a.tel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} · ${hhmm(a.creadoEn)}</span></span><span class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/57${esc(String(a.tel || ''))}" target="_blank" rel="noopener">Escribirle</a><button class="btn sm" data-act="waAvisoListo" data-id="${a.id}">Listo</button></span></div>`).join('')}</div>`;
+  const ab = l.filter(a => a.motivo === 'abono'), ot = l.filter(a => a.motivo !== 'abono');
+  const fila = a => `<div class="list-row"><span>${esc(a.nombre || 'Cliente')} <span class="muted small">${esc(String(a.tel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} · ${hhmm(a.creadoEn)}${a.detalle ? ' · ' + esc(a.detalle) : a.motivo && a.motivo !== 'abono' ? ' · ' + esc(a.motivo) : ''}</span></span><span class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/57${esc(String(a.tel || ''))}${a.motivo === 'abono' ? '?text=' + encodeURIComponent(`Hola, ${String(a.nombre || '').split(' ')[0]}. Soy ${S.user ? S.user.nombre.split(' ')[0] : ''} de ${S.cfg.nombre || 'Imperial Studio'} ✨ Para confirmar tu ritual (${a.detalle || ''}), ${((S.cfg.waAbono || {}).pago || '').trim() ? 'puedes pagar el abono así: ' + S.cfg.waAbono.pago.trim() : 'este es el link para pagar el abono: '}`) : ''}" target="_blank" rel="noopener">${a.motivo === 'abono' ? 'Mandar link' : 'Escribirle'}</a>${a.citaId ? `<button class="btn sm ok" data-act="agAbono" data-id="${a.citaId}">Abono recibido</button>` : ''}<button class="btn sm" data-act="waAvisoListo" data-id="${a.id}">Listo</button></span></div>`;
+  return `${ab.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💳 ${ab.length === 1 ? 'Una cita apartada por WhatsApp espera' : ab.length + ' citas apartadas por WhatsApp esperan'} el link del abono</b>${ab.slice(0, 6).map(fila).join('')}</div>` : ''}${ot.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💬 ${ot.length === 1 ? 'Un cliente pidió' : ot.length + ' clientes pidieron'} hablar con alguien por WhatsApp</b>${ot.slice(0, 6).map(fila).join('')}</div>` : ''}`;
 }
 A.waAvisoListo = el => { DB.update('waAvisos', el.dataset.id, { atendido: true, atendidoEn: now(), atendidoPor: S.user ? S.user.nombre : '' }); };
+/* ---------- abono para apartar la cita (lo pide el asistente de WhatsApp) ---------- */
+A.agAbono = el => {
+  const c = gCita(el.dataset.id); if (!c) return;
+  if (!S.arqueo && cajaObligatoria()) return toast('Primero abre la caja: el abono entra a la caja', 'err');
+  MODAL = { type: 'abono', id: c.id };
+  openModal(`${mHead('Abono recibido · ' + esc(c.clienteNombre || ''))}<div class="mb">
+    <p class="muted small" style="margin:0 0 10px">${capital(diaTxt(c.fecha))} · ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + esc(c.estilistaNombre) : ''} · ${esc(serviciosTxt(c) || '')}</p>
+    <div class="grid2"><div class="field"><label>Valor del abono</label><input class="inp" id="ab_v" inputmode="numeric" value="${num(c.abonoValor || 0)}"></div>
+    <div class="field"><label>Cómo pagó</label><select class="inp" id="ab_m">${medios().filter(m => m !== 'Gift card').map(m => `<option ${/transfer/i.test(m) ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div></div>
+    <p class="muted small">El abono entra a la caja de hoy y se descuenta solo cuando se cobre la cita. La cita queda <b>confirmada</b>.</p>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok" data-act="agAbonoOk" data-id="${c.id}" data-primary>Guardar abono</button></div>`);
+};
+A.agAbonoOk = el => {
+  const c = gCita(el.dataset.id); if (!c) return closeModal();
+  let v = parseMoney($('#ab_v').value); if (v > 0 && v < 1000) v *= 1000;
+  if (!(v >= 1000)) return toast('Escribe el valor del abono', 'err');
+  const medio = $('#ab_m').value, arqueoId = asegurarCaja(), t = now();
+  const movId = arqueoId ? DB.add('movimientos', { arqueoId, tipo: 'ingreso', concepto: `Abono cita ${c.clienteNombre || ''} · ${diaTxt(c.fecha)} ${hmTxt(c.hora)}`, monto: v, medio, usuario: S.user.nombre, fecha: t, citaId: c.id }) : null;
+  DB.update('citas', c.id, { abonoPendiente: false, abono: { monto: v, medio, en: t, por: S.user.nombre, ...(movId ? { movId } : {}) }, estado: 'confirmada' });
+  (S.waAvisos || []).filter(a => a.citaId === c.id).forEach(a => DB.update('waAvisos', a.id, { atendido: true, atendidoEn: t, atendidoPor: S.user.nombre }));
+  logAct('agenda', `Recibió el abono de ${money(v)} (${medio}) de ${c.clienteNombre || ''} para la cita del ${diaTxt(c.fecha)} a las ${hmTxt(c.hora)}`, { monto: v });
+  const txt = `Hola, ${String(c.clienteNombre || '').split(' ')[0]} ✨ Recibimos tu abono. Tu ritual quedó agendado para el ${diaTxt(c.fecha)} a las ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + c.estilistaNombre : ''}. Te esperamos con tu bebida favorita${S.cfg.direccion ? ' en ' + S.cfg.direccion : ''}.`;
+  openModal(`${mHead('Abono guardado')}<div class="mb"><p>La cita de <b>${esc(c.clienteNombre || '')}</b> quedó confirmada con un abono de <b>${money(v)}</b>.</p>
+    ${c.telefono ? `<a class="btn ok block" style="margin-top:10px" href="https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviarle la confirmación por WhatsApp</a>` : ''}
+  </div><div class="mf"><button class="btn" data-act="closeModal">Listo</button></div>`);
+};
 /* ---------- quién ve qué en la agenda ---------- */
 const yoUser = () => (S.user && gUser(S.user.id)) || S.user || {};
 const agSoloVer = () => !!S.user && (S.user.rol === 'visor' || S.user.rol === 'aseo' || (esEstilistaUser() && !!yoUser().verTodas));
@@ -4801,7 +4837,7 @@ function vAgenda() {
     if ((c.huecos || []).length) return bloqueConEspera(c);
     const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3;
     const est = c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : '';
-    const wa = c.canal === 'whatsapp' ? `<span class="ag-wa" title="Agendada por WhatsApp">${WA_ICO}</span>` : '';
+    const wa = (c.canal === 'whatsapp' ? `<span class="ag-wa" title="Agendada por WhatsApp">${WA_ICO}</span>` : '') + (c.abonoPendiente && ['agendada', 'confirmada'].includes(c.estado) ? '<span class="ag-ab" title="Falta el abono">💳</span>' : '');
     return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}" title="${esc(`${hmTxt(c.hora)} · ${c.clienteNombre || 'Sin nombre'}${serviciosTxt(c) ? ' · ' + serviciosTxt(c) : ''}`)}">${wa}
       ${h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`}</button>`;
   };
@@ -5118,14 +5154,16 @@ A.agVer = el => {
   const b = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}" data-id="${c.id}">${label}</button>`;
   const llegada = c.origen === 'llegada';
   let acts = '';
-  if (['agendada', 'confirmada'].includes(c.estado)) acts = (c.estado === 'agendada' ? b('agEstado" data-e="confirmada', 'Confirmó') : '') + b('agAtender', 'Llegó · atender', 'pri') + b('agEstado" data-e="noasistio', 'No asistió') + b('agNueva" data-cita="' + c.id, 'Editar') + b('agEstado" data-e="cancelada', 'Cancelar cita', 'bad');
+  if (['agendada', 'confirmada'].includes(c.estado)) acts = (c.abonoPendiente ? b('agAbono', '💳 Abono recibido', 'ok') : '') + (c.estado === 'agendada' && !c.abonoPendiente ? b('agEstado" data-e="confirmada', 'Confirmó') : '') + b('agAtender', 'Llegó · atender', 'pri') + b('agEstado" data-e="noasistio', 'No asistió') + b('agNueva" data-cita="' + c.id, 'Editar') + b('agEstado" data-e="cancelada', 'Cancelar cita', 'bad');
   else if (c.estado === 'espera') acts = b('agAtender', 'Atender', 'pri') + b('agEstado" data-e="cancelada', 'Se fue / quitar', 'bad');
   else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? '' : b('agNueva" data-cita="' + c.id, 'Editar'));
   else if (['noasistio', 'cancelada'].includes(c.estado)) acts = b('agEstado" data-e="agendada', 'Volver a agendar');
   openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
     ${avisoCumple(S.clientes.find(x => x.id === c.clienteId))}${novedadesAvisoHTML(gCliente(c.clienteId))}
     <div class="list-row"><span>Estado</span>${tagCita(c)}</div>
-    ${c.canal === 'whatsapp' ? `<div class="list-row"><span>Origen</span><b>Agendada por el cliente en WhatsApp${c.estilistaElegido === false ? ' (pidió quien esté disponible)' : ''}</b></div>` : ''}
+    ${c.canal === 'whatsapp' ? `<div class="list-row"><span>Origen</span><b>Agendada por el cliente en WhatsApp${c.estilistaElegido === false ? ' (pidió quien esté disponible)' : ''}${c.primeraVez ? ' · primera vez' : ''}</b></div>` : ''}
+    ${c.abonoPendiente && ['agendada', 'confirmada'].includes(c.estado) ? `<div class="ya-cobro">💳 <span><b>Falta el abono del ${c.abonoPct || 30} %: ${money(c.abonoValor || 0)}</b><br><span class="muted small">Envíale el link de pago por WhatsApp y, cuando pague, toca <b>Abono recibido</b>.</span></span></div>` : ''}
+    ${c.abono && c.abono.monto ? `<div class="list-row"><span>Abono</span><b>${money(c.abono.monto)} <span class="muted small">· ${esc(c.abono.medio || '')} · ${hhmm(c.abono.en)} · ${esc(c.abono.por || '')}</span></b></div>` : ''}
     <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
     <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
@@ -8111,6 +8149,11 @@ async function gcImagen(g) {
 const GKEY = () => 'nexorapos_vgift_' + DB.nid;
 function loadGiftVenta() { try { S.vGift = JSON.parse(localStorage.getItem(GKEY())) || null; } catch (e) { S.vGift = null; } }
 function saveGiftVenta() { try { if (S.vGift) localStorage.setItem(GKEY(), JSON.stringify(S.vGift)); else localStorage.removeItem(GKEY()); } catch (e) { } }
+/* abono que ya pagó la cita que se está cobrando: entró a la caja el día que se recibió y aquí se descuenta */
+const AB_MEDIO = 'Abono';
+const abonoCita = () => { if (!esPelu() || !S.vCitaId || typeof gCita !== 'function') return null; const c = gCita(S.vCitaId); return c && !c.ventaId && c.abono && Number(c.abono.monto) > 0 ? c : null; };
+const abonoMonto = total => { const c = abonoCita(); return c ? Math.max(0, Math.min(Number(c.abono.monto) || 0, total)) : 0; };
+const abonoFilaHTML = am => am ? `<div class="tot cup-desc v-abono"><span>💳 Abono que ya pagó</span><span>− ${money(am)}</span></div>` : '';
 const giftMonto = total => S.vGift && esPelu() ? Math.max(0, Math.min(Number(S.vGift.saldo) || 0, total)) : 0;
 function giftFilaHTML(total) {
   if (!S.vGift) return '';
@@ -8212,7 +8255,7 @@ async function plDatos(a, b) {
   const mediodia = f => new Date(f + 'T12:00:00').getTime();
   [...new Set(['Efectivo', ...medios()])].forEach(de);
   vs.filter(v => v.estado === 'cerrada').forEach(v => (v.pagos || []).forEach(p => {
-    if (p.medio === 'Gift card') return;
+    if (p.medio === 'Gift card' || p.medio === 'Abono') return;
     de(p.medio).ventas += Number(p.monto) || 0;
     const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
     lista.push({ t: v.cobradaEn || v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}${v.cobradaEn && dayInput(v.cobradaEn) !== dayInput(v.cerradaEn) ? ' (servicio del ' + fCorta(dayInput(v.cerradaEn)) + ')' : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id });
@@ -8296,7 +8339,7 @@ A.plMas = () => { S.plN += 30; render(); };
    ===================================================================== */
 S.balData = null;
 const puedeCuadrar = () => !!S.user && puedeAdministrar();
-const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...(extra || [])])].filter(m => m !== 'Gift card');
+const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...(extra || [])])].filter(m => m !== 'Gift card' && m !== 'Abono');
 /* lo que debería haber en cada medio a partir de un cuadre: saldos del cuadre + entradas − salidas ± lo movido (los retiros no restan) */
 const saldoDesde = (saldos, m) => { const sal = { ...(saldos || {}) }; Object.entries(m).forEach(([k, o]) => { sal[k] = (Number(sal[k]) || 0) + o.ventas + o.entradas - o.salidas + (o.mov || 0); }); return sal; };
 function balCargar() {
