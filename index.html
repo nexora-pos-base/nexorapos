@@ -1910,10 +1910,9 @@ const PRECIOS_DIC11 = [
   [['SMIRNOFF', 'Smirnoff'], null, 15000],
   [['SODA BRETAÑA', 'Bretaña', 'Soda Bretaña'], null, 5000],
   [['COCA COLA', 'Coca-Cola', 'Coca Cola'], null, 5000],
-  [['LIMOSINA AGUARDIENTE ANTIOQUEÑO', 'Aguardiente Limo'], null, 90000],
-  [['GARRAFON AGUARDIENTE ANTIOQUEÑO', 'Aguardiente G'], null, 150000],
-  [['AGUARDIENTE AMARILLO', 'Amarillo'], null, 90000],
-  [['GARRAFON AGUARDIENTE AMARILLO', 'Amarillo Garrafa'], null, 150000],
+  /* solo el aguardiente verde: se busca por nombre que diga "verde"; el antioqueño y el amarillo no se tocan */
+  [k => /verde/.test(k) && /limo/.test(k), null, 90000, 'Limosina aguardiente verde'],
+  [k => /verde/.test(k) && /garraf/.test(k), null, 150000, 'Garrafón aguardiente verde'],
 ];
 let MIG_PD11 = false;
 function preciosDic11() {
@@ -1921,12 +1920,12 @@ function preciosDic11() {
   if (DB.mode === 'local' && !/[?&]migprecios=1/.test(location.search)) return; // en la demo solo para pruebas
   MIG_PD11 = true; if (S.cfg.preciosDic11V1) return;
   const clave = p => norm(p.nombre).trim();
-  const buscar = nombres => { const ks = nombres.map(n => norm(n).trim()); return S.productos.filter(p => ks.includes(clave(p))); };
+  const buscar = nombres => { if (typeof nombres === 'function') return S.productos.filter(p => nombres(clave(p))); const ks = nombres.map(n => norm(n).trim()); return S.productos.filter(p => ks.includes(clave(p))); };
   /* solo en el bar de las micheladas (AC Boutique): sin al menos dos de ellas no toca nada */
   if (PRECIOS_DIC11.slice(0, 3).filter(([ns]) => buscar(ns).length).length < 2) return;
   let n = 0; const falta = [];
-  PRECIOS_DIC11.forEach(([ns, nuevoNombre, precio]) => {
-    const l = buscar(ns); if (!l.length) { falta.push(nuevoNombre || ns[0]); return; }
+  PRECIOS_DIC11.forEach(([ns, nuevoNombre, precio, etiqueta]) => {
+    const l = buscar(ns); if (!l.length) { falta.push(etiqueta || nuevoNombre || ns[0]); return; }
     l.forEach(p => {
       const d = {}; if (nuevoNombre && p.nombre !== nuevoNombre) d.nombre = nuevoNombre; if (Number(p.precio) !== precio) d.precio = precio;
       if (!Object.keys(d).length) return;
