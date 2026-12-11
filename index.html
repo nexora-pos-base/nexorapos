@@ -1899,6 +1899,43 @@ function corregirComoFudo() {
   DB.update('config', 'general', { correccionFudoV1: true });
   if (n && S.user) logAct('productos', `Nombres y precios actualizados como en Fudo (${n} productos)`);
 }
+/* precios de AC Boutique pedidos el 11 de dic de 2026: se aplica una sola vez, solo en el bar que tiene sus micheladas,
+   y cada cambio queda en el Registro de actividad con el precio de antes. Las ventas ya hechas conservan su precio. */
+const PRECIOS_DIC11 = [
+  [['MICHELADA 12K', 'Soda cerveza'], 'Michelada con cerveza (negra, light, costeñita)', 12000],
+  [['MICHELADA 8K', 'Michelada tradicional'], 'Michelada con soda', 8000],
+  [['MICHELADA 15K', 'Michelada Corona'], 'Michelada Corona, Stella o Club Colombia', 15000],
+  [['MICHELADA SMIRNOFF', 'Michelada Smirnoff'], null, 18000],
+  [['COSTEÑA', 'Costeña'], null, 4000],
+  [['SMIRNOFF', 'Smirnoff'], null, 15000],
+  [['SODA BRETAÑA', 'Bretaña', 'Soda Bretaña'], null, 5000],
+  [['COCA COLA', 'Coca-Cola', 'Coca Cola'], null, 5000],
+  [['LIMOSINA AGUARDIENTE ANTIOQUEÑO', 'Aguardiente Limo'], null, 90000],
+  [['GARRAFON AGUARDIENTE ANTIOQUEÑO', 'Aguardiente G'], null, 150000],
+];
+let MIG_PD11 = false;
+function preciosDic11() {
+  if (MIG_PD11 || !puedeAdministrar() || !S.user || !S.cfg || !S.cfg.permisos || !S.productos.length || esPelu()) return;
+  if (DB.mode === 'local' && !/[?&]migprecios=1/.test(location.search)) return; // en la demo solo para pruebas
+  MIG_PD11 = true; if (S.cfg.preciosDic11V1) return;
+  const clave = p => norm(p.nombre).trim();
+  const buscar = nombres => { const ks = nombres.map(n => norm(n).trim()); return S.productos.filter(p => ks.includes(clave(p))); };
+  /* solo en el bar de las micheladas (AC Boutique): sin al menos dos de ellas no toca nada */
+  if (PRECIOS_DIC11.slice(0, 3).filter(([ns]) => buscar(ns).length).length < 2) return;
+  let n = 0; const falta = [];
+  PRECIOS_DIC11.forEach(([ns, nuevoNombre, precio]) => {
+    const l = buscar(ns); if (!l.length) { falta.push(nuevoNombre || ns[0]); return; }
+    l.forEach(p => {
+      const d = {}; if (nuevoNombre && p.nombre !== nuevoNombre) d.nombre = nuevoNombre; if (Number(p.precio) !== precio) d.precio = precio;
+      if (!Object.keys(d).length) return;
+      DB.update('productos', p.id, d); n++;
+      logAct('ajustes', `Editó el producto ${d.nombre ? p.nombre + ' → ' + d.nombre : p.nombre}${d.precio ? ` · precio ${money(p.precio)} → ${money(precio)}` : ''} (lista de precios del 11 de dic)`);
+    });
+  });
+  DB.update('config', 'general', { preciosDic11V1: true });
+  logAct('ajustes', `Lista de precios del 11 de dic aplicada: ${n} productos${falta.length ? ' · no se encontró: ' + falta.join(', ') : ''}`);
+  if (n) toast(`Precios actualizados en ${n} productos`, 'ok');
+}
 /* una sola vez por negocio: llena "unidades por caja" de los productos del bar que aún no lo tengan */
 let MIG_PC = false;
 function migrarPorCaja() {
@@ -1910,7 +1947,7 @@ function migrarPorCaja() {
 }
 function doRender() {
   rq = false;
-  try { migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
+  try { migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); preciosDic11(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
   if (S.dragging) { setTimeout(render, 150); return; }
   const root = $('#root');
   const act = document.activeElement;
