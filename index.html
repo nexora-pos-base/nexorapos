@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- NEXORA POS para bares y restaurantes (AC Boutique). Imperial tiene su propia copia en pos-imperial/index.html. Cambiar este archivo no afecta a Imperial. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
@@ -1901,6 +1902,13 @@ function corregirComoFudo() {
 }
 /* precios de AC Boutique pedidos el 11 de dic de 2026: se aplica una sola vez, solo en el bar que tiene sus micheladas,
    y cada cambio queda en el Registro de actividad con el precio de antes. Las ventas ya hechas conservan su precio. */
+function aguardienteDe(tam) {
+  return (ps, clave) => {
+    const c = ps.filter(p => { const k = clave(p); return /aguardiente/.test(k) && tam.test(k) && !/amarillo|pipo|\bron\b/.test(k); });
+    const plano = c.filter(p => !/antioque/.test(clave(p)));   /* si hay uno que dice solo "aguardiente", ese; si no, el antioqueño */
+    return plano.length ? plano : c;
+  };
+}
 const PRECIOS_DIC11 = [
   [['MICHELADA 12K', 'Soda cerveza'], 'Michelada con cerveza (negra, light, costeñita)', 12000],
   [['MICHELADA 8K', 'Michelada tradicional'], 'Michelada con soda', 8000],
@@ -1910,9 +1918,9 @@ const PRECIOS_DIC11 = [
   [['SMIRNOFF', 'Smirnoff'], null, 15000],
   [['SODA BRETAÑA', 'Bretaña', 'Soda Bretaña'], null, 5000],
   [['COCA COLA', 'Coca-Cola', 'Coca Cola'], null, 5000],
-  /* solo el aguardiente verde: se busca por nombre que diga "verde"; el antioqueño y el amarillo no se tocan */
-  [k => /verde/.test(k) && /limo/.test(k), null, 90000, 'Limosina aguardiente verde'],
-  [k => /verde/.test(k) && /garraf/.test(k), null, 150000, 'Garrafón aguardiente verde'],
+  /* la limosina y el garrafón del aguardiente (el que dice solo "aguardiente"); el amarillo, la pipona y los rones no se tocan */
+  [aguardienteDe(/limo/), null, 90000, 'Limosina de aguardiente'],
+  [aguardienteDe(/garraf|^aguardiente g$/), null, 150000, 'Garrafón de aguardiente'],
 ];
 let MIG_PD11 = false;
 function preciosDic11() {
@@ -1920,7 +1928,7 @@ function preciosDic11() {
   if (DB.mode === 'local' && !/[?&]migprecios=1/.test(location.search)) return; // en la demo solo para pruebas
   MIG_PD11 = true; if (S.cfg.preciosDic11V1) return;
   const clave = p => norm(p.nombre).trim();
-  const buscar = nombres => { if (typeof nombres === 'function') return S.productos.filter(p => nombres(clave(p))); const ks = nombres.map(n => norm(n).trim()); return S.productos.filter(p => ks.includes(clave(p))); };
+  const buscar = nombres => { if (typeof nombres === 'function') return nombres(S.productos, clave); const ks = nombres.map(n => norm(n).trim()); return S.productos.filter(p => ks.includes(clave(p))); };
   /* solo en el bar de las micheladas (AC Boutique): sin al menos dos de ellas no toca nada */
   if (PRECIOS_DIC11.slice(0, 3).filter(([ns]) => buscar(ns).length).length < 2) return;
   let n = 0; const falta = [];
@@ -1946,9 +1954,27 @@ function migrarPorCaja() {
   S.productos.forEach(p => { const c = tabla[norm(p.nombre)]; if (c && !(parseInt(p.porCaja, 10) > 0)) DB.update('productos', p.id, { porCaja: c }); });
   DB.update('config', 'general', { porCajaV1: true });
 }
+/* ===== cada negocio con su propia copia de la app =====
+   La raíz (/nexorapos/) es la app de los bares y restaurantes (AC Boutique).
+   Imperial (peluquería) tiene su propia copia en /nexorapos/pos-imperial/.
+   Un cambio en una copia no toca la otra. Si alguien abre la copia que no es la suya,
+   se le lleva a la suya con el mismo link (?n=...). */
+const APP_COPIA = 'bares';
+let REDIR_HECHO = false;
+function urlCopia(quiere) {
+  const base = location.pathname.replace(/pos-imperial\/?(index\.html)?$/, '').replace(/index\.html$/, '');
+  return base + (quiere === 'imperial' ? 'pos-imperial/' : '') + location.search + location.hash;
+}
+function irAMiCopia() {
+  if (REDIR_HECHO || location.hash === '#nexora' || DB.mode !== 'firebase' || !S.cfg || !S.cfg.tipo) return;
+  const quiere = S.cfg.tipo === 'peluqueria' ? 'imperial' : 'bares';
+  try { localStorage.setItem('nexorapos_copia', quiere); } catch (e) { }
+  if (quiere === APP_COPIA) return;
+  REDIR_HECHO = true; location.replace(urlCopia(quiere));
+}
 function doRender() {
   rq = false;
-  try { migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); preciosDic11(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
+  try { irAMiCopia(); if (REDIR_HECHO) return; migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); preciosDic11(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
   if (S.dragging) { setTimeout(render, 150); return; }
   const root = $('#root');
   const act = document.activeElement;
@@ -9638,7 +9664,9 @@ IN.balDif = el => {
 };
 
 /* ===================== inicio ===================== */
-if (location.hash === '#nexora') bootAdmin(); else boot();
+{ let c = ''; try { c = location.hash === '#nexora' ? '' : (localStorage.getItem('nexorapos_copia') || ''); } catch (e) { }
+  if (FIREBASE_CONFIG && c && c !== APP_COPIA) { REDIR_HECHO = true; location.replace(urlCopia(c)); }
+  else if (location.hash === '#nexora') bootAdmin(); else boot(); }
 window.addEventListener('hashchange', () => location.reload());
 
 </script>
