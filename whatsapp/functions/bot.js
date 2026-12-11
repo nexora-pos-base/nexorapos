@@ -223,6 +223,19 @@ const ORIGEN_OPC = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook
 const txt = texto => ({ tipo: 'texto', texto });
 const botones = (texto, bs, pie) => ({ tipo: 'botones', texto, botones: bs.slice(0, 3).map(([id, titulo]) => ({ id, titulo: corta(titulo, 20) })), ...(pie ? { pie } : {}) });
 const lista = (texto, boton, filas, titulo = 'Opciones', pie) => ({ tipo: 'lista', texto, boton: corta(boton, 20), secciones: [{ titulo: corta(titulo, 24), filas: filas.slice(0, 10).map(f => ({ id: f.id, titulo: corta(f.titulo, 24), ...(f.desc ? { desc: corta(f.desc, 72) } : {}) })) }], ...(pie ? { pie } : {}) });
+/* emoji de cada grupo para la línea de servicios del saludo */
+const EMOJI_GRUPO = [[/uñ|unas|mani|pedi/i, '💅'], [/facial|rostro|piel|cara/i, '🌿'], [/corporal|cuerpo|masaj|reduct/i, '🌸'], [/spa|relaj/i, '✨'], [/barber|hombre|caballer/i, '💈'], [/cabell|pelo|peluq|corte|color|tinte|keratin/i, '💇'], [/pesta|ceja|mirada/i, '👁️'], [/depil|cera|laser/i, '🪒'], [/maquill/i, '💄']];
+const emojiGrupo = n => (EMOJI_GRUPO.find(([re]) => re.test(n)) || [, '✨'])[1];
+export const BIENVENIDA = '¡Hola! 👋\nTe damos la bienvenida a *{negocio}* ✨\n\nGracias por escribirnos 💖\n\nTe ayudamos a agendar tu cita y a elegir el día y la hora 🗓️\n\nNuestros servicios: {servicios}\n\n¿Qué deseas reservar? 👇';
+/* el texto de cfg.waBienvenida (o el de siempre) con {negocio}, {servicios} y {asistente}; si ya sabemos el nombre: "¡Hola, Ana!" */
+export function bienvenida({ cfg, negocio, nombre, grupos }) {
+  const asis = String((cfg && cfg.asistenteNombre) || '').trim();
+  let t = String((cfg && cfg.waBienvenida) || '').trim() || BIENVENIDA;
+  t = t.replace(/\{negocio\}/g, negocio).replace(/\{servicios\}/g, (grupos || []).map(n => emojiGrupo(n) + ' ' + n).join(' · ')).replace(/\{asistente\}/g, asis || 'la asistente virtual');
+  if (nombre) t = t.replace(/^¡Hola!/, `¡Hola, ${nombre}!`);
+  if (asis && !(cfg && cfg.waBienvenida) ) t = t.replace(/\n/, `\nSoy *${asis}*, la asistente virtual. `);
+  return t.slice(0, 1024);
+}
 const MENU_BTNS = [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas'], ['m:humano', '💬 Atención personal']];
 const POR_PAG = 9;
 function paginar(items, pag, idMas, titMas) {
@@ -295,9 +308,16 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const preguntarOrigen = () => { s.esperaOrigen = true; out.push(lista('Una última pregunta para mejorar 🙏 ¿Por dónde nos conociste?', 'Escoger', ORIGEN_OPC.map(([id, t]) => ({ id: 'or:' + id, titulo: t })), 'Nos conociste por')); };
 
   /* ---- pasos ---- */
+  /* saludo: el mensaje de bienvenida del salón y, en el mismo mensaje, la lista de servicios para escoger */
   const menu = (saludo = true) => {
-    s.paso = 'menu'; s.d = {};
-    out.push(botones(saludo ? `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 ${String(cfg.asistenteNombre || '').trim() ? `Soy *${String(cfg.asistenteNombre).trim()}*, la asistente virtual de *${negocio}*.` : `Te escribe el asistente de *${negocio}*.`}\n\nAquí puedes agendar tu cita en un minuto, a cualquier hora. ¿Qué quieres hacer?` : '¿Te ayudo con algo más?', MENU_BTNS));
+    s.d = {};
+    if (!saludo) { s.paso = 'menu'; out.push(botones('¿Te ayudo con algo más?', MENU_BTNS)); return; }
+    s.paso = 'cat'; s.d.grupo = null; s.d.bienvenida = true;
+    const gs = grupos(), extra = [{ id: 'm:mis', titulo: '🗓️ Mis citas', desc: 'Ver, cambiar o cancelar' }, { id: 'm:humano', titulo: '💬 Hablar con alguien', desc: 'Te escribe una persona del equipo' }];
+    const filas = gs.slice(0, 10 - extra.length).map(g => { const l = servs.filter(x => g.cats.some(c => c.id === x.categoriaId)); return { id: g.cats.length === 1 ? 'cat:' + g.cats[0].id : 'grp:' + g.n, titulo: g.n, desc: resumenServ(l) }; });
+    const texto = bienvenida({ cfg, negocio, nombre: nombre1(), grupos: gs.map(g => g.n) });
+    if (!filas.length) { s.paso = 'menu'; out.push(botones(texto, MENU_BTNS)); return; }
+    out.push(lista(texto, 'Ver servicios', [...filas, ...extra], 'Servicios'));
   };
   /* grupos en el orden de las categorías; si un grupo tiene una sola categoría se entra directo */
   const grupos = () => { const g = []; cats.forEach(c => { const n = grupoDe(c); let x = g.find(z => z.n === n); if (!x) g.push(x = { n, cats: [] }); x.cats.push(c); }); return g; };
@@ -445,7 +465,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* ---- 1) botones y listas ---- */
   const op = entrada.opcion;
   if (op) {
-    s.fallos = 0;
+    s.fallos = 0; delete s.d.bienvenida;
     const [k, ...rest] = op.split(':'); const v = rest.join(':');
     if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else menu(); return guardar(); }
     if (k === 'grp') { s.d.servId = null; s.d.catId = null; s.d.cand = null; s.d.pag = 0; pedirSub(v); return guardar(); }
@@ -485,7 +505,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* ---- 2) texto libre ---- */
   const texto = String(entrada.texto || '').trim();
   if (s.esperaGrab && texto) { const t = norm(texto); if (/^(si|claro|dale|ok|okay|acepto|autorizo|de una|listo)\b/.test(t)) { await guardarGrab(true, 'texto: ' + texto.slice(0, 60)); return guardar(); } if (/^no\b/.test(t)) { await guardarGrab(false, 'texto: ' + texto.slice(0, 60)); return guardar(); } }
-  const enFlujo = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok', 'nombre', 'cita', 'cc'].includes(s.paso);
+  const enFlujo = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok', 'nombre', 'cita', 'cc'].includes(s.paso) && !s.d.bienvenida;   /* recién saludado no cuenta */
   if (!texto) {   /* audio, foto, video, documento, ubicación… */
     if (enFlujo) { out.push(txt('No puedo abrir audios ni fotos 🙈. Escoge una opción de la lista o escríbeme.')); return guardar(); }
     if (s.avisoMedia) return guardar();   /* ya avisamos: que lo vea una persona */
@@ -513,7 +533,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const traeDatos = (it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos || it.estilistaId || it.fecha || it.hora != null || (it.franja && ['hora', 'dia'].includes(s.paso));
   const enReserva = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso);
   if (traeDatos || it.intencion === 'agendar') {
-    s.fallos = 0;
+    s.fallos = 0; delete s.d.bienvenida;
     if (!enReserva || it.intencion === 'agendar' && (it.servicios || it.categoriaId || it.grupo || it.grupos) && !s.d.servId) s.d = { reprog: s.d.reprog || null };
     aplicar(it);
     let aviso;
@@ -523,7 +543,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   }
   if (it.intencion === 'saludo' || nueva || !s.paso) { menu(); return guardar(); }
   /* ya vio el menú y escribió otra cosa (una pregunta, un comentario): mejor que le conteste una persona */
-  if (s.paso === 'menu' || (s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
+  if (s.paso === 'menu' || s.d.bienvenida || (s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
   s.fallos = (s.fallos || 0) + 1;
   out.push(txt('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.'));
   if (enReserva) await avanzar(); else menu(false);

@@ -3284,6 +3284,8 @@ function waAjustesHTML() {
     <label class="chk"><input type="checkbox" id="wa_on" ${on ? 'checked' : ''}> El asistente responde y agenda por WhatsApp</label>
     <div class="field" style="margin-top:10px"><label>Nombre del asistente</label><input class="inp" id="wa_asis" value="${esc(c.asistenteNombre || '')}" placeholder="Ej: Valentina, Sofía, Reina…" maxlength="24">
       <p class="muted small" style="margin-top:4px">Saluda así: "¡Hola! 👋 Soy <b>${esc(c.asistenteNombre || 'Valentina')}</b>, la asistente virtual de ${esc(c.nombre || 'tu salón')}". Vacío: "Te escribe el asistente de…".</p></div>
+    <div class="field" style="margin-top:10px"><label>Mensaje de bienvenida</label><textarea class="inp" id="wa_bien" rows="9" placeholder="Vacío: usa el saludo de siempre">${esc(c.waBienvenida || '')}</textarea>
+      <p class="muted small" style="margin-top:4px">Es lo primero que recibe quien escribe. En el mismo mensaje sale la lista para escoger el servicio, ver sus citas o hablar con alguien. Si ya es cliente, "¡Hola!" se cambia por "¡Hola, Ana!". Puedes usar {negocio} y {servicios} (la lista de grupos del catálogo).</p></div>
     <div class="grid2" style="margin-top:10px"><div class="field"><label>Anticipación mínima</label>${opt('wa_ant', [[0, 'Sin mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '3 horas'], [1440, '1 día']], c.waAnticipacion ?? 60)}</div>
       <div class="field"><label>Agenda hasta</label>${opt('wa_max', [[7, '7 días adelante'], [14, '14 días adelante'], [21, '21 días adelante'], [30, '30 días adelante']], c.waDiasMax || 14)}</div></div>
     <p class="muted small" style="margin:2px 0 12px">Usa el horario, los días que abre y la duración de cada servicio de <b>Ajustes → Negocio</b> y <b>Productos</b>. Solo ofrece las personas activas del <b>Equipo</b>.</p>
@@ -3378,7 +3380,7 @@ A.saveWhatsApp = () => {
   DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waPausaHoras: parseInt(($('#wa_pausa') || {}).value, 10) || 24, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc,
     politicas: { activa: $('#wa_pol_on').checked, texto: $('#wa_pol').value.trim() || WA_POLITICA },
     grabacion: { activa: $('#wa_gr_on').checked, texto: $('#wa_gr').value.trim() || WA_GRABACION },
-    waUrgencia: $('#wa_urg').checked, asistenteNombre: ($('#wa_asis') ? $('#wa_asis').value.trim() : ''), preguntarOrigen: $('#wa_orig') ? $('#wa_orig').checked : true, googleResenas: ($('#wa_gres') ? $('#wa_gres').value.trim() : '') });
+    waUrgencia: $('#wa_urg').checked, asistenteNombre: ($('#wa_asis') ? $('#wa_asis').value.trim() : ''), waBienvenida: ($('#wa_bien') ? $('#wa_bien').value.trim() : ''), preguntarOrigen: $('#wa_orig') ? $('#wa_orig').checked : true, googleResenas: ($('#wa_gres') ? $('#wa_gres').value.trim() : '') });
   toast('Guardado', 'ok');
 };
 A.goAjustes = el => { S.view = 'ajustes'; S.ajTab = el.dataset.tab || 'negocio'; render(); };
