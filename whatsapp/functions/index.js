@@ -77,6 +77,7 @@ function storeFirestore(nid) {
     sesion: async t => (await ref('waSesiones').doc(t).get()).data() || null,
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
+    registrarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
   };
 }
 

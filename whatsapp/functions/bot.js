@@ -298,7 +298,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const og = origenDe(entrada); if (og && !s.origen) s.origen = { ...og, t: ahoraMs };
   if (s.origen && cliente && cliente.id && !s.origenGuardado) { const c0 = cliente.origen !== undefined ? cliente : (await store.clientePorTel(tel10)) || {}; if (!c0.origen) await store.actualizarCliente(cliente.id, { origen: s.origen }); s.origenGuardado = true; }
   const out = [];
-  const guardar = async () => { await store.guardarSesion(tel, s); return out; };
+  /* "Cotizando": quien escogió un servicio y no ha agendado queda en la lista de seguimiento de la anfitriona */
+  const lead = async extra => { if (!store.registrarLead) return; const x = gServ(s.d && s.d.servId); try { await store.registrarLead(tel10, { tel: tel10, nombre: s.nombre || (cliente && cliente.nombre) || entrada.perfil || '', ...(x ? { servicio: nomCliente(x.nombre, gCat(x.categoriaId)), servicioId: x.id } : {}), paso: s.paso || '', actualizadoEn: ahoraMs, ...(s.origen ? { origen: s.origen.red } : {}), ...extra }); } catch (e) { } };
+  const guardar = async () => { await store.guardarSesion(tel, s); if (s.d && s.d.servId && !s.leadHecho) await lead({ convertido: false }); return out; };
   /* respuesta al permiso de grabar: queda por escrito en la ficha del cliente */
   const guardarGrab = async (acepta, como) => {
     s.esperaGrab = false;
@@ -426,6 +428,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (vAb > 0) Object.assign(cita, { estado: 'agendada', abonoPendiente: true, abonoPct: ab.pct, abonoValor: vAb, nota: `Agendada por WhatsApp · falta el abono del ${ab.pct} % (${money(vAb)})` });
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
+    s.leadHecho = false; await lead({ convertido: true, convertidoEn: ahoraMs, citaId: r.id || null });
     if (vAb > 0) await store.avisarHumano({ tel: tel10, nombre: cita.clienteNombre, creadoEn: ahoraMs, motivo: 'abono', citaId: r.id || null, detalle: `${nomServ(x)} · ${cap(diaLargo(s.d.fecha))} ${horaTxt(s.d.hora)}${e ? ' con ' + e.nombre : ''} · abono ${money(vAb)}` });
     let extra = '';
     const cup = cfg.cuponera || {}, cdc = cfg.cumpleDesc || {};
@@ -582,5 +585,6 @@ export function storeMemoria(data) {
     sesion: async t => D.sesiones[t] ? JSON.parse(JSON.stringify(D.sesiones[t])) : null,
     guardarSesion: async (t, s) => { D.sesiones[t] = JSON.parse(JSON.stringify(s)); },
     avisarHumano: async a => { D.avisos.push(a); },
+    registrarLead: async (tel, x) => { D.leads = D.leads || {}; D.leads[tel] = { ...(D.leads[tel] || {}), ...x }; },
   };
 }
