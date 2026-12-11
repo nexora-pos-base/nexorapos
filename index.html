@@ -3243,7 +3243,7 @@ A.delCat = () => {
 };
 
 /* ===================== ajustes ===================== */
-const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['cuponera', 'Cuponera y cumpleaños'], ['whatsapp', 'WhatsApp'], ['sistema', 'Sistema']];
+const AJT = [['negocio', 'Negocio'], ['salas', 'Salas y mesas'], ['usuarios', 'Usuarios'], ['permisos', 'Permisos'], ['pagos', 'Pagos e impuestos'], ['cuponera', 'Pasaporte y cumpleaños'], ['whatsapp', 'WhatsApp'], ['sistema', 'Sistema']];
 const pv = (bar, pelu) => (esPelu() ? pelu : bar);   /* texto de bar o de peluquería */
 const DIAS_SEM = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
 const diasAtencion = () => (Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]);
@@ -3404,14 +3404,15 @@ function cupAjustesHTML() {
   const k = cupCfg(), c = (S.cfg.cuponera || {});
   const nLlenas = S.clientes.filter(cuponLleno).length, nCon = S.clientes.filter(x => sellosDe(x) > 0).length;
   return `<div class="card pad" style="max-width:640px">
-    <h3 class="sec-t" style="margin:0 0 6px">Cuponera de clientes</h3>
-    <p class="muted small" style="margin:0 0 12px">Cada visita pagada suma un sello (una venta = un sello, sin importar cuántos servicios). Si un cliente trae a alguien nuevo, gana un sello cuando el referido paga su primera visita. Al completar los sellos, la caja aplica el descuento sola en la siguiente visita y la cuponera vuelve a empezar.</p>
-    <label class="chk"><input type="checkbox" id="cu_on" ${c.activa !== false ? 'checked' : ''}> Usar la cuponera</label>
-    <div class="grid2" style="margin-top:10px"><div class="field"><label>Sellos para el descuento</label><input class="inp" id="cu_meta" type="number" min="2" max="20" value="${k.meta}"></div>
-      <div class="field"><label>Descuento en la siguiente visita (%)</label><input class="inp" id="cu_pct" type="number" min="1" max="100" value="${k.pct}"></div></div>
+    <h3 class="sec-t" style="margin:0 0 6px">${esc(k.nombre)} (digital)</h3>
+    <div class="grid2"><div class="field"><label>Nombre</label><input class="inp" id="cu_nom" value="${esc(c.nombre || '')}" placeholder="${esc(k.nombre)}"></div><div class="field"><label>Beneficio exclusivo al completar</label><input class="inp" id="cu_ben" value="${esc(c.beneficio || '')}" placeholder="Ej: un ritual de manos de cortesía"></div></div>
+    <p class="muted small" style="margin:0 0 12px">Cada visita pagada suma un sello (una venta = un sello, sin importar cuántos servicios). Si un cliente trae a alguien nuevo, gana un sello cuando el referido paga su primera visita. Al completar los sellos, la caja aplica el beneficio sola en la siguiente visita y la cuponera vuelve a empezar.</p>
+    <label class="chk"><input type="checkbox" id="cu_on" ${c.activa !== false ? 'checked' : ''}> Usar el ${esc(k.nombre)}</label>
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>Visitas para el beneficio</label><input class="inp" id="cu_meta" type="number" min="2" max="20" value="${k.meta}"></div>
+      <div class="field"><label>Valor del beneficio en la caja (%)</label><input class="inp" id="cu_pct" type="number" min="1" max="100" value="${k.pct}"></div></div>
     <div class="field"><label>Mensaje de WhatsApp cuando se llena</label><textarea class="inp" id="cu_msg" rows="3">${esc(k.msg)}</textarea>
-      <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {pct} por el descuento y {negocio} por el nombre del salón.</p></div>
-    <p class="small" style="margin:4px 0 12px">${nCon} ${nCon === 1 ? 'cliente tiene' : 'clientes tienen'} sellos · ${nLlenas} ${nLlenas === 1 ? 'tiene' : 'tienen'} la cuponera completa.</p>
+      <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {pasaporte} por el nombre, {beneficio} por el beneficio, {pct} por el porcentaje y {negocio} por el nombre del salón.</p></div>
+    <p class="small" style="margin:4px 0 12px">${nCon} ${nCon === 1 ? 'cliente tiene' : 'clientes tienen'} sellos · ${nLlenas} ${nLlenas === 1 ? 'tiene' : 'tienen'} el ${esc(k.nombre)} completo.</p>
     <button class="btn pri" data-act="saveCuponera">Guardar</button></div>
     ${cumpleAjustesHTML()}`;
 }
@@ -3435,10 +3436,10 @@ A.saveCumpleDesc = () => {
   toast('Guardado', 'ok');
 };
 A.saveCuponera = () => {
-  const meta = Math.min(20, Math.max(2, parseInt($('#cu_meta').value, 10) || 5)), pct = Math.min(100, Math.max(1, parseFloat($('#cu_pct').value) || 10));
-  const msg = $('#cu_msg').value.trim() || CUP_MSG;
-  DB.update('config', 'general', { cuponera: { activa: $('#cu_on').checked, meta, pct, msg } });
-  logAct('ajustes', `Cuponera: ${$('#cu_on').checked ? `${meta} sellos = ${pct}% de descuento` : 'apagada'}`);
+  const meta = Math.min(20, Math.max(2, parseInt($('#cu_meta').value, 10) || 10)), pct = Math.min(100, Math.max(1, parseFloat($('#cu_pct').value) || 10));
+  const msg = $('#cu_msg').value.trim() || CUP_MSG, nombre = ($('#cu_nom') ? $('#cu_nom').value.trim() : ''), beneficio = ($('#cu_ben') ? $('#cu_ben').value.trim() : '');
+  DB.update('config', 'general', { cuponera: { activa: $('#cu_on').checked, meta, pct, msg, nombre, beneficio } });
+  logAct('ajustes', `${nombre || 'Pasaporte'}: ${$('#cu_on').checked ? `${meta} visitas = beneficio${beneficio ? ' (' + beneficio + ')' : ''} de ${pct} %` : 'apagado'}`);
   toast('Guardado', 'ok');
 };
 A.saveWhatsApp = () => {
@@ -4451,7 +4452,7 @@ function vVender() {
         <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${pp ? `<label class="vprecio" title="Toca para cambiar el precio">$<input class="money" id="vp_${i.id}" data-in="vPrecio" data-ch="vPrecioOk" data-id="${i.id}" inputmode="numeric" value="${i.precio ? num(i.precio) : ''}" placeholder="0" aria-label="Precio de ${esc(i.nombre)}"></label>` : money(i.precio)} c/u${i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</span>` : ''}</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
-      ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button>${vMatHTML()}</div>` : ''}</div>
+      ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
@@ -4558,7 +4559,7 @@ A.vdAbrirCaja = () => {
 A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
-  if (S.cart.some(i => !(i.precio > 0) && !i.garantia)) return toast('Hay algo en la venta sin precio', 'err');
+  if (S.cart.some(i => !(i.precio > 0) && !i.garantia && !i.upgrade)) return toast('Hay algo en la venta sin precio', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), am = abonoMonto(subtotal - desc - gm), total = subtotal - desc - gm - am;
   if ((gm || am) && total <= 0) return A.vCobrarGift();
   const m = el.dataset.m;
@@ -4607,7 +4608,7 @@ function vFinalizar(st) {
   };
   const id = DB.add('ventas', v);
   moverStock(items, -1);
-  if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
+  if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
   logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
@@ -5304,8 +5305,8 @@ function cumpleCabeceraHTML(c) {
 }
 function cuponCabeceraHTML(c) {
   const k = cupCfg(); if (!k.activa || !c) return '';
-  if (cuponLleno(c)) return `<label class="cup-venta"><input type="checkbox" data-ch="vCupon" ${S.vCuponOff ? '' : 'checked'}> 🎁 <span><b>Cuponera completa:</b> ${k.pct}% de descuento en esta venta</span></label>`;
-  return `<div class="row between small" style="gap:8px;margin-top:6px"><span class="muted">Cuponera</span><span>${sellosHTML(c)} <span class="muted">${sellosDe(c)}/${k.meta} · esta visita suma 1</span></span></div>`;
+  if (cuponLleno(c)) return `<label class="cup-venta"><input type="checkbox" data-ch="vCupon" ${S.vCuponOff ? '' : 'checked'}> 🎁 <span><b>${esc(k.nombre)} completo:</b> beneficio de ${k.pct} % en esta venta${k.beneficio !== k.pct + ' % en tu ritual' ? ' · ' + esc(k.beneficio) : ''}</span></label>`;
+  return `<div class="row between small" style="gap:8px;margin-top:6px"><span class="muted">${esc(k.nombre)}</span><span>${sellosHTML(c)} <span class="muted">${sellosDe(c)}/${k.meta} · esta visita suma 1</span></span></div>`;
 }
 A.vCliente = () => {
   MODAL = { type: 'vCliente', clienteId: S.vCliente ? S.vCliente.id : null };
@@ -5416,8 +5417,9 @@ function cerrarVentaPelu(v, id) {
    Si un cliente trae a alguien nuevo, gana un sello cuando el referido paga su primera visita.
    Al completar la meta (5) tiene un descuento (10%) en su siguiente visita: la caja lo aplica
    sola y la cuponera vuelve a empezar. Cuando se llena, la app avisa para escribirle por WhatsApp. */
-const CUP_MSG = 'Hola {nombre} 💗 Completaste tu cuponera en {negocio}. En tu próxima visita tienes {pct}% de descuento. ¡Te esperamos!';
-const cupCfg = () => { const c = (S.cfg && S.cfg.cuponera) || {}; return { activa: esPelu() && c.activa !== false, meta: Math.min(20, Math.max(2, parseInt(c.meta, 10) || 5)), pct: Math.min(100, Math.max(1, Number(c.pct) || 10)), msg: c.msg || CUP_MSG }; };
+const CUP_MSG = 'Hola {nombre} 💗 Completaste tu {pasaporte} en {negocio}. En tu próxima visita te espera tu beneficio exclusivo: {beneficio}. ¡Te esperamos!';
+/* Pasaporte Imperial digital (antes "cuponera"): un sello por visita y un beneficio exclusivo al completar (el manual: 10 visitas) */
+const cupCfg = () => { const c = (S.cfg && S.cfg.cuponera) || {}; const nombre = String(c.nombre || '').trim() || (/imperial/i.test((S.cfg && S.cfg.nombre) || '') ? 'Pasaporte Imperial' : 'Pasaporte'), pct = Math.min(100, Math.max(1, Number(c.pct) || 10)); return { activa: esPelu() && c.activa !== false, meta: Math.min(20, Math.max(2, parseInt(c.meta, 10) || 10)), pct, nombre, beneficio: String(c.beneficio || '').trim() || `${pct} % en tu ritual`, msg: c.msg && !/cuponera en \{negocio\}\. En tu próxima visita tienes \{pct\}% de descuento/.test(c.msg) ? c.msg : CUP_MSG }; };
 const gCliente = id => S.clientes.find(c => c.id === id);
 const sellosDe = c => Math.max(0, Number(c && c.sellos) || 0);
 const cuponLleno = c => { const k = cupCfg(); return k.activa && !!c && sellosDe(c) >= k.meta; };
@@ -5428,7 +5430,7 @@ function sellosHTML(c, cls = '') {
 }
 function waCupon(c) {
   if (!c || !String(c.telefono || '').replace(/\D/g, '')) return '';
-  const k = cupCfg(), t = k.msg.replace(/\{nombre\}/g, String(c.nombre || '').split(' ')[0]).replace(/\{negocio\}/g, S.cfg.nombre || 'el salón').replace(/\{pct\}/g, k.pct).replace(/\{meta\}/g, k.meta);
+  const k = cupCfg(), t = k.msg.replace(/\{nombre\}/g, String(c.nombre || '').split(' ')[0]).replace(/\{negocio\}/g, S.cfg.nombre || 'el salón').replace(/\{pct\}/g, k.pct).replace(/\{meta\}/g, k.meta).replace(/\{pasaporte\}/g, k.nombre).replace(/\{beneficio\}/g, k.beneficio);
   return `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(t)}`;
 }
 /* descuento de la cuponera para la venta actual (null si no aplica) */
@@ -5441,7 +5443,8 @@ function cuponVenta(subtotal) {
 function cuponDeVenta(usado) {
   const k = cupCfg(), c = S.vCliente && gCliente(S.vCliente.id);
   if (!k.activa || !c) return null;
-  const ref = c.referidoPor && !c.referidoContado && c.referidoPor !== c.id && gCliente(c.referidoPor) ? c.referidoPor : null;
+  const inv = S.vInv && !c.referidoPor && S.vInv.de !== c.id && gCliente(S.vInv.de) ? S.vInv.de : null; /* llegó con una tarjeta "Invita a una amiga" */
+  const ref = inv || (c.referidoPor && !c.referidoContado && c.referidoPor !== c.id && gCliente(c.referidoPor) ? c.referidoPor : null);
   return { sello: !usado, usado: !!usado, meta: k.meta, ...(ref ? { ref } : {}) };
 }
 function sumarSellos(c, n, extra = {}) {
@@ -5488,8 +5491,8 @@ function cuponAnular(v) {
 function cupAvisoModal(l) {
   const k = cupCfg();
   MODAL = { type: 'cupLleno', ids: l.map(c => c.id) };
-  openModal(`${mHead(l.length === 1 ? '🎉 ¡Cuponera completa!' : '🎉 Cuponeras completas')}<div class="mb">
-    ${l.map(c => `<div class="cup-lleno"><div><b>${esc(c.nombre)}</b> completó sus ${k.meta} sellos.${sellosHTML(c, 'lg')}<p class="muted small" style="margin:6px 0 0">En su próxima visita tiene <b>${k.pct}% de descuento</b>: la caja lo aplica sola.</p></div>
+  openModal(`${mHead(`🎉 ${esc(k.nombre)} completo`)}<div class="mb">
+    ${l.map(c => `<div class="cup-lleno"><div><b>${esc(c.nombre)}</b> completó sus ${k.meta} visitas.${sellosHTML(c, 'lg')}<p class="muted small" style="margin:6px 0 0">En su próxima visita recibe su <b>beneficio exclusivo</b> (${esc(k.beneficio)}): la caja lo aplica sola.</p></div>
       ${waCupon(c) ? `<button class="btn pri" data-act="cupAvisar" data-id="${c.id}">Avisar por WhatsApp</button>` : '<span class="muted small">No tiene celular registrado</span>'}</div>`).join('')}
     <p class="muted small" style="margin-top:10px">Si no le avisas ahora, queda pendiente en <b>Clientes</b>.</p>
   </div><div class="mf"><button class="btn" data-act="closeModal">Más tarde</button></div>`);
@@ -5506,13 +5509,13 @@ CH.vCupon = el => { S.vCuponOff = !el.checked; render(); };
 function cuponerasCardHTML() {
   const l = porAvisar(); if (!l.length) return '';
   const k = cupCfg();
-  return `<div class="card pad cup-card" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">🎁 Cuponeras completas por avisar</h3><p class="muted small" style="margin:0 0 8px">Ya tienen ${k.pct}% de descuento en su próxima visita. Escríbeles para que vuelvan.</p>
+  return `<div class="card pad cup-card" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">🎁 ${esc(k.nombre)} completo · por avisar</h3><p class="muted small" style="margin:0 0 8px">Ya tienen su beneficio exclusivo (${esc(k.beneficio)}) en su próxima visita. Escríbeles para que vuelvan.</p>
     ${l.map(c => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> ${sellosHTML(c)}</span><span class="row" style="gap:8px">${waCupon(c) ? `<button class="btn sm pri" data-act="cupAvisar" data-id="${c.id}">Avisar por WhatsApp</button>` : '<span class="muted small">Sin celular</span>'}<button class="btn sm" data-act="cupYaAvisado" data-id="${c.id}">Ya le avisé</button></span></div>`).join('')}</div>`;
 }
 function cuponFichaHTML(c) {
   const k = cupCfg(); if (!k.activa) return '';
   const n = sellosDe(c), lleno = n >= k.meta;
-  return `<div class="cup-ficha ${lleno ? 'lleno' : ''}"><div><b>Cuponera</b> ${sellosHTML(c, 'lg')}<div class="small muted">${lleno ? `🎁 Tiene <b>${k.pct}% de descuento</b> en su próxima visita${c.cuponAvisado ? ' · ya se le avisó' : ''}` : `${n} de ${k.meta} sellos · ${k.meta - n === 1 ? 'con la próxima visita gana' : `le faltan ${k.meta - n} para`} ${k.pct}% de descuento`}${c.cuponesUsados ? ` · ha usado ${c.cuponesUsados} ${c.cuponesUsados === 1 ? 'descuento' : 'descuentos'}` : ''}${c.referidos ? ` · ha referido a ${c.referidos}` : ''}</div></div>
+  return `<div class="cup-ficha ${lleno ? 'lleno' : ''}"><div><b>${esc(k.nombre)}</b> ${sellosHTML(c, 'lg')}<div class="small muted">${lleno ? `🎁 Tiene su <b>beneficio exclusivo</b> (${esc(k.beneficio)}) en su próxima visita${c.cuponAvisado ? ' · ya se le avisó' : ''}` : `${n} de ${k.meta} sellos · ${k.meta - n === 1 ? 'con la próxima visita gana' : `le faltan ${k.meta - n} para`} ${k.pct}% de descuento`}${c.cuponesUsados ? ` · ha usado ${c.cuponesUsados} ${c.cuponesUsados === 1 ? 'descuento' : 'descuentos'}` : ''}${c.referidos ? ` · ha referido a ${c.referidos}` : ''}</div></div>
     ${lleno && waCupon(c) ? `<button class="btn sm ${c.cuponAvisado ? '' : 'pri'}" data-act="cupAvisar" data-id="${c.id}">${c.cuponAvisado ? 'Avisar otra vez' : 'Avisar por WhatsApp'}</button>` : ''}</div>`;
 }
 /* referido: un cliente que trae a otro */
@@ -5709,11 +5712,13 @@ A.clVer = async el => {
     <div class="list-row"><span>🧪 Prueba de sensibilidad (color)</span><span class="row" style="gap:6px">${c.pruebaSens ? `<span class="tag ${c.pruebaSens.resultado === 'positiva' ? 'bad' : pruebaVigente(c) ? 'ok' : 'warn'}">${c.pruebaSens.resultado === 'positiva' ? 'Positiva' : 'Negativa'} · ${esc(fCorta(c.pruebaSens.fecha))}${!pruebaVigente(c) && c.pruebaSens.resultado !== 'positiva' ? ' · vencida' : ''}</span>` : '<span class="muted small">Sin prueba</span>'}<button class="btn sm" data-act="fcPrueba" data-id="${c.id}">Anotar</button></span></div>
     <div class="list-row"><span>📝 Valoración y consentimiento (estética)</span><span class="row" style="gap:6px">${c.consentimiento ? `<span class="tag ${(c.consentimiento.contra || []).some(x => CONTRA_NO.includes(x)) ? 'bad' : 'ok'}">Firmado ${esc(fecha(c.consentimiento.en))}${(c.consentimiento.contra || []).length ? ' · ' + esc(c.consentimiento.contra.join(', ')) : ''}</span>` : '<span class="muted small">Sin firmar</span>'}<button class="btn sm" data-act="fcConsent" data-id="${c.id}">${c.consentimiento ? 'Actualizar' : 'Hacer'}</button></span></div>
     <div class="row between" style="margin:14px 0 6px"><h3 class="sec-t" style="margin:0">Ficha técnica</h3><button class="btn sm" data-act="fcRegistro" data-id="${c.id}">+ Registro del servicio</button></div><div id="cv_tec" class="small muted">Cargando…</div>
+    <h3 class="sec-t" style="margin:14px 0 6px">💌 Tarjetas "Invita a una amiga"</h3><div id="cv_inv" class="small muted">Cargando…</div>
     <div class="row between" style="margin:14px 0 6px"><h3 class="sec-t" style="margin:0">Planes de tratamiento</h3><button class="btn sm" data-act="fcPlan" data-id="${c.id}">+ Nuevo plan</button></div><div id="cv_plan" class="small muted">Cargando…</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Próximas citas</h3><div id="cv_citas" class="small muted">Cargando…</div>
     <h3 class="sec-t" style="margin:14px 0 6px">Historial</h3><div id="cv_hist" class="small muted">Cargando…</div>
   </div><div class="mf" style="flex-wrap:wrap;gap:8px">${puedeAdministrar() ? `<button class="btn bad" data-act="clEliminar" data-id="${c.id}">Eliminar</button>` : ''}${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.telefono ? `<button class="btn" data-act="clContacto" data-id="${c.id}" title="Lo guarda en los contactos del celular para que salga con su nombre en WhatsApp">📇 Guardar contacto</button>` : ''}<span style="margin-right:auto"></span>${canView('agenda') ? `<button class="btn" data-act="agNueva" data-cliente="${c.id}">Agendar cita</button>` : ''}<button class="btn" data-act="closeModal">Cerrar</button><button class="btn pri" data-act="clGuardar" data-primary>Guardar</button></div>`, true);
   fichaTecHTML(c).then(h => { const e = $('#cv_tec'); if (e && MODAL && MODAL.id === c.id) e.innerHTML = h; });
+  invFichaHTML(c).then(h => { const e = $('#cv_inv'); if (e && MODAL && MODAL.id === c.id) e.innerHTML = h; });
   planesTratHTML(c).then(h => { const e = $('#cv_plan'); if (e && MODAL && MODAL.id === c.id) e.innerHTML = h; });
   try {
     const [vs, cs] = await Promise.all([DB.query('ventas', [['clienteId', '==', c.id]]), DB.query('citas', [['clienteId', '==', c.id]])]);
@@ -8582,6 +8587,57 @@ function expertaMesHTML(list) {
 }
 
 /* =====================================================================
+   CLUB IMPERIAL · TARJETAS "INVITA A UNA AMIGA"
+   Cada clienta recibe 2 tarjetas al salir. La amiga que llega con un código
+   recibe un upgrade en su primer ritual, y quien la invitó gana un sello en su
+   Pasaporte cuando la amiga paga su primera visita (como un referido).
+   ===================================================================== */
+const INV_POR_CLIENTA = 2;
+const invCodigo = () => 'INV-' + Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+async function invitacionesDe(clienteId) { try { return (await DB.query('invitaciones', [['clienteId', '==', clienteId]])).sort((a, b) => (a.creadoEn || 0) - (b.creadoEn || 0)); } catch (e) { return []; } }
+const invMsg = (c, cod) => `Te regalo una invitación a ${S.cfg.nombre || 'Imperial Studio'} ✨ Muestra el código ${cod} en tu primera visita y recibes un upgrade en tu ritual. Agenda por WhatsApp${S.cfg.telefono ? ' al ' + S.cfg.telefono : ''}. Con cariño, ${nom1(c.nombre)}.`;
+async function invFichaHTML(c) {
+  const l = await invitacionesDe(c.id);
+  const usadas = l.filter(x => x.estado === 'usada').length;
+  return `${l.length ? l.map(x => `<div class="list-row"><span><b>${esc(x.codigo)}</b> <span class="muted small">${x.estado === 'usada' ? `usada por ${esc(x.usadaPorNombre || '')} · ${esc(fCorta(diaJornada(x.usadaEn)))}` : 'entregada · ' + esc(fCorta(diaJornada(x.creadoEn)))}</span></span>${x.estado !== 'usada' ? `<a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(invMsg(c, x.codigo))}" target="_blank" rel="noopener" title="Para que la clienta se la mande a su amiga">Compartir</a>` : '<span class="tag ok">Usada</span>'}</div>`).join('') : '<span class="muted small">Todavía no se le han entregado tarjetas.</span>'}
+    ${l.filter(x => x.estado !== 'usada').length < INV_POR_CLIENTA ? `<button class="btn sm" style="margin-top:6px" data-act="invEntregar" data-id="${c.id}">Entregar ${INV_POR_CLIENTA - l.filter(x => x.estado !== 'usada').length === 1 ? '1 tarjeta' : INV_POR_CLIENTA + ' tarjetas'}</button>` : ''}${usadas ? `<p class="small" style="margin:6px 0 0">💗 ${usadas} ${usadas === 1 ? 'amiga llegó' : 'amigas llegaron'} con sus tarjetas.</p>` : ''}`;
+}
+A.invEntregar = async el => {
+  const c = gCliente(el.dataset.id); if (!c) return;
+  const l = await invitacionesDe(c.id), n = INV_POR_CLIENTA - l.filter(x => x.estado !== 'usada').length;
+  for (let i = 0; i < n; i++) DB.add('invitaciones', { codigo: invCodigo(), clienteId: c.id, clienteNombre: c.nombre, estado: 'entregada', creadoPor: S.user.nombre, creadoEn: now() });
+  logAct('clientes', `Le entregó ${n} ${n === 1 ? 'tarjeta' : 'tarjetas'} "Invita a una amiga" a ${c.nombre}`);
+  toast(`${n} ${n === 1 ? 'tarjeta lista' : 'tarjetas listas'}: compártelas por WhatsApp`, 'ok');
+  setTimeout(() => A.clVer({ dataset: { id: c.id } }), 300);
+};
+/* en Vender: la amiga llega con su código */
+A.vInvitacion = () => {
+  MODAL = { type: 'vInv' };
+  openModal(`${mHead('Tarjeta "Invita a una amiga"')}<div class="mb"><p class="muted small" style="margin-top:0">La amiga recibe un upgrade en su primer ritual. Quien la invitó gana un sello en su ${esc(cupCfg().nombre)} cuando la amiga pague.</p>
+    <div class="field"><label>Código de la tarjeta</label><input class="inp" id="vi_c" placeholder="INV-XXXX" autofocus style="text-transform:uppercase"></div>
+    <div class="field"><label>Upgrade que recibe</label><input class="inp" id="vi_u" placeholder="Ej: parafina, diseño en 2 uñas, masaje extendido"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vInvitacionOk" data-primary>Aplicar</button></div>`);
+};
+A.vInvitacionOk = async () => {
+  const cod = $('#vi_c').value.trim().toUpperCase().replace(/\s+/g, ''), up = $('#vi_u').value.trim();
+  if (!/^INV-[A-Z0-9]{4}$/.test(cod)) return toast('Escribe el código como INV-XXXX', 'err'); if (!up) return toast('Escribe qué upgrade recibe', 'err');
+  let inv = null; try { inv = (await DB.query('invitaciones', [['codigo', '==', cod]]))[0]; } catch (e) { }
+  if (!inv) return toast('No encontré ese código', 'err'); if (inv.estado === 'usada') return toast(`Ese código ya lo usó ${inv.usadaPorNombre || 'otra persona'}`, 'err');
+  if (S.vCliente && S.vCliente.id === inv.clienteId) return toast('La tarjeta es para una amiga, no para quien la recibió', 'err');
+  S.vInv = { id: inv.id, codigo: cod, de: inv.clienteId, deNombre: inv.clienteNombre, upgrade: up };
+  S.cart.push({ id: uid(), productoId: '', nombre: 'Upgrade por invitación · ' + up, precio: 0, precioLista: 0, costo: 0, cant: 1, nota: `Tarjeta ${cod} de ${inv.clienteNombre}`, cocina: false, tipo: 'servicio', upgrade: true, estilistaId: estPorDefecto() || null, estilistaNombre: (gUser(estPorDefecto()) || {}).nombre || '' });
+  saveCart(); closeModal(); render(); toast(`Tarjeta de ${inv.clienteNombre}: upgrade agregado`, 'ok');
+};
+/* al cerrar la venta: la tarjeta queda usada y la amiga queda como referida de quien la invitó */
+function invitacionTrasVenta(v, ventaId) {
+  const x = S.vInv; if (!x) return; S.vInv = null;
+  const c = v.clienteId ? gCliente(v.clienteId) : null;
+  DB.update('invitaciones', x.id, { estado: 'usada', usadaEn: now(), usadaPor: c ? c.id : null, usadaPorNombre: c ? c.nombre : (v.cliente && v.cliente.nombre) || '', ventaId });
+  if (c && !c.referidoPor && c.id !== x.de) DB.update('clientes', c.id, { referidoPor: x.de, referidoPorNombre: x.deNombre, origen: c.origen || { red: 'Me recomendaron', como: 'tarjeta', t: now(), por: S.user.nombre } });
+  logAct('clientes', `${c ? c.nombre : 'Una clienta'} usó la tarjeta ${x.codigo} de ${x.deNombre} (upgrade: ${x.upgrade})`);
+}
+
+/* =====================================================================
    GASTOS DEL SALÓN
    Se anota el nombre del gasto (arriendo, luz, insumos…) y el valor. Queda con la fecha,
    cómo se pagó y quién lo anotó. Si se paga en efectivo hoy con la caja abierta, se puede
@@ -8828,7 +8884,7 @@ function vRegalos() {
     <div class="field"><label>Mensaje <span class="muted small">(opcional)</span></label><input class="inp" id="gc_msg" data-keep maxlength="120" placeholder="Ej: ¡Feliz cumpleaños! Consiéntete mucho"></div>
     <div class="grid2"><div class="field"><label>Cómo pagó</label><select class="inp" id="gc_m">${md.map(m => `<option ${m === ef ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
       <div class="field"><label>Vale por</label><select class="inp" id="gc_vig" data-ch="gcVig">${[[1, '1 mes'], [3, '3 meses'], [6, '6 meses'], [12, '1 año']].map(([m, t]) => `<option value="${m}" ${S.gcVig === m ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-    <p class="muted small" style="margin:-4px 0 10px">Al vencerse queda cancelada sola y ya no se puede usar.</p>
+    <p class="muted small" style="margin:-4px 0 10px">Se usa dentro de ese tiempo (lo normal: el mismo mes) y no se devuelve en efectivo. Al vencerse queda cancelada sola.</p>
     <button class="btn pri lg block" data-act="gcCrear">Crear gift card</button></div>`;
   const filas = l.map(g => { const e = gcEstado(g); return `<tr class="click" data-act="gcVer" data-id="${g.id}"><td><b class="gc-cod">${esc(g.codigo)}</b></td><td>${esc(g.para || '—')}</td><td>${esc(g.de || '')}</td><td class="num">${money(g.valor)}</td><td class="num"><b>${money(g.saldo)}</b></td><td>${g.vence ? esc(fCorta(g.vence)) + ' ' + g.vence.slice(0, 4) : ''}</td><td><span class="tag ${e.cls}">${e.t}</span></td></tr>`; }).join('');
   const lista = `<div class="card gc-lista"><div class="pad" style="padding-bottom:6px"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Gift cards</h3>
