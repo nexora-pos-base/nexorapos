@@ -854,6 +854,29 @@ body.tema-imperial{
 .eq-meta-b{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 4px}
 .eq-meta-b i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .eq-meta-b.ok i{background:var(--ok)}
+/* ---------- gastos por categoría ---------- */
+.ga-row2{margin-top:6px}
+.ga-form .ga-row:first-of-type{grid-template-columns:minmax(200px,2fr) minmax(130px,1fr) minmax(140px,1fr) minmax(140px,1fr)}
+.ga-row.ga-row2{grid-template-columns:minmax(180px,1.2fr) auto minmax(130px,.8fr) minmax(200px,2fr) auto}
+@media (max-width:900px){.ga-form .ga-row:first-of-type,.ga-row.ga-row2{grid-template-columns:1fr 1fr}.ga-row2 .ga-d{grid-column:1/-1}}
+.ga-tipo{padding:3px;gap:3px}.ga-tipo button{padding:8px 12px;font-size:13.5px}
+.ga-res{margin-bottom:12px}
+.ga-res-k{display:flex;flex-wrap:wrap;gap:12px}
+.ga-res-k div{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:8px 14px;min-width:120px}
+.ga-cats{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ga-cat{overflow:hidden}
+.ga-cat-h{display:grid;grid-template-columns:minmax(170px,1.3fr) 2fr auto 18px;gap:12px;align-items:center;width:100%;padding:12px 14px;text-align:left}
+.ga-cat-h:hover{background:var(--bg)}
+.ga-cat-n{display:flex;flex-direction:column}
+.ga-cat-b{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.ga-cat-b i{display:block;height:100%;background:var(--bad);opacity:.7;border-radius:99px}
+.ga-cat-v{display:flex;flex-direction:column;align-items:flex-end;min-width:100px}
+.ga-cat-f{color:var(--ink2)}
+.ga-cat.abierta .tbl{border-top:1px solid var(--line)}
+.ga-desc{font-size:13px;color:var(--ink);background:var(--bg);border-radius:8px;padding:3px 8px;margin-top:3px;display:inline-block}
+@media (max-width:700px){.ga-cat-h{grid-template-columns:1fr auto 18px}.ga-cat-b{display:none}}
+.ga-cats,.ga-res{}
+.wrap .seg button{white-space:nowrap}
 
 </style>
 </head>
@@ -7528,6 +7551,45 @@ function syncGastos() {
   }
   return m;
 }
+/* ---------- categorías, fijo / variable y área de cada gasto ---------- */
+const GA_CATS_DEF = ['Arriendo y servicios públicos', 'Insumos y productos', 'Cocina y cafetería', 'Marketing digital', 'Pautas y publicidad', 'Aseo y mantenimiento', 'Equipo y honorarios', 'Impuestos y bancos', 'Transporte y domicilios', 'Otros'];
+const gaCats = () => (Array.isArray(S.cfg.gastosCats) && S.cfg.gastosCats.length ? S.cfg.gastosCats : GA_CATS_DEF);
+const GA_AREAS = ['General', 'Uñas', 'Peluquería', 'Cosmetología'];
+const GA_FIJOS = /arriendo|equipo|honorario|impuesto|banco/i;
+const GA_PISTAS = [[/arriendo|alquiler|\bluz\b|energia|\bagua\b|internet|\bgas\b|telefon|celular|plan /, 'Arriendo y servicios públicos'], [/insumo|esmalte|acril|gel|tinte|keratin|polygel|rubber|lima|algodon|guante|toalla|producto/, 'Insumos y productos'], [/cafe|azucar|galleta|cocina|cafeter|tinto|aromatica|vaso|mekato|botellon/, 'Cocina y cafetería'], [/marketing|community|diseno|fotograf|video|contenido|redes|influenc/, 'Marketing digital'], [/pauta|publicidad|\bads?\b|meta|facebook|instagram|google|tiktok|volante|pendon/, 'Pautas y publicidad'], [/aseo|limpieza|manten|repara|jabon|papel|desinfect|cloro|escoba|fumig/, 'Aseo y mantenimiento'], [/nomina|sueldo|honorario|prestacion|seguridad social|\barl\b|\beps\b|pension|prima|liquidacion/, 'Equipo y honorarios'], [/impuesto|\biva\b|banco|comision|4x1000|dian|camara de comercio|retencion|datafono/, 'Impuestos y bancos'], [/transporte|domicilio|taxi|uber|didi|envio|mensajer|parqueadero|gasolina/, 'Transporte y domicilios']];
+function gaAdivinar(nombre) {
+  const k = norm(nombre || '').trim(); if (!k) return null;
+  const prev = S.gastos.find(g => norm(g.nombre || '').trim() === k && g.categoria);
+  if (prev) return { categoria: prev.categoria, tipo: prev.tipo || (GA_FIJOS.test(prev.categoria) ? 'fijo' : 'variable'), area: prev.area || 'General' };
+  const m = GA_PISTAS.find(([r]) => r.test(k));
+  if (!m) return null;
+  return { categoria: gaCats().includes(m[1]) ? m[1] : null, tipo: GA_FIJOS.test(m[1]) ? 'fijo' : 'variable' };
+}
+IN.gaNom = el => {
+  const g = gaAdivinar(el.value); if (!g) return;
+  if (g.categoria && $('#ga_c') && !$('#ga_c').dataset.tocado) $('#ga_c').value = g.categoria;
+  if (g.tipo && !document.querySelector('.ga-tipo')?.dataset.tocado) $$('.ga-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === g.tipo));
+  if (g.area && $('#ga_a') && !$('#ga_a').dataset.tocado) $('#ga_a').value = g.area;
+};
+CH.gaTocado = el => { el.dataset.tocado = '1'; };
+A.gaTipo = el => { const w = el.closest('.ga-tipo'); w.dataset.tocado = '1'; $$('button', w).forEach(b => b.classList.toggle('on', b === el)); };
+const gaTipoLeido = sel => { const b = document.querySelector(sel + ' button.on'); return b ? b.dataset.t : 'variable'; };
+const gaTipoHTML = (cls, t) => `<div class="seg ga-tipo ${cls}" role="group" aria-label="Fijo o variable">${[['fijo', 'Fijo'], ['variable', 'Variable']].map(([k, l]) => `<button type="button" class="${t === k ? 'on' : ''}" data-act="gaTipo" data-t="${k}">${l}</button>`).join('')}</div>`;
+A.gaCatsEditar = () => {
+  if (!puedeAdministrar()) return;
+  MODAL = { type: 'gaCats' };
+  openModal(`${mHead('Categorías de gastos')}<div class="mb"><p class="muted small" style="margin-top:0">Una por línea, en el orden en que quieres verlas. Los gastos que ya tienen una categoría la conservan.</p>
+    <textarea class="inp" id="gc_l" rows="12">${esc(gaCats().join('\n'))}</textarea></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaCatsOk" data-primary>Guardar</button></div>`);
+};
+A.gaCatsOk = () => {
+  const l = [...new Set($('#gc_l').value.split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+  if (!l.length) return toast('Escribe al menos una categoría', 'err');
+  DB.update('config', 'general', { gastosCats: l }); logAct('ajustes', 'Cambió las categorías de gastos'); closeModal(); toast('Categorías guardadas', 'ok');
+};
+S.gaVista = 'cat'; S.gaAbiertas = new Set();
+A.gaVista = el => { S.gaVista = el.dataset.v; render(); };
+A.gaCatAbrir = el => { const k = el.dataset.k; S.gaAbiertas.has(k) ? S.gaAbiertas.delete(k) : S.gaAbiertas.add(k); render(); };
 const nombresGasto = () => { const c = {}; [...(S.cfg.gastosNombres || []), ...S.gastos.map(g => g.nombre)].forEach(n => { const k = (n || '').trim(); if (k) c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'es')).slice(0, 40); };
 function vGastos() {
   const m = syncGastos(); if (perm('ventas') || puedeAdministrar()) syncPagos();
@@ -7551,23 +7613,43 @@ function vGastos() {
     : `<div class="kpis ga-kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l">Gastos de ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}</div></div></div>`;
   const form = `<div class="card pad ga-form" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Anotar un gasto</h3>
       <div class="ga-row">
-        <div class="field ga-n"><label for="ga_n">Nombre del gasto</label><input class="inp" id="ga_n" data-keep list="ga_nl" autocomplete="off" placeholder="Ej: Arriendo, luz, toallas, domicilio" data-enter="gaGuardar"><datalist id="ga_nl">${nombresGasto().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+        <div class="field ga-n"><label for="ga_n">Nombre del gasto</label><input class="inp" id="ga_n" data-keep data-in="gaNom" list="ga_nl" autocomplete="off" placeholder="Ej: Arriendo, luz, toallas, domicilio" data-enter="gaGuardar"><datalist id="ga_nl">${nombresGasto().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
         <div class="field ga-v"><label for="ga_v">Valor</label><input class="inp money" id="ga_v" data-keep inputmode="numeric" placeholder="$ 0" data-enter="gaGuardar"></div>
         <div class="field ga-f"><label for="ga_f">Fecha</label><input type="date" class="inp" id="ga_f" data-ch="gaRef" max="${hoy}" value="${esc(fechaSel)}"></div>
         <div class="field ga-m"><label for="ga_m">Cómo se pagó</label><select class="inp" id="ga_m" data-ch="gaRef">${md.map(x => `<option ${x === medioSel ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+      </div>
+      <div class="ga-row ga-row2">
+        <div class="field ga-c"><label for="ga_c">Categoría</label><select class="inp" id="ga_c" data-keep data-ch="gaTocado"><option value="">Escoge…</option>${gaCats().map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+        <div class="field ga-t"><label>Tipo</label>${gaTipoHTML('', 'variable')}</div>
+        <div class="field ga-a"><label for="ga_a">Área</label><select class="inp" id="ga_a" data-keep data-ch="gaTocado">${GA_AREAS.map(a => `<option>${a}</option>`).join('')}</select></div>
+        <div class="field ga-d"><label for="ga_d">¿De qué fue? <span class="muted small">(descripción)</span></label><input class="inp" id="ga_d" data-keep autocomplete="off" placeholder="Ej: pauta de Instagram para promo de uñas, 7 días" data-enter="gaGuardar"></div>
         <button class="btn pri ga-btn" data-act="gaGuardar">Agregar gasto</button>
       </div>
       ${cajaOk ? `<label class="chk" style="margin-top:4px"><input type="checkbox" data-ch="gaCaja" ${S.gaCaja ? 'checked' : ''}> Sacarlo de la caja de hoy (queda como salida de dinero)</label>` : ''}</div>`;
   const lista = S.gastos.length ? `<div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Gasto</th><th>Cómo se pagó</th><th>Anotó</th><th class="num">Valor</th><th></th></tr></thead><tbody>
-      ${S.gastos.map(g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.nota ? `<div class="muted small">${esc(g.nota)}</div>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}</td><td class="small muted">${esc(g.creadoPor || '')}</td><td class="num"><b>${money(g.valor)}</b></td>
+      ${S.gastos.map(g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.categoria ? ` <span class="muted small">· ${esc(g.categoria)}</span>` : ''}${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}</td><td class="small muted">${esc(g.creadoPor || '')}</td><td class="num"><b>${money(g.valor)}</b></td>
         <td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`).join('')}
       <tr class="ga-tot"><td colspan="4"><b>Total de ${esc(MESES[+m.slice(5) - 1])}</b></td><td class="num"><b>${money(total)}</b></td><td></td></tr>
     </tbody></table></div>` : `<div class="card empty">${esEste ? 'Todavía no hay gastos este mes. Escribe el nombre y el valor arriba y toca <b>Agregar gasto</b>.' : 'No hay gastos anotados en este mes.'}</div>`;
+  /* por categoría: total, fijos / variables y sus gastos con la descripción */
+  const orden = [...gaCats(), ...new Set(S.gastos.map(g => g.categoria).filter(c => c && !gaCats().includes(c)))];
+  const grupos = [...orden, ''].map(c => { const l = S.gastos.filter(g => (g.categoria || '') === c); return { c, l, t: sum(l, g => g.valor || 0), fijo: sum(l.filter(g => (g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable')) === 'fijo'), g => g.valor || 0) }; }).filter(x => x.l.length).sort((a, b) => b.t - a.t);
+  const tipoDe = g => g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable');
+  const totFijo = sum(S.gastos.filter(g => tipoDe(g) === 'fijo'), g => g.valor || 0), totVar = total - totFijo;
+  const porArea = GA_AREAS.map(a => ({ a, t: sum(S.gastos.filter(g => (g.area || 'General') === a), g => g.valor || 0) })).filter(x => x.t);
+  const filaG = g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : '<div class="muted small">Sin descripción</div>'}</td><td class="small"><span class="tag ${tipoDe(g) === 'fijo' ? 'info' : ''}">${tipoDe(g) === 'fijo' ? 'Fijo' : 'Variable'}</span>${g.area && g.area !== 'General' ? ` <span class="tag">${esc(g.area)}</span>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}<div class="muted">${esc(g.creadoPor || '')}</div></td><td class="num"><b>${money(g.valor)}</b></td><td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`;
+  const porCat = S.gastos.length ? `<div class="ga-res card pad"><div class="ga-res-k"><div><span class="muted small">Fijos</span><b>${money(totFijo)}</b></div><div><span class="muted small">Variables</span><b>${money(totVar)}</b></div>${porArea.length > 1 ? porArea.map(x => `<div><span class="muted small">${esc(x.a)}</span><b>${money(x.t)}</b></div>`).join('') : ''}</div></div>
+    <div class="ga-cats">${grupos.map(x => { const k = x.c || '—', abierta = S.gaAbiertas.has(k);
+      return `<div class="card ga-cat ${abierta ? 'abierta' : ''}"><button class="ga-cat-h" data-act="gaCatAbrir" data-k="${esc(k)}" aria-expanded="${abierta}"><span class="ga-cat-n"><b>${esc(x.c || 'Sin categoría')}</b><span class="muted small">${x.l.length} ${x.l.length === 1 ? 'gasto' : 'gastos'}${x.fijo && x.fijo < x.t ? ` · fijos ${money(x.fijo)}` : x.fijo ? ' · fijo' : ''}</span></span><span class="ga-cat-b"><i style="width:${Math.round(x.t / (grupos[0].t || 1) * 100)}%"></i></span><span class="ga-cat-v"><b>${money(x.t)}</b><span class="muted small">${Math.round(x.t / (total || 1) * 100)}%</span></span><span class="ga-cat-f">${abierta ? '▴' : '▾'}</span></button>
+        ${abierta ? `<div style="overflow:auto"><table class="tbl"><tbody>${x.l.map(filaG).join('')}</tbody></table></div>` : ''}</div>`; }).join('')}</div>
+    ${grupos.some(x => !x.c) ? '<p class="muted small">Los gastos "Sin categoría" son de antes: toca <b>Editar</b> en cada uno para ponerle su categoría.</p>' : ''}` : '';
   const resumen = conceptos.length > 1 ? `<div class="card pad" style="margin-top:14px"><h3 class="sec-t" style="margin:0 0 8px">En qué se fue la plata</h3>
       ${conceptos.slice(0, 8).map(c => `<div class="ga-con"><span>${esc(c.n)}${c.c > 1 ? ` <span class="muted small">× ${c.c}</span>` : ''}</span><div class="eq-bar"><i style="width:${Math.round(c.v / (conceptos[0].v || 1) * 100)}%"></i></div><b>${money(c.v)}</b></div>`).join('')}</div>` : '';
   return head + `<div class="wrap">
     <div class="row between wrap" style="gap:10px;margin-bottom:14px"><div class="row" style="gap:6px"><button class="btn sm" data-act="gaMes" data-d="-1" aria-label="Mes anterior">‹</button><b style="min-width:150px;text-align:center">${esc(mesTxt(m))}</b><button class="btn sm" data-act="gaMes" data-d="1" ${esEste ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>${esEste ? '' : '<button class="btn sm" data-act="gaMes" data-d="0">Volver a este mes</button>'}</div>
-    ${kpis}${form}${lista}${resumen}</div>`;
+    ${kpis}${form}
+    ${S.gastos.length ? `<div class="row between wrap" style="gap:8px;margin-bottom:10px"><h3 class="sec-t" style="margin:0">${S.gaVista === 'lista' ? 'Todos los gastos' : 'Gastos por categoría'}</h3><div class="row" style="gap:8px"><div class="seg" role="group"><button class="${S.gaVista !== 'lista' ? 'on' : ''}" data-act="gaVista" data-v="cat">Por categoría</button><button class="${S.gaVista === 'lista' ? 'on' : ''}" data-act="gaVista" data-v="lista">Lista</button></div>${puedeAdministrar() ? '<button class="btn sm" data-act="gaCatsEditar">Categorías</button>' : ''}</div></div>` : ''}
+    ${S.gaVista === 'lista' ? lista + resumen : porCat || lista}</div>`;
 }
 A.gaMes = el => { const d = +el.dataset.d; S.gaMes = d === 0 ? null : mesMas(S.gaMes || mesActual(), d); if (S.gaMes === mesActual()) S.gaMes = null; S.gaF = null; render(); };
 CH.gaRef = () => { S.gaF = $('#ga_f').value || null; S.gaM = $('#ga_m').value; render(); };
@@ -7581,11 +7663,14 @@ A.gaGuardar = () => {
   const hoy = diaJornada(now()), f = $('#ga_f').value || hoy, medio = $('#ga_m').value;
   if (f > hoy) return toast('La fecha no puede ser después de hoy', 'err');
   const nombre = n.charAt(0).toUpperCase() + n.slice(1);
+  const categoria = $('#ga_c') ? $('#ga_c').value : '', tipo = gaTipoLeido('.ga-form .ga-tipo'), area = $('#ga_a') ? $('#ga_a').value : 'General', descripcion = ($('#ga_d') ? $('#ga_d').value : '').trim();
+  if (!categoria) { $('#ga_c').focus(); return toast('Escoge la categoría del gasto', 'err'); }
   let movId = null;
   if (S.gaCaja && S.arqueo && f === hoy && /efectivo/i.test(medio)) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Gasto: ${nombre}`, monto: v, medio, usuario: S.user.nombre, fecha: now() });
-  DB.add('gastos', { nombre, valor: v, fecha: f, medio, creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
+  DB.add('gastos', { nombre, valor: v, fecha: f, medio, categoria, tipo, area, ...(descripcion ? { nota: descripcion } : {}), creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
   logAct('gasto', `Anotó el gasto ${nombre} · ${money(v)}${movId ? ' (salió de la caja)' : ''}`, { monto: v });
-  $('#ga_n').value = ''; $('#ga_v').value = '';
+  $('#ga_n').value = ''; $('#ga_v').value = ''; if ($('#ga_d')) $('#ga_d').value = ''; if ($('#ga_c')) { $('#ga_c').value = ''; delete $('#ga_c').dataset.tocado; } if ($('#ga_a')) { $('#ga_a').value = 'General'; delete $('#ga_a').dataset.tocado; } $$('.ga-form .ga-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === 'variable')); const gt = document.querySelector('.ga-form .ga-tipo'); if (gt) delete gt.dataset.tocado;
+  S.gaAbiertas.add(categoria);
   const ym = f.slice(0, 7); if (ym !== (S.gaMes || mesActual())) { S.gaMes = ym === mesActual() ? null : ym; }
   toast(`Gasto anotado: ${nombre} · ${money(v)}`, 'ok'); render();
   setTimeout(() => { const x = $('#ga_n'); if (x) x.focus(); }, 60);
@@ -7597,8 +7682,11 @@ A.gaEditar = el => {
     <div class="field"><label>Nombre del gasto</label><input class="inp" id="ge_n" value="${esc(g.nombre)}"></div>
     <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="ge_v" inputmode="numeric" value="${num(g.valor)}"></div>
       <div class="field"><label>Fecha</label><input type="date" class="inp" id="ge_f" max="${diaJornada(now())}" value="${esc(g.fecha)}"></div></div>
-    <div class="grid2"><div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m">${medios().map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
-      <div class="field"><label>Nota (opcional)</label><input class="inp" id="ge_o" value="${esc(g.nota || '')}" placeholder="Ej: factura 1234"></div></div>
+    <div class="grid2"><div class="field"><label>Categoría</label><select class="inp" id="ge_c"><option value="">Sin categoría</option>${[...new Set([...gaCats(), ...(g.categoria ? [g.categoria] : [])])].map(c => `<option ${c === g.categoria ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tipo</label>${gaTipoHTML('ge-tipo', g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable'))}</div></div>
+    <div class="grid2"><div class="field"><label>Área</label><select class="inp" id="ge_a">${GA_AREAS.map(a => `<option ${a === (g.area || 'General') ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m">${medios().map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <div class="field"><label>¿De qué fue? (descripción)</label><input class="inp" id="ge_o" value="${esc(g.nota || '')}" placeholder="Ej: factura 1234, pauta de 7 días"></div>
     ${g.movId ? '<p class="muted small">Este gasto salió de la caja. Si cambias el valor, también cambia la salida de la caja (si la caja de ese día sigue abierta).</p>' : ''}
   </div><div class="mf"><button class="btn bad" data-act="gaBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaEditarOk" data-primary>Guardar</button></div>`);
 };
@@ -7607,7 +7695,7 @@ A.gaEditarOk = () => {
   const n = $('#ge_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre del gasto', 'err');
   const v = leerValor('#ge_v'); if (!(v > 0)) return toast('Escribe el valor', 'err');
   const f = $('#ge_f').value || g.fecha; if (f > diaJornada(now())) return toast('La fecha no puede ser después de hoy', 'err');
-  const d = { nombre: n.charAt(0).toUpperCase() + n.slice(1), valor: v, fecha: f, medio: $('#ge_m').value, nota: $('#ge_o').value.trim(), editadoPor: S.user.nombre, editadoEn: now() };
+  const d = { nombre: n.charAt(0).toUpperCase() + n.slice(1), valor: v, fecha: f, medio: $('#ge_m').value, nota: $('#ge_o').value.trim(), categoria: $('#ge_c').value, tipo: gaTipoLeido('#modal .ge-tipo'), area: $('#ge_a').value, editadoPor: S.user.nombre, editadoEn: now() };
   DB.update('gastos', g.id, d);
   if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId) && v !== g.valor) DB.update('movimientos', g.movId, { monto: v, concepto: `Gasto: ${d.nombre}` });
   logAct('gasto', `Editó el gasto ${g.nombre}${v !== g.valor ? `: ${money(g.valor)} → ${money(v)}` : ''}`, { monto: v - g.valor });
