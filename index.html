@@ -2375,11 +2375,13 @@ A.saveNota = () => {
 
 /* inventario: mueve el stock de los productos que lo controlan */
 function moverStock(items, signo, ctx) {
-  const porProd = {};
-  (items || []).forEach(i => { if (i.estado !== 'anulado') porProd[i.productoId] = (porProd[i.productoId] || 0) + i.cant; });
+  const porProd = {}, porc = {};
+  /* las porciones (champú por porción) bajan su cantidad en gramos o ml */
+  (items || []).forEach(i => { if (i.estado !== 'anulado') { const k = Number(i.porcion) || 0; porProd[i.productoId] = (porProd[i.productoId] || 0) + i.cant * (k || 1); if (k) porc[i.productoId] = i.unidad || ''; } });
   Object.entries(porProd).forEach(([pid, n]) => {
-    const p = gProd(pid); if (!p || !p.controlStock) return;
+    const p = gProd(pid); if (!p || !(p.controlStock || porc[pid] != null)) return;
     DB.inc('productos', pid, 'stock', signo * n);
+    if (!ctx && porc[pid] != null && S.user) DB.add('invmov', { productoId: pid, nombre: p.nombre, tipo: 'venta', cant: signo * n, unidad: porc[pid], costo: 0, nota: 'Vendido por porciones', usuario: S.user.nombre, fecha: now() });
     if (ctx && S.user) DB.add('invmov', { productoId: pid, nombre: p.nombre, tipo: 'devolucion', cant: signo * n, costo: Number(p.costo) || 0, nota: ctx.ref + (ctx.motivo ? ' · ' + ctx.motivo : ''), usuario: S.user.nombre, fecha: now() });
   });
 }
@@ -4340,6 +4342,8 @@ S.cart = []; S.vCat = 'all'; S.vQ = ''; S.vShowCart = false; S.vFecha = null;
 const puedeVentaAtras = () => !!S.user && (S.user.rol === 'admin' || S.user.mant);
 const msDe = (dia, hora) => { const [y, m, d] = dia.split('-').map(Number), [h, mi] = String(hora || '12:00').split(':').map(Number); return new Date(y, m - 1, d, h || 0, mi || 0).getTime(); };
 const ayerJornada = () => { const d = dLocal(diaJornada(now())); d.setDate(d.getDate() - 1); return fISO(d); };
+/* chip de las porciones (champú por porción) en las categorías de Vender */
+const porcChipHTML = () => esPelu() && S.productos.some(p => p.activo !== false && porcionDe(p)) ? `<button class="${S.vCat === 'porciones' ? 'on' : ''}" data-act="vCat" data-id="porciones">🧴 Porciones</button>` : '';
 function contarVentasDia(f) {
   const st = inicioDia(f.dia);
   DB.query('ventas', [['cerradaEn', '>=', st], ['cerradaEn', '<', st + 864e5]]).then(l => { if (S.vFecha === f) { f.n = l.length; render(); } }).catch(() => { });
@@ -4396,12 +4400,13 @@ function vVender() {
   const vend = S.ventasCaja.filter(v => v.estado === 'cerrada');
   const qn = norm(S.vQ);
   const grpSel = String(S.vCat).startsWith('g:') ? S.vCat.slice(2) : null;
-  const prods = S.productos.filter(p => p.activo !== false && p.tipo !== 'insumo' && (S.vCat === 'all' || p.categoriaId === S.vCat || (grpSel && grupoCatDe(gCat(p.categoriaId)) === grpSel)) && (!qn || norm(p.nombre + ' ' + (p.descripcion || '')).includes(qn)));
+  const porc = p => esPelu() && typeof porcionDe === 'function' && porcionDe(p) > 0;   /* insumo que se vende por porción (champú) */
+  const prods = S.productos.filter(p => p.activo !== false && (p.tipo !== 'insumo' || porc(p)) && (S.vCat === 'all' || p.categoriaId === S.vCat || (grpSel && grupoCatDe(gCat(p.categoriaId)) === grpSel) || (S.vCat === 'porciones' && porc(p))) && (!qn || norm(p.nombre + ' porcion ' + (p.descripcion || '')).includes(qn)));
   const cq = {}; cart.forEach(i => cq[i.productoId] = (cq[i.productoId] || 0) + i.cant);
   const left = `<div class="pv-left" data-sk="vl">
     <input class="inp" id="vsearch" data-in="vQ" placeholder="${pelu ? 'Buscar servicio o producto…' : 'Buscar producto…'}" value="${esc(S.vQ)}" autocomplete="off">
     ${catChipsHTML()}
-    <div class="prods">${prods.map(p => `<button class="prod" style="--c:${(gCat(p.categoriaId) || {}).color || '#cbd5e1'}" data-act="vAdd" data-id="${p.id}">${pelu ? nomDescHTML(p) : `<b>${esc(p.nombre)}</b>`}${p.controlStock && (Number(p.stock) || 0) <= 0 ? '<i class="ag">Agotado</i>' : (p.controlStock && p.stockMin && p.stock <= p.stockMin ? `<i class="ag low">Quedan ${num(p.stock)}</i>` : '')}<span>${money(p.precio)}</span>${cq[p.id] ? `<em class="pq">${cq[p.id]}</em>` : ''}</button>`).join('') || '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Créalos o impórtalos en Productos') + '</div>'}</div>
+    <div class="prods">${prods.map(p => `<button class="prod" style="--c:${(gCat(p.categoriaId) || {}).color || '#cbd5e1'}" data-act="vAdd" data-id="${p.id}">${porc(p) ? `<b>${esc(p.nombre)}</b><small class="muted">porción de ${num(porcionDe(p))} ${uCorta(p.unidad)}</small>` : pelu ? nomDescHTML(p) : `<b>${esc(p.nombre)}</b>`}${porc(p) ? ((Number(p.stock) || 0) < porcionDe(p) ? '<i class="ag">Agotado</i>' : '') : p.controlStock && (Number(p.stock) || 0) <= 0 ? '<i class="ag">Agotado</i>' : (p.controlStock && p.stockMin && p.stock <= p.stockMin ? `<i class="ag low">Quedan ${num(p.stock)}</i>` : '')}<span>${money(porc(p) ? precioPorcion(p) : p.precio)}</span>${cq[p.id] ? `<em class="pq">${cq[p.id]}</em>` : ''}</button>`).join('') || '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Créalos o impórtalos en Productos') + '</div>'}</div>
   </div>`;
   const efRet = abierta ? efectivoEnCaja() : 0, pideRetiro = abierta && retiroTope() > 0 && efRet >= retiroTope();
   const caja = abierta
@@ -4439,11 +4444,11 @@ const grupoCatDe = c => String((c && c.nombre) || '').split(' · ')[0].trim();
 const subCatDe = c => { const n = String((c && c.nombre) || ''), i = n.indexOf(' · '); return i < 0 ? '' : n.slice(i + 3).trim(); };
 function catChipsHTML() {
   const cats = S.categorias;
-  if (!cats.some(c => subCatDe(c))) return `<div class="cats"><button class="${S.vCat === 'all' ? 'on' : ''}" data-act="vCat" data-id="all">Todo</button>${cats.map(ct => `<button class="${S.vCat === ct.id ? 'on' : ''}" data-act="vCat" data-id="${ct.id}"><i style="background:${ct.color}"></i>${esc(ct.nombre)}</button>`).join('')}</div>`;
+  if (!cats.some(c => subCatDe(c))) return `<div class="cats"><button class="${S.vCat === 'all' ? 'on' : ''}" data-act="vCat" data-id="all">Todo</button>${porcChipHTML()}${cats.map(ct => `<button class="${S.vCat === ct.id ? 'on' : ''}" data-act="vCat" data-id="${ct.id}"><i style="background:${ct.color}"></i>${esc(ct.nombre)}</button>`).join('')}</div>`;
   const grupos = []; cats.forEach(c => { const g = grupoCatDe(c); let x = grupos.find(z => z.n === g); if (!x) grupos.push(x = { n: g, cats: [] }); x.cats.push(c); });
   const actual = String(S.vCat).startsWith('g:') ? S.vCat.slice(2) : grupoCatDe(gCat(S.vCat));
   const g = grupos.find(z => z.n === actual && z.cats.length > 1);
-  return `<div class="cats"><button class="${S.vCat === 'all' ? 'on' : ''}" data-act="vCat" data-id="all">Todo</button>${grupos.map(x => { const id = x.cats.length === 1 ? x.cats[0].id : 'g:' + x.n; const on = S.vCat === id || (x.cats.length > 1 && actual === x.n); return `<button class="${on ? 'on' : ''}" data-act="vCat" data-id="${esc(id)}"><i style="background:${x.cats[0].color}"></i>${esc(x.n)}</button>`; }).join('')}</div>
+  return `<div class="cats"><button class="${S.vCat === 'all' ? 'on' : ''}" data-act="vCat" data-id="all">Todo</button>${porcChipHTML()}${grupos.map(x => { const id = x.cats.length === 1 ? x.cats[0].id : 'g:' + x.n; const on = S.vCat === id || (x.cats.length > 1 && actual === x.n); return `<button class="${on ? 'on' : ''}" data-act="vCat" data-id="${esc(id)}"><i style="background:${x.cats[0].color}"></i>${esc(x.n)}</button>`; }).join('')}</div>
     ${g ? `<div class="cats sub"><button class="${S.vCat === 'g:' + g.n ? 'on' : ''}" data-act="vCat" data-id="${esc('g:' + g.n)}">Todo ${esc(g.n.toLowerCase())}</button>${g.cats.map(c => `<button class="${S.vCat === c.id ? 'on' : ''}" data-act="vCat" data-id="${c.id}">${esc(subCatDe(c))}</button>`).join('')}</div>` : ''}`;
 }
 A.vCat = el => { S.vCat = el.dataset.id; render(); };
@@ -4454,6 +4459,7 @@ A.vAdd = el => {
     const extra = esPelu() ? itemPelu(p) : {};
     const ex = S.cart.find(i => i.productoId === p.id && (i.nota || '') === op && (i.estilistaId || null) === (extra.estilistaId || null) && (i.precioLista == null || i.precioLista === i.precio));
     if (ex) ex.cant++;
+    else if (esPelu() && porcionDe(p)) S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre + ' · porción', precio: precioPorcion(p), costo: costoPorcion(p), cant: 1, nota: op || '', cocina: false, porcion: porcionDe(p), unidad: uCorta(p.unidad), ...extra });
     else S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre, precio: p.precio, costo: Number(p.costo) || 0, cant: 1, nota: op || '', cocina: p.cocina !== false, ...extra });
     saveCart(); render();
   });
@@ -7238,13 +7244,23 @@ function luz(p) {
   return 'verde';
 }
 const LUZ = { verde: ['Bien', 'ok'], amarillo: ['Pedir pronto', 'warn'], rojo: ['Pedir ya', 'bad'] };
-const cantTxt = (p, n = p.stock) => { const u = esInsumo(p) ? p.unidad || 'g' : 'und', c = Number(p.contenido) || 0, v = Number(n) || 0; return `${num(Math.round(v * 10) / 10)} ${uCorta(u)}${c && u !== 'und' ? ` <span class="muted small">(${num(Math.round(v / c * 10) / 10)} ${v / c === 1 ? 'envase' : 'envases'})</span>` : ''}`; };
+const cantTxt = (p, n = p.stock) => { const u = esInsumo(p) ? p.unidad || 'g' : 'und', c = Number(p.contenido) || 0, v = Number(n) || 0, lit = u !== 'und' && p.envaseU === 'L' && Math.abs(v) >= 1000; return `${lit ? num(Math.round(v / 100) / 10) + ' L' : num(Math.round(v * 10) / 10) + ' ' + uCorta(u)}${c && u !== 'und' ? ` <span class="muted small">(${num(Math.round(v / c * 10) / 10)} ${v / c === 1 ? 'envase' : 'envases'}${porcionDe(p) ? ` · ${num(Math.floor(v / porcionDe(p)))} porciones` : ''})</span>` : ''}`; };
 const valorUnidad = p => Number(p.precioUnidad) || (Number(p.contenido) && (Number(p.precioVentaEnvase) || Number(p.costoEnvase)) ? Math.round((Number(p.precioVentaEnvase) || Number(p.costoEnvase)) / Number(p.contenido)) : 0);
 /* precios de un insumo: costo real del envase → aumento % → precio de venta del envase → lo que se le cobra a la especialista por gramo */
 const costoUnidad = p => Number(p.costoEnvase) && Number(p.contenido) ? Number(p.costoEnvase) / Number(p.contenido) : 0;
 const aumentoDef = () => { const v = Number(S.cfg && S.cfg.aumentoInsumos); return v >= 0 && S.cfg && S.cfg.aumentoInsumos != null ? v : 50; };
 const r100 = v => Math.round(v / 100) * 100, c10 = v => Math.ceil(v / 10) * 10;
 const pctTxt = v => (Math.round(v * 10) / 10).toString().replace('.', ',') + '%';
+/* venta por porción a la clienta (ej. champú: se compra por litros y cada porción son 13 g) */
+const r100up = v => Math.ceil(v / 100) * 100;
+const porcionDe = p => esInsumo(p) && p.vendePorcion && Number(p.porcion) > 0 ? Number(p.porcion) : 0;
+const ventaUnidad = p => Number(p.contenido) && (Number(p.precioVentaEnvase) || Number(p.costoEnvase)) ? (Number(p.precioVentaEnvase) || Number(p.costoEnvase)) / Number(p.contenido) : 0;
+const precioPorcion = p => porcionDe(p) ? (Number(p.precioPorcion) || r100up(ventaUnidad(p) * porcionDe(p))) : 0;
+const costoPorcion = p => Math.round(costoUnidad(p) * porcionDe(p));
+const porcionesEnvase = p => porcionDe(p) && Number(p.contenido) ? Math.floor(Number(p.contenido) / porcionDe(p)) : 0;
+/* el envase se puede escribir en litros, galones o kilos: se guarda en la unidad del insumo */
+const ENV_U = [['', null, 1], ['L', 'litros', 1000], ['gal', 'galones', 3785], ['kg', 'kilos', 1000]];
+const envTxt = p => p.envaseCant && p.envaseU ? `${num(p.envaseCant)} ${p.envaseU === 'gal' ? (p.envaseCant === 1 ? 'galón' : 'galones') : p.envaseU}` : '';
 function ganInsumo(p) {
   const cu = costoUnidad(p), pu = valorUnidad(p), c = Number(p.contenido) || 0;
   if (!cu || !pu) return null;
@@ -7294,7 +7310,7 @@ function vInventarioPelu() {
       <div class="chips" style="margin-bottom:12px"><button class="${!S.ivArea ? 'on' : ''}" data-act="ivArea" data-a="">Todas las áreas</button>${areas.map(a => { const l = items.filter(p => areaDe(p) === a), peor = l.some(p => luz(p) === 'rojo') ? '🔴' : l.some(p => luz(p) === 'amarillo') ? '🟡' : l.length ? '🟢' : '⚪'; return `<button class="${S.ivArea === a ? 'on' : ''}" data-act="ivArea" data-a="${esc(a)}">${peor} ${esc(a)}</button>`; }).join('')}</div>
       ${ver.map(a => { const l = items.filter(p => areaDe(p) === a).sort((x, y) => ['rojo', 'amarillo', 'verde'].indexOf(luz(x)) - ['rojo', 'amarillo', 'verde'].indexOf(luz(y)) || x.nombre.localeCompare(y.nombre, 'es')); return `<section class="card iv-area"><div class="row between iv-area-h"><h3 class="sec-t" style="margin:0">${esc(a)}</h3><span class="muted small">${l.length} ${l.length === 1 ? 'producto' : 'productos'}</span></div>
         ${l.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th></th><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th>${perm('costos') ? '<th class="num">Costo real</th><th class="num">A la especialista</th><th class="num">Ganancia</th>' : '<th class="num">Se le descuenta a quien lo aplica</th>'}<th></th></tr></thead><tbody>
-          ${l.map(p => { const z = luz(p); return `<tr><td><span class="iv-luz ${z}" title="${LUZ[z][0]}"></span></td><td><b>${esc(p.nombre)}</b><div class="muted small">${LUZ[z][0]}${esInsumo(p) && p.contenido ? ` · envase de ${num(p.contenido)} ${uCorta(p.unidad)}` : ''}</div></td><td class="num">${cantTxt(p)}</td><td class="num muted">${p.stockMin ? `${num(p.stockMin)} ${uCorta(esInsumo(p) ? p.unidad : 'und')}` : '—'}</td>
+          ${l.map(p => { const z = luz(p); return `<tr><td><span class="iv-luz ${z}" title="${LUZ[z][0]}"></span></td><td><b>${esc(p.nombre)}</b><div class="muted small">${LUZ[z][0]}${esInsumo(p) && p.contenido ? ` · envase de ${envTxt(p) ? envTxt(p) + ` (${num(p.contenido)} ${uCorta(p.unidad)})` : num(p.contenido) + ' ' + uCorta(p.unidad)}` : ''}${porcionDe(p) ? ` · 🧴 porción de ${num(porcionDe(p))} ${uCorta(p.unidad)} a ${money(precioPorcion(p))}` : ''}</div></td><td class="num">${cantTxt(p)}</td><td class="num muted">${p.stockMin ? `${num(p.stockMin)} ${uCorta(esInsumo(p) ? p.unidad : 'und')}` : '—'}</td>
             ${perm('costos') ? ivPreciosCeldas(p) : `<td class="num">${esInsumo(p) && valorUnidad(p) ? `${money(valorUnidad(p))} por ${uCorta(p.unidad) === 'und' ? 'unidad' : uCorta(p.unidad)}` : '<span class="muted">—</span>'}</td>`}
             <td class="num"><div class="row" style="gap:4px;justify-content:flex-end">${esInsumo(p) ? `<button class="btn sm" data-act="ivInsumo" data-id="${p.id}">Editar</button>` : `<button class="btn sm" data-act="invAjuste" data-id="${p.id}">Ajustar</button>`}</div></td></tr>`; }).join('')}
         </tbody></table></div>` : `<p class="muted small" style="padding:0 16px 14px">Sin productos todavía. ${perm('inventario') || puedeAdministrar() ? 'Toca <b>+ Insumo</b> para agregar uno.' : ''}</p>`}</section>`; }).join('')}`;
@@ -7367,7 +7383,7 @@ A.ivInsumo = el => {
     <div class="field"><label>Nombre</label><input class="inp" id="in_n" value="${esc(p ? p.nombre : '')}" placeholder="Ej: Tinte Igora 7.1" autofocus></div>
     <div class="grid2"><div class="field"><label>Área</label><input class="inp" id="in_a" list="in_al" value="${esc(p ? p.area || '' : S.ivArea && S.ivArea !== 'Productos para vender' ? S.ivArea : '')}" placeholder="Ej: Peluquería"><datalist id="in_al">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></div>
       <div class="field"><label>Se mide en</label><select class="inp" id="in_u" data-ch="inU">${UNIDADES.map(([k, l]) => `<option value="${k}" ${u === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
-    <div class="grid2"><div class="field"><label>Contenido de cada envase (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_c" type="number" min="0" step="any" data-in="inPrecio" data-k="c" value="${p && p.contenido ? p.contenido : ''}" placeholder="Ej: 60"></div>
+    <div class="grid2"><div class="field"><label>Contenido de cada envase</label><div class="row" style="gap:6px"><input class="inp" id="in_c" type="number" min="0" step="any" data-in="inPrecio" data-k="c" value="${p ? (p.envaseCant && p.envaseU ? p.envaseCant : p.contenido || '') : ''}" placeholder="Ej: 1" style="flex:1"><select class="inp" id="in_cu" data-ch="inCu" style="width:auto">${ENV_U.map(([k, l]) => `<option value="${k}" ${(p && p.envaseU ? p.envaseU : '') === k ? 'selected' : ''}>${k ? l : uTxt(u)}</option>`).join('')}</select></div><span class="muted small" id="in_ct"></span></div>
       <div class="field"><label>Hay ahora (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_s" type="number" step="any" value="${p ? Number(p.stock) || 0 : ''}" placeholder="Ej: 300"></div></div>
     <div class="grid2"><div class="field"><label>Amarillo cuando queden (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_m" type="number" min="0" step="any" value="${p && p.stockMin ? p.stockMin : ''}" placeholder="Ej: 120"><span class="muted small">En rojo cuando quede la mitad o menos.</span></div>
       <div></div></div>
@@ -7376,26 +7392,48 @@ A.ivInsumo = el => {
         <div class="field"><label>Aumento</label><div class="inp-suf"><input class="inp" id="in_au" data-selall type="number" min="0" step="any" data-in="inPrecio" data-k="au" value="${p && p.aumentoPct != null ? p.aumentoPct : aumentoDef()}"><span>%</span></div></div></div>
       <div class="grid2"><div class="field"><label>Precio de venta del envase</label><input class="inp money" id="in_pv" data-selall inputmode="numeric" data-in="inPrecio" data-k="pv" value="${p && p.precioVentaEnvase ? num(p.precioVentaEnvase) : ''}" placeholder="$ 0"></div>
         <div class="field"><label>A la especialista, por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span></label><input class="inp money" id="in_pu" data-exacto data-selall inputmode="numeric" data-in="inPrecio" data-k="pu" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"></div></div>
-      <div class="iv-gan" id="in_gan"></div></div>`
+      <div class="iv-gan" id="in_gan"></div></div>
+    <div class="iv-precios"><label class="chk"><input type="checkbox" id="in_vp" data-ch="inVp" ${p && p.vendePorcion ? 'checked' : ''}> Se le vende a la clienta por porción (ej. champú)</label>
+      <div class="${p && p.vendePorcion ? '' : 'hidden'}" id="in_vpw"><div class="grid2"><div class="field"><label>Cada porción (<span class="in-u">${uCorta(u)}</span>)</label><input class="inp" id="in_po" type="number" min="0" step="any" data-in="inPorcion" value="${p && p.porcion ? p.porcion : 13}"></div>
+        <div class="field"><label>Precio de la porción a la clienta</label><input class="inp money" id="in_pp" data-selall inputmode="numeric" data-in="inPorcion" data-k="pp" value="${p && p.precioPorcion ? num(p.precioPorcion) : ''}" placeholder="Se calcula solo"></div></div>
+        <div class="iv-gan" id="in_pgan"></div></div></div>`
     : `<div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a quien lo aplica</label><input class="inp money" id="in_pu" data-exacto inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"></div>`}
   </div><div class="mf">${p ? '<button class="btn bad" data-act="ivInsumoBorrar" style="margin-right:auto">Eliminar</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivInsumoGuardar" data-primary>Guardar</button></div>`);
   MODAL.puManual = !!(p && p.precioUnidad && !(p.precioVentaEnvase && p.contenido && p.precioUnidad === c10(p.precioVentaEnvase / p.contenido)));
+  MODAL.ppManual = !!(p && p.precioPorcion);
   if ($('#in_ce')) { if (p && p.costoEnvase && !p.precioVentaEnvase) IN.inPrecio({ dataset: { k: 'au' } }); else ivGanModal(); }
 };
-CH.inU = el => { $$('.in-u').forEach(x => x.textContent = uCorta(el.value)); $$('.in-u1').forEach(x => x.textContent = el.value === 'und' ? 'unidad' : uCorta(el.value)); ivGanModal(); };
+CH.inCu = () => { IN.inPrecio({ dataset: { k: 'c' } }); };
+/* contenido del envase en la unidad del insumo (si se escribió en litros, galones o kilos) */
+const inContenido = () => { const v = parseFloat(($('#in_c') || {}).value) || 0, f = (ENV_U.find(x => x[0] === (($('#in_cu') || {}).value || '')) || ENV_U[0])[2]; return v * f; };
+CH.inU = el => { const o = $('#in_cu option[value=""]'); if (o) o.textContent = uTxt(el.value); $$('.in-u').forEach(x => x.textContent = uCorta(el.value)); $$('.in-u1').forEach(x => x.textContent = el.value === 'und' ? 'unidad' : uCorta(el.value)); ivGanModal(); };
 /* precios en vivo: costo + aumento → venta del envase → por gramo a la especialista (redondeado a $10 hacia arriba) */
 IN.inPrecio = el => {
   if (!$('#in_ce')) return;
-  const k = el && el.dataset ? el.dataset.k : '', ce = parseMoney($('#in_ce').value), n = parseFloat($('#in_c').value) || 0;
+  const k = el && el.dataset ? el.dataset.k : '', ce = parseMoney($('#in_ce').value), n = inContenido();
   if (k === 'pu') MODAL.puManual = !!$('#in_pu').value;
   if (k === 'ce' || k === 'au') { const au = parseFloat($('#in_au').value); if (ce && !isNaN(au)) $('#in_pv').value = num(r100(ce * (1 + au / 100))); }
   if (k === 'pv') { const pv = parseMoney($('#in_pv').value); if (ce && pv) $('#in_au').value = Math.round((pv / ce - 1) * 1000) / 10; }
   if (k !== 'pu' && !MODAL.puManual) { const pv = parseMoney($('#in_pv').value); $('#in_pu').value = pv && n ? num(c10(pv / n)) : ''; }
   ivGanModal();
 };
+CH.inVp = el => { const w = $('#in_vpw'); if (w) w.classList.toggle('hidden', !el.checked); porcionCalc(); };
+IN.inPorcion = el => { if (el && el.dataset && el.dataset.k === 'pp') MODAL.ppManual = !!$('#in_pp').value; porcionCalc(); };
+/* precio de la porción = (precio de venta del envase ÷ contenido) × porción, redondeado a $100 hacia arriba */
+function porcionCalc() {
+  const box = $('#in_pgan'); if (!box || !$('#in_po')) return;
+  const n = inContenido(), po = parseFloat($('#in_po').value) || 0, ce = parseMoney(($('#in_ce') || {}).value || ''), pv = parseMoney(($('#in_pv') || {}).value || '') || ce, u = uCorta($('#in_u').value);
+  const sug = n && po && pv ? r100up(pv / n * po) : 0;
+  if (!MODAL.ppManual && $('#in_pp')) $('#in_pp').value = sug ? num(sug) : '';
+  const pp = parseMoney($('#in_pp').value) || sug, cp = n && ce ? ce / n * po : 0, rinde = n && po ? Math.floor(n / po) : 0;
+  box.innerHTML = !n || !po ? '<span class="muted small">Escribe el contenido del envase y cuánto es cada porción.</span>'
+    : `<div class="row between"><span>Cada envase rinde</span><b>${num(rinde)} porciones de ${num(po)} ${u}</b></div>${cp ? `<div class="row between"><span>Costo real de la porción</span><b>${money(Math.round(cp))}</b></div>` : ''}<div class="row between"><span>Se le cobra a la clienta</span><b>${money(pp)}</b></div>${cp && pp ? `<div class="row between iv-gan-t" style="color:${pp < cp ? 'var(--bad)' : 'var(--ok)'}"><span>Ganancia</span><b>${money(Math.round(pp - cp))} por porción · ${money(Math.round((pp - cp) * rinde))} por envase</b></div>` : ''}`;
+}
 function ivGanModal() {
   const box = $('#in_gan'); if (!box) return;
-  const ce = parseMoney($('#in_ce').value), n = parseFloat($('#in_c').value) || 0, pu = parseMoney($('#in_pu').value), u = uCorta($('#in_u').value);
+  const ce = parseMoney($('#in_ce').value), n = inContenido(), pu = parseMoney($('#in_pu').value), u = uCorta($('#in_u').value);
+  const ct = $('#in_ct'); if (ct) ct.textContent = ($('#in_cu') || {}).value && n ? `= ${num(n)} ${u}${($('#in_cu') || {}).value !== 'kg' && u === 'g' ? ' (se toma 1 litro ≈ 1.000 g)' : ''}` : '';
+  porcionCalc();
   if (!ce || !n || !pu) { box.innerHTML = `<span class="muted small">Escribe el costo real, el contenido del envase y el aumento: la app calcula el precio de venta y lo que se le cobra a la especialista por ${u}.</span>`; return; }
   const cu = ce / n, g = pu - cu, env = pu * n - ce;
   box.innerHTML = `<div class="row between"><span>Costo real por ${u}</span><b>${money(Math.round(cu))}</b></div><div class="row between"><span>Se le cobra por ${u}</span><b>${money(pu)}</b></div>
@@ -7431,7 +7469,8 @@ A.ivInsumoGuardar = () => {
   const n = $('#in_n').value.trim(); if (!n) return toast('Escribe el nombre', 'err');
   const area = $('#in_a').value.trim() || 'General', unidad = $('#in_u').value;
   const old = MODAL.id ? gProd(MODAL.id) : null, st = parseFloat($('#in_s').value);
-  const d = { nombre: n, tipo: 'insumo', area, unidad, contenido: Math.max(0, parseFloat($('#in_c').value) || 0), stockMin: Math.max(0, parseFloat($('#in_m').value) || 0), precioUnidad: parseMoney($('#in_pu').value), controlStock: true, activo: true, precio: 0, cocina: false };
+  const cu = ($('#in_cu') || {}).value || '';
+  const d = { nombre: n, tipo: 'insumo', area, unidad, contenido: Math.max(0, inContenido()), envaseU: cu, envaseCant: cu ? parseFloat($('#in_c').value) || 0 : 0, stockMin: Math.max(0, parseFloat($('#in_m').value) || 0), precioUnidad: parseMoney($('#in_pu').value), controlStock: true, activo: true, precio: 0, cocina: false };
   if ($('#in_ce')) {
     d.costoEnvase = parseMoney($('#in_ce').value);
     const au = parseFloat($('#in_au').value), pv = parseMoney($('#in_pv').value);
@@ -7439,6 +7478,7 @@ A.ivInsumoGuardar = () => {
     if (!d.precioUnidad && pv && d.contenido) d.precioUnidad = c10(pv / d.contenido);
     if (!isNaN(au) && au !== aumentoDef()) DB.update('config', 'general', { aumentoInsumos: au });  /* el próximo insumo arranca con este aumento */
   }
+  if ($('#in_vp')) { d.vendePorcion = $('#in_vp').checked; d.porcion = Math.max(0, parseFloat($('#in_po').value) || 0); d.precioPorcion = MODAL.ppManual ? parseMoney($('#in_pp').value) : 0; if (d.vendePorcion && !d.porcion) return toast('Escribe cuánto es cada porción', 'err'); }
   if (!isNaN(st)) d.stock = st;
   let id = MODAL.id;
   if (id) DB.update('productos', id, d); else id = DB.add('productos', { ...d, stock: isNaN(st) ? 0 : st, orden: 900 + S.productos.length });
