@@ -174,8 +174,9 @@ export function tramos(ini, dur, huecos) {
   return tr;
 }
 const tramosDe = c => tramos(hm2min(c.hora), Number(c.duracion) || 30, c.huecos);
-const cruza = (c, ini, fin, huecos) => { const mios = tramos(ini, fin - ini, huecos), suyos = tramosDe(c); return mios.some(([a, b]) => suyos.some(([x, y]) => a < y && x < b)); };
-export function estaLibre(estId, fecha, ini, dur, citas, huecos) { return !citas.some(c => ocupa(c) && c.fecha === fecha && c.estilistaId === estId && cruza(c, ini, ini + dur, huecos)); }
+/* L: minutos de limpieza del puesto después de cada cita (cfg.limpiezaMin) */
+const cruza = (c, ini, fin, huecos, L = 0) => { const mios = tramos(ini, fin - ini, huecos), suyos = tramosDe(c); return mios.some(([a, b]) => suyos.some(([x, y]) => a < y + L && x < b + L)); };
+export function estaLibre(estId, fecha, ini, dur, citas, huecos, L = 0) { return !citas.some(c => ocupa(c) && c.fecha === fecha && c.estilistaId === estId && cruza(c, ini, ini + dur, huecos, L)); }
 
 export function reglas(cfg) {
   const ap = hm2min(cfg.horaApertura || '08:00'), ci = Math.max(hm2min(cfg.horaCierre || '20:00'), ap + 60);
@@ -185,6 +186,7 @@ export function reglas(cfg) {
     cerrados: new Set(Array.isArray(cfg.diasCerrados) ? cfg.diasCerrados : []),
     anticipacion: cfg.waAnticipacion != null ? Number(cfg.waAnticipacion) : 60,
     diasMax: Number(cfg.waDiasMax) || 14,
+    limpieza: Number(cfg.limpiezaMin) || 0, ocupMax: Number(cfg.ocupacionMax) || 0,
   };
 }
 export const abre = (R, fecha) => R.dias.includes(dowDe(fecha)) && !R.cerrados.has(fecha);
@@ -193,11 +195,13 @@ export const abre = (R, fecha) => R.dias.includes(dowDe(fecha)) && !R.cerrados.h
 export function horasLibres({ fecha, dur, estId, R, ests, citas, ahora, huecos }) {
   if (!abre(R, fecha)) return [];
   const out = [], delDia = citas.filter(c => ocupa(c) && c.fecha === fecha);
-  const carga = id => delDia.filter(c => c.estilistaId === id).length;
+  const carga = id => delDia.filter(c => c.estilistaId === id).length, L = R.limpieza || 0;
+  /* ocupación sana: con tope (ej. 80 %), a esa experta no se le ofrecen más horas ese día */
+  const tope = id => !R.ocupMax || delDia.filter(c => c.estilistaId === id).reduce((n, c) => n + (Number(c.duracion) || 30), 0) + dur <= (R.ci - R.ap) * R.ocupMax / 100;
   for (let m = R.ap; m + dur <= R.ci; m += R.paso) {
     if (fecha < ahora.fecha || (fecha === ahora.fecha && m < ahora.min + R.anticipacion)) continue;
-    if (estId && estId !== '*') { if (estaLibre(estId, fecha, m, dur, delDia, huecos)) out.push({ min: m, estId }); continue; }
-    const libres = ests.filter(e => estaLibre(e.id, fecha, m, dur, delDia, huecos));
+    if (estId && estId !== '*') { if (tope(estId) && estaLibre(estId, fecha, m, dur, delDia, huecos, L)) out.push({ min: m, estId }); continue; }
+    const libres = ests.filter(e => tope(e.id) && estaLibre(e.id, fecha, m, dur, delDia, huecos, L));
     const sinAsignar = delDia.filter(c => (!c.estilistaId || !ests.some(e => e.id === c.estilistaId)) && cruza(c, m, m + dur, huecos)).length;
     if (libres.length > sinAsignar) { libres.sort((a, b) => carga(a.id) - carga(b.id) || (a.orden ?? 99) - (b.orden ?? 99)); out.push({ min: m, estId: libres[0].id }); }
   }

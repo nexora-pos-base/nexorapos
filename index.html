@@ -941,6 +941,8 @@ body.tema-imperial{
 .seg-fila{align-items:center;gap:8px}
 .seg-fila>span:first-child{flex:1;min-width:0}
 .prox-sug{display:flex;flex-direction:column;gap:4px;background:#eef6f0;border:1px solid #b9dcc4;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.ocu-ok{color:var(--ok);font-weight:600}
+.ocu-alta{color:var(--bad);font-weight:700}
 
 </style>
 </head>
@@ -3256,6 +3258,9 @@ function vAjustes() {
     <div class="field"><label>Mensaje al final del tiquete</label><input class="inp" id="aj_pie" data-keep value="${esc(c.pie || '')}"></div>
     ${esPelu() ? `<div class="grid3"><div class="field"><label>Abre a las</label><input type="time" class="inp" id="aj_ha" data-keep value="${esc(c.horaApertura || '08:00')}"></div><div class="field"><label>Cierra a las</label><input type="time" class="inp" id="aj_hc" data-keep value="${esc(c.horaCierre || '20:00')}"></div>
       <div class="field"><label>Horas de cita cada</label><select class="inp" id="aj_iv" data-keep>${[15, 20, 30, 60].map(m => `<option value="${m}" ${(Number(c.intervaloAgenda) || 30) === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></div></div>
+      <div class="grid2"><div class="field"><label>Limpieza del puesto entre citas</label><select class="inp" id="aj_lm" data-keep>${[0, 5, 10, 15, 20].map(m => `<option value="${m}" ${(Number(c.limpiezaMin) || 0) === m ? 'selected' : ''}>${m ? m + ' minutos' : 'Sin tiempo de limpieza'}</option>`).join('')}</select></div>
+        <div class="field"><label>Ocupación máxima por experta</label><select class="inp" id="aj_om" data-keep>${[0, 75, 80, 85, 90].map(m => `<option value="${m}" ${(Number(c.ocupacionMax) || 0) === m ? 'selected' : ''}>${m ? m + ' % del día' : 'Sin tope'}</option>`).join('')}</select></div></div>
+      <p class="muted small" style="margin:-4px 0 12px">Limpieza: el manual pide respetar el tiempo de cada ritual más la limpieza del puesto; el asistente de WhatsApp y la agenda dejan ese espacio libre después de cada cita. Ocupación sana: 60 a 75 %, nunca más de 80 %; con tope, el asistente no ofrece más horas a esa experta ese día.</p>
       <p class="muted small" style="margin:-4px 0 12px">Cada cita ocupa en la agenda lo que dura su servicio (la duración se pone en cada servicio, en <b>Productos</b>). Esto solo dice cada cuánto se puede empezar una cita: con 15 minutos se ofrecen 9:00, 9:15, 9:30… y casi no quedan huecos entre servicios cortos.</p>
       <div class="field"><label>Días que abre</label><div class="chips" id="aj_dias">${DIAS_SEM.map(([d, l]) => `<button type="button" class="${diasAtencion().includes(d) ? 'on' : ''}" data-act="ajDia" data-d="${d}">${l}</button>`).join('')}</div></div>` : ''}
     ${modOn('cocina') ? `<div class="field"><label>Nombre de la pantalla de preparación</label><select class="inp" id="aj_coc" data-keep>${['Cocina', 'Barra', 'Cocina y barra'].map(o => `<option ${(c.nombreCocina || 'Cocina') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>` : ''}
@@ -3449,7 +3454,7 @@ A.goPlano = () => { S.view = 'salon'; S.editPlano = true; render(); };
 A.saveNegocio = () => {
   const d = { nombre: $('#aj_nombre').value.trim(), nit: $('#aj_nit').value.trim(), telefono: $('#aj_tel').value.trim(), direccion: $('#aj_dir').value.trim(), pie: $('#aj_pie').value.trim(), ticketAncho: parseInt($('#aj_ancho').value, 10) };
   if ($('#aj_coc')) d.nombreCocina = $('#aj_coc').value;
-  if ($('#aj_ha')) { d.horaApertura = $('#aj_ha').value || '08:00'; d.horaCierre = $('#aj_hc').value || '20:00'; d.intervaloAgenda = parseInt($('#aj_iv').value, 10) || 30; if (hm2min(d.horaCierre) <= hm2min(d.horaApertura)) return toast('La hora de cierre debe ser después de la de apertura', 'err'); }
+  if ($('#aj_ha')) { d.horaApertura = $('#aj_ha').value || '08:00'; d.horaCierre = $('#aj_hc').value || '20:00'; d.intervaloAgenda = parseInt($('#aj_iv').value, 10) || 30; if ($('#aj_lm')) { d.limpiezaMin = parseInt($('#aj_lm').value, 10) || 0; d.ocupacionMax = parseInt($('#aj_om').value, 10) || 0; } if (hm2min(d.horaCierre) <= hm2min(d.horaApertura)) return toast('La hora de cierre debe ser después de la de apertura', 'err'); }
   if ($('#aj_dias')) { const ds = [...document.querySelectorAll('#aj_dias button.on')].map(b => +b.dataset.d); if (!ds.length) return toast('Escoge al menos un día que abra', 'err'); d.diasAtencion = ds; }
   if ($('#aj_com')) d.imprimirComanda = $('#aj_com').checked;
   if ($('#aj_mp')) { d.modPedidos = $('#aj_mp').checked; d.modCocina = $('#aj_mc').checked; }
@@ -4446,7 +4451,7 @@ function vVender() {
         <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${pp ? `<label class="vprecio" title="Toca para cambiar el precio">$<input class="money" id="vp_${i.id}" data-in="vPrecio" data-ch="vPrecioOk" data-id="${i.id}" inputmode="numeric" value="${i.precio ? num(i.precio) : ''}" placeholder="0" aria-label="Precio de ${esc(i.nombre)}"></label>` : money(i.precio)} c/u${i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</span>` : ''}</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
         <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
-      ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button>${vMatHTML()}</div>` : ''}</div>
+      ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
@@ -4553,7 +4558,7 @@ A.vdAbrirCaja = () => {
 A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
-  if (S.cart.some(i => !(i.precio > 0))) return toast('Hay algo en la venta sin precio', 'err');
+  if (S.cart.some(i => !(i.precio > 0) && !i.garantia)) return toast('Hay algo en la venta sin precio', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), am = abonoMonto(subtotal - desc - gm), total = subtotal - desc - gm - am;
   if ((gm || am) && total <= 0) return A.vCobrarGift();
   const m = el.dataset.m;
@@ -4597,7 +4602,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   const id = DB.add('ventas', v);
@@ -4928,12 +4933,13 @@ function vAgenda() {
         <div class="col-acts">${c.estado === 'espera' ? `<button class="btn sm pri" data-act="agAtender" data-id="${c.id}">Atender</button>` : `<button class="btn sm ok" data-act="agCobrar" data-id="${c.id}">Cobrar</button>`}<button class="lnk small" data-act="agVer" data-id="${c.id}">Ver</button></div></div>`;
     }).join('') : '<p class="muted small">Nadie esperando. Cuando llegue alguien sin cita, toca <b>+ Llegó</b>.</p>'}</div>`;
   const nCitas = citas.filter(c => c.estado !== 'noasistio').length;
+  const ocuDia = !soloYo && typeof ocupacionDe === 'function' ? ocupacionDe(S.citas, dia, dia) : null;   /* ocupación sana: 60 a 75 %, nunca más de 80 % */
   const vista = S.agVista || 'dia', antes = vista === 'dia' ? 'Día anterior' : vista === 'semana' ? 'Semana anterior' : 'Mes anterior', despues = vista === 'dia' ? 'Día siguiente' : vista === 'semana' ? 'Semana siguiente' : 'Mes siguiente';
   const head = topHTML('Agenda', `<div class="row wrap" style="gap:6px"><button class="btn sm" data-act="agDia" data-d="-1" aria-label="${antes}">‹</button><button class="btn sm ${esHoy && vista === 'dia' ? 'pri' : ''}" data-act="agHoy">Hoy</button><button class="btn sm" data-act="agDia" data-d="1" aria-label="${despues}">›</button>
     <div class="seg ag-vistas" role="group" aria-label="Ver por">${[['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']].map(([k, l]) => `<button class="${vista === k ? 'on' : ''}" data-act="agVista" data-v="${k}" aria-pressed="${vista === k}">${l}</button>`).join('')}</div>
     <input type="date" class="inp ag-date" style="width:auto;min-height:38px" data-ch="agFecha" value="${dia}"></div>`);
   return head + `<div class="wrap">
-    <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
+    <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}${ocuDia != null ? ` · <span class="${ocuDia > 80 ? 'ocu-alta' : ocuDia >= 60 ? 'ocu-ok' : ''}" title="Ocupación sana: 60 a 75 %, nunca más de 80 %">ocupación ${ocuDia} %</span>` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
       ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
     ${lectura ? '' : waAvisosHTML() + quejasHTML()}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
@@ -5164,7 +5170,8 @@ A.agGuardar = (el, ev, forzar) => {
     if (noHace.length) { const m = { ...MODAL }; return confirmBox('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
     const mios = tramosOcupados(hm2min(hora), dur, huecosDe(servs));
     const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === fecha && l.findIndex(y => y.id === x.id) === i);
-    const cruce = delDia.find(x => x.id !== MODAL.id && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(mios, tramosCita(x)));
+    const LM = Number(S.cfg.limpiezaMin) || 0, conL = t => t.map(([a, b]) => [a, b + LM]);   /* tiempo de limpieza del puesto después de cada cita */
+    const cruce = delDia.find(x => x.id !== MODAL.id && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(conL(mios), conL(tramosCita(x))));
     if (cruce) {
       const m = { ...MODAL };
       return confirmBox('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}. ¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
@@ -6645,20 +6652,21 @@ function aplicarTema() {
    ===================================================================== */
 
 /* ---------- periodos (día, semana de lunes a domingo, mes) ---------- */
-const PER_EQ = [['hoy', 'Hoy'], ['sem', 'Esta semana'], ['mes', 'Este mes'], ['mesant', 'Mes anterior']];
+const PER_EQ = [['hoy', 'Hoy'], ['sem', 'Esta semana'], ['mes', 'Este mes'], ['mesant', 'Mes anterior'], ['fase', 'Fase actual']];
 function rangoEq(k, hoy = diaJornada(now())) {
   const d = dLocal(hoy), lunes = masDias(hoy, -((d.getDay() + 6) % 7)), m1 = fISO(new Date(d.getFullYear(), d.getMonth(), 1));
   const manana = masDias(hoy, 1);
   if (k === 'sem') return { desde: lunes, st: inicioDia(lunes), en: inicioDia(manana) };
+  if (k === 'fase') { const fz = typeof faseDe === 'function' ? faseDe(hoy) : null, a = fz ? fz[0] : m1; return { desde: a, st: inicioDia(a), en: inicioDia(manana), nombre: fz ? fz[2] : '' }; }
   if (k === 'mes') return { desde: m1, st: inicioDia(m1), en: inicioDia(manana) };
   if (k === 'mesant') { const a = fISO(new Date(d.getFullYear(), d.getMonth() - 1, 1)); return { desde: a, st: inicioDia(a), en: inicioDia(m1) }; }
   return { desde: hoy, st: inicioDia(hoy), en: inicioDia(manana) };
 }
-const perTxt = k => (PER_EQ.find(p => p[0] === k) || PER_EQ[0])[1];
+const perTxt = k => k === 'fase' && rangoEq('fase').nombre ? rangoEq('fase').nombre.split(' · ')[0] : (PER_EQ.find(p => p[0] === k) || PER_EQ[0])[1];
 /* ventas desde el lunes de la semana pasada o el día 1 del mes anterior, lo que sea antes */
 S.eqPer = 'mes'; S.eqData = null;
 function datosEq() {
-  const hoy = diaJornada(now()), a = Math.min(rangoEq('mesant', hoy).st, rangoEq('sem', hoy).st);
+  const hoy = diaJornada(now()), a = Math.min(rangoEq('mesant', hoy).st, rangoEq('sem', hoy).st, rangoEq('fase', hoy).st);
   if (!S.eqData || S.eqData.hoy !== hoy || (Date.now() - (S.eqData.t || 0) > 120000 && !S.eqData.cargando)) {
     const viejo = S.eqData && S.eqData.hoy === hoy ? S.eqData.list : null;
     S.eqData = { hoy, list: viejo, t: Date.now(), cargando: true };
@@ -6847,14 +6855,14 @@ function vEquipoDash(tablero) {
   const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
-    ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}
+    ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}${tablero && admin ? expertaMesHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}
     ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
     ${barras}
     ${areasVentaHTML(vs)}
-    ${tablero && admin ? origenesHTML() : ''}
+    ${tablero && admin ? origenesHTML() + origenReporteHTML(vs) + estandaresHTML(vs) : ''}
     <h3 class="sec-t" style="margin:18px 0 10px">Ranking del equipo · ${perTxt(S.eqPer).toLowerCase()}</h3>
     <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th>Lo que más vende</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${oficioDe(u) || (u.especialidades && u.especialidades.length) ? `<div class="muted small">${esc([oficioDe(u), (u.especialidades || []).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}</div></div></td>
@@ -8460,6 +8468,118 @@ A.proxSi = () => {
   S.agDia = p.f; S.proxDeVenta = p.venta; S.view = 'agenda'; render();
   setTimeout(() => { A.agNueva({ dataset: { cliente: p.cli, est: p.est } }); const b = p.prod && $(`#modal [data-act="svToggle"][data-id="${p.prod}"]`); if (b && MODAL && MODAL.type === 'cita' && !(MODAL.servicios || []).length) A.svToggle(b); }, 200);
 };
+
+/* ---------- retoque por garantía: se registra sin cobro, a nombre de quien lo hace ---------- */
+A.vGarantia = () => {
+  const sv = S.productos.filter(p => p.activo !== false && p.tipo === 'servicio').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  MODAL = { type: 'vGarantia' };
+  openModal(`${mHead('Retoque por garantía')}<div class="mb"><p class="muted small" style="margin-top:0">Queda registrado sin cobro (el manual pide menos de 3 % de retoques). Solo la Gerencia autoriza una garantía.</p>
+    <div class="field"><label>Servicio que se retoca</label><select class="inp" id="vg_s">${sv.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</select></div>
+    <div class="grid2"><div class="field"><label>Quién lo hace</label>${estSelectHTML('vg_e', estPorDefecto(), false)}</div><div class="field"><label>Autorizó</label><input class="inp" id="vg_a" value="${esc(puedeAdministrar() ? S.user.nombre : '')}" placeholder="Nombre de la Gerencia"></div></div>
+    <div class="field"><label>Motivo</label><input class="inp" id="vg_m" placeholder="Ej: se levantó una uña a los 3 días"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="vGarantiaOk" data-primary>Agregar</button></div>`);
+};
+A.vGarantiaOk = () => {
+  const p = gProd($('#vg_s').value), u = gUser($('#vg_e').value), a = $('#vg_a').value.trim(), m = $('#vg_m').value.trim();
+  if (!p || !u) return toast('Escoge el servicio y quién lo hace', 'err'); if (!a) return toast('Escribe quién de la Gerencia lo autorizó', 'err'); if (!m) return toast('Escribe el motivo', 'err');
+  S.cart.push({ id: uid(), productoId: p.id, nombre: p.nombre + ' · garantía', precio: 0, precioLista: 0, costo: 0, cant: 1, nota: 'Garantía: ' + m + ' · autorizó ' + a, cocina: false, tipo: 'servicio', estilistaId: u.id, estilistaNombre: u.nombre, garantia: true });
+  saveCart(); closeModal(); render();
+};
+
+/* =====================================================================
+   ESTÁNDARES DEL PUESTO Y REPORTES POR ORIGEN (lo que piden los manuales)
+   - Estándares del salón (anfitriona): confirmadas 24 h antes, inasistencias,
+     cancelaciones reagendadas, próxima cita al salir, ocupación, cierres sin
+     diferencia, reseña enviada, toma de conversaciones en menos de 5 min, origen.
+   - Estándares de cada experta: próxima cita, puntualidad, fórmulas registradas,
+     retoques por garantía, lista del día cumplida.
+   - Reporte por origen: nuevos, citas, cancelaciones, inasistencias, abonos y ventas.
+   - Experta del mes.
+   ===================================================================== */
+S.stdData = null;
+function datosStd() {
+  const k = S.eqPer, r = rangoEq(k), key = k + ':' + r.desde;
+  if (S.stdData && S.stdData.key === key && (S.stdData.listo || S.stdData.cargando) && Date.now() - S.stdData.t < 180000) return S.stdData.listo ? S.stdData : null;
+  S.stdData = { key, t: Date.now(), cargando: true };
+  const hasta = diaJornada(r.en - 1), q = (c, f) => DB.query(c, f).catch(() => []);
+  Promise.all([q('citas', [['fecha', '>=', r.desde], ['fecha', '<=', hasta]]), q('citas', [['creadaEn', '>=', r.st]]), q('arqueos', [['abiertoEn', '>=', r.st]]), q('seguimientos', [['dia', '>=', r.desde]]), q('waAvisos', [['creadoEn', '>=', r.st]]), q('fichasTec', [['creadoEn', '>=', r.st]]), q('listasCargo', [['periodo', '>=', r.desde]])])
+    .then(([citas, creadas, arqueos, segs, avisos, fichas, listas]) => { if (S.stdData && S.stdData.key === key) { Object.assign(S.stdData, { citas, creadas, arqueos, segs, avisos, fichas, listas: listas.filter(d => d.tipo === 'dia' && d.periodo <= hasta), listo: true, cargando: false, hasta }); render(); } });
+  return null;
+}
+const pctN = (a, b) => b ? Math.round(a / b * 100) : null;
+const stdTag = (v, ok, txt) => v == null ? '<span class="muted">—</span>' : `<span class="tag ${ok(v) ? 'ok' : 'bad'}">${txt || v + ' %'}</span>`;
+/* minutos que el salón atiende en un día (para la ocupación) */
+const minAbierto = f => { const dias = S.cfg.diasAtencion; if (Array.isArray(dias) && dias.length && !dias.includes(dLocal(f).getDay())) return 0; return Math.max(0, hm2min(S.cfg.horaCierre || '19:00') - hm2min(S.cfg.horaApertura || '09:00')); };
+const ocupaC = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(c.estado);
+function ocupacionDe(citas, desde, hasta, estId) {
+  const ests = estId ? [estId] : estilistas().map(u => u.id); let disp = 0, usado = 0;
+  for (let f = desde; f <= hasta; f = masDias(f, 1)) disp += minAbierto(f) * ests.length;
+  citas.filter(c => ocupaC(c) && c.fecha >= desde && c.fecha <= hasta && (!estId || c.estilistaId === estId)).forEach(c => { usado += Number(c.duracion) || 30; });
+  return disp ? Math.round(usado / disp * 100) : null;
+}
+function estandaresHTML(vs) {
+  const d = datosStd(); if (!d) return '<div class="card pad muted" style="margin-bottom:14px">Calculando los estándares del manual…</div>';
+  const hoy = diaJornada(now()), r = rangoEq(S.eqPer), pas = d.citas.filter(c => c.origen !== 'llegada' && c.fecha < hoy);
+  const asistio = pas.filter(c => !['cancelada'].includes(c.estado)), noAs = pas.filter(c => c.estado === 'noasistio');
+  const conf = asistio.filter(c => c.confirmadaEn || c.estado === 'confirmada' || (c.abono && c.abono.en)), canc = d.citas.filter(c => c.estado === 'cancelada');
+  const todas = [...d.citas, ...d.creadas], reag = canc.filter(c => c.clienteId && todas.some(x => x.id !== c.id && x.clienteId === c.clienteId && (x.creadaEn || 0) >= (c.canceladaEn || c.creadaEn || 0) && x.estado !== 'cancelada'));
+  const conServ = vs.filter(v => v.clienteId && (v.items || []).some(i => i.estado !== 'anulado' && i.tipo === 'servicio'));
+  const conProx = conServ.filter(v => (v.proximaCita && v.proximaCita !== 'no') || d.creadas.some(c => c.clienteId === v.clienteId && c.creadaEn >= v.cerradaEn - 600e3 && c.creadaEn <= v.cerradaEn + 864e5 && c.fecha > diaJornada(v.cerradaEn)));
+  const cerr = d.arqueos.filter(a => a.estado === 'cerrado' && a.contado != null), sinDif = cerr.filter(a => Math.abs(Number(a.diferencia) || 0) < 1000);
+  const atendDias = new Set(vs.filter(v => v.clienteId).map(v => v.clienteId + '_' + diaJornada(v.cerradaEn))), grac = d.segs.filter(s => s.tipo === 'gracias');
+  const avAt = d.avisos.filter(a => a.atendido && a.atendidoEn), av5 = avAt.filter(a => a.atendidoEn - a.creadoEn <= 5 * 60e3);
+  const nuevos = (S.clientes || []).filter(c => (c.creado || 0) >= r.st && (c.creado || 0) < r.en), conOr = nuevos.filter(c => c.origen && c.origen.red);
+  const ocu = ocupacionDe(d.citas, r.desde, d.hasta);
+  const fila = (n, esp, v, ok, det) => `<tr><td>${esc(n)}</td><td class="muted small">${esc(esp)}</td><td class="num">${stdTag(v, ok)}</td><td class="muted small">${det || ''}</td></tr>`;
+  const salon = `<table class="tbl"><thead><tr><th>Estándar</th><th>Esperado</th><th class="num">Real</th><th></th></tr></thead><tbody>
+    ${fila('Citas confirmadas 24 horas antes', '100 %', pctN(conf.length, asistio.length), v => v >= 100, `${conf.length} de ${asistio.length}`)}
+    ${fila('Inasistencias', 'Menos de 5 %', pctN(noAs.length, asistio.length), v => v < 5, `${noAs.length} no vinieron`)}
+    ${fila('Cancelaciones reagendadas', '70 %', pctN(reag.length, canc.length), v => v >= 70, `${reag.length} de ${canc.length}`)}
+    ${fila('Clientas que salen con próxima cita', '40 %', pctN(conProx.length, conServ.length), v => v >= 40, `${conProx.length} de ${conServ.length}`)}
+    ${fila('Ocupación de la agenda', '60 a 75 %', ocu, v => v >= 60 && v <= 80, ocu != null && ocu > 80 ? 'más de 80 %: se apura a las expertas' : '')}
+    ${fila('Cierres de caja sin diferencias', '100 %', pctN(sinDif.length, cerr.length), v => v >= 100, `${sinDif.length} de ${cerr.length}`)}
+    ${fila('Clientas con enlace de reseña enviado', '100 %', pctN(Math.min(grac.length, atendDias.size), atendDias.size), v => v >= 100, `${grac.length} de ${atendDias.size}`)}
+    ${fila('Conversaciones que pasa la IA tomadas en menos de 5 min', '100 %', pctN(av5.length, avAt.length), v => v >= 100, `${av5.length} de ${avAt.length}`)}
+    ${fila('Clientas nuevas con origen', '100 %', pctN(conOr.length, nuevos.length), v => v >= 100, `${conOr.length} de ${nuevos.length}`)}
+  </tbody></table>`;
+  /* cada experta */
+  const ests = estilistas();
+  const filasE = ests.map(u => {
+    const misV = conServ.filter(v => (v.items || []).some(i => i.estado !== 'anulado' && i.tipo === 'servicio' && i.estilistaId === u.id));
+    const prox = pctN(misV.filter(v => conProx.includes(v)).length, misV.length);
+    const misC = pas.filter(c => c.estilistaId === u.id && c.atendiendoEn && c.inicio), punt = pctN(misC.filter(c => c.atendiendoEn <= c.inicio + 10 * 60e3).length, misC.length);
+    const colorItems = vs.reduce((n, v) => n + (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId === u.id && esColor(i.nombre)).length, 0), form = d.fichas.filter(f => f.estilistaId === u.id && f.area === 'color' && f.formula).length;
+    const servN = vs.reduce((n, v) => n + (v.items || []).filter(i => i.estado !== 'anulado' && i.tipo === 'servicio' && i.estilistaId === u.id).length, 0), gar = d.fichas.filter(f => f.estilistaId === u.id && f.garantia).length + vs.reduce((n, v) => n + (v.items || []).filter(i => i.garantia && i.estilistaId === u.id).length, 0);
+    const lst = d.listas.filter(x => x.usuarioId === u.id), k = cargoManDe(u), tot = (MANUALES[k] || { chequeo: [] }).chequeo.length, lista = lst.length && tot ? Math.round(sum(lst, x => Object.keys(x.marcas || {}).length) / (lst.length * tot) * 100) : null;
+    return `<tr><td><b>${esc(u.nombre)}</b></td><td class="num">${stdTag(prox, v => v >= (k === 'estilista' ? 50 : k === 'cosmetologa' ? 70 : 40))}</td><td class="num">${stdTag(punt, v => v >= 90)}</td><td class="num">${colorItems ? stdTag(pctN(Math.min(form, colorItems), colorItems), v => v >= 100) : '<span class="muted">—</span>'}</td><td class="num">${servN ? stdTag(pctN(gar, servN), v => v < 3) : '<span class="muted">—</span>'}</td><td class="num">${stdTag(lista, v => v >= 100)}</td><td class="num">${stdTag(ocupacionDe(d.citas, r.desde, d.hasta, u.id), v => v >= 60 && v <= 80)}</td></tr>`;
+  }).join('');
+  return `<div class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:6px"><h3 class="sec-t" style="margin:0">Estándares del manual · ${perTxt(S.eqPer).toLowerCase()}</h3><span class="muted small">Verde: cumple · rojo: por mejorar · — sin datos todavía</span></div>
+    <h4 style="margin:12px 0 6px;font-size:14px">El salón (anfitriona)</h4><div style="overflow:auto">${salon}</div>
+    <h4 style="margin:14px 0 6px;font-size:14px">Cada experta</h4><div style="overflow:auto"><table class="tbl"><thead><tr><th>Experta</th><th class="num">Próxima cita</th><th class="num">Puntualidad</th><th class="num">Fórmulas de color</th><th class="num">Garantías</th><th class="num">Lista del día</th><th class="num">Ocupación</th></tr></thead><tbody>${filasE}</tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0">Próxima cita: estilista 50 %, cosmetóloga 70 %, manicurista 40 %. Puntualidad: empezar máximo 10 minutos después de la hora. Fórmulas: cada color con su registro del servicio. Garantías: menos de 3 % de los servicios. Lista del día: la lista de chequeo de su manual.</p></div>`;
+}
+/* ---------- reporte por origen: de dónde llega lo que se vende ---------- */
+function origenReporteHTML(vs) {
+  const d = S.stdData && S.stdData.listo ? S.stdData : null; if (!d) return '';
+  const orDe = id => { const c = gCliente(id); return (c && c.origen && c.origen.red) || 'Sin dato'; }, g = {};
+  const x = k => g[k] = g[k] || { red: k, nuevos: 0, citas: 0, canc: 0, noas: 0, abonos: 0, ventas: 0, cli: new Set() };
+  const r = rangoEq(S.eqPer);
+  (S.clientes || []).filter(c => (c.creado || 0) >= r.st && (c.creado || 0) < r.en).forEach(c => x((c.origen && c.origen.red) || 'Sin dato').nuevos++);
+  d.citas.filter(c => c.clienteId && c.origen !== 'llegada').forEach(c => { const o = x(orDe(c.clienteId)); o.citas++; if (c.estado === 'cancelada') o.canc++; if (c.estado === 'noasistio') o.noas++; if (c.abono && c.abono.monto) o.abonos += Number(c.abono.monto) || 0; });
+  vs.filter(v => v.clienteId).forEach(v => { const o = x(v.origen || orDe(v.clienteId)); o.ventas += v.total || 0; o.cli.add(v.clienteId); });
+  const l = Object.values(g).filter(o => o.nuevos || o.citas || o.ventas).sort((a, b) => (a.red === 'Sin dato') - (b.red === 'Sin dato') || b.ventas - a.ventas);
+  if (!l.length) return '';
+  return `<div class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">Reporte por origen · ${perTxt(S.eqPer).toLowerCase()}</h3><p class="muted small" style="margin:0 0 10px">Conversaciones, citas, abonos, cancelaciones, inasistencias y ventas según de dónde llegó cada clienta (informe semanal de la anfitriona).</p>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>Origen</th><th class="num">Nuevas</th><th class="num">Citas</th><th class="num">Canceladas</th><th class="num">No vinieron</th><th class="num">Abonos</th><th class="num">Clientas que compraron</th><th class="num">Ventas</th></tr></thead><tbody>
+    ${l.map(o => `<tr><td><b>${esc(o.red)}</b></td><td class="num">${o.nuevos}</td><td class="num">${o.citas}</td><td class="num">${o.canc}</td><td class="num">${o.noas}</td><td class="num">${money(o.abonos)}</td><td class="num">${o.cli.size}</td><td class="num"><b>${money(o.ventas)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* ---------- experta del mes (reconocimiento del manual) ---------- */
+function expertaMesHTML(list) {
+  const vs = ventasEn(list, 'mes'), rows = comisionesDe(vs).map(r => ({ ...r, venta: r.sv + r.pv })).filter(r => r.venta).sort((a, b) => b.venta - a.venta);
+  if (!rows.length) return '';
+  const t = rows[0], u = gUser(t.id) || { nombre: t.nombre };
+  return `<div class="card pad eq-top" style="margin-bottom:14px"><div style="font-size:34px">🌟</div><div style="flex:1"><div class="muted small">Experta del mes · ${esc(MES_N[new Date().getMonth()])} (por lo vendido)</div><div class="eq-top-n">${esc(u.nombre)} · ${money(t.venta)}</div><div class="muted small">El manual: foto e historia en las redes de Imperial.</div></div></div>`;
+}
 
 /* =====================================================================
    GASTOS DEL SALÓN
