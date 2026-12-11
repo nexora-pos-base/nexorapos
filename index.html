@@ -346,6 +346,8 @@ b.pos,.bal-d.pos{color:var(--ok)}
 /* ---------- modal ---------- */
 #modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,15,28,.45)}
 #modal.on{display:flex}
+.m-over{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,15,28,.35)}
+.m-over .mbox{max-width:440px}
 .mbox{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .16s ease-out}
 .mbox.wide{max-width:640px}
 @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}}
@@ -707,6 +709,17 @@ body.tema-imperial{
 .ag-espera{position:absolute;left:4px;right:4px;border:1.5px dashed var(--c);border-radius:8px;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--c) 10%,transparent) 6px 12px);pointer-events:none;z-index:1;display:flex;align-items:flex-end;padding:3px 6px;overflow:hidden}
 .ag-espera span{font-size:11px;color:var(--muted);background:var(--card);border-radius:6px;padding:1px 5px;white-space:nowrap}
 .ag-cita.ag-cont{opacity:.92}
+.ag-ev{position:absolute;left:4px;right:4px;z-index:3;text-align:left;border-radius:9px;padding:5px 8px;border:1.5px solid #5b4b8a;background:repeating-linear-gradient(135deg,#efeaf9 0 8px,#e4dcf5 8px 16px);color:#2e2450;overflow:hidden;display:flex;flex-direction:column;gap:1px;font-size:12.5px;line-height:1.25;cursor:pointer}
+.ag-ev b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-ev .ag-h{font-size:11px;font-weight:700;color:#5b4b8a}
+.ag-ev .ag-s{color:#4a3f6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-chip.ag-chip-ev{background:repeating-linear-gradient(135deg,#efeaf9 0 8px,#e4dcf5 8px 16px);border-left:4px solid #5b4b8a}
+.ag-mes-c.ag-mes-ev{background:#e9e3f7;color:#2e2450;font-weight:650}
+.ag-evbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ag-evbar-it{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;border:1.5px solid #5b4b8a;background:#f3effb;color:#2e2450;font-size:13.5px;cursor:pointer}
+.ev-quien{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 12px}
+.ev-quien .chk{margin-top:4px}
+.ev-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .ag-cita{z-index:2}
 .acceso-box{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .funciones-txt{white-space:pre-wrap;line-height:1.55}
@@ -2024,6 +2037,16 @@ function confirmBox(title, msg, okLabel, onOk, danger = false) {
   openModal(`${mHead(title)}<div class="mb"><p>${msg}</p></div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ${danger ? 'bad' : 'pri'}" data-act="confirmOk" data-primary>${okLabel}</button></div>`);
 }
 A.confirmOk = () => { const f = MODAL && MODAL.onOk; closeModal(); if (f) f(); };
+/* pregunta encima de un formulario sin borrarlo (para "¿Agendar igual?": el formulario sigue ahí al confirmar) */
+let OVER = null;
+function confirmEncima(title, msg, okLabel, onOk) {
+  const m = $('#modal'); if (!m || !m.classList.contains('on')) return confirmBox(title, msg, okLabel, onOk);
+  A.overNo(); const o = document.createElement('div'); o.className = 'm-over';
+  o.innerHTML = `<div class="mbox"><div class="mh"><h3>${title}</h3><button class="xbtn" data-act="overNo">×</button></div><div class="mb"><p>${msg}</p></div><div class="mf"><button class="btn" data-act="overNo">Volver</button><button class="btn pri" data-act="overSi">${okLabel}</button></div></div>`;
+  m.appendChild(o); OVER = { onOk, prev: MODAL };
+}
+A.overNo = () => { $$('#modal .m-over').forEach(o => o.parentNode.removeChild(o)); OVER = null; };
+A.overSi = () => { const x = OVER; A.overNo(); if (x) { MODAL = x.prev; x.onOk(); } };
 A.closeModal = () => closeModal();
 
 /* ===================== acceso ===================== */
@@ -4676,7 +4699,7 @@ const ESTADO_CITA = { agendada: ['Agendada', ''], confirmada: ['Confirmada', 'in
 const tagCita = c => { const [l, k] = ESTADO_CITA[c.estado] || [c.estado, '']; return `<span class="tag ${k}">${l}</span>`; };
 const serviciosTxt = c => (c.servicios || []).map(s => s.nombre).join(', ');
 
-S.agDia = hoyStr(); S.agTab = 'agenda'; S.agVista = 'dia'; S.citasRango = null; S.citas = []; S.citasProx = []; S.clientes = []; S.clQ = '';
+S.agDia = hoyStr(); S.agTab = 'agenda'; S.agVista = 'dia'; S.citasRango = null; S.citas = []; S.citasProx = []; S.evDia = []; S.evRango = []; S.evProx = []; S.clientes = []; S.clQ = '';
 
 /* ---------- suscripciones (solo para peluquerías) ---------- */
 let AGR_UNSUB = null, AGR_KEY = null;
@@ -4684,6 +4707,11 @@ let AGR_UNSUB = null, AGR_KEY = null;
 const gCita = id => S.citas.find(x => x.id === id) || (S.citasRango || []).find(x => x.id === id) || (S.citasHoy || []).find(x => x.id === id);
 let HOY_UNSUB = null, HOY_DIA = null, AG_UNSUB = null, AG_DIA = null, CL_UNSUB = null, WA_UNSUB = null, AV_UNSUB = null, PX_UNSUB = null, PX_DIA = null;
 const WA_DESDE = Date.now(); const WA_VISTAS = new Set(); S.waAvisos = [];
+/* ---------- eventos de la agenda (reuniones, fotos, inventario…) ----------
+   Se guardan en "citas" con tipo 'evento', un documento por cada persona que participa, para que
+   la agenda y el asistente de WhatsApp vean ese rato ocupado. No son citas: no cuentan en cobros ni cartera. */
+const esEv = c => !!c && c.tipo === 'evento';
+const sinEv = l => (l || []).filter(c => !esEv(c));
 function syncPelu() {
   if (!S.user || !esPelu() || !DB.nid) return;
   syncCkPend(); // checklist enviados por aprobar (aviso en el menú)
@@ -4691,13 +4719,13 @@ function syncPelu() {
   if (!(HOY_UNSUB && SUBS.includes(HOY_UNSUB) && HOY_DIA === hoyStr())) {
     if (HOY_UNSUB) { HOY_UNSUB(); SUBS = SUBS.filter(x => x !== HOY_UNSUB); }
     HOY_DIA = hoyStr();
-    HOY_UNSUB = DB.sub('citas', [['fecha', '==', HOY_DIA]], l => { S.citasHoy = l; render(); });
+    HOY_UNSUB = DB.sub('citas', [['fecha', '==', HOY_DIA]], l => { S.citasHoy = sinEv(l); render(); });
     SUBS.push(HOY_UNSUB);
   }
   if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
     if (AG_UNSUB) { AG_UNSUB(); SUBS = SUBS.filter(x => x !== AG_UNSUB); }
     AG_DIA = S.agDia;
-    AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = l; render(); });
+    AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = sinEv(l); S.evDia = l.filter(esEv); render(); });
     SUBS.push(AG_UNSUB);
   }
   /* semana o mes: todas las citas de ese rango */
@@ -4706,7 +4734,7 @@ function syncPelu() {
     if (!(AGR_UNSUB && SUBS.includes(AGR_UNSUB) && AGR_KEY === key)) {
       if (AGR_UNSUB) { AGR_UNSUB(); SUBS = SUBS.filter(x => x !== AGR_UNSUB); }
       AGR_KEY = key; S.citasRango = null;
-      AGR_UNSUB = DB.sub('citas', [['fecha', '>=', a], ['fecha', '<=', b]], l => { S.citasRango = l; render(); });
+      AGR_UNSUB = DB.sub('citas', [['fecha', '>=', a], ['fecha', '<=', b]], l => { S.citasRango = sinEv(l); S.evRango = l.filter(esEv); render(); });
       SUBS.push(AGR_UNSUB);
     }
   }
@@ -4724,7 +4752,7 @@ function syncPelu() {
   if (!(PX_UNSUB && SUBS.includes(PX_UNSUB) && PX_DIA === hoyStr())) {
     if (PX_UNSUB) { PX_UNSUB(); SUBS = SUBS.filter(x => x !== PX_UNSUB); }
     PX_DIA = hoyStr();
-    PX_UNSUB = DB.sub('citas', [['fecha', '>=', PX_DIA]], l => { S.citasProx = l; if (S.view === 'clientes') render(); });
+    PX_UNSUB = DB.sub('citas', [['fecha', '>=', PX_DIA]], l => { S.citasProx = sinEv(l); S.evProx = l.filter(esEv); if (S.view === 'clientes') render(); });
     SUBS.push(PX_UNSUB);
   }
   syncBonos(); syncVolantes();
@@ -4750,6 +4778,16 @@ const agSoloVer = () => !!S.user && (S.user.rol === 'visor' || S.user.rol === 'a
 const agSoloYo = () => esEstilistaUser() && !yoUser().verTodas;
 const citasVisibles = l => (l || []).filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && (!agSoloYo() || c.estilistaId === S.user.id))
   .sort((a, b) => a.fecha.localeCompare(b.fecha) || hm2min(a.hora) - hm2min(b.hora));
+const TIPOS_EV = [['reunion', 'Reunión', '👥'], ['fotos', 'Sesión de fotos', '📸'], ['inventario', 'Revisión de inventario', '📦'], ['auditoria', 'Auditoría', '📋'], ['capacitacion', 'Capacitación', '🎓'], ['otro', 'Otro', '📌']];
+const tipoEv = k => TIPOS_EV.find(t => t[0] === k) || TIPOS_EV[5];
+const puedeEventos = () => puedeAdministrar() || !!yoUser().eventos;
+const finEv = e => min2hm(hm2min(e.hora) + (Number(e.duracion) || 60));
+/* un evento por cada eventoId (cada persona tiene su copia) */
+const eventosDe = l => { const m = new Map(); (l || []).filter(esEv).forEach(d => { const k = d.eventoId || d.id; if (!m.has(k)) m.set(k, { ...d, docs: [] }); m.get(k).docs.push(d); }); return [...m.values()].sort((a, b) => a.fecha.localeCompare(b.fecha) || hm2min(a.hora) - hm2min(b.hora)); };
+const evVisibles = l => eventosDe(l).filter(e => !agSoloYo() || e.docs.some(d => d.estilistaId === S.user.id) || !(e.participantes || []).length);
+const evQuienes = e => e.todos ? 'Todo el equipo' : (e.participantesNombres || []).length ? e.participantesNombres.join(', ') : 'Sin bloquear a nadie';
+const evTitulo = e => e.titulo || tipoEv(e.tipoEvento)[1];
+const agEvChipHTML = e => `<button class="ag-chip ag-chip-ev" data-act="evVer" data-id="${esc(e.eventoId || e.id)}"><span class="ag-chip-1"><span class="ag-h">${hmTxt(e.hora)} – ${hmTxt(finEv(e))}</span></span><b>${tipoEv(e.tipoEvento)[2]} ${esc(evTitulo(e))}</b><span class="ag-chip-s">${esc(evQuienes(e))}</span></button>`;
 /* ---------- vistas de semana y de mes ---------- */
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const agLunes = d => { const w = new Date(d + 'T12:00:00').getDay(); return sumarDias(d, w === 0 ? -6 : 1 - w); };
@@ -4767,16 +4805,16 @@ function agTituloRango() {
 const agChipHTML = c => `<button class="ag-chip est-${c.estado}" style="--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}"><span class="ag-chip-1"><span class="ag-h">${hmTxt(c.hora)}</span>${c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : ''}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-chip-s">${esc(serviciosTxt(c) || 'Servicio por definir')}</span><span class="ag-chip-e"><i style="background:${colorEst(c.estilistaId)}"></i>${esc(c.estilistaNombre || 'Sin asignar')}</span></button>`;
 function agSemanaHTML() {
   if (!S.citasRango) return '<div class="card empty">Cargando la semana…</div>';
-  const [a] = agRango(), hoy = hoyStr(), cs = citasVisibles(S.citasRango);
-  return `<div class="ag-sem">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = sumarDias(a, i), del = cs.filter(c => c.fecha === d), dt = new Date(d + 'T12:00:00');
-    return `<div class="ag-sem-d ${d === hoy ? 'hoy' : ''}"><button class="ag-sem-h" data-act="agIrDia" data-d="${d}" aria-label="Ver el ${esc(diaTxt(d))}"><b>${DIAS_CORTOS[dt.getDay()]} ${dt.getDate()}</b><span>${del.length ? del.length + (del.length === 1 ? ' cita' : ' citas') : 'Sin citas'}</span></button>${del.map(agChipHTML).join('')}</div>`; }).join('')}</div>`;
+  const [a] = agRango(), hoy = hoyStr(), cs = citasVisibles(S.citasRango), evs = evVisibles(S.evRango);
+  return `<div class="ag-sem">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = sumarDias(a, i), del = cs.filter(c => c.fecha === d), ev = evs.filter(e => e.fecha === d), dt = new Date(d + 'T12:00:00');
+    return `<div class="ag-sem-d ${d === hoy ? 'hoy' : ''}"><button class="ag-sem-h" data-act="agIrDia" data-d="${d}" aria-label="Ver el ${esc(diaTxt(d))}"><b>${DIAS_CORTOS[dt.getDay()]} ${dt.getDate()}</b><span>${del.length ? del.length + (del.length === 1 ? ' cita' : ' citas') : 'Sin citas'}${ev.length ? ' · ' + ev.length + (ev.length === 1 ? ' evento' : ' eventos') : ''}</span></button>${ev.map(agEvChipHTML).join('')}${del.map(agChipHTML).join('')}</div>`; }).join('')}</div>`;
 }
 function agMesHTML() {
   if (!S.citasRango) return '<div class="card empty">Cargando el mes…</div>';
-  const [a, b] = agRango(), mes = S.agDia.slice(0, 7), hoy = hoyStr(), cs = citasVisibles(S.citasRango), dias = [];
+  const [a, b] = agRango(), mes = S.agDia.slice(0, 7), hoy = hoyStr(), cs = citasVisibles(S.citasRango), evs = evVisibles(S.evRango), dias = [];
   for (let d = a; d <= b && dias.length < 42; d = sumarDias(d, 1)) dias.push(d);
   return `<div class="ag-mes card"><div class="ag-mes-h">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div>${x}</div>`).join('')}</div><div class="ag-mes-g">${dias.map(d => { const del = cs.filter(c => c.fecha === d);
-    return `<button class="ag-mes-d ${d.slice(0, 7) !== mes ? 'fuera' : ''} ${d === hoy ? 'hoy' : ''}" data-act="agIrDia" data-d="${d}" aria-label="${esc(diaTxt(d))}: ${del.length} citas"><span class="ag-mes-n">${+d.slice(8)}${del.length ? `<span class="ag-mes-k">${del.length}</span>` : ''}</span>${del.slice(0, 3).map(c => `<span class="ag-mes-c" style="--c:${colorEst(c.estilistaId)}">${hmTxt(c.hora)} ${esc((c.clienteNombre || '').split(' ')[0])}</span>`).join('')}${del.length > 3 ? `<span class="ag-mes-mas">+${del.length - 3} más</span>` : ''}</button>`; }).join('')}</div></div>`;
+    return `<button class="ag-mes-d ${d.slice(0, 7) !== mes ? 'fuera' : ''} ${d === hoy ? 'hoy' : ''}" data-act="agIrDia" data-d="${d}" aria-label="${esc(diaTxt(d))}: ${del.length} citas"><span class="ag-mes-n">${+d.slice(8)}${del.length ? `<span class="ag-mes-k">${del.length}</span>` : ''}</span>${evs.filter(e => e.fecha === d).map(e => `<span class="ag-mes-c ag-mes-ev">${tipoEv(e.tipoEvento)[2]} ${hmTxt(e.hora)} ${esc(evTitulo(e))}</span>`).join('')}${del.slice(0, 3).map(c => `<span class="ag-mes-c" style="--c:${colorEst(c.estilistaId)}">${hmTxt(c.hora)} ${esc((c.clienteNombre || '').split(' ')[0])}</span>`).join('')}${del.length > 3 ? `<span class="ag-mes-mas">+${del.length - 3} más</span>` : ''}</button>`; }).join('')}</div></div>`;
 }
 function vAgenda() {
   syncPelu();
@@ -4791,6 +4829,9 @@ function vAgenda() {
   const fila = S.citas.filter(c => c.origen === 'llegada' && (c.estado === 'espera' || c.estado === 'atendiendo')).sort((a, b) => (a.llegadaEn || 0) - (b.llegadaEn || 0));
   const sinAsignar = soloYo ? [] : citas.filter(c => !c.estilistaId || !ests.some(u => u.id === c.estilistaId));
   const cols = [...ests.map(u => ({ id: u.id, nombre: u.nombre, oficio: oficioDe(u), color: colorEst(u.id) })), ...(sinAsignar.length ? [{ id: '', nombre: 'Sin asignar', color: '#868e96' }] : [])];
+  const evDia = evVisibles(S.evDia);
+  const bloqueEv = d => { const e = evDia.find(x => x.docs.includes(d)) || d, top = (hm2min(d.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(d.duracion) || 60) / paso * SLOT) - 3;
+    return `<button class="ag-ev" style="top:${top}px;height:${h}px" data-act="evVer" data-id="${esc(d.eventoId || d.id)}" title="${esc(`${hmTxt(d.hora)} – ${hmTxt(finEv(d))} · ${evTitulo(d)}`)}"><span class="ag-h">${hmTxt(d.hora)} – ${hmTxt(finEv(d))}</span><b>${tipoEv(d.tipoEvento)[2]} ${esc(evTitulo(d))}</b>${h > 60 ? `<span class="ag-s">${esc(evQuienes(e))}</span>` : ''}</button>`; };
   const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const lineaAhora = esHoy && minAhora >= ap && minAhora <= ci ? `<div class="ag-now" style="top:${(minAhora - ap) / paso * SLOT}px"></div>` : '';
   const bloque = c => {
@@ -4818,7 +4859,7 @@ function vAgenda() {
         <div class="ag-times" style="height:${slots.length * SLOT}px">${slots.map(m => `<div class="ag-t" style="height:${SLOT}px">${m % 60 === 0 || paso < 60 ? hmTxt(min2hm(m)) : ''}</div>`).join('')}</div>
         ${cols.map(col => `<div class="ag-col" style="height:${slots.length * SLOT}px">
           ${lectura ? '' : slots.map(m => `<button class="ag-slot" style="top:${(m - ap) / paso * SLOT}px;height:${SLOT}px" data-act="agNueva" data-est="${col.id}" data-h="${min2hm(m)}" aria-label="Agendar ${hmTxt(min2hm(m))}"></button>`).join('')}
-          ${citas.filter(c => col.id ? c.estilistaId === col.id : sinAsignar.includes(c)).map(bloque).join('')}${lineaAhora}</div>`).join('')}
+          ${citas.filter(c => col.id ? c.estilistaId === col.id : sinAsignar.includes(c)).map(bloque).join('')}${col.id ? (S.evDia || []).filter(d => d.estilistaId === col.id).map(bloqueEv).join('') : ''}${lineaAhora}</div>`).join('')}
       </div></div></div>`;
   const filaHTML = `<div class="card pad ag-fila"><div class="row between" style="margin-bottom:10px"><h3 class="sec-t" style="margin:0">Fila de llegada</h3><button class="btn sm pri" data-act="agLlegada">+ Llegó</button></div>
     ${!esHoy ? '<p class="muted small">La fila es solo para hoy.</p>' : fila.length ? fila.map((c, i) => {
@@ -4835,7 +4876,8 @@ function vAgenda() {
     <input type="date" class="inp ag-date" style="width:auto;min-height:38px" data-ch="agFecha" value="${dia}"></div>`);
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
-      ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
+      ${lectura ? `<div class="row" style="gap:8px">${soloVer ? '<span class="tag">Solo para mirar</span>' : ''}${puedeEventos() ? '<button class="btn" data-act="evNuevo">+ Evento</button>' : ''}</div>` : `<div class="row wrap" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}${puedeEventos() ? '<button class="btn" data-act="evNuevo">+ Evento</button>' : ''}</div>`}</div>
+    ${vista === 'dia' && evVisibles(S.evDia).length ? `<div class="ag-evbar">${evVisibles(S.evDia).map(e => `<button class="ag-evbar-it" data-act="evVer" data-id="${esc(e.eventoId || e.id)}"><span>${tipoEv(e.tipoEvento)[2]}</span><span><b>${esc(evTitulo(e))}</b> · ${hmTxt(e.hora)} a ${hmTxt(finEv(e))}<span class="muted small"> · ${esc(evQuienes(e))}</span></span></button>`).join('')}</div>` : ''}
     ${lectura ? '' : waAvisosHTML()}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
@@ -5062,13 +5104,19 @@ A.agGuardar = (el, ev, forzar) => {
   const dur = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30;
   if (estId && !forzar) {
     const noHace = servs.filter(z => !haceProd(gUser(estId), z.productoId));
-    if (noHace.length) { const m = { ...MODAL }; return confirmBox('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
+    if (noHace.length) { const m = { ...MODAL }; return confirmEncima('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
     const mios = tramosOcupados(hm2min(hora), dur, huecosDe(servs));
     const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === fecha && l.findIndex(y => y.id === x.id) === i);
     const cruce = delDia.find(x => x.id !== MODAL.id && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(mios, tramosCita(x)));
+    const evs = [...(S.evDia || []), ...(S.evProx || []), ...(S.evRango || [])].filter((x, i, l) => x.fecha === fecha && x.estilistaId === estId && l.findIndex(y => y.id === x.id) === i);
+    const evCruce = evs.find(x => seCruzan(mios, tramosOcupados(hm2min(x.hora), Number(x.duracion) || 60, [])));
+    if (evCruce) {
+      const m = { ...MODAL };
+      return confirmEncima('Ese rato tiene un evento', `${esc((gUser(estId) || {}).nombre || '')} tiene <b>${esc(evTitulo(evCruce))}</b> de ${hmTxt(evCruce.hora)} a ${hmTxt(finEv(evCruce))}<br>¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
+    }
     if (cruce) {
       const m = { ...MODAL };
-      return confirmBox('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}. ¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
+      return confirmEncima('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}<br>¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
     }
   }
   const cl = clienteDelModal(); if (!cl) return;
@@ -5100,6 +5148,91 @@ A.agGuardarLlegada = () => {
 };
 
 /* ---------- ver cita / cambiar estado ---------- */
+/* ---------- eventos: crear, ver, editar, borrar ---------- */
+const evTodosDocs = () => [...(S.evDia || []), ...(S.evRango || []), ...(S.evProx || [])].filter((x, i, l) => l.findIndex(y => y.id === x.id) === i);
+const gEvento = k => eventosDe(evTodosDocs().filter(d => (d.eventoId || d.id) === k))[0] || null;
+const DUR_EV = [[30, '30 min'], [60, '1 hora'], [90, '1 hora y media'], [120, '2 horas'], [180, '3 horas'], [240, '4 horas'], [0, 'Todo el día']];
+A.evNuevo = el => {
+  if (!puedeEventos()) return toast('Solo la administración puede poner eventos en la agenda', 'err');
+  const e = el && el.dataset && el.dataset.ev ? gEvento(el.dataset.ev) : null;
+  const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
+  const tipo = e ? e.tipoEvento : 'reunion', dur = e ? (Number(e.duracion) >= ci - ap && hm2min(e.hora) <= ap ? 0 : Number(e.duracion) || 60) : 60;
+  const sel = e ? new Set(e.participantes || []) : new Set(estilistas().map(u => u.id));
+  MODAL = { type: 'evento', id: e ? (e.eventoId || e.id) : null, tipo };
+  openModal(`${mHead(e ? 'Editar evento' : 'Nuevo evento en la agenda')}<div class="mb">
+    <p class="muted small" style="margin-top:0">Para reuniones, sesiones de fotos, inventarios… Le sale en la agenda a cada persona que escojas y ese rato queda ocupado: ni recepción ni el WhatsApp le agendan citas encima.</p>
+    <div class="field"><label>¿Qué es?</label><div class="chips">${TIPOS_EV.map(([k, l, i]) => `<button type="button" class="sv-chip ev-tipo ${k === tipo ? 'on' : ''}" data-act="evTipo" data-k="${k}">${i} ${l}</button>`).join('')}</div></div>
+    <div class="field"><label>Título (opcional)</label><input class="inp" id="ev_t" value="${esc(e ? e.titulo || '' : '')}" placeholder="Ej: Fotos para Instagram con el fotógrafo" autocomplete="off"></div>
+    <div class="grid3"><div class="field"><label>Día</label><input type="date" class="inp" id="ev_f" value="${e ? e.fecha : S.agDia}"></div>
+      <div class="field"><label>Hora</label>${horasHTML(e ? e.hora : proximaHora()).replace('id="ag_h"', 'id="ev_h"')}</div>
+      <div class="field"><label>Duración</label><select class="inp" id="ev_d">${DUR_EV.map(([m, l]) => `<option value="${m}" ${m === dur ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="field"><label>¿Para quién?</label>
+      <label class="chk" style="font-weight:650;margin-top:0"><input type="checkbox" id="ev_all" data-ch="evTodos" ${estilistas().every(u => sel.has(u.id)) && estilistas().length ? 'checked' : ''}> Todo el equipo</label>
+      <div class="ev-quien">${estilistas().map(u => `<label class="chk"><input type="checkbox" class="ev-p" value="${u.id}" ${sel.has(u.id) ? 'checked' : ''}> <i class="ev-dot" style="background:${colorEst(u.id)}"></i>${esc(u.nombre)}</label>`).join('') || '<p class="muted small">No hay especialistas en la agenda todavía.</p>'}</div></div>
+    <div class="field"><label>Nota (opcional)</label><input class="inp" id="ev_n" value="${esc(e ? e.nota || '' : '')}" placeholder="Ej: venir peinadas y con el uniforme negro"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="evGuardar" data-primary>${e ? 'Guardar cambios' : 'Poner en la agenda'}</button></div>`, true);
+};
+A.evTipo = el => { if (!MODAL || MODAL.type !== 'evento') return; MODAL.tipo = el.dataset.k; $$('.ev-tipo').forEach(b => b.classList.toggle('on', b.dataset.k === MODAL.tipo)); };
+CH.evTodos = el => { $$('.ev-p').forEach(c => { c.checked = el.checked; }); };
+A.evGuardar = async (el, ev, forzar) => {
+  if (!MODAL || MODAL.type !== 'evento' || !puedeEventos()) return;
+  const fecha = $('#ev_f').value, ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
+  let hora = $('#ev_h').value, dur = Number($('#ev_d').value);
+  if (!fecha || !hora) return toast('Escoge el día y la hora', 'err');
+  if (!dur) { hora = min2hm(ap); dur = Math.max(30, ci - ap); }
+  const ids = $$('.ev-p').filter(c => c.checked).map(c => c.value), us = ids.map(gUser).filter(Boolean);
+  const tipo = MODAL.tipo || 'otro', titulo = ($('#ev_t').value || '').trim(), nota = ($('#ev_n').value || '').trim();
+  const nombreEv = titulo || tipoEv(tipo)[1];
+  if (!forzar && us.length) {
+    const mios = tramosOcupados(hm2min(hora), dur, []);
+    const delDia = [...S.citas, ...(S.citasProx || []), ...(S.citasRango || [])].filter((x, i, l) => x.fecha === fecha && l.findIndex(y => y.id === x.id) === i);
+    const choques = delDia.filter(x => ids.includes(x.estilistaId) && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(mios, tramosCita(x)));
+    if (choques.length) {
+      const m = { ...MODAL, guardado: { fecha, hora: $('#ev_h').value, durSel: $('#ev_d').value, ids, titulo, nota } };
+      return confirmBox('Ya hay citas en ese rato', `${choques.slice(0, 4).map(x => `${esc(x.estilistaNombre || '')} tiene a <b>${esc(x.clienteNombre || '')}</b> a las ${hmTxt(x.hora)}`).join('<br>')}${choques.length > 4 ? `<br>y ${choques.length - 4} más` : ''}<br><br>Las citas no se cancelan solas. ¿Poner el evento igual?`, 'Poner igual', () => { MODAL = m; evGuardarDatos(m, true); });
+    }
+  }
+  return evGuardarDatos({ ...MODAL, guardado: { fecha, hora: $('#ev_h').value, durSel: $('#ev_d').value, ids, titulo, nota } }, true);
+};
+async function evGuardarDatos(M, ok) {
+  if (!ok || !M || !M.guardado) return;
+  const g = M.guardado, ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
+  let hora = g.hora, dur = Number(g.durSel);
+  if (!dur) { hora = min2hm(ap); dur = Math.max(30, ci - ap); }
+  const us = g.ids.map(gUser).filter(Boolean), tipo = M.tipo || 'otro', nombreEv = g.titulo || tipoEv(tipo)[1];
+  const eventoId = M.id || ('ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  const todos = estilistas().length > 0 && estilistas().every(u => g.ids.includes(u.id));
+  const base = { tipo: 'evento', origen: 'evento', eventoId, tipoEvento: tipo, titulo: g.titulo, nota: g.nota, fecha: g.fecha, hora, inicio: new Date(g.fecha + 'T' + hora + ':00').getTime(), duracion: dur,
+    participantes: us.map(u => u.id), participantesNombres: us.map(u => u.nombre), todos, estado: 'agendada', clienteNombre: '📌 ' + nombreEv, servicios: [], total: 0, creadaPor: S.user.nombre, creadaEn: now() };
+  if (M.id) { let viejos = evTodosDocs().filter(d => (d.eventoId || d.id) === M.id); try { const q = await DB.query('citas', [['eventoId', '==', M.id]]); if (q && q.length) viejos = q; } catch (e) {} viejos.forEach(d => DB.del('citas', d.id)); }
+  if (us.length) us.forEach(u => DB.add('citas', { ...base, estilistaId: u.id, estilistaNombre: u.nombre }));
+  else DB.add('citas', { ...base, estilistaId: null, estilistaNombre: '' });
+  logAct('agenda', `${M.id ? 'Cambió el evento' : 'Puso el evento'} "${nombreEv}" el ${diaTxt(g.fecha)} a las ${hmTxt(hora)} (${todos ? 'todo el equipo' : us.map(u => u.nombre).join(', ') || 'sin bloquear a nadie'})`);
+  if (g.fecha !== S.agDia) S.agDia = g.fecha;
+  closeModal(); toast(M.id ? 'Evento actualizado' : 'Evento puesto en la agenda', 'ok'); render();
+}
+A.evVer = el => {
+  const e = gEvento(el.dataset.id); if (!e) return toast('No encontré ese evento', 'err');
+  const t = tipoEv(e.tipoEvento), puede = puedeEventos();
+  MODAL = { type: 'verEvento', id: e.eventoId || e.id };
+  openModal(`${mHead(`${t[2]} ${esc(evTitulo(e))}`)}<div class="mb">
+    <div class="list-row"><span>Tipo</span><b>${esc(t[1])}</b></div>
+    <div class="list-row"><span>Día</span><b>${capital(diaTxt(e.fecha))}</b></div>
+    <div class="list-row"><span>Hora</span><b>${hmTxt(e.hora)} a ${hmTxt(finEv(e))}</b></div>
+    <div class="list-row"><span>Para</span><span style="text-align:right">${esc(evQuienes(e))}</span></div>
+    ${e.nota ? `<div class="list-row"><span>Nota</span><span style="text-align:right">${esc(e.nota)}</span></div>` : ''}
+    ${e.creadaPor ? `<div class="list-row"><span>Lo puso</span><span>${esc(e.creadaPor)}</span></div>` : ''}
+    <p class="muted small">En ese rato no se agendan citas a ${e.todos ? 'nadie del equipo' : 'quienes participan'}.${puede ? '' : ' Para cambiarlo, habla con la administración.'}</p>
+  </div><div class="mf" style="flex-wrap:wrap;gap:8px">${puede ? `<button class="btn bad" data-act="evBorrar" data-id="${esc(e.eventoId || e.id)}" style="margin-right:auto">Quitar evento</button><button class="btn" data-act="evNuevo" data-ev="${esc(e.eventoId || e.id)}">Editar</button>` : ''}<button class="btn" data-act="closeModal">Cerrar</button></div>`);
+};
+A.evBorrar = el => {
+  if (!puedeEventos()) return;
+  const k = el.dataset.id, e = gEvento(k); if (!e) return;
+  confirmBox('Quitar evento', `¿Quitar <b>${esc(evTitulo(e))}</b> del ${esc(diaTxt(e.fecha))} de la agenda de todas? Ese rato vuelve a quedar libre para citas.`, 'Quitar', async () => {
+    let docs = e.docs; try { const q = await DB.query('citas', [['eventoId', '==', k]]); if (q && q.length) docs = q; } catch (x) {}
+    docs.forEach(d => DB.del('citas', d.id)); logAct('agenda', `Quitó el evento "${evTitulo(e)}" del ${diaTxt(e.fecha)}`); toast('Evento quitado', 'ok'); render();
+  }, true);
+};
 A.agVer = el => {
   const c = gCita(el.dataset.id); if (!c) return;
   if (esEstilistaUser() || agSoloVer()) return openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
@@ -6664,7 +6797,7 @@ function carteraDatos() {
   if (!S.cartera || S.cartera.hoy !== hoy || (Date.now() - S.cartera.t > 120000 && !S.cartera.cargando)) {
     const viejo = S.cartera && S.cartera.hoy === hoy ? S.cartera.list : null;
     S.cartera = { hoy, t: Date.now(), list: viejo, cargando: true };
-    DB.query('citas', [['fecha', '>=', hoy]]).then(l => { if (S.cartera && S.cartera.hoy === hoy) { S.cartera.list = l; S.cartera.cargando = false; S.cartera.t = Date.now(); render(); } }).catch(e => { console.error(e); if (S.cartera) { S.cartera.list = S.cartera.list || []; S.cartera.cargando = false; } });
+    DB.query('citas', [['fecha', '>=', hoy]]).then(l => { if (S.cartera && S.cartera.hoy === hoy) { S.cartera.list = sinEv(l); S.cartera.cargando = false; S.cartera.t = Date.now(); render(); } }).catch(e => { console.error(e); if (S.cartera) { S.cartera.list = S.cartera.list || []; S.cartera.cargando = false; } });
   }
   return S.cartera.list;
 }
@@ -7622,7 +7755,7 @@ function permPeluRecep(u, k) {
   if (k === 'anularVenta') return !!p.anular;
   return !!p[k];
 }
-const puedeTxt = u => { const t = tipoAcceso(u), vt = u && u.verTodas ? ' · ve la agenda de todas' : ''; if (t === 'admin') return 'Todo'; if (t === 'ver') return 'Ver la agenda de todas (solo mirar)'; if (t === 'aseo') return 'Su checklist del día' + vt; if (t === 'recep' && permRecep(u).todo) return 'Todo (igual que la administración)'; if (t === 'est') return 'Sus citas, sus ventas, sus cuentas de cobro y el checklist' + vt; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
+const puedeTxt = u => { const t = tipoAcceso(u), vt = (u && u.verTodas ? ' · ve la agenda de todas' : '') + (u && u.eventos && t !== 'admin' ? ' · pone eventos en la agenda' : ''); if (t === 'admin') return 'Todo'; if (t === 'ver') return 'Ver la agenda de todas (solo mirar)'; if (t === 'aseo') return 'Su checklist del día' + vt; if (t === 'recep' && permRecep(u).todo) return 'Todo (igual que la administración)'; if (t === 'est') return 'Sus citas, sus ventas, sus cuentas de cobro y el checklist' + vt; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
 const linkApp = () => { try { return location.origin + location.pathname.replace(/index\.html$/, '') + (LINK_NEG ? '?n=' + LINK_NEG : ''); } catch (e) { return ''; } };
 function accesoHTML() {
   const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -7654,6 +7787,7 @@ A.accEditar = el => {
       <label class="chk"><input type="checkbox" checked disabled> Agenda, clientes y checklist</label>
       ${PERM_RECEP.map(([k, l]) => `<label class="chk" ${k === 'todo' ? 'style="font-weight:650"' : ''}><input type="checkbox" class="ac-p" data-k="${k}" ${k === 'todo' ? 'data-ch="acTodo"' : ''} ${p[k] ? 'checked' : ''} ${k !== 'todo' && p.todo ? 'disabled' : ''}> ${l}</label>`).join('')}</div>
     <label class="chk ${t === 'aseo' || t === 'est' ? '' : 'hidden'}" id="ac_vtbox" style="margin-top:8px"><input type="checkbox" id="ac_vt" ${u && u.verTodas ? 'checked' : ''}> También ve la agenda de todas (solo mirar)</label>
+    ${esPelu() ? `<label class="chk ${t === 'admin' ? 'hidden' : ''}" id="ac_evbox" style="margin-top:8px"><input type="checkbox" id="ac_ev" ${u && u.eventos ? 'checked' : ''}> Puede poner eventos en la agenda (reuniones, fotos, inventario)</label>` : ''}
     <div class="field" style="margin-top:12px"><label>Contraseña (4 números)</label><input class="inp" id="ac_pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${tiene ? 'Vacío = no cambiar' : 'Ej: 4821'}"></div>
     <p class="muted small" id="ac_como" style="margin:0">Para entrar abre <b>${esc(linkApp())}</b>, escribe su nombre tal cual (<b id="ac_nom">${esc(primero ? primero.nombre : '')}</b>) y la contraseña.</p>
   </div><div class="mf">${tiene && u.id !== S.user.id ? '<button class="btn bad" data-act="accQuitar" style="margin-right:auto">Quitar acceso</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="accGuardar" data-primary>${tiene ? 'Guardar' : 'Dar acceso'}</button></div>`);
@@ -7672,6 +7806,7 @@ A.acTipo = el => {
   $$('.acc-tipo').forEach(b => b.classList.toggle('on', b.dataset.k === MODAL.tipo));
   $('#ac_perm').classList.toggle('hidden', MODAL.tipo !== 'recep');
   const vb = $('#ac_vtbox'); if (vb) vb.classList.toggle('hidden', !['aseo', 'est'].includes(MODAL.tipo));
+  const eb = $('#ac_evbox'); if (eb) eb.classList.toggle('hidden', MODAL.tipo === 'admin');
 };
 A.accGuardar = async () => {
   if (!MODAL || MODAL.type !== 'acceso') return;
@@ -7684,7 +7819,7 @@ A.accGuardar = async () => {
   const nAdmins = S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length;
   if (u && u.rol === 'admin' && rol !== 'admin') { if (u.id === S.user.id) return toast('No puedes quitarte a ti mismo el acceso de administrador', 'err'); if (nAdmins < 2) return toast('Debe quedar al menos un administrador', 'err'); }
   const permisos = {}; $$('.ac-p').forEach(c => { permisos[c.dataset.k] = c.checked ? 1 : 0; });
-  const d = { rol, sinAcceso: false, verTodas: (t === 'aseo' || t === 'est') && !!($('#ac_vt') && $('#ac_vt').checked), ...(rol === 'cajero' ? { permisos } : {}) };
+  const d = { rol, sinAcceso: false, verTodas: (t === 'aseo' || t === 'est') && !!($('#ac_vt') && $('#ac_vt').checked), ...(rol === 'cajero' ? { permisos } : {}), ...($('#ac_ev') ? { eventos: t !== 'admin' && $('#ac_ev').checked } : {}) };
   if (!u) {
     const n = ($('#ac_n').value || '').trim().replace(/\s+/g, ' ');
     if (!n) { $('#ac_n').focus(); return toast('Escribe el nombre', 'err'); }
