@@ -821,6 +821,39 @@ body.tema-imperial{
 .nov-aviso{background:#fff4e5;border:1px solid #f3d3a6;color:#6b4209;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;line-height:1.45}
 .nov-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .nov-box .list-row{padding:7px 0}
+/* ---------- tablero: áreas, ranking detallado, días, cartera y metas ---------- */
+.eq-areas{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:900px){.eq-areas{grid-template-columns:1fr}}
+.eq-area{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr auto;gap:12px;align-items:center;width:100%;padding:9px 6px;border-radius:10px;text-align:left}
+.eq-area:hover{background:var(--bg)}
+.eq-area-n{display:flex;flex-direction:column;gap:1px}
+.eq-area-n i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px}
+.eq-area-n b{display:flex;align-items:center}
+.eq-area-b{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.eq-area-b i{display:block;height:100%;border-radius:99px}
+.eq-area-v{display:flex;flex-direction:column;align-items:flex-end;min-width:96px}
+.eq-sub{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--ink2)}
+.eq-mas div{white-space:nowrap}
+.eq-barras2 .eq-b{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.eq-barras2 .eq-b small{font-size:9.5px;color:var(--muted);line-height:1}
+.eq-barras2 .eq-b.finde i{background:#b08968}
+.eq-barras2 .eq-b.qna span{background:var(--accent);color:#fff;border-radius:99px;padding:0 4px}
+.eq-ley{display:flex;align-items:center;gap:6px}
+.eq-ley i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.eq-ley-f{background:#b08968}.eq-ley-q{background:var(--accent);border-radius:99px!important}
+.eq-dias-res{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.eq-dias-res{grid-template-columns:1fr}}
+.eq-mejor{font-weight:700}
+.eq-cartera{margin-bottom:14px}
+.eq-cartera-v{font-size:28px;font-weight:800;margin:2px 0}
+.eq-cartera-k{display:flex;gap:18px}
+.eq-cartera-k div{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:8px 14px;min-width:130px}
+.eq-metas{margin-bottom:14px}
+.eq-metas.vacio{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eq-metas-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.eq-meta-b{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.eq-meta-b i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.eq-meta-b.ok i{background:var(--ok)}
 
 </style>
 </head>
@@ -2752,6 +2785,7 @@ function vCaja() {
       <div class="card kpi"><div class="l">💵 Efectivo en la caja ahora</div><div class="v">${money(k.sistema.Efectivo)}</div><div class="muted small">base ${money(a.base)} + ventas ${money(k.porMedio.Efectivo || 0)}${(k.movM.Efectivo || 0) + k.retiros ? ((k.movM.Efectivo || 0) + k.retiros > 0 ? ' + entradas ' : ' − salidas ') + money(Math.abs((k.movM.Efectivo || 0) + k.retiros)) : ''}${k.retiros ? ' − retiros ' + money(k.retiros) : ''}</div></div>
       <div class="card kpi"><div class="l">📲 Transferencias y otros ${pv('en este turno', 'hoy')}</div><div class="v">${money(totElec)}</div>${electro.filter(m => k.sistema[m]).length ? `<div class="kpi-medios">${electro.filter(m => k.sistema[m]).map(m => `<span>${esc(m)} <b>${money(k.sistema[m])}</b></span>`).join('')}</div>` : '<div class="muted small">Nequi, tarjeta, transferencias…</div>'}</div>
     </div>
+    ${esPelu() && (metasCfg().dia || metasCfg().semana || metasCfg().mes) && datosEq() ? metasHTML(datosEq()) : ''}
     ${plataHTML()}
     ${nocheDeCaja(a) !== diaJornada(now()) ? `<div class="lic-bar bad" style="border-radius:12px;margin-bottom:16px;text-align:left">Esta caja es ${pv('de la <b>noche del', 'del <b>')} ${esc(fechaNoche(a.abiertoEn))}</b> y quedó abierta. Ciérrala ahora con el conteo; si no, se cierra sola con la primera venta de ${pv('esta noche', 'hoy')}.</div>` : ''}
     ${retiroTope() && k.sistema.Efectivo >= retiroTope() ? `<div class="lic-bar warn retiro-bar" style="border-radius:12px;margin-bottom:16px;text-align:left"><span>💵 Ya hay <b>${money(k.sistema.Efectivo)}</b> en efectivo. Llama para que vengan por el retiro y regístralo aquí.</span>${perm('caja') ? '<button class="btn sm" data-act="retiro">Registrar retiro</button>' : ''}</div>` : ''}
@@ -3078,13 +3112,15 @@ A.editCat = el => {
   openModal(`${mHead(c ? 'Editar categoría' : 'Nueva categoría')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="ct_n" value="${esc(c ? c.nombre : '')}" autofocus></div>
     <div class="field"><label>Color</label><div class="swatches">${COLORS.map(x => `<button style="background:${x}" class="${x === MODAL.color ? 'on' : ''}" data-act="catColor" data-c="${x}"></button>`).join('')}</div></div>
+    ${esPelu() ? `<div class="field"><label>Área (para el Tablero)</label><select class="inp" id="ct_area"><option value="">Automática${c && areaPorNombre(c.nombre) ? ' (' + esc(areaPorNombre(c.nombre)) + ')' : ''}</option>${AREAS_VENTA.filter(a => a !== 'Otros').map(a => `<option ${c && c.area === a ? 'selected' : ''}>${a}</option>`).join('')}<option value="Otros" ${c && c.area === 'Otros' ? 'selected' : ''}>Otra</option></select></div>` : ''}
   </div><div class="mf">${c ? '<button class="btn bad" data-act="delCat" style="margin-right:auto">Eliminar</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveCat" data-primary>Guardar</button></div>`);
 };
 A.catColor = el => { MODAL.color = el.dataset.c; $$('.swatches button', $('#modal')).forEach(b => b.classList.toggle('on', b.dataset.c === MODAL.color)); };
 A.saveCat = () => {
   const n = $('#ct_n').value.trim(); if (!n) return toast('Escribe el nombre', 'err');
-  if (MODAL.id) DB.update('categorias', MODAL.id, { nombre: n, color: MODAL.color });
-  else DB.add('categorias', { nombre: n, color: MODAL.color, orden: S.categorias.length + 1 });
+  const area = $('#ct_area') ? $('#ct_area').value : undefined, ex = area !== undefined ? { area } : {};
+  if (MODAL.id) DB.update('categorias', MODAL.id, { nombre: n, color: MODAL.color, ...ex });
+  else DB.add('categorias', { nombre: n, color: MODAL.color, orden: S.categorias.length + 1, ...ex });
   closeModal();
 };
 A.delCat = () => {
@@ -6380,15 +6416,162 @@ const perTxt = k => (PER_EQ.find(p => p[0] === k) || PER_EQ[0])[1];
 S.eqPer = 'mes'; S.eqData = null;
 function datosEq() {
   const hoy = diaJornada(now()), a = Math.min(rangoEq('mesant', hoy).st, rangoEq('sem', hoy).st);
-  if (!S.eqData || S.eqData.hoy !== hoy) {
-    S.eqData = { hoy, list: null };
-    DB.query('ventas', [['cerradaEn', '>=', a]]).then(l => { if (S.eqData && S.eqData.hoy === hoy) { S.eqData.list = l; render(); } }).catch(e => { console.error(e); toast('No se pudieron cargar las ventas', 'err'); });
+  if (!S.eqData || S.eqData.hoy !== hoy || (Date.now() - (S.eqData.t || 0) > 120000 && !S.eqData.cargando)) {
+    const viejo = S.eqData && S.eqData.hoy === hoy ? S.eqData.list : null;
+    S.eqData = { hoy, list: viejo, t: Date.now(), cargando: true };
+    DB.query('ventas', [['cerradaEn', '>=', a]]).then(l => { if (S.eqData && S.eqData.hoy === hoy) { S.eqData.list = l; S.eqData.cargando = false; S.eqData.t = Date.now(); render(); } }).catch(e => { console.error(e); if (S.eqData) S.eqData.cargando = false; toast('No se pudieron cargar las ventas', 'err'); });
   }
   return S.eqData.list;
 }
 const ventasEn = (list, k) => { const r = rangoEq(k); return list.filter(v => v.estado === 'cerrada' && v.cerradaEn >= r.st && v.cerradaEn < r.en); };
 const clientesDe = vs => new Set(vs.map(v => v.clienteId || (v.cliente && v.cliente.nombre) || v.id)).size;
 
+/* ---------- áreas de venta (Uñas, Peluquería, Cosmetología…), servicios más vendidos, días y metas ---------- */
+const AREAS_VENTA = ['Uñas', 'Peluquería', 'Cosmetología', 'Barbería', 'Maquillaje', 'Productos', 'Otros'];
+const AREA_CLAVES = [['Uñas', /\bunas?\b|\bmanos?\b|\bpies\b|manicur|pedicur|acril|polygel|rubber|builder|dipping|semiperman|esmalt|nail|\bgel\b/],
+  ['Barbería', /barb/], ['Maquillaje', /maquill/],
+  ['Cosmetología', /ceja|pestan|facial|limpieza|depil|cosmet|\bpiel\b|\bspa\b|masaj|lifting|microblad|laminad/],
+  ['Peluquería', /cabell|pelo|corte|color|tint|peinad|keratin|alisad|mecha|balayag|cepill|capilar|ondul|botox|hidrat|nutri|trenz|hair|matiz/]];
+const areaPorNombre = n => { const x = norm(n || ''); const m = AREA_CLAVES.find(([, r]) => r.test(x)); return m ? m[0] : ''; };
+const areaDeCat = c => !c ? '' : c.area || areaPorNombre(c.nombre);
+function areaDeItem(i) {
+  if (i.tipo === 'producto') return 'Productos';
+  const p = S.productos.find(x => x.id === i.productoId), c = p ? gCat(p.categoriaId) : null;
+  return areaDeCat(c) || areaPorNombre((p && p.nombre) || i.nombre) || 'Otros';
+}
+const topServ = r => { const g = {}; r.det.filter(d => d.tipo !== 'producto').forEach(d => { const k = nomServ({ nombre: d.nombre }); g[k] = (g[k] || 0) + (d.cant || 1); }); const l = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2); return l.length ? l.map(([n, k]) => `<div>${esc(n)} <b>×${k}</b></div>`).join('') : '<span class="muted">—</span>'; };
+const nomItemVenta = i => nomServ({ nombre: i.nombre || '' }) || 'Sin nombre';
+/* lo vendido de cada servicio en un grupo de ventas (con el descuento de cada venta repartido) */
+function detalleVentas(vs) {
+  const areas = {}, serv = {};
+  vs.forEach(v => {
+    const f = v.subtotal > 0 ? (v.total || 0) / v.subtotal : 1;
+    (v.items || []).filter(i => i.estado !== 'anulado').forEach(i => {
+      const val = Math.round((i.precio || 0) * (i.cant || 1) * f), a = areaDeItem(i), k = a + '|' + nomItemVenta(i);
+      const ra = areas[a] = areas[a] || { area: a, total: 0, n: 0 }; ra.total += val; ra.n += i.cant || 1;
+      const rs = serv[k] = serv[k] || { nombre: nomItemVenta(i), area: a, total: 0, n: 0, producto: i.tipo === 'producto' }; rs.total += val; rs.n += i.cant || 1;
+    });
+  });
+  return { areas: Object.values(areas).sort((a, b) => b.total - a.total), serv: Object.values(serv).sort((a, b) => b.n - a.n || b.total - a.total) };
+}
+const AREA_COLOR = { 'Uñas': '#c2185b', 'Peluquería': '#8d6e63', 'Cosmetología': '#7b1fa2', 'Barbería': '#455a64', 'Maquillaje': '#e65100', 'Productos': '#2e7d32', 'Otros': '#90a4ae' };
+function areasVentaHTML(vs) {
+  const d = detalleVentas(vs), tot = sum(d.areas, a => a.total) || 1;
+  if (!d.areas.length) return '';
+  const servs = d.serv.filter(x => !x.producto), top = servs.slice(0, 8), sinVenta = S.productos.filter(p => esServicio(p) && p.activo !== false && !servs.some(x => norm(x.nombre) === norm(nomServ(p))));
+  const menos = servs.length > 8 ? servs.slice(-5).reverse() : [];
+  return `<div class="eq-areas">
+    <div class="card pad"><h3 class="sec-t" style="margin:0 0 10px">Ventas por área · ${perTxt(S.eqPer).toLowerCase()}</h3>
+      ${d.areas.map(a => `<button class="eq-area" data-act="eqArea" data-a="${esc(a.area)}"><span class="eq-area-n"><b><i style="background:${AREA_COLOR[a.area] || '#999'}"></i>${esc(a.area)}</b><span class="muted small">${a.n} ${a.area === 'Productos' ? 'vendidos' : a.n === 1 ? 'servicio' : 'servicios'}</span></span><span class="eq-area-b"><i style="width:${Math.round(a.total / tot * 100)}%;background:${AREA_COLOR[a.area] || '#999'}"></i></span><span class="eq-area-v"><b>${money(a.total)}</b><span class="muted small">${Math.round(a.total / tot * 100)}%</span></span></button>`).join('')}
+      <p class="muted small" style="margin:8px 0 0">Toca un área para ver qué servicios se vendieron. El área sale de la categoría de cada servicio (se puede cambiar en Productos → editar categoría).</p></div>
+    <div class="card pad"><h3 class="sec-t" style="margin:0 0 10px">Lo que más se vende</h3>
+      ${top.map((x, i) => `<div class="list-row"><span><b>${i + 1}.</b> ${esc(x.nombre)} <span class="muted small">· ${esc(x.area)}</span></span><span><b>${x.n}</b> <span class="muted small">· ${money(x.total)}</span></span></div>`).join('') || '<p class="muted small">Sin servicios en este periodo.</p>'}
+      ${menos.length ? `<h4 class="eq-sub">Lo que menos se vende</h4>${menos.map(x => `<div class="list-row"><span>${esc(x.nombre)} <span class="muted small">· ${esc(x.area)}</span></span><span>${x.n} <span class="muted small">· ${money(x.total)}</span></span></div>`).join('')}` : ''}
+      ${sinVenta.length && S.eqPer !== 'hoy' ? `<p class="muted small" style="margin:8px 0 0">${sinVenta.length} ${sinVenta.length === 1 ? 'servicio no se vendió' : 'servicios no se vendieron'} en este periodo: ${esc(sinVenta.slice(0, 6).map(p => nomServ(p)).join(', '))}${sinVenta.length > 6 ? '…' : ''}</p>` : ''}</div>
+  </div>`;
+}
+A.eqArea = el => {
+  const list = datosEq(); if (!list) return;
+  const a = el.dataset.a, d = detalleVentas(ventasEn(list, S.eqPer)), l = d.serv.filter(x => x.area === a);
+  openModal(`${mHead(esc(a) + ' · ' + esc(perTxt(S.eqPer).toLowerCase()))}<div class="mb">
+    ${l.length ? `<table class="tbl"><thead><tr><th>Servicio</th><th class="num">Cuántos</th><th class="num">Vendido</th></tr></thead><tbody>${l.map(x => `<tr><td>${esc(x.nombre)}</td><td class="num">${x.n}</td><td class="num">${money(x.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Sin ventas.</p>'}
+    <p class="muted small">Si un servicio quedó en el área que no es, cambia el área de su categoría en Productos.</p></div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`);
+};
+/* lo que vendió cada persona, servicio por servicio */
+A.eqDetalle = el => {
+  const list = datosEq(); if (!list) return;
+  const r = comisionesDe(ventasEn(list, S.eqPer)).find(x => x.id === el.dataset.u) || vacioCom(el.dataset.u, (gUser(el.dataset.u) || {}).nombre || '');
+  const g = {}; r.det.forEach(d => { const k = (d.tipo === 'producto' ? 'p|' : 's|') + nomServ({ nombre: d.nombre }); const x = g[k] = g[k] || { nombre: nomServ({ nombre: d.nombre }), prod: d.tipo === 'producto', n: 0, total: 0, com: 0 }; x.n += d.cant || 1; x.total += d.base; x.com += d.com; });
+  const sv = Object.values(g).filter(x => !x.prod).sort((a, b) => b.n - a.n || b.total - a.total), pr = Object.values(g).filter(x => x.prod).sort((a, b) => b.total - a.total);
+  const tabla = (l, prod) => `<table class="tbl"><thead><tr><th>${prod ? 'Producto' : 'Servicio'}</th><th class="num">Cuántos</th><th class="num">Vendido</th><th class="num">${prod ? 'Gana' : '%'}</th></tr></thead><tbody>${l.map(x => `<tr><td>${esc(x.nombre)}</td><td class="num"><b>${x.n}</b></td><td class="num">${money(x.total)}</td><td class="num">${prod ? money(x.com) : Math.round(x.total ? x.total / (sum(l, y => y.total) || 1) * 100 : 0) + '%'}</td></tr>`).join('')}</tbody></table>`;
+  openModal(`${mHead('Lo que vendió ' + esc(r.nombre) + ' · ' + esc(perTxt(S.eqPer).toLowerCase()))}<div class="mb">
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${r.ns} servicios · ${money(r.sv)}</span>${r.np ? `<span class="tag">${r.np} productos · ${money(r.pv)}</span>` : ''}</div>
+    ${sv.length ? tabla(sv, false) : '<p class="muted">No hizo servicios en este periodo.</p>'}
+    ${pr.length ? `<h3 class="sec-t" style="margin:16px 0 6px">Productos y tratamientos que vendió</h3>${tabla(pr, true)}<p class="muted small">"Gana" es lo que se lleva por vender ese producto, con el % que tiene en Equipo.</p>` : ''}
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
+};
+/* ventas por día: qué se vendió, día de la semana y quincena */
+const DIA_LETRA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+const DIA_NOM_CORTO = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+function grupoQuincena(f) { const d = dLocal(f), dia = d.getDate(), ult = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); if ((dia >= 10 && dia <= 14) || (dia >= ult - 5 && dia <= ult - 1)) return 'antes'; if ((dia >= 15 && dia <= 19) || dia === ult || dia <= 4) return 'despues'; return 'resto'; }
+function diasVentaHTML(vs, dias) {
+  if (dias.length < 2) return '';
+  const porDia = dias.map(f => { const st = inicioDia(f), en = inicioDia(masDias(f, 1)), l = vs.filter(v => v.cerradaEn >= st && v.cerradaEn < en); return { f, t: sum(l, v => v.total || 0), n: sum(l, v => sum((v.items || []).filter(i => i.estado !== 'anulado' && i.tipo !== 'producto'), i => i.cant || 1)), dw: dLocal(f).getDay() }; });
+  const maxD = Math.max(1, ...porDia.map(d => d.t)), hoy = diaJornada(now());
+  const pasados = porDia.filter(d => d.f <= hoy);
+  const abre = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6];
+  const sem = [1, 2, 3, 4, 5, 6, 0].filter(w => abre.includes(w) || pasados.some(d => d.dw === w && d.t > 0)).map(w => { const l = pasados.filter(d => d.dw === w); return { w, dias: l.length, t: sum(l, d => d.t), n: sum(l, d => d.n) }; }).filter(x => x.dias);
+  const mejor = sem.slice().sort((a, b) => b.t / b.dias - a.t / a.dias)[0];
+  const q = ['antes', 'despues', 'resto'].map(k => { const l = pasados.filter(d => grupoQuincena(d.f) === k); return { k, dias: l.length, t: sum(l, d => d.t) }; });
+  const prom = x => x.dias ? x.t / x.dias : 0;
+  const finde = pasados.filter(d => d.dw === 0 || d.dw === 6), entre = pasados.filter(d => d.dw > 0 && d.dw < 6);
+  return `<div class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:8px;margin-bottom:10px"><h3 class="sec-t" style="margin:0">Ventas por día · ${perTxt(S.eqPer).toLowerCase()}</h3><span class="muted small eq-ley"><i class="eq-ley-f"></i> fin de semana <i class="eq-ley-q"></i> día de quincena</span></div>
+    <div class="eq-barras eq-barras2">${porDia.map(d => { const dd = dLocal(d.f), ult = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate(), qna = dd.getDate() === 15 || dd.getDate() === ult;
+      return `<button class="eq-b ${d.dw === 0 || d.dw === 6 ? 'finde' : ''} ${qna ? 'qna' : ''}" data-act="eqDia" data-f="${d.f}" title="${esc(capital(diaTxt(d.f)))}: ${money(d.t)} · ${d.n} servicios"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dd.getDate()}</span><small>${DIA_LETRA[d.dw]}</small></button>`; }).join('')}</div>
+    <p class="muted small" style="margin:6px 0 10px">Toca un día para ver qué servicios se vendieron.</p>
+    <div class="eq-dias-res">
+      <div><h4 class="eq-sub">Por día de la semana <span class="muted small">(promedio por día)</span></h4>${sem.map(x => `<div class="list-row ${mejor && x.w === mejor.w ? 'eq-mejor' : ''}"><span>${DIA_NOM_CORTO[x.w]}${mejor && x.w === mejor.w ? ' ⭐' : ''}</span><span><b>${money(prom(x))}</b> <span class="muted small">· ${Math.round(x.n / x.dias)} serv.</span></span></div>`).join('')}</div>
+      <div><h4 class="eq-sub">Fin de semana y quincena <span class="muted small">(promedio por día)</span></h4>
+        <div class="list-row"><span>Entre semana</span><b>${money(entre.length ? sum(entre, d => d.t) / entre.length : 0)}</b></div>
+        <div class="list-row"><span>Fin de semana</span><b>${money(finde.length ? sum(finde, d => d.t) / finde.length : 0)}</b></div>
+        <div class="list-row"><span>Días antes de quincena <span class="muted small">(10–14 y antes de fin de mes)</span></span><b>${money(prom(q[0]))}</b></div>
+        <div class="list-row"><span>Quincena y días después <span class="muted small">(15–19, fin de mes–4)</span></span><b>${money(prom(q[1]))}</b></div>
+        <div class="list-row"><span>Resto del mes</span><b>${money(prom(q[2]))}</b></div></div>
+    </div></div>`;
+}
+A.eqDia = el => {
+  const list = datosEq(); if (!list) return;
+  const f = el.dataset.f, st = inicioDia(f), en = inicioDia(masDias(f, 1)), vs = list.filter(v => v.estado === 'cerrada' && v.cerradaEn >= st && v.cerradaEn < en), d = detalleVentas(vs);
+  openModal(`${mHead(esc(capital(diaTxt(f))))}<div class="mb">
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${vs.length} ${vs.length === 1 ? 'venta' : 'ventas'}</span><span class="tag">${money(sum(vs, v => v.total || 0))}</span>${d.areas.map(a => `<span class="tag">${esc(a.area)}: ${money(a.total)}</span>`).join('')}</div>
+    ${d.serv.length ? `<table class="tbl"><thead><tr><th>Qué se vendió</th><th>Área</th><th class="num">Cuántos</th><th class="num">Vendido</th></tr></thead><tbody>${d.serv.map(x => `<tr><td>${esc(x.nombre)}</td><td class="small muted">${esc(x.area)}</td><td class="num">${x.n}</td><td class="num">${money(x.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Ese día no hubo ventas.</p>'}
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
+};
+/* cartera pendiente: lo que está agendado y todavía no se ha cobrado */
+S.cartera = null;
+function carteraDatos() {
+  const hoy = hoyStr();
+  if (!S.cartera || S.cartera.hoy !== hoy || (Date.now() - S.cartera.t > 120000 && !S.cartera.cargando)) {
+    const viejo = S.cartera && S.cartera.hoy === hoy ? S.cartera.list : null;
+    S.cartera = { hoy, t: Date.now(), list: viejo, cargando: true };
+    DB.query('citas', [['fecha', '>=', hoy]]).then(l => { if (S.cartera && S.cartera.hoy === hoy) { S.cartera.list = l; S.cartera.cargando = false; S.cartera.t = Date.now(); render(); } }).catch(e => { console.error(e); if (S.cartera) { S.cartera.list = S.cartera.list || []; S.cartera.cargando = false; } });
+  }
+  return S.cartera.list;
+}
+const valorCita = c => Number(c.total) || sum(c.servicios || [], s => Number(s.precio) || 0);
+function carteraHTML() {
+  const l0 = carteraDatos(); if (!l0) return '';
+  const l = l0.filter(c => c.origen !== 'llegada' && ['agendada', 'confirmada', 'atendiendo'].includes(c.estado) && !c.ventaId);
+  const tot = sum(l, valorCita), en7 = l.filter(c => c.fecha <= sumarDias(hoyStr(), 6)), hoyL = l.filter(c => c.fecha === hoyStr()), sinPrecio = l.filter(c => !valorCita(c)).length;
+  return `<div class="card pad eq-cartera"><div class="row between wrap" style="gap:8px"><div><div class="muted small">💰 Cartera pendiente: lo agendado que falta cobrar</div><div class="eq-cartera-v">${money(tot)}</div><div class="muted small">${l.length} ${l.length === 1 ? 'cita' : 'citas'} por venir${sinPrecio ? ` · ${sinPrecio} sin servicios escogidos (no suman)` : ''}</div></div>
+    <div class="eq-cartera-k"><div><span class="muted small">Hoy</span><b>${money(sum(hoyL, valorCita))}</b><span class="muted small">${hoyL.length} citas</span></div><div><span class="muted small">Próximos 7 días</span><b>${money(sum(en7, valorCita))}</b><span class="muted small">${en7.length} citas</span></div></div></div></div>`;
+}
+/* metas de venta del día, la semana y el mes */
+const metasCfg = () => ({ dia: 0, semana: 0, mes: 0, ...(S.cfg.metas || {}) });
+function metasHTML(list) {
+  const m = metasCfg(), admin = puedeAdministrar();
+  if (!m.dia && !m.semana && !m.mes) return admin ? `<div class="card pad eq-metas vacio"><div><b>Metas de venta</b><div class="muted small">Pon una meta para hoy, la semana y el mes, y aquí se ve cuánto falta.</div></div><button class="btn pri" data-act="metasEditar">Poner metas</button></div>` : '';
+  const fila = (lbl, k, meta) => { if (!meta) return ''; const v = sum(ventasEn(list, k), x => x.total || 0), pct = Math.min(100, Math.round(v / meta * 100)), falta = Math.max(0, meta - v);
+    return `<div class="eq-meta"><div class="row between"><b>${lbl}</b><span class="small">${money(v)} de ${money(meta)}</span></div><div class="eq-meta-b ${pct >= 100 ? 'ok' : ''}"><i style="width:${pct}%"></i></div><div class="muted small">${pct >= 100 ? '🎉 ¡Meta cumplida!' : `Faltan ${money(falta)} · ${pct}%`}</div></div>`; };
+  return `<div class="card pad eq-metas"><div class="row between" style="margin-bottom:8px"><h3 class="sec-t" style="margin:0">Metas de venta</h3>${admin ? '<button class="btn sm" data-act="metasEditar">Cambiar metas</button>' : ''}</div><div class="eq-metas-g">${fila('Hoy', 'hoy', m.dia)}${fila('Esta semana', 'sem', m.semana)}${fila('Este mes', 'mes', m.mes)}</div></div>`;
+}
+A.metasEditar = () => {
+  if (!puedeAdministrar()) return;
+  const m = metasCfg(), v = x => x ? Number(x).toLocaleString('es-CO') : '';
+  MODAL = { type: 'metas' };
+  openModal(`${mHead('Metas de venta')}<div class="mb"><p class="muted small" style="margin-top:0">Lo que quieren vender entre todo el salón. Se ven en el Tablero y en la Caja con cuánto falta. Deja vacía la que no quieras usar.</p>
+    <div class="field"><label>Meta del día</label><input class="inp money" id="mt_d" inputmode="numeric" value="${v(m.dia)}" placeholder="Ej: 1.500.000"></div>
+    <div class="field"><label>Meta de la semana</label><input class="inp money" id="mt_s" inputmode="numeric" value="${v(m.semana)}" placeholder="Ej: 9.000.000"></div>
+    <div class="field"><label>Meta del mes</label><input class="inp money" id="mt_m" inputmode="numeric" value="${v(m.mes)}" placeholder="Ej: 36.000.000"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="metasGuardar" data-primary>Guardar metas</button></div>`);
+};
+A.metasGuardar = () => {
+  if (!MODAL || MODAL.type !== 'metas') return;
+  const r = id => { let x = parseMoney($(id).value) || 0; if (x > 0 && x < 1000) x *= 1000; return x; };
+  const metas = { dia: r('#mt_d'), semana: r('#mt_s'), mes: r('#mt_m') };
+  DB.update('config', 'general', { metas }); logAct('ajustes', `Metas de venta: día ${money(metas.dia)}, semana ${money(metas.semana)}, mes ${money(metas.mes)}`);
+  closeModal(); toast('Metas guardadas', 'ok');
+};
 /* ---------- tablero de estilistas (Ventas → Estilistas) ---------- */
 function vEquipoDash(tablero) {
   const head = topHTML(tablero ? 'Tablero' : 'Ventas'), tabs = tablero ? '' : ventasTabs();
@@ -6408,19 +6591,21 @@ function vEquipoDash(tablero) {
   for (let f = r0.desde; inicioDia(f) < r0.en && dias.length < 31; f = masDias(f, 1)) dias.push(f);
   const porDia = dias.map(f => { const st = inicioDia(f), en = inicioDia(masDias(f, 1)); return { f, t: sum(vs.filter(v => v.cerradaEn >= st && v.cerradaEn < en), v => v.total || 0) }; });
   const maxD = Math.max(1, ...porDia.map(d => d.t));
-  const barras = porDia.length > 1 ? `<div class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Ventas por día · ${perTxt(S.eqPer).toLowerCase()}</h3>
-    <div class="eq-barras">${porDia.map(d => `<div class="eq-b" title="${fCorta(d.f)}: ${money(d.t)}"><i style="height:${Math.round(d.t / maxD * 100)}%"></i><span>${dLocal(d.f).getDate()}</span></div>`).join('')}</div></div>` : '';
+  const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
+    ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}
     ${top ? `<div class="card pad eq-top"><div style="font-size:34px">🏆</div><div style="flex:1;min-width:200px"><div class="muted small">Quien más vende · ${perTxt(S.eqPer).toLowerCase()}</div><div class="eq-top-n">${esc(top.nombre)} · ${money(top.venta)}</div>${oficioDe(gUser(top.id)) ? `<div class="small">${esc(oficioDe(gUser(top.id)))}</div>` : ''}<div class="muted small">${top.ns} ${top.ns === 1 ? 'servicio' : 'servicios'} · ${top.cli} ${top.cli === 1 ? 'cliente' : 'clientes'}${rows[1] && rows[1].venta ? ` · le sigue ${esc(rows[1].nombre.split(' ')[0])} con ${money(rows[1].venta)}` : ''}</div>
       ${bonosPer.length ? `<div class="small" style="margin-top:6px">${bonosPer.map(b => `🎁 Bonificación de ${money(b.valor)} para ${esc(b.estilistaNombre)}${b.pagoId ? ' (pagada)' : ' (se suma a su próximo pago)'}`).join('<br>')}</div>` : ''}</div>
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
     ${barras}
-    <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
+    ${areasVentaHTML(vs)}
+    <h3 class="sec-t" style="margin:18px 0 10px">Ranking del equipo · ${perTxt(S.eqPer).toLowerCase()}</h3>
+    <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th>Lo que más vende</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${oficioDe(u) || (u.especialidades && u.especialidades.length) ? `<div class="muted small">${esc([oficioDe(u), (u.especialidades || []).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}</div></div></td>
         <td class="num"><b>${money(r.venta)}</b>${r.pv ? `<div class="muted small">${money(r.pv)} en productos</div>` : ''}</td><td><div class="eq-bar"><i style="width:${Math.round(r.venta / max * 100)}%;background:${colorEst(r.id)}"></i></div></td>
-        <td class="num">${r.ns}</td><td class="num">${r.cli}</td><td class="num">${money(r.cli ? r.venta / r.cli : 0)}</td><td class="num">${r.nr ? `${r.nr} · ${money(r.rc)}` : '—'}</td>
+        <td class="num">${r.ns}</td><td class="small eq-mas">${topServ(r)}${r.det.length ? `<button class="lnk small" data-act="eqDetalle" data-u="${r.id}">Ver todo</button>` : ''}</td><td class="num">${r.cli}</td><td class="num">${money(r.cli ? r.venta / r.cli : 0)}</td><td class="num">${r.nr ? `${r.nr} · ${money(r.rc)}` : '—'}</td>
         <td class="num"><b>${money(netoDe(r))}</b>${r.dc || r.mat ? `<div class="muted small">${r.dc ? '− ' + money(r.dc) + ' clientes' : ''}${r.dc && r.mat ? ' · ' : ''}${r.mat ? '− ' + money(r.mat) + ' material' : ''}</div>` : ''}</td>
         <td><div class="row" style="gap:4px;justify-content:flex-end">${(u.funciones || '').trim() ? `<button class="btn sm" data-act="verFunciones" data-u="${u.id}">Funciones</button>` : ''}${admin && r.venta ? `<button class="btn sm" data-act="bonoNuevo" data-u="${u.id}">Bonificar</button>` : ''}</div></td></tr>`; }).join('')}
     </tbody></table></div>
