@@ -887,6 +887,10 @@ body.tema-imperial{
 .pg-dia-s{font-size:14px;font-weight:600}.pg-dia-m{font-size:14px}
 .firma-pad{width:100%;height:auto;aspect-ratio:640/240;border:2px dashed var(--line);border-radius:14px;background:#fff;display:block;cursor:crosshair}
 .firma-ok{color:var(--ok);font-weight:650;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.comp-sube{display:flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:600;color:var(--ink2);background:var(--card)}
+.comp-sube:hover{border-color:var(--accent);color:var(--accent)}
+.comp-sube.sm{display:inline-flex;padding:7px 12px;font-size:13.5px}
+.comp-img{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--bg)}
 
 </style>
 </head>
@@ -6916,7 +6920,12 @@ function vChecklist() {
   const semTxt = `${fCorta(sem)} al ${fCorta(masDias(sem, 6))}`;
   const actual = sem === esta;
   const porAprobar = apruebaChecklist() ? ckPorAprobarHTML() : '';
+  const pendRep = (S.pedidosInv || []).filter(d => d.estado === 'pendiente').length;
+  const tabsCk = `<div class="tabs" style="margin-bottom:14px"><button class="${!['repo', 'manual'].includes(S.ckTab) ? 'on' : ''}" data-act="ckTab" data-t="lista">${aseo ? 'Checklist del día' : 'Checklist semanal'}</button><button class="${S.ckTab === 'repo' ? 'on' : ''}" data-act="ckTab" data-t="repo">Reposición${pendRep ? ` <span class="tag warn">${pendRep}</span>` : ''}</button><button class="${S.ckTab === 'manual' ? 'on' : ''}" data-act="ckTab" data-t="manual">Mi manual de funciones</button></div>`;
+  if (S.ckTab === 'repo') return head + `<div class="wrap">${tabsCk}${reposicionHTML()}</div>`;
+  if (S.ckTab === 'manual') return head + `<div class="wrap">${tabsCk}<div class="card pad"><h3 class="sec-t" style="margin:0 0 8px">Manual de funciones de ${esc((yo || S.user).nombre)}</h3><div class="funciones-txt">${esc(((yo || {}).funciones || '').trim() || 'Todavía no tienes el manual escrito. La administración lo agrega en Ajustes → Equipo → tu ficha → Manual de funciones.')}</div></div></div>`;
   return head + `<div class="wrap">
+    ${tabsCk}
     ${porAprobar}
     <div class="row wrap between" style="gap:10px;margin-bottom:14px">
       ${aseo ? `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckDia" data-d="-1" aria-label="Día anterior">‹</button><b style="min-width:170px;text-align:center">${dia === hoy ? 'Hoy, ' : ''}${esc(fLarga ? fLarga(dia) : fCorta(dia))}</b><button class="btn sm" data-act="ckDia" data-d="1" ${dia >= hoy ? 'disabled' : ''} aria-label="Día siguiente">›</button></div>` : `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>`}
@@ -6924,6 +6933,18 @@ function vChecklist() {
     <div class="card pad" style="margin-bottom:14px"><div class="row between"><b>${hechas} de ${tot} tareas hechas</b><span class="muted small">${tot ? Math.round(hechas / tot * 100) : 0}%</span></div><div class="ck-barra"><i style="width:${tot ? Math.round(hechas / tot * 100) : 0}%"></i></div></div>
     <div class="ck-grid">${areas.length ? areas.map(a => ckAreaHTML(a, docDe(a), actualDe(a))).join('') : '<div class="card empty">No hay una lista de aseo. La administración la crea en Checklist → Editar listas.</div>'}</div>
     <p class="muted small" style="margin-top:12px">${aseo ? 'Cada día empieza una lista nueva. Al terminar, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves los días anteriores.' : 'Las áreas van por semana (cada lunes empieza una lista nueva) y el aseo va por día. Al terminar un área, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves las semanas anteriores.'}</p></div>`;
+}
+S.ckTab = 'lista';
+A.ckTab = el => { S.ckTab = el.dataset.t; render(); };
+/* reposición: lo que se va acabando y hay que pedir; lo aprueban recepción y la administradora */
+function reposicionHTML() {
+  const pend = (S.pedidosInv || []).filter(d => d.estado === 'pendiente'), otros = (S.pedidosInv || []).filter(d => d.estado !== 'pendiente').slice(0, 10);
+  const art = d => `<article class="card pad iv-doc ${d.estado}"><div class="row between wrap" style="gap:8px"><div><b>${esc(d.area || 'Varias áreas')}</b>${d.proveedor ? ` <span class="muted small">· ${esc(d.proveedor)}</span>` : ''}<div class="muted small">Lo pidió ${esc(d.creadoPor || '')} el ${fechaHora(d.creadoEn)}</div></div><span class="tag ${d.estado === 'recibido' ? 'ok' : d.estado === 'rechazado' ? 'bad' : 'warn'}">${d.estado === 'recibido' ? 'Ya llegó' : d.estado === 'rechazado' ? 'Rechazado' : aprobado(d) ? 'Aprobado · por comprar' : 'Esperando firmas'}</span></div>
+    <div class="iv-lines">${(d.items || []).map(i => `<div class="list-row"><span>${esc(i.nombre)}</span><b>${num(i.envases)} ${i.envases === 1 ? 'envase' : 'envases'}</b></div>`).join('')}</div>${d.nota ? `<p class="small" style="margin:6px 0 0">${esc(d.nota)}</p>` : ''}
+    ${aprobacionesHTML('pedidosInv', d)}${d.estado === 'pendiente' && aprobado(d) && (puedeAdministrar() || esRecepcion() || perm('inventario')) ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn ok" data-act="ivRecibir" data-id="${d.id}">Llegó: sumar al inventario</button></div>` : ''}</article>`;
+  return `<div class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:10px"><div style="flex:1;min-width:240px"><b>Lo que se va acabando</b><p class="muted small" style="margin:2px 0 0">Pide aquí lo que hay que reponer. Cada pedido lo firman <b>recepción</b> y <b>la administradora</b>; cuando llegue, se suma al inventario.</p></div>${invItems().length ? '<button class="btn pri" data-act="ivPedido">Pedir reposición</button>' : ''}</div>${invItems().length ? '' : '<p class="muted small" style="margin:8px 0 0">Todavía no hay insumos en el inventario. Mientras tanto, usa "Algo que se está acabando" dentro de cada área del checklist.</p>'}</div>
+    ${pend.length ? `<h3 class="sec-t" style="margin:6px 0 10px">Por firmar o por comprar</h3>${pend.map(art).join('')}` : '<div class="card empty" style="margin-bottom:14px">No hay pedidos pendientes.</div>'}
+    ${otros.length ? `<h3 class="sec-t" style="margin:18px 0 10px">Anteriores</h3>${otros.map(art).join('')}` : ''}`;
 }
 function ckAreaHTML(a, d, actual) {
   const m = d.marcas || {}, n = a.tareas.filter((t, i) => m[i]).length, est = CK_EST[d.estado], cerrado = d.estado === 'enviado' || d.estado === 'aprobado';
@@ -7111,6 +7132,27 @@ function ganInsumo(p) {
   return { porU: pu - cu, porEnv: c ? pu * c - Number(p.costoEnvase) : 0, pct: (pu / cu - 1) * 100 };
 }
 
+/* ---------- comprobantes: foto de la factura o el recibo (pedidos, compras y gastos) ---------- */
+async function fotoComprimida(file, max = 1400, q = 0.72) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  let d = c.toDataURL('image/jpeg', q); if (d.length > 850000) d = c.toDataURL('image/jpeg', 0.5); if (d.length > 950000) { const c2 = document.createElement('canvas'); c2.width = Math.round(c.width * .6); c2.height = Math.round(c.height * .6); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); d = c2.toDataURL('image/jpeg', 0.6); }
+  return d;
+}
+const compCampoHTML = (id, txt = 'Comprobante (foto de la factura o el recibo)') => `<div class="field"><label>${txt}</label><label class="comp-sube"><input type="file" id="${id}" accept="image/*" data-ch="compElegido" hidden><span id="${id}_t">📎 Tomar foto o escoger imagen</span></label></div>`;
+CH.compElegido = el => { const t = $('#' + el.id + '_t'); if (t) t.textContent = el.files && el.files[0] ? '✓ ' + el.files[0].name : '📎 Tomar foto o escoger imagen'; };
+async function guardarComprobante(inputId, ref, refId) {
+  const f = $('#' + inputId) && $('#' + inputId).files && $('#' + inputId).files[0]; if (!f) return null;
+  try { const img = await fotoComprimida(f); return DB.add('comprobantes', { ref, refId, img, nombre: f.name, por: S.user.nombre, t: now() }); }
+  catch (e) { console.error(e); toast('No se pudo leer la foto del comprobante', 'err'); return null; }
+}
+A.compVer = async el => {
+  const id = el.dataset.id; if (!id) return;
+  openModal(`${mHead('Comprobante')}<div class="mb"><div class="muted small">Cargando…</div></div>`);
+  try { const c = await DB.get('comprobantes', id); if (!c) throw 0; $('#modal .mb').innerHTML = `<img src="${c.img}" alt="Comprobante" class="comp-img"><p class="muted small">Subido por ${esc(c.por || '')} el ${fechaHora(c.t)}</p>`; }
+  catch (e) { const b = $('#modal .mb'); if (b) b.innerHTML = '<p class="muted">No se encontró el comprobante.</p>'; }
+};
 S.ivTab = 'semaforo'; S.ivArea = ''; let PI_UNSUB = null, CI_UNSUB = null; S.pedidosInv = []; S.conteosInv = [];
 function syncInvPelu() {
   if (!(PI_UNSUB && SUBS.includes(PI_UNSUB))) { PI_UNSUB = DB.sub('pedidosInv', null, l => { S.pedidosInv = l.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0)); render(); }); SUBS.push(PI_UNSUB); }
@@ -7138,11 +7180,13 @@ function vInventarioPelu() {
             <td class="num"><div class="row" style="gap:4px;justify-content:flex-end">${esInsumo(p) ? `<button class="btn sm" data-act="ivInsumo" data-id="${p.id}">Editar</button>` : `<button class="btn sm" data-act="invAjuste" data-id="${p.id}">Ajustar</button>`}</div></td></tr>`; }).join('')}
         </tbody></table></div>` : `<p class="muted small" style="padding:0 16px 14px">Sin productos todavía. ${perm('inventario') || puedeAdministrar() ? 'Toca <b>+ Insumo</b> para agregar uno.' : ''}</p>`}</section>`; }).join('')}`;
   } else if (S.ivTab === 'pedidos') {
-    cuerpo = S.pedidosInv.length ? S.pedidosInv.map(d => `<article class="card pad iv-doc ${d.estado}"><div class="row between wrap" style="gap:8px"><div><b>Pedido · ${esc(d.area || 'Varias áreas')}</b><div class="muted small">Lo pidió ${esc(d.creadoPor || '')} el ${fechaHora(d.creadoEn)}</div></div><span class="tag ${d.estado === 'recibido' ? 'ok' : d.estado === 'rechazado' ? 'bad' : aprobado(d) ? 'info' : 'warn'}">${d.estado === 'recibido' ? 'Recibido' : d.estado === 'rechazado' ? 'Rechazado' : aprobado(d) ? 'Aprobado' : 'Esperando aprobación'}</span></div>
+    const areasP = [...new Set(S.pedidosInv.map(d => d.area || 'Varias áreas'))], fA = areasP.includes(S.ipArea) ? S.ipArea : '';
+    const lp = S.pedidosInv.filter(d => !fA || (d.area || 'Varias áreas') === fA);
+    cuerpo = (areasP.length > 1 ? `<div class="chips" style="margin-bottom:12px"><button class="${!fA ? 'on' : ''}" data-act="ipArea" data-a="">Todas</button>${areasP.map(a => `<button class="${fA === a ? 'on' : ''}" data-act="ipArea" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : '') + (lp.length ? lp.map(d => `<article class="card pad iv-doc ${d.estado}"><div class="row between wrap" style="gap:8px"><div><b>Pedido · ${esc(d.area || 'Varias áreas')}</b>${d.proveedor ? ` <span class="muted small">· ${esc(d.proveedor)}</span>` : ''}<div class="muted small">Lo pidió ${esc(d.creadoPor || '')} el ${fechaHora(d.creadoEn)}${d.estado === 'recibido' ? ` · llegó ${fechaHora(d.recibidoEn)}${d.valor ? ' · costó ' + money(d.valor) : ''}` : ''}${d.comprobanteId ? ` · <button class="lnk small" data-act="compVer" data-id="${d.comprobanteId}">📎 Comprobante</button>` : ''}</div></div><span class="tag ${d.estado === 'recibido' ? 'ok' : d.estado === 'rechazado' ? 'bad' : aprobado(d) ? 'info' : 'warn'}">${d.estado === 'recibido' ? 'Recibido' : d.estado === 'rechazado' ? 'Rechazado' : aprobado(d) ? 'Aprobado' : 'Esperando aprobación'}</span></div>
       <div class="iv-lines">${(d.items || []).map(i => `<div class="list-row"><span>${esc(i.nombre)}</span><b>${num(i.envases)} ${i.envases === 1 ? 'envase' : 'envases'}${i.contenido ? ` <span class="muted small">(${num(i.envases * i.contenido)} ${uCorta(i.unidad)})</span>` : ''}</b></div>`).join('')}</div>
       ${d.nota ? `<p class="small" style="margin:6px 0 0">${esc(d.nota)}</p>` : ''}
       ${aprobacionesHTML('pedidosInv', d)}
-      ${d.estado === 'pendiente' && aprobado(d) ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn ok" data-act="ivRecibir" data-id="${d.id}">Llegó: sumar al inventario</button></div>` : ''}</article>`).join('') : '<div class="card empty">No hay pedidos. Cuando algo esté en amarillo o rojo, toca <b>Pedir reposición</b>.</div>';
+      ${d.estado === 'pendiente' && aprobado(d) ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn ok" data-act="ivRecibir" data-id="${d.id}">Llegó: sumar al inventario</button></div>` : ''}</article>`).join('') : '<div class="card empty">No hay pedidos. Cuando algo esté en amarillo o rojo, toca <b>Pedir reposición</b>.</div>');
   } else if (S.ivTab === 'conteos') {
     cuerpo = S.conteosInv.length ? S.conteosInv.map(d => { const difs = (d.items || []).filter(i => Math.abs((i.contado || 0) - (i.sistema || 0)) > 0.001); return `<article class="card pad iv-doc ${d.estado}"><div class="row between wrap" style="gap:8px"><div><b>Conteo · ${esc(d.area)} · semana del ${esc(fCorta(d.semana))}</b><div class="muted small">Lo contó ${esc(d.creadoPor || '')} el ${fechaHora(d.creadoEn)}</div></div><span class="tag ${d.estado === 'aplicado' ? 'ok' : d.estado === 'rechazado' ? 'bad' : 'warn'}">${d.estado === 'aplicado' ? 'Aprobado y aplicado' : d.estado === 'rechazado' ? 'Rechazado' : 'Esperando aprobación'}</span></div>
       <div class="iv-lines">${(d.items || []).map(i => { const df = (i.contado || 0) - (i.sistema || 0); return `<div class="list-row"><span>${esc(i.nombre)}</span><span>${num(i.contado)} ${uCorta(i.unidad)}${Math.abs(df) > 0.001 ? ` <b style="color:${df < 0 ? 'var(--bad)' : 'var(--ok)'}">(${df > 0 ? '+' : ''}${num(Math.round(df * 10) / 10)})</b>` : ' <span class="muted small">✓</span>'}</span></div>`; }).join('')}</div>
@@ -7296,7 +7340,8 @@ A.ivPedido = () => {
     <div class="imp-prev" style="max-height:46vh"><table class="tbl"><thead><tr><th></th><th>Producto</th><th>Área</th><th class="num">Hay</th><th class="num">Envases</th></tr></thead><tbody>
       ${l.map((p, i) => { const z = luz(p), sug = z === 'verde' ? '' : Math.max(1, Math.ceil(((Number(p.stockMin) || 0) * 2 - (Number(p.stock) || 0)) / (Number(p.contenido) || 1))); return `<tr data-n="${esc(p.nombre + ' ' + areaDe(p))}"><td><span class="iv-luz ${z}"></span></td><td><b>${esc(p.nombre)}</b></td><td class="small">${esc(areaDe(p))}</td><td class="num small">${cantTxt(p)}</td><td class="num"><input class="inp" id="ip_q${i}" type="number" min="0" step="1" value="${sug}" style="width:80px;min-height:36px;text-align:right"></td></tr>`; }).join('')}
     </tbody></table></div>
-    <div class="field" style="margin-top:10px"><label>Nota (opcional)</label><input class="inp" id="ip_nota" placeholder="Ej: comprar en la distribuidora de siempre"></div>
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>Proveedor (opcional)</label><input class="inp" id="ip_prov" list="ip_provl" autocomplete="off" placeholder="Ej: Distribuidora Nails Barranquilla"><datalist id="ip_provl">${[...new Set(S.pedidosInv.map(d => d.proveedor).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="field"><label>Nota (opcional)</label><input class="inp" id="ip_nota" placeholder="Ej: comprar en la distribuidora de siempre"></div></div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivPedidoGuardar" data-primary>Enviar a aprobación</button></div>`, true);
 };
 A.ivPedidoGuardar = () => {
@@ -7305,18 +7350,37 @@ A.ivPedidoGuardar = () => {
     .map(({ p, q }) => ({ productoId: p.id, nombre: p.nombre, area: areaDe(p), envases: q, contenido: esInsumo(p) ? Number(p.contenido) || 0 : 1, unidad: esInsumo(p) ? p.unidad || 'g' : 'und' }));
   if (!items.length) return toast('Escribe cuántos envases de al menos un producto', 'err');
   const areas = [...new Set(items.map(i => i.area))];
-  DB.add('pedidosInv', { items, area: areas.length === 1 ? areas[0] : areas.join(', '), nota: $('#ip_nota').value.trim(), estado: 'pendiente', aprobaciones: {}, creadoPor: S.user.nombre, creadoEn: now() });
+  DB.add('pedidosInv', { items, area: areas.length === 1 ? areas[0] : areas.join(', '), proveedor: ($('#ip_prov') ? $('#ip_prov').value.trim() : ''), nota: $('#ip_nota').value.trim(), estado: 'pendiente', aprobaciones: {}, creadoPor: S.user.nombre, creadoEn: now() });
   logAct('inventario', `Pidió reposición: ${items.map(i => `${i.envases} ${i.nombre}`).join(', ')}`);
   S.ivTab = 'pedidos'; closeModal(); toast('Pedido enviado: falta que lo aprueben la administradora y recepción', 'ok'); render();
 };
+A.ipArea = el => { S.ipArea = el.dataset.a; render(); };
 A.ivRecibir = el => {
   const d = S.pedidosInv.find(x => x.id === el.dataset.id); if (!d || !aprobado(d)) return;
-  confirmBox('Llegó el pedido', `Se suma al inventario lo pedido: ${(d.items || []).map(i => `${i.envases} ${esc(i.nombre)}`).join(', ')}.`, 'Sumar al inventario', () => {
-    (d.items || []).forEach(i => { const p = gProd(i.productoId); if (!p) return; const c = (Number(i.envases) || 0) * (Number(i.contenido) || 1); DB.inc('productos', p.id, 'stock', c); DB.add('invmov', { productoId: p.id, nombre: p.nombre, tipo: 'entrada', cant: c, unidad: uCorta(i.unidad), costo: 0, nota: 'Pedido de reposición', usuario: S.user.nombre, fecha: now() }); });
-    DB.update('pedidosInv', d.id, { estado: 'recibido', recibidoPor: S.user.nombre, recibidoEn: now() });
-    logAct('inventario', `Recibió el pedido de ${d.area || 'inventario'}`);
-    toast('Inventario actualizado', 'ok');
-  });
+  MODAL = { type: 'ivRecibir', id: d.id };
+  const md = typeof medios === 'function' ? medios() : ['Efectivo'];
+  openModal(`${mHead('Llegó el pedido')}<div class="mb">
+    <p class="small" style="margin-top:0">Se suma al inventario: ${(d.items || []).map(i => `<b>${i.envases}</b> ${esc(i.nombre)}`).join(', ')}.</p>
+    <div class="grid2"><div class="field"><label>Proveedor</label><input class="inp" id="ir_prov" value="${esc(d.proveedor || '')}" placeholder="¿A quién se le compró?"></div>
+      <div class="field"><label>¿Cuánto se pagó? <span class="muted small">(opcional)</span></label><input class="inp money" id="ir_v" inputmode="numeric" placeholder="$ 0"></div></div>
+    <div class="field"><label>Cómo se pagó</label><select class="inp" id="ir_m">${md.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+    ${compCampoHTML('ir_comp')}
+    <p class="muted small">Si escribes lo que se pagó, queda anotado como gasto en <b>Insumos y productos</b> con su comprobante.</p>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivRecibirOk" data-primary>Sumar al inventario</button></div>`);
+};
+A.ivRecibirOk = async () => {
+  if (!MODAL || MODAL.type !== 'ivRecibir') return;
+  const d = S.pedidosInv.find(x => x.id === MODAL.id); if (!d || d.estado !== 'pendiente') return closeModal();
+  let v = parseMoney($('#ir_v').value) || 0; if (v > 0 && v < 1000) v *= 1000;
+  const prov = $('#ir_prov').value.trim(), medio = $('#ir_m').value;
+  const btn = $('#modal [data-primary]'); if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  const compId = await guardarComprobante('ir_comp', 'pedidosInv', d.id);
+  (d.items || []).forEach(i => { const p = gProd(i.productoId); if (!p) return; const c = (Number(i.envases) || 0) * (Number(i.contenido) || 1); DB.inc('productos', p.id, 'stock', c); DB.add('invmov', { productoId: p.id, nombre: p.nombre, tipo: 'entrada', cant: c, unidad: uCorta(i.unidad), costo: 0, nota: 'Pedido de reposición' + (prov ? ' · ' + prov : ''), usuario: S.user.nombre, fecha: now() }); });
+  let gastoId = null;
+  if (v > 0) gastoId = DB.add('gastos', { nombre: 'Compra de insumos' + (prov ? ' · ' + prov : ''), valor: v, fecha: diaJornada(now()), medio, categoria: 'Insumos y productos', tipo: 'variable', area: ['Uñas', 'Peluquería', 'Cosmetología'].find(a => norm(d.area || '').includes(norm(a))) || 'General', nota: (d.items || []).map(i => `${i.envases} ${i.nombre}`).join(', '), pedidoId: d.id, ...(compId ? { comprobanteId: compId } : {}), creadoPor: S.user.nombre, creadoEn: now() });
+  DB.update('pedidosInv', d.id, { estado: 'recibido', recibidoPor: S.user.nombre, recibidoEn: now(), proveedor: prov || d.proveedor || '', ...(v > 0 ? { valor: v, medio } : {}), ...(compId ? { comprobanteId: compId } : {}), ...(gastoId ? { gastoId } : {}) });
+  logAct('inventario', `Recibió el pedido de ${d.area || 'inventario'}${prov ? ' de ' + prov : ''}${v ? ' · ' + money(v) : ''}`);
+  closeModal(); toast(v ? 'Inventario actualizado y compra anotada en Gastos' : 'Inventario actualizado', 'ok');
 };
 /* conteo semanal de un área */
 A.ivConteo = () => {
@@ -7705,6 +7769,7 @@ function vGastos() {
         <div class="field ga-d"><label for="ga_d">¿De qué fue? <span class="muted small">(descripción)</span></label><input class="inp" id="ga_d" data-keep autocomplete="off" placeholder="Ej: pauta de Instagram para promo de uñas, 7 días" data-enter="gaGuardar"></div>
         <button class="btn pri ga-btn" data-act="gaGuardar">Agregar gasto</button>
       </div>
+      <label class="comp-sube sm" style="margin-top:8px"><input type="file" id="ga_comp" accept="image/*" data-ch="compElegido" hidden><span id="ga_comp_t">📎 Adjuntar comprobante (opcional)</span></label>
       ${cajaOk ? `<label class="chk" style="margin-top:4px"><input type="checkbox" data-ch="gaCaja" ${S.gaCaja ? 'checked' : ''}> Sacarlo de la caja de hoy (queda como salida de dinero)</label>` : ''}</div>`;
   const lista = S.gastos.length ? `<div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Gasto</th><th>Cómo se pagó</th><th>Anotó</th><th class="num">Valor</th><th></th></tr></thead><tbody>
       ${S.gastos.map(g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.categoria ? ` <span class="muted small">· ${esc(g.categoria)}</span>` : ''}${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}</td><td class="small muted">${esc(g.creadoPor || '')}</td><td class="num"><b>${money(g.valor)}</b></td>
@@ -7717,7 +7782,7 @@ function vGastos() {
   const tipoDe = g => g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable');
   const totFijo = sum(S.gastos.filter(g => tipoDe(g) === 'fijo'), g => g.valor || 0), totVar = total - totFijo;
   const porArea = GA_AREAS.map(a => ({ a, t: sum(S.gastos.filter(g => (g.area || 'General') === a), g => g.valor || 0) })).filter(x => x.t);
-  const filaG = g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : '<div class="muted small">Sin descripción</div>'}</td><td class="small"><span class="tag ${tipoDe(g) === 'fijo' ? 'info' : ''}">${tipoDe(g) === 'fijo' ? 'Fijo' : 'Variable'}</span>${g.area && g.area !== 'General' ? ` <span class="tag">${esc(g.area)}</span>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}<div class="muted">${esc(g.creadoPor || '')}</div></td><td class="num"><b>${money(g.valor)}</b></td><td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`;
+  const filaG = g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.comprobanteId ? ` <button class="lnk small" data-act="compVer" data-id="${g.comprobanteId}" title="Ver comprobante">📎</button>` : ''}${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : '<div class="muted small">Sin descripción</div>'}</td><td class="small"><span class="tag ${tipoDe(g) === 'fijo' ? 'info' : ''}">${tipoDe(g) === 'fijo' ? 'Fijo' : 'Variable'}</span>${g.area && g.area !== 'General' ? ` <span class="tag">${esc(g.area)}</span>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}<div class="muted">${esc(g.creadoPor || '')}</div></td><td class="num"><b>${money(g.valor)}</b></td><td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`;
   const porCat = S.gastos.length ? `<div class="ga-res card pad"><div class="ga-res-k"><div><span class="muted small">Fijos</span><b>${money(totFijo)}</b></div><div><span class="muted small">Variables</span><b>${money(totVar)}</b></div>${porArea.length > 1 ? porArea.map(x => `<div><span class="muted small">${esc(x.a)}</span><b>${money(x.t)}</b></div>`).join('') : ''}</div></div>
     <div class="ga-cats">${grupos.map(x => { const k = x.c || '—', abierta = S.gaAbiertas.has(k);
       return `<div class="card ga-cat ${abierta ? 'abierta' : ''}"><button class="ga-cat-h" data-act="gaCatAbrir" data-k="${esc(k)}" aria-expanded="${abierta}"><span class="ga-cat-n"><b>${esc(x.c || 'Sin categoría')}</b><span class="muted small">${x.l.length} ${x.l.length === 1 ? 'gasto' : 'gastos'}${x.fijo && x.fijo < x.t ? ` · fijos ${money(x.fijo)}` : x.fijo ? ' · fijo' : ''}</span></span><span class="ga-cat-b"><i style="width:${Math.round(x.t / (grupos[0].t || 1) * 100)}%"></i></span><span class="ga-cat-v"><b>${money(x.t)}</b><span class="muted small">${Math.round(x.t / (total || 1) * 100)}%</span></span><span class="ga-cat-f">${abierta ? '▴' : '▾'}</span></button>
@@ -7735,7 +7800,7 @@ A.gaMes = el => { const d = +el.dataset.d; S.gaMes = d === 0 ? null : mesMas(S.g
 CH.gaRef = () => { S.gaF = $('#ga_f').value || null; S.gaM = $('#ga_m').value; render(); };
 CH.gaCaja = el => { S.gaCaja = el.checked; };
 const leerValor = id => { let v = parseMoney($(id).value); if (v > 0 && v < 1000) v *= 1000; return v; };
-A.gaGuardar = () => {
+A.gaGuardar = async () => {
   const n = ($('#ga_n').value || '').trim().replace(/\s+/g, ' ');
   if (!n) { $('#ga_n').focus(); return toast('Escribe el nombre del gasto', 'err'); }
   const v = leerValor('#ga_v');
@@ -7747,8 +7812,9 @@ A.gaGuardar = () => {
   if (!categoria) { $('#ga_c').focus(); return toast('Escoge la categoría del gasto', 'err'); }
   let movId = null;
   if (S.gaCaja && S.arqueo && f === hoy && /efectivo/i.test(medio)) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Gasto: ${nombre}`, monto: v, medio, usuario: S.user.nombre, fecha: now() });
-  DB.add('gastos', { nombre, valor: v, fecha: f, medio, categoria, tipo, area, ...(descripcion ? { nota: descripcion } : {}), creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
+  const gid = DB.add('gastos', { nombre, valor: v, fecha: f, medio, categoria, tipo, area, ...(descripcion ? { nota: descripcion } : {}), creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
   logAct('gasto', `Anotó el gasto ${nombre} · ${money(v)}${movId ? ' (salió de la caja)' : ''}`, { monto: v });
+  if ($('#ga_comp') && $('#ga_comp').files && $('#ga_comp').files[0]) { const cid = await guardarComprobante('ga_comp', 'gastos', gid); if (cid) DB.update('gastos', gid, { comprobanteId: cid }); $('#ga_comp').value = ''; CH.compElegido($('#ga_comp')); }
   $('#ga_n').value = ''; $('#ga_v').value = ''; if ($('#ga_d')) $('#ga_d').value = ''; if ($('#ga_c')) { $('#ga_c').value = ''; delete $('#ga_c').dataset.tocado; } if ($('#ga_a')) { $('#ga_a').value = 'General'; delete $('#ga_a').dataset.tocado; } $$('.ga-form .ga-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === 'variable')); const gt = document.querySelector('.ga-form .ga-tipo'); if (gt) delete gt.dataset.tocado;
   S.gaAbiertas.add(categoria);
   const ym = f.slice(0, 7); if (ym !== (S.gaMes || mesActual())) { S.gaMes = ym === mesActual() ? null : ym; }
@@ -7767,15 +7833,17 @@ A.gaEditar = el => {
     <div class="grid2"><div class="field"><label>Área</label><select class="inp" id="ge_a">${GA_AREAS.map(a => `<option ${a === (g.area || 'General') ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
       <div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m">${medios().map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <div class="field"><label>¿De qué fue? (descripción)</label><input class="inp" id="ge_o" value="${esc(g.nota || '')}" placeholder="Ej: factura 1234, pauta de 7 días"></div>
+    ${g.comprobanteId ? `<p class="small"><button class="lnk" data-act="compVer" data-id="${g.comprobanteId}">📎 Ver el comprobante</button></p>` : ''}${compCampoHTML('ge_comp', g.comprobanteId ? 'Cambiar el comprobante' : 'Comprobante (foto de la factura o el recibo)')}
     ${g.movId ? '<p class="muted small">Este gasto salió de la caja. Si cambias el valor, también cambia la salida de la caja (si la caja de ese día sigue abierta).</p>' : ''}
   </div><div class="mf"><button class="btn bad" data-act="gaBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaEditarOk" data-primary>Guardar</button></div>`);
 };
-A.gaEditarOk = () => {
+A.gaEditarOk = async () => {
   const g = MODAL && S.gastos.find(x => x.id === MODAL.id); if (!g) return closeModal();
   const n = $('#ge_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre del gasto', 'err');
   const v = leerValor('#ge_v'); if (!(v > 0)) return toast('Escribe el valor', 'err');
   const f = $('#ge_f').value || g.fecha; if (f > diaJornada(now())) return toast('La fecha no puede ser después de hoy', 'err');
   const d = { nombre: n.charAt(0).toUpperCase() + n.slice(1), valor: v, fecha: f, medio: $('#ge_m').value, nota: $('#ge_o').value.trim(), categoria: $('#ge_c').value, tipo: gaTipoLeido('#modal .ge-tipo'), area: $('#ge_a').value, editadoPor: S.user.nombre, editadoEn: now() };
+  const cid = await guardarComprobante('ge_comp', 'gastos', g.id); if (cid) d.comprobanteId = cid;
   DB.update('gastos', g.id, d);
   if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId) && v !== g.valor) DB.update('movimientos', g.movId, { monto: v, concepto: `Gasto: ${d.nombre}` });
   logAct('gasto', `Editó el gasto ${g.nombre}${v !== g.valor ? `: ${money(g.valor)} → ${money(v)}` : ''}`, { monto: v - g.valor });
