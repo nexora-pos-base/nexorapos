@@ -977,6 +977,9 @@ body.tema-imperial{
 .sv-q-f select.inp{min-height:36px;padding:4px 8px}
 @media (max-width:540px){.sv-q-f{grid-template-columns:1fr}}
 
+.ag-cita.ag-bloq{background:repeating-linear-gradient(135deg,#eceae6 0 8px,#f6f4f0 8px 16px);border:1px dashed #9a948a;color:#4a463f;border-left:4px solid #6b665e}
+.ag-cita.ag-bloq b{color:#3a362f}
+
 </style>
 </head>
 <body>
@@ -2061,6 +2064,7 @@ function appHTML() {
     caja: S.arqueo && retiroTope() && efectivoEnCaja() >= retiroTope() ? '$' : 0,
     checklist: esPelu() ? ckBadge() : 0,
     tablero: esPelu() && typeof aprobCuenta === 'function' ? aprobCuenta() : 0,
+    agenda: esPelu() && S.user && (puedeAdministrar() || perm('caja')) ? (S.waAvisos || []).length : 0,
   };
   const items = NAV.filter(([k]) => canView(k)).map(([k, l]) => `<button class="nb ${navOn === k ? 'on' : ''}" data-act="nav" data-v="${k}">${IC[k]}<span>${k === 'cocina' ? esc(S.cfg.nombreCocina || 'Cocina') : k === 'agenda' && S.user && S.user.rol === 'estilista' ? 'Mis citas' : l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
   return `<div id="app"><nav class="nav">${esPelu() ? marcaNav() : `<div class="brand">${LOGO}<span>NEXORA</span></div>`}${items}<div class="sp"></div></nav><main data-sk="main">${viewHTML()}</main></div>`;
@@ -4876,7 +4880,13 @@ function syncPelu() {
     SUBS.push(WA_UNSUB);
   }
   if (!(AV_UNSUB && SUBS.includes(AV_UNSUB))) {
-    AV_UNSUB = DB.sub('waAvisos', [['atendido', '==', false]], l => { S.waAvisos = l.sort((a, b) => (a.creadoEn || 0) - (b.creadoEn || 0)); render(); });
+    AV_UNSUB = DB.sub('waAvisos', [['atendido', '==', false]], l => {
+      const antes = new Set((S.waAvisos || []).map(a => a.id)), primera = !S.waAvisosListos;
+      S.waAvisos = l.sort((a, b) => (a.creadoEn || 0) - (b.creadoEn || 0)); S.waAvisosListos = true;
+      /* a recepción y a la administración: sonido y aviso del celular para que la clienta no se quede esperando */
+      if (!primera && S.user && (puedeAdministrar() || perm('caja')) && typeof avisarLocal === 'function') l.filter(a => !antes.has(a.id)).slice(0, 2).forEach(a => avisarLocal('💬 Una clienta espera por WhatsApp', `${a.nombre || 'Cliente'}: ${a.motivo === 'abono' ? 'espera el link del abono' : a.motivo || 'pidió hablar con alguien'}`));
+      render();
+    });
     SUBS.push(AV_UNSUB);
   }
   if (!(PX_UNSUB && SUBS.includes(PX_UNSUB) && PX_DIA === hoyStr())) {
@@ -4896,11 +4906,13 @@ setInterval(() => { if (S.screen === 'app' && S.view === 'agenda' && !modalOpen(
 /* ===================== AGENDA ===================== */
 const SLOT = 46;
 const WA_ICO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.6 19z" stroke-linejoin="round"/></svg>';
+/* los datos de pago de Ajustes → WhatsApp en una línea (para los mensajes que se mandan a mano) */
+const pagoTxtApp = () => { const p = S.cfg.pago || {}; return [p.numero ? `${p.banco || 'Banco'} ${p.tipo ? 'cuenta de ' + String(p.tipo).toLowerCase() + ' ' : ''}Nº ${p.numero}${p.titular ? ' a nombre de ' + p.titular : ''}` : '', p.llave ? 'Llave: ' + p.llave : '', p.otros || '', !p.numero && !p.llave ? ((S.cfg.waAbono || {}).pago || '') : ''].filter(Boolean).join(' · ').trim(); };
 function waAvisosHTML() {
   const l = S.waAvisos || []; if (!l.length) return '';
   const ab = l.filter(a => a.motivo === 'abono'), ot = l.filter(a => a.motivo !== 'abono');
-  const fila = a => `<div class="list-row"><span>${esc(a.nombre || 'Cliente')} <span class="muted small">${esc(String(a.tel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} · ${hhmm(a.creadoEn)} <b style="color:${now() - a.creadoEn > 5 * 60e3 ? 'var(--bad)' : 'inherit'}">· esperando ${Math.max(0, Math.round((now() - a.creadoEn) / 60e3))} min</b>${a.detalle ? ' · ' + esc(a.detalle) : a.motivo && a.motivo !== 'abono' ? ' · ' + esc(a.motivo) : ''}</span></span><span class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/57${esc(String(a.tel || ''))}${a.motivo === 'abono' ? '?text=' + encodeURIComponent(`Hola, ${String(a.nombre || '').split(' ')[0]}. Soy ${S.user ? S.user.nombre.split(' ')[0] : ''} de ${S.cfg.nombre || 'Imperial Studio'} ✨ Para confirmar tu ritual (${a.detalle || ''}), ${((S.cfg.waAbono || {}).pago || '').trim() ? 'puedes pagar el abono así: ' + S.cfg.waAbono.pago.trim() : 'este es el link para pagar el abono: '}`) : ''}" target="_blank" rel="noopener">${a.motivo === 'abono' ? 'Mandar link' : 'Escribirle'}</a>${a.citaId ? `<button class="btn sm ok" data-act="agAbono" data-id="${a.citaId}">Abono recibido</button>` : ''}<button class="btn sm" data-act="waAvisoListo" data-id="${a.id}">Listo</button></span></div>`;
-  return `${ab.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💳 ${ab.length === 1 ? 'Una cita apartada por WhatsApp espera' : ab.length + ' citas apartadas por WhatsApp esperan'} el link del abono</b>${ab.slice(0, 6).map(fila).join('')}</div>` : ''}${ot.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💬 ${ot.length === 1 ? 'Un cliente pidió' : ot.length + ' clientes pidieron'} hablar con alguien por WhatsApp</b>${ot.slice(0, 6).map(fila).join('')}</div>` : ''}`;
+  const fila = a => `<div class="list-row"><span>${esc(a.nombre || 'Cliente')} <span class="muted small">${esc(String(a.tel || '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} · ${hhmm(a.creadoEn)} <b style="color:${now() - a.creadoEn > 5 * 60e3 ? 'var(--bad)' : 'inherit'}">· esperando ${Math.max(0, Math.round((now() - a.creadoEn) / 60e3))} min</b>${a.detalle ? ' · ' + esc(a.detalle) : a.motivo && a.motivo !== 'abono' ? ' · ' + esc(a.motivo) : ''}</span></span><span class="row" style="gap:6px"><a class="btn sm" href="https://wa.me/57${esc(String(a.tel || ''))}${a.motivo === 'abono' ? '?text=' + encodeURIComponent(`Hola, ${String(a.nombre || '').split(' ')[0]}. Soy ${S.user ? S.user.nombre.split(' ')[0] : ''} de ${S.cfg.nombre || 'Imperial Studio'} ✨ Para confirmar tu ritual (${a.detalle || ''}), ${pagoTxtApp() ? 'puedes pagar el abono así: ' + pagoTxtApp() : 'este es el link para pagar el abono: '}`) : ''}" target="_blank" rel="noopener">${a.motivo === 'abono' ? 'Mandar link' : 'Escribirle'}</a>${a.citaId ? `<button class="btn sm ok" data-act="agAbono" data-id="${a.citaId}">Abono recibido</button>` : ''}<button class="btn sm" data-act="waAvisoListo" data-id="${a.id}">Listo</button></span></div>`;
+  return `${ab.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💳 ${ab.length === 1 ? 'Una cita apartada por WhatsApp espera' : ab.length + ' citas apartadas por WhatsApp esperan'} el link del abono</b>${ab.slice(0, 6).map(fila).join('')}</div>` : ''}${ot.length ? `<div class="wa-aviso" style="margin-bottom:12px"><b>💬 ${ot.length === 1 ? 'Un cliente pidió' : ot.length + ' clientes esperan'} respuesta por WhatsApp (pidió una persona, mandó comprobante, audio, pregunta por pago…)</b>${ot.slice(0, 6).map(fila).join('')}</div>` : ''}`;
 }
 A.waAvisoListo = el => { DB.update('waAvisos', el.dataset.id, { atendido: true, atendidoEn: now(), atendidoPor: S.user ? S.user.nombre : '' }); };
 /* ---------- abono para apartar la cita (lo pide el asistente de WhatsApp) ---------- */
@@ -4933,7 +4945,7 @@ A.agAbonoOk = el => {
 const yoUser = () => (S.user && gUser(S.user.id)) || S.user || {};
 const agSoloVer = () => !!S.user && (S.user.rol === 'visor' || S.user.rol === 'aseo' || (esEstilistaUser() && !!yoUser().verTodas));
 const agSoloYo = () => esEstilistaUser() && !yoUser().verTodas;
-const citasVisibles = l => (l || []).filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && (!agSoloYo() || c.estilistaId === S.user.id))
+const citasVisibles = l => (l || []).filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && c.estado !== 'bloqueo' && (!agSoloYo() || c.estilistaId === S.user.id))
   .sort((a, b) => a.fecha.localeCompare(b.fecha) || hm2min(a.hora) - hm2min(b.hora));
 /* ---------- vistas de semana y de mes ---------- */
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -4979,6 +4991,7 @@ function vAgenda() {
   const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const lineaAhora = esHoy && minAhora >= ap && minAhora <= ci ? `<div class="ag-now" style="top:${(minAhora - ap) / paso * SLOT}px"></div>` : '';
   const bloque = c => {
+    if (c.estado === 'bloqueo') { const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3; return `<button class="ag-cita ag-bloq" style="top:${top}px;height:${h}px" data-act="agBloqVer" data-id="${c.id}" title="${esc('Bloqueado: ' + (c.motivo || ''))}"><span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}–${hmTxt(min2hm(hm2min(c.hora) + (Number(c.duracion) || paso)))}</span></span><b>🔒 ${esc(c.motivo || 'Bloqueado')}</b>${h >= 60 ? `<span class="ag-s">Lo bloqueó ${esc(c.creadaPor || '')}</span>` : ''}</button>`; }
     if ((c.huecos || []).length) return bloqueConEspera(c);
     const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3;
     const est = c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : '';
@@ -4999,7 +5012,7 @@ function vAgenda() {
   };
   const grid = !cols.length ? `<div class="card empty">Todavía no hay especialistas en la agenda. Agrégalos en <b>Ajustes → Equipo → + Especialista</b>.${S.user && S.user.rol === 'admin' ? ' <button class="btn sm pri" style="margin-left:6px" data-act="agIrEquipo">Agregar estilistas</button>' : ''}</div>` : `
     <div class="ag-scroll card"><div class="ag-grid" style="--cols:${cols.length}">
-      <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${c.oficio ? esc(c.oficio) + ' · ' : ''}${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => (x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x))).length)}</span></div>`).join('')}</div>
+      <div class="ag-head"><div class="ag-tc"></div>${cols.map(c => `<div class="ag-hc"><i style="background:${c.color}"></i><b>${esc(c.nombre)}</b><span class="muted small">${c.oficio ? esc(c.oficio) + ' · ' : ''}${(n => n + (n === 1 ? ' cita' : ' citas'))(citas.filter(x => x.estado !== 'bloqueo' && ((x.estilistaId || '') === c.id || (!c.id && sinAsignar.includes(x)))).length)}</span></div>`).join('')}</div>
       <div class="ag-body">
         <div class="ag-times" style="height:${slots.length * SLOT}px">${slots.map(m => `<div class="ag-t" style="height:${SLOT}px">${m % 60 === 0 || paso < 60 ? hmTxt(min2hm(m)) : ''}</div>`).join('')}</div>
         ${cols.map(col => `<div class="ag-col" style="height:${slots.length * SLOT}px">
@@ -5014,7 +5027,7 @@ function vAgenda() {
         <div class="small">${c.estado === 'espera' ? `Esperando <b>${espera} min</b>` : `<b style="color:var(--warn)">Atendiendo</b>${c.estilistaNombre ? ' con ' + esc(c.estilistaNombre) : ''}`}</div></div>
         <div class="col-acts">${c.estado === 'espera' ? `<button class="btn sm pri" data-act="agAtender" data-id="${c.id}">Atender</button>` : `<button class="btn sm ok" data-act="agCobrar" data-id="${c.id}">Cobrar</button>`}<button class="lnk small" data-act="agVer" data-id="${c.id}">Ver</button></div></div>`;
     }).join('') : '<p class="muted small">Nadie esperando. Cuando llegue alguien sin cita, toca <b>+ Llegó</b>.</p>'}</div>`;
-  const nCitas = citas.filter(c => c.estado !== 'noasistio').length;
+  const nCitas = citas.filter(c => c.estado !== 'noasistio' && c.estado !== 'bloqueo').length;
   const ocuDia = !soloYo && typeof ocupacionDe === 'function' ? ocupacionDe(S.citas, dia, dia) : null;   /* ocupación sana: 60 a 75 %, nunca más de 80 % */
   const vista = S.agVista || 'dia', antes = vista === 'dia' ? 'Día anterior' : vista === 'semana' ? 'Semana anterior' : 'Mes anterior', despues = vista === 'dia' ? 'Día siguiente' : vista === 'semana' ? 'Semana siguiente' : 'Mes siguiente';
   const head = topHTML('Agenda', `<div class="row wrap" style="gap:6px"><button class="btn sm" data-act="agDia" data-d="-1" aria-label="${antes}">‹</button><button class="btn sm ${esHoy && vista === 'dia' ? 'pri' : ''}" data-act="agHoy">Hoy</button><button class="btn sm" data-act="agDia" data-d="1" aria-label="${despues}">›</button>
@@ -5022,7 +5035,7 @@ function vAgenda() {
     <input type="date" class="inp ag-date" style="width:auto;min-height:38px" data-ch="agFecha" value="${dia}"></div>`);
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}${ocuDia != null ? ` · <span class="${ocuDia > 80 ? 'ocu-alta' : ocuDia >= 60 ? 'ocu-ok' : ''}" title="Ocupación sana: 60 a 75 %, nunca más de 80 %">ocupación ${ocuDia} %</span>` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
-      ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
+      ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${puedeBloquear() ? '<button class="btn" data-act="agBloquear">🔒 Bloquear espacio</button>' : ''}${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
     ${lectura ? '' : waAvisosHTML() + quejasHTML()}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
@@ -5314,8 +5327,58 @@ A.agGuardarLlegada = () => {
 };
 
 /* ---------- ver cita / cambiar estado ---------- */
+/* ---------- bloquear un espacio de la agenda (recepción y administración) ----------
+   Queda en la agenda de quien se escoja (o de todas), todas lo ven, y ni la agenda ni el
+   asistente de WhatsApp ofrecen esas horas. Es una "cita" con estado bloqueo. */
+const puedeBloquear = () => !!S.user && (puedeAdministrar() || perm('caja'));
+A.agBloquear = () => {
+  if (!puedeBloquear()) return;
+  MODAL = { type: 'bloqueo' };
+  const h0 = proximaHora(), opts = (sel) => horasHTML(sel).replace('id="ag_h"', '');
+  openModal(`${mHead('Bloquear espacio en la agenda')}<div class="mb"><p class="muted small" style="margin-top:0">Para una reunión, una capacitación, un permiso o un arreglo. Sale en la agenda de todas y nadie puede agendar ahí, tampoco por WhatsApp.</p>
+    <div class="field"><label>¿De quién?</label><select class="inp" id="bq_e"><option value="*">Todo el salón (todas)</option>${estilistas().map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('')}</select></div>
+    <div class="grid3"><div class="field"><label>Día</label><input type="date" class="inp" id="bq_f" value="${esc(S.agDia)}"></div>
+      <div class="field"><label>Desde</label>${opts(h0).replace('<select class="inp"', '<select class="inp" id="bq_d"')}</div>
+      <div class="field"><label>Hasta</label>${opts(min2hm(Math.min(hm2min(S.cfg.horaCierre || '20:00'), hm2min(h0) + 60))).replace('<select class="inp"', '<select class="inp" id="bq_h"')}</div></div>
+    <label class="chk"><input type="checkbox" id="bq_todo" data-ch="bqTodo"> Todo el día</label>
+    <div class="field" style="margin-top:8px"><label>Motivo</label><input class="inp" id="bq_m" placeholder="Ej: capacitación de uñas, permiso médico, mantenimiento"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="agBloquearOk" data-primary>Bloquear</button></div>`);
+};
+CH.bqTodo = el => { ['#bq_d', '#bq_h'].forEach(s => { const x = $(s); if (x) x.disabled = el.checked; }); };
+A.agBloquearOk = (el, ev, forzar) => {
+  const f = $('#bq_f').value, todo = $('#bq_todo').checked, motivo = $('#bq_m').value.trim(), quien = $('#bq_e').value;
+  const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
+  const a = todo ? ap : hm2min($('#bq_d').value), b = todo ? ci : Math.min(ci, hm2min($('#bq_h').value) + (Number(S.cfg.intervaloAgenda) || 30) * 0);
+  if (!f) return toast('Escoge el día', 'err'); if (!(b > a)) return toast('La hora de fin tiene que ser después de la de inicio', 'err'); if (motivo.length < 3) return toast('Escribe el motivo', 'err');
+  const ids = quien === '*' ? estilistas().map(u => u.id) : [quien];
+  const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === f && l.findIndex(y => y.id === x.id) === i);
+  const cruces = delDia.filter(x => ids.includes(x.estilistaId) && x.origen !== 'llegada' && ['agendada', 'confirmada', 'atendiendo'].includes(x.estado) && seCruzan([[a, b]], tramosCita(x)));
+  if (cruces.length && !forzar) { const m = { ...MODAL }, vals = { f, todo, motivo, quien, d: $('#bq_d').value, h: $('#bq_h').value }; return confirmBox('Hay citas en ese espacio', cruces.slice(0, 6).map(x => `${hmTxt(x.hora)} · <b>${esc(x.clienteNombre || '')}</b> con ${esc(x.estilistaNombre || '')}`).join('<br>') + '<br>Esas citas no se mueven solas: avísales o cámbialas. ¿Bloquear igual?', 'Bloquear igual', () => { MODAL = m; A.agBloquear(); setTimeout(() => { $('#bq_f').value = vals.f; $('#bq_e').value = vals.quien; $('#bq_m').value = vals.motivo; $('#bq_todo').checked = vals.todo; $('#bq_d').value = vals.d; $('#bq_h').value = vals.h; A.agBloquearOk(null, null, true); }, 30); }); }
+  const g = uid(), h = min2hm(a);
+  ids.forEach(id => { const u = gUser(id); DB.add('citas', { origen: 'bloqueo', estado: 'bloqueo', fecha: f, hora: h, inicio: new Date(f + 'T' + h + ':00').getTime(), duracion: b - a, estilistaId: id, estilistaNombre: u ? u.nombre : '', motivo, bloqueoId: g, servicios: [], creadaPor: S.user.nombre, creadaEn: now() }); });
+  logAct('agenda', `Bloqueó la agenda ${quien === '*' ? 'de todo el salón' : 'de ' + (gUser(quien) || {}).nombre} el ${diaTxt(f)} de ${hmTxt(h)} a ${hmTxt(min2hm(b))}: ${motivo}`);
+  if (f !== S.agDia) S.agDia = f;
+  closeModal(); toast('Espacio bloqueado', 'ok'); render();
+};
+A.agBloqVer = el => {
+  const c = gCita(el.dataset.id); if (!c) return;
+  const otras = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.bloqueoId && x.bloqueoId === c.bloqueoId && l.findIndex(y => y.id === x.id) === i);
+  MODAL = { type: 'bloqVer', id: c.id };
+  openModal(`${mHead('🔒 Espacio bloqueado')}<div class="mb"><p style="margin-top:0"><b>${esc(c.motivo || '')}</b></p>
+    <div class="list-row"><span>Día</span><b>${esc(capital(diaTxt(c.fecha)))}</b></div><div class="list-row"><span>Hora</span><b>${hmTxt(c.hora)} a ${hmTxt(min2hm(hm2min(c.hora) + (Number(c.duracion) || 30)))}</b></div>
+    <div class="list-row"><span>De</span><b>${otras.length > 1 ? 'Todo el salón (' + otras.length + ' personas)' : esc(c.estilistaNombre || '')}</b></div><div class="list-row"><span>Lo bloqueó</span><span>${esc(c.creadaPor || '')} · ${esc(fechaHora(c.creadaEn || 0))}</span></div>
+  </div><div class="mf">${puedeBloquear() ? `<button class="btn bad" data-act="agBloqQuitar" data-t="uno" style="margin-right:auto">Quitar${otras.length > 1 ? ' solo de ' + esc((c.estilistaNombre || '').split(' ')[0]) : ''}</button>${otras.length > 1 ? '<button class="btn bad" data-act="agBloqQuitar" data-t="todos">Quitar de todas</button>' : ''}` : ''}<button class="btn pri" data-act="closeModal">Listo</button></div>`);
+};
+A.agBloqQuitar = el => {
+  const c = gCita(MODAL.id); if (!c) return closeModal();
+  const l = el.dataset.t === 'todos' ? [...S.citas, ...(S.citasProx || [])].filter((x, i, a) => x.bloqueoId === c.bloqueoId && a.findIndex(y => y.id === x.id) === i) : [c];
+  l.forEach(x => DB.update('citas', x.id, { estado: 'cancelada', canceladaEn: now(), canceladaPor: S.user.nombre }));
+  logAct('agenda', `Quitó el bloqueo de la agenda del ${diaTxt(c.fecha)} (${c.motivo || ''})`);
+  closeModal(); toast('Bloqueo quitado', 'ok'); render();
+};
 A.agVer = el => {
   const c = gCita(el.dataset.id); if (!c) return;
+  if (c.estado === 'bloqueo') return A.agBloqVer(el);
   if (esEstilistaUser() || agSoloVer()) return openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
     ${avisoCumple(gCliente(c.clienteId))}${novedadesAvisoHTML(gCliente(c.clienteId))}${experienciaChipsHTML(gCliente(c.clienteId))}${['terminada', 'cancelada', 'noasistio'].includes(c.estado) ? '' : avisosCitaHTML(c, gCliente(c.clienteId))}
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Sin asignar')}</b></div>
@@ -7072,7 +7135,7 @@ function vEquipoDash(tablero) {
   const maxD = Math.max(1, ...porDia.map(d => d.t));
   const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
-    ${tablero ? porAprobarHTML() : ''}
+    ${tablero ? porAprobarHTML() + (puedeAdministrar() || perm('caja') ? waAvisosHTML() : '') + `<div style="margin:-4px 0 10px">${avisosBotonHTML()}</div>` : ''}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
     ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}${tablero && admin ? expertaMesHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}
@@ -8737,7 +8800,7 @@ const pctN = (a, b) => b ? Math.round(a / b * 100) : null;
 const stdTag = (v, ok, txt) => v == null ? '<span class="muted">—</span>' : `<span class="tag ${ok(v) ? 'ok' : 'bad'}">${txt || v + ' %'}</span>`;
 /* minutos que el salón atiende en un día (para la ocupación) */
 const minAbierto = f => { const dias = S.cfg.diasAtencion; if (Array.isArray(dias) && dias.length && !dias.includes(dLocal(f).getDay())) return 0; return Math.max(0, hm2min(S.cfg.horaCierre || '19:00') - hm2min(S.cfg.horaApertura || '09:00')); };
-const ocupaC = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(c.estado);
+const ocupaC = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio', 'bloqueo'].includes(c.estado);
 function ocupacionDe(citas, desde, hasta, estId) {
   const ests = estId ? [estId] : estilistas().map(u => u.id); let disp = 0, usado = 0;
   for (let f = desde; f <= hasta; f = masDias(f, 1)) disp += minAbierto(f) * ests.length;
