@@ -2176,6 +2176,21 @@ function confirmBox(title, msg, okLabel, onOk, danger = false) {
 }
 A.confirmOk = () => { const f = MODAL && MODAL.onOk; closeModal(); if (f) f(); };
 A.closeModal = () => closeModal();
+/* confirmación encima de un formulario abierto (ej: Editar cita): el formulario se guarda tal cual,
+   con lo escrito y los servicios escogidos, y vuelve al aceptar o al tocar Volver. Así "Agendar igual"
+   guarda lo que se había cambiado en vez de perderlo. */
+function confirmEnForm(title, msg, okLabel, onOk) {
+  const mo = $('#modal'), box = mo.firstElementChild, m = MODAL;
+  if (box) box.remove();
+  openModal(`${mHead(title)}<div class="mb"><p>${msg}</p></div><div class="mf"><button class="btn" data-act="confirmVolver">Volver</button><button class="btn pri" data-act="confirmFormOk" data-primary>${okLabel}</button></div>`);
+  MODAL = { type: 'confirm', onOk, form: { box, m } };
+}
+function volverAlForm() {
+  const f = MODAL && MODAL.form; if (!f || !f.box) { closeModal(); return false; }
+  const mo = $('#modal'); mo.innerHTML = ''; mo.appendChild(f.box); mo.classList.add('on'); MODAL = f.m; return true;
+}
+A.confirmVolver = () => { volverAlForm(); };
+A.confirmFormOk = () => { const f = MODAL && MODAL.onOk; if (volverAlForm() && f) f(); };
 
 /* ===================== acceso ===================== */
 A.login = async () => {
@@ -5378,26 +5393,25 @@ A.agGuardar = (el, ev, forzar) => {
   if (!fecha || !hora) return toast('Escoge el día y la hora', 'err');
   const servs = MODAL.servicios || [];
   const dur = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30;
-  if (estId && !forzar) {
-    const noHace = servs.filter(z => !haceProd(gUser(estId), z.productoId));
-    if (noHace.length) { const m = { ...MODAL }; return confirmBox('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
+  if (estId && forzar !== true) {
+    const noHace = forzar ? [] : servs.filter(z => !haceProd(gUser(estId), z.productoId));
+    if (noHace.length) { return confirmEnForm('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => A.agGuardar(null, null, 'hace')); }
     const mios = tramosOcupados(hm2min(hora), dur, huecosDe(servs));
     const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === fecha && l.findIndex(y => y.id === x.id) === i);
     const LM = Number(S.cfg.limpiezaMin) || 0, conL = t => t.map(([a, b]) => [a, b + LM]);   /* tiempo de limpieza del puesto después de cada cita */
     const cruce = delDia.find(x => x.id !== MODAL.id && x.estilistaId === estId && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(conL(mios), conL(tramosCita(x))));
     if (cruce) {
-      const m = { ...MODAL };
-      return confirmBox('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}. ¿Agendar igual?`, 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); });
+      return confirmEnForm('Se cruza con otra cita', `${esc((gUser(estId) || {}).nombre || '')} ya tiene a <b>${esc(cruce.clienteNombre || '')}</b> a las ${hmTxt(cruce.hora)}. ¿Agendar igual?`, 'Agendar igual', () => A.agGuardar(null, null, true));
     }
   }
   /* servicios con otra persona: una cita por persona, una seguida de la otra */
   const grupos = []; servs.forEach(z => { const e = z.estilistaId && z.estilistaId !== estId ? z.estilistaId : (estId || ''); let g = grupos.find(x => x.e === e); if (!g) grupos.push(g = { e, servs: [] }); g.servs.push(z); });
   if (grupos.length > 1) {
     let t0 = hm2min(hora); grupos.forEach(g => { g.h = min2hm(t0); g.dur = sum(g.servs, z => z.duracion) || Number(S.cfg.intervaloAgenda) || 30; t0 += g.dur; });
-    if (!forzar) {
+    if (forzar !== true) {
       const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === fecha && l.findIndex(y => y.id === x.id) === i);
       const cr = grupos.map(g => g.e ? [g, delDia.find(x => x.id !== MODAL.id && x.estilistaId === g.e && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(tramosOcupados(hm2min(g.h), g.dur, huecosDe(g.servs)), tramosCita(x)))] : [g, null]).filter(([, x]) => x);
-      if (cr.length) { const m = { ...MODAL }; return confirmBox('Se cruza con otra cita', cr.map(([g, x]) => `${esc((gUser(g.e) || {}).nombre || '')} ya tiene a <b>${esc(x.clienteNombre || '')}</b> a las ${hmTxt(x.hora)}`).join('<br>') + '<br>¿Agendar igual?', 'Agendar igual', () => { MODAL = m; A.agGuardar(null, null, true); }); }
+      if (cr.length) { return confirmEnForm('Se cruza con otra cita', cr.map(([g, x]) => `${esc((gUser(g.e) || {}).nombre || '')} ya tiene a <b>${esc(x.clienteNombre || '')}</b> a las ${hmTxt(x.hora)}`).join('<br>') + '<br>¿Agendar igual?', 'Agendar igual', () => A.agGuardar(null, null, true)); }
     }
     const cl2 = clienteDelModal(); if (!cl2) return;
     const grupoId = (MODAL.id && (gCita(MODAL.id) || {}).grupoId) || uid(), nota = ($('#ag_n').value || '').trim();
