@@ -149,7 +149,7 @@ textarea.inp{min-height:70px;resize:vertical}
 /* ---------- pedido ---------- */
 .pv{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:0}
 .pv-left{padding:16px 18px;overflow:auto;min-height:0}
-.pv-right{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.pv-right{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:12px 0}
 .cats button{padding:9px 15px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:650;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .cats button i{width:9px;height:9px;border-radius:50%}
@@ -183,7 +183,7 @@ textarea.inp{min-height:70px;resize:vertical}
 .swatches button{width:34px;height:34px;border-radius:10px;border:3px solid transparent}
 .swatches button.on{border-color:var(--ink)}
 .acct-h{padding:14px 18px;border-bottom:1px solid var(--line)}
-.acct-items{flex:1;overflow:auto;padding:6px 18px}
+.acct-items{flex:1 0 auto;min-height:150px;padding:6px 18px}
 .it{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .it .c{min-width:28px;font-weight:800;color:var(--ink2)}
 .it .n{flex:1;min-width:0}
@@ -987,6 +987,12 @@ body.tema-imperial{
 
 .seg-auto .auto-ojo{background:color-mix(in srgb, var(--warn, #d9a441) 10%, transparent);border-radius:8px}
 .seg-auto .auto-com{margin-top:2px}
+
+/* el precio de cada servicio se edita donde sale su valor, en grande */
+.it .v-pcol{min-width:118px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.vprecio.gr{padding:0 8px 0 10px;border-radius:10px;font-size:16px}
+.vprecio.gr input{width:96px;min-height:38px;font-size:16px;text-align:right}
+.vprecio.gr input:focus{outline:none;box-shadow:none;border:0}
 
 </style>
 </head>
@@ -4562,9 +4568,9 @@ function vVender() {
   const right = `<div class="pv-right">${esPelu() ? proxSugHTML() : ''}
     <div class="acct-h">${cajaOFecha}${pelu ? vPeluCabecera() : ''}<div class="row between" style="margin-top:10px"><b style="font-size:16px">Venta actual</b>${cart.length ? '<button class="lnk" data-act="vVaciar">Vaciar</button>' : ''}</div></div>
     <div class="acct-items" data-sk="vi">${cart.length ? cart.map(i => `<div class="it">
-        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button> · ${pp ? `<label class="vprecio" title="Toca para cambiar el precio">$<input class="money" id="vp_${i.id}" data-in="vPrecio" data-ch="vPrecioOk" data-id="${i.id}" inputmode="numeric" value="${i.precio ? num(i.precio) : ''}" placeholder="0" aria-label="Precio de ${esc(i.nombre)}"></label>` : money(i.precio)} c/u${i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</span>` : ''}</div></div>
+        <div class="n"><b>${esc(i.nombre)}</b>${i.nota ? `<div class="nt">${esc(i.nota)}</div>` : ''}${pelu ? `<div class="x"><button class="lnk" data-act="vItemEst" data-id="${i.id}">${i.estilistaNombre ? esc(i.estilistaNombre) : 'Escoger quién atendió'}</button></div>` : ''}${pelu && i.recomendoNombre ? `<div class="x small">💡 Lo recomendó ${esc(i.recomendoNombre.split(' ')[0])}</div>` : ''}<div class="x">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button>${pp ? '' : ` · ${money(i.precio)} c/u`}</div></div>
         <div class="qty"><button data-act="vq" data-id="${i.id}" data-d="-1">−</button><span>${i.cant}</span><button data-act="vq" data-id="${i.id}" data-d="1">+</button></div>
-        <div class="p" style="min-width:74px;text-align:right">${money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
+        <div class="p v-pcol">${pp ? `<label class="vprecio gr" title="Toca para cambiar el precio">$<input class="money" id="vp_${i.id}" data-in="vPrecio" data-ch="vPrecioOk" data-id="${i.id}" inputmode="numeric" value="${i.precio ? num(i.precio) : ''}" placeholder="0" aria-label="Precio de ${esc(i.nombre)}"></label>${i.cant > 1 ? `<div class="muted small">× ${i.cant} = ${money(i.precio * i.cant)}</div>` : ''}${i.precioLista != null && i.precioLista !== i.precio ? `<div class="muted small" style="text-decoration:line-through">${money(i.precioLista)}</div>` : ''}` : money(i.precio * i.cant)}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
