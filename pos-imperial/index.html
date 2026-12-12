@@ -6340,7 +6340,7 @@ function vPagos() {
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
-      <p class="pg-det">${det}</p>${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}
+      <p class="pg-det">${det}</p>${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}${e.u.anotacion ? `<p class="pg-det com-nota">📌 ${esc(e.u.anotacion)}</p>` : ''}
       ${a.pago ? `<div class="pg-sellos">${a.pago.porFuera ? '<span class="tag">Pagado por fuera de la app</span>' : ''}${aprobSello(a.pago)}${a.pago.firma && a.pago.firma.img ? '<span class="firma-ok">✓ Firmó de recibido</span>' : '<span class="tag warn">✍️ Falta su firma (la hace en su app)</span>'}${a.pago.compId ? `<button class="lnk small" data-act="compVer" data-id="${a.pago.compId}">Ver soporte</button>` : ''}</div>` : ''}
       <footer>${e.esEst ? `<button class="btn sm" data-act="pgVer" data-u="${e.u.id}" data-d="${a.desde}">Ver servicios</button>` : ''}${a.pago ? `<button class="btn sm" data-act="pgRecibo" data-id="${a.pago.id}">Comprobante</button>` : `<button class="btn sm pri" data-act="pgPagar" data-u="${e.u.id}" data-d="${a.desde}" ${a.total > 0 ? '' : 'disabled'}>Registrar pago</button>`}</footer>
     </article>`;
@@ -6385,7 +6385,7 @@ A.pgFueraOk = async () => {
   const nota = $('#pf_n').value.trim(), t = f === diaJornada(now()) ? now() : mediodia(f);
   sel.forEach(desde => {
     const p = e.per.find(x => x.desde === desde); if (!p || (S.pagosEq || []).some(z => z.estilistaId === e.u.id && z.desde === p.desde && z.forma === e.forma && !z.anulado)) return;
-    const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: 0, pagado: p.total, medio, nota, pagadoEn: t, fechaPago: f, porFuera: true, registradoPor: S.user.nombre, compId: cid, ...(necesitaAprob() ? marcaAprob('pago') : {}) };
+    const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: 0, pagado: p.total, medio, nota, pagadoEn: t, fechaPago: f, porFuera: true, registradoPor: S.user.nombre, compId: cid, ...(necesitaAprob() ? marcaAprob('pago') : {}) };
     const id = DB.add('pagosEquipo', d); aprobarVolante(e.u.id, p.desde, id, p.total);
   });
   logAct('pago', `Registró ${sel.length === 1 ? 'un pago hecho' : sel.length + ' pagos hechos'} por fuera a ${e.u.nombre} (${medio}) con soporte${necesitaAprob() ? ' · por aprobar' : ''}`);
@@ -6497,6 +6497,7 @@ A.pgPagar = el => {
     <div class="list-row"><span>Periodo</span><b>${esc(p.txt)}</b></div>
     ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${pctsTxt(p.r, e.u)})</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
     ${e.u.comNota ? `<p class="small com-nota" style="margin:4px 0">📝 ${esc(e.u.comNota)}</p>` : ''}
+    ${e.u.anotacion ? `<p class="small com-nota" style="margin:4px 0">📌 ${esc(e.u.anotacion)}</p>` : ''}
     ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}${p.sueldoDias ? ` <span class="muted small">(${p.sueldoDias.dias} de ${p.sueldoDias.de} días, desde su ingreso)</span>` : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
     ${(p.bonos || []).map(b => `<div class="list-row"><span>🎁 Bonificación · ${esc(b.motivo || '')}</span><b>+ ${money(b.valor)}</b></div>`).join('')}
     ${p.r.rc ? `<div class="list-row"><span>Por recomendar ${p.r.nr} ${p.r.nr === 1 ? 'servicio' : 'servicios'}</span><b>+ ${money(p.r.rc)}</b></div>` : ''}
@@ -6530,7 +6531,7 @@ A.pgGuardar = () => {
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && S.arqueo && pagado > 0) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
-  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
+  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
   if (p.r.mat) d.material = p.r.mat;
@@ -6585,7 +6586,7 @@ function imprimirPago(p) {
     ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
     ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + (p.cobroClientes ? tl('Comisión', money(p.comisionBruta)) + tl(`Cobro por ${p.clientesAtendidos} ${p.clientesAtendidos === 1 ? 'cliente' : 'clientes'}`, '− ' + money(p.cobroClientes)) + tl('Comisión neta', money(p.comision)) : tl('Comisión', money(p.comision))) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
     ${p.comRecomendar ? tl(`Por recomendar (${p.recomendaciones})`, '+ ' + money(p.comRecomendar)) : ''}${p.material ? tl('Material aplicado', '− ' + money(p.material)) : ''}${(p.bonos || []).map(b => tl('Bonificación' + (b.motivo ? ' · ' + esc(b.motivo) : ''), '+ ' + money(b.valor))).join('')}
-    ${p.comNota ? `<div style="margin-top:6px">Observación: ${esc(p.comNota)}</div>` : ''}${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
+    ${p.comNota ? `<div style="margin-top:6px">Observación: ${esc(p.comNota)}</div>` : ''}${p.anotacion ? `<div style="margin-top:6px">Anotación: ${esc(p.anotacion)}</div>` : ''}${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
     ${tl('Pagado', money(p.pagado ?? total), 'b')}${tl('Medio', esc(p.medio || ''))}${p.porFuera ? `<div>Pago hecho por fuera de la app${p.registradoPor ? ', registrado por ' + esc(p.registradoPor) : ''}.</div>` : ''}${p.compId ? '<div>Soporte del pago adjunto en la app.</div>' : ''}
     ${p.aprob ? `<div>${p.aprob.estado === 'aprobado' ? `Aprobado por ${esc(p.aprob.por || '')} el ${fecha(p.aprob.resuelto)}` : p.aprob.estado === 'rechazado' ? `NO APROBADO por ${esc(p.aprob.por || '')}: ${esc(p.aprob.motivo || '')}` : 'Pendiente de aprobación de la administración'}</div>` : ''}
     ${p.firma && p.firma.img ? `<div style="margin-top:14px;text-align:center"><img src="${p.firma.img}" style="max-width:220px;height:70px;object-fit:contain"></div><div style="border-top:1px solid #000;padding-top:4px;text-align:center">Recibido a satisfacción · VoBo de ${esc(p.firma.nombre || p.estilistaNombre)}</div><div class="c" style="font-size:11px">Firmado en la app el ${fechaHora(p.firma.t)}</div>` : `<div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;text-align:center">Firma de ${esc(p.estilistaNombre)}</div><div class="c" style="font-size:11px">Pendiente de firma digital: ${esc(String(p.estilistaNombre || '').split(' ')[0])} la hace en su app, en "Mis cuentas de cobro y pagos"</div>`}`);
@@ -6878,6 +6879,9 @@ A.comHistQuitar = el => { const f = el.closest('.com-h-f'); if (f) f.remove(); }
 const comHistLeido = () => { const c = $('#us_ch'); if (!c) return undefined; const pc = v => v === '' ? null : Math.max(0, Math.min(100, parseFloat(v) || 0));
   return [...c.querySelectorAll('.com-h-f')].map(f => { const g = k => f.querySelector(`[data-k="${k}"]`).value; return { desde: g('desde'), serv: pc(g('serv')), prod: pc(g('prod')) }; }).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.desde) && (x.serv != null || x.prod != null)).sort((a, b) => a.desde.localeCompare(b.desde)); };
 const comNotaLeida = () => { const x = $('#us_cn'); return x ? x.value.trim() : undefined; };
+/* anotación libre en la ficha de cada persona (ej: periodo de prueba); sale en Equipo, en Pagos y en la cuenta de cobro */
+const anotCampoHTML = u => `<div class="field"><label>Anotación <span class="muted small">(sale en su ficha y en Pagos)</span></label><input class="inp" id="us_an" value="${esc((u && u.anotacion) || '')}" placeholder="Ej: Periodo de prueba de 3 meses"></div>`;
+const anotLeida = () => { const x = $('#us_an'); return x ? x.value.trim() : undefined; };
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin' && !u.fijo), fijos = S.usuarios.filter(u => u.fijo);
   const com = u => `${comServTxt(u)} servicios · ${comPctEn(u, diaJornada(now()), 'producto')}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>${u.comNota ? `<div class="small com-nota">📝 ${esc(u.comNota)}</div>` : ''}`;
@@ -6885,13 +6889,13 @@ function equipoPeluHTML() {
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Especialistas</h3><p class="muted small" style="margin:0">Manicuristas, estilistas, cosmiatras, barberos, maquillistas… Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Especialista</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
-    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${oficioDe(u) ? `<div class="muted small">${esc(oficioDe(u))}</div>` : '<div class="muted small" style="color:var(--warn,#b26a00)">Sin oficio: tócalo para ponerlo</div>'}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}</div></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
+    ${ests.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${oficioDe(u) ? `<div class="muted small">${esc(oficioDe(u))}</div>` : '<div class="muted small" style="color:var(--warn,#b26a00)">Sin oficio: tócalo para ponerlo</div>'}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}${u.anotacion ? `<div class="small com-nota">📌 ${esc(u.anotacion)}</div>` : ''}</div></div></td><td>${com(u)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Todavía no hay estilistas. Agrégalos con "+ Estilista".</td></tr>'}
     </tbody></table></div>
     ${cobroAjustesHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Personal de sueldo fijo</h3><p class="muted small" style="margin:0">Recepción, aseo y demás personas que ganan lo mismo en cada pago. No salen en la agenda; en <b>Pagos</b> ves qué día se les paga.</p></div><button class="btn sm pri" data-act="editFijo">+ Persona</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Sueldo</th><th>Estado</th></tr></thead><tbody>
-    ${fijos.map(u => `<tr class="click" data-act="editFijo" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${u.cargo ? `<div class="muted small">${esc(u.cargo)}</div>` : ''}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}</div></div></td><td>${money(sueldoDe(u))} · ${(FORMAS_FIJO.find(f => f[0] === formaPago(u)) || [, 'Semanal'])[1].toLowerCase()}</td><td>${u.activo !== false ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nadie todavía. Agrega con "+ Persona" a quien tenga un pago fijo semanal, quincenal o mensual.</td></tr>'}
+    ${fijos.map(u => `<tr class="click" data-act="editFijo" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<div><b>${esc(u.nombre)}</b>${u.cargo ? `<div class="muted small">${esc(u.cargo)}</div>` : ''}${ingresoTxt(u) ? `<div class="muted small">${esc(ingresoTxt(u))}</div>` : ''}${u.anotacion ? `<div class="small com-nota">📌 ${esc(u.anotacion)}</div>` : ''}</div></div></td><td>${money(sueldoDe(u))} · ${(FORMAS_FIJO.find(f => f[0] === formaPago(u)) || [, 'Semanal'])[1].toLowerCase()}</td><td>${u.activo !== false ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nadie todavía. Agrega con "+ Persona" a quien tenga un pago fijo semanal, quincenal o mensual.</td></tr>'}
     </tbody></table></div>`;
 }
 const CARGOS = ['Recepción', 'Aseo', 'Administración', 'Auxiliar'];
@@ -6902,6 +6906,7 @@ A.editFijo = el => {
   openModal(`${mHead(u ? 'Editar persona de sueldo fijo' : 'Nueva persona de sueldo fijo')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="fj_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
     ${ingresoCampoHTML(u)}
+    ${anotCampoHTML(u)}
     <div class="field"><label>Cargo</label><input class="inp" id="fj_c" value="${esc(u ? u.cargo || '' : '')}" placeholder="Ej: Recepción"><div class="chips" style="margin-top:6px">${CARGOS.map(c => `<button type="button" data-act="fjCargo" data-c="${c}">${c}</button>`).join('')}</div></div>
     <div class="field"><label>Forma de pago</label><div class="chips" id="fj_pago">${FORMAS_FIJO.map(([k, l]) => `<button type="button" class="${f === k ? 'on' : ''}" data-act="fjPago" data-k="${k}">${l}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Semanal: cada ${DIAS_NOM[diaPagoSem()]}. Quincenal: el 15 y el último día del mes. Mensual: el último día del mes.</p></div>
@@ -6925,7 +6930,7 @@ A.saveFijo = () => {
   const b = $('#fj_pago button.on'), pago = b ? b.dataset.k : 'mensual', desde = $('#fj_d').value || diaJornada(now());
   if (desde > diaJornada(now())) return toast('La fecha de inicio todavía no llega', 'err');
   if ((ingresoLeido() || '') > diaJornada(now())) return toast('La fecha de ingreso todavía no llega', 'err');
-  const d = { nombre: n, cargo: $('#fj_c').value.trim(), rol: 'mesero', fijo: true, atiende: false, sinAcceso: true, verVentas: false, activo: $('#fj_a').checked, sueldo: sl, pago, desde, ingreso: ingresoLeido() || '', comServ: 0, comProd: 0, funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
+  const d = { nombre: n, cargo: $('#fj_c').value.trim(), rol: 'mesero', fijo: true, atiende: false, sinAcceso: true, verVentas: false, activo: $('#fj_a').checked, sueldo: sl, pago, desde, ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', comServ: 0, comProd: 0, funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
   const f0 = MODAL.id ? gUser(MODAL.id) : null; if (f0 && tipoAcceso(f0)) { delete d.rol; delete d.sinAcceso; }
   if (MODAL.id) DB.update('usuarios', MODAL.id, d); else DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
   logAct('ajustes', `${MODAL.id ? 'Editó' : 'Agregó'} a ${n}${d.cargo ? ' (' + d.cargo + ')' : ''} · sueldo fijo ${money(sl)} ${pago}${!d.activo ? ' · inactivo' : ''}`);
@@ -6951,6 +6956,7 @@ function editUserPelu(u) {
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
     ${oficioCampoHTML(u)}
     ${ingresoCampoHTML(u)}
+    ${anotCampoHTML(u)}
     ${admin ? `<div class="field"><label>Contraseña (4 números)</label><input class="inp" id="us_p" inputmode="numeric" maxlength="4" placeholder="Vacío = no cambiar"></div>
       <p class="muted small">Es el único usuario que entra a la app. Para entrar se escribe el nombre tal como está aquí.</p>
       <div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px"><label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u.atiende ? 'checked' : ''}> También atiende clientes (sale en la agenda y gana comisión)</label>${comHTML}</div>`
@@ -6974,12 +6980,12 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', ...(anotLeida() != null ? { anotacion: anotLeida() } : {}), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
+    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
