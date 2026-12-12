@@ -947,6 +947,15 @@ body.tema-imperial{
 .mov-det{margin-top:2px;color:var(--txt,inherit);white-space:normal}
 .pl-nota{display:block;color:var(--txt,inherit);white-space:normal;margin:1px 0}
 
+.aprob-card{border:2px solid var(--bad,#b01c1c);background:#fff5f5;margin-bottom:14px}
+.aprob-card .sec-t{color:#b01c1c}
+.aprob-fila{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(176,28,28,.15)}
+.aprob-fila:first-of-type{border-top:0}
+.aprob-espera{border:1px solid #e6c26b;background:#fffaf0;margin-bottom:14px}
+.aprob-nota{background:#fffaf0;border:1px solid #e6c26b;border-radius:10px;padding:8px 10px;margin:6px 0}
+.pg-sellos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+@media (max-width:640px){.aprob-fila{flex-direction:column;align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -2030,6 +2039,7 @@ function appHTML() {
     clientes: esPelu() ? porAvisar().length + cumplesPorAvisar().length : 0,
     caja: S.arqueo && retiroTope() && efectivoEnCaja() >= retiroTope() ? '$' : 0,
     checklist: esPelu() ? ckBadge() : 0,
+    tablero: esPelu() && typeof aprobCuenta === 'function' ? aprobCuenta() : 0,
   };
   const items = NAV.filter(([k]) => canView(k)).map(([k, l]) => `<button class="nb ${navOn === k ? 'on' : ''}" data-act="nav" data-v="${k}">${IC[k]}<span>${k === 'cocina' ? esc(S.cfg.nombreCocina || 'Cocina') : k === 'agenda' && S.user && S.user.rol === 'estilista' ? 'Mis citas' : l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('');
   return `<div id="app"><nav class="nav">${esPelu() ? marcaNav() : `<div class="brand">${LOGO}<span>NEXORA</span></div>`}${items}<div class="sp"></div></nav><main data-sk="main">${viewHTML()}</main></div>`;
@@ -2859,7 +2869,7 @@ function vCaja() {
     ${hist.map(h => `<tr class="click" data-act="verArqueo" data-id="${h.id}"><td><b>${esc(fechaNoche(h.abiertoEn))}</b></td><td>${fechaHora(h.abiertoEn)}</td><td>${fechaHora(h.cerradoEn)}</td><td>${esc(h.cerradoPor || h.abiertoPor || '')}</td><td class="num">${money(h.ventasTotal)}</td><td class="num" style="color:${(h.diferencia || 0) < 0 ? 'var(--bad)' : (h.diferencia || 0) > 0 ? 'var(--ok)' : 'inherit'};font-weight:700">${h.cierreAutomatico ? '<span class="muted small" style="font-weight:600">Se cerró sola</span>' : money(h.diferencia)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">${S.arqueosHist === 'loading' ? 'Cargando…' : 'Todavía no hay cierres de caja'}</div>`}</div>`;
 
   if (!S.arqueo) {
-    return topHTML('Caja', '<span class="tag bad">Cerrada</span>') + `<div class="wrap">
+    return topHTML('Caja', '<span class="tag bad">Cerrada</span>') + `<div class="wrap">${porAprobarHTML()}
       <div class="card pad" style="max-width:480px">
         <h3 class="sec-t">Abrir la caja del ${pv('turno', 'día')}</h3><p class="muted small" style="margin-bottom:12px">Cuenta el efectivo con el que arranca el ${pv('turno', 'día')} (la base) y escríbelo aquí. Después vende desde <b>Vender</b>.${cajaObligatoria() ? '' : ' Si nadie la abre, la caja se abre sola con la primera venta (con base $0).'}</p>
         <div class="field"><label>Base en efectivo</label><input class="inp money" id="cj_base" data-keep inputmode="numeric" placeholder="$ 0"></div>
@@ -2873,7 +2883,7 @@ function vCaja() {
   const salidas = S.movs.filter(m => m.tipo === 'egreso'), entradas = S.movs.filter(m => m.tipo === 'ingreso');
   const vs = k.vs.slice().sort((x, y) => (y.cerradaEn || 0) - (x.cerradaEn || 0));
   const resumen = v => { const t = (v.items || []).filter(i => i.estado !== 'anulado').map(i => i.cant + ' ' + i.nombre).join(', '); return t.length > 60 ? t.slice(0, 58) + '…' : t; };
-  return topHTML('Caja', `<span class="tag ok">${pv('Noche del', 'Caja del')} ${esc(fechaNoche(a.abiertoEn))} · abierta desde ${hhmm(a.abiertoEn)}</span>`) + `<div class="wrap">
+  return topHTML('Caja', `<span class="tag ok">${pv('Noche del', 'Caja del')} ${esc(fechaNoche(a.abiertoEn))} · abierta desde ${hhmm(a.abiertoEn)}</span>`) + `<div class="wrap">${porAprobarHTML()}
     <div class="row wrap" style="margin-bottom:16px">
       ${canView('vender') ? '<button class="btn pri lg" data-act="nav" data-v="vender">Ir a vender</button>' : ''}
       ${perm('caja') ? '<button class="btn lg" data-act="retiro">Retiro de efectivo</button><button class="btn lg" data-act="mov" data-t="egreso">Salida de dinero</button><button class="btn lg" data-act="mov" data-t="ingreso">Entrada de dinero</button><div style="flex:1"></div><button class="btn bad lg" data-act="cerrarCaja">Cerrar caja</button>' : ''}
@@ -2896,7 +2906,7 @@ function vCaja() {
       </div>
       <div class="card pad"><h3 class="sec-t">Salidas, retiros y entradas</h3>
         ${S.movs.length ? S.movs.map(m => m.retiro ? `<div class="list-row"><span><span class="tag warn">Retiro</span> <b>Se lo llevó ${esc(m.recoge || '')}</b><div class="muted small">${hhmm(m.fecha)} · entregó ${esc(m.usuario)}${m.nota ? ' · ' + esc(m.nota) : ''} · <button class="lnk small" data-act="rtRecibo" data-id="${m.id}">Comprobante</button></div></span><span class="row"><b style="color:var(--bad);white-space:nowrap">− ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`
-          : `<div class="list-row"><span><b>${esc(m.concepto)}</b>${m.recibe ? ` <span class="muted small">· a ${esc(m.recibe)}</span>` : ''}${m.detalle ? `<div class="small mov-det">${esc(m.detalle)}</div>` : ''}<div class="muted small">${hhmm(m.fecha)} · ${esc(m.medio)} · ${esc(m.usuario)}${m.tipo === 'egreso' ? ` · <button class="lnk small" data-act="mvRecibo" data-id="${m.id}">Recibo</button>` : ''}${m.tipo === 'egreso' && !m.retiro && perm('caja') ? ` · <button class="lnk small" data-act="movDet" data-id="${m.id}">${m.detalle ? 'Cambiar detalle' : '⚠️ Agregar para qué fue'}</button>` : ''}</div></span><span class="row"><b style="color:${m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--bad)'}">${m.tipo === 'ingreso' ? '+' : '−'} ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`).join('') : '<p class="muted small">Registra aquí lo que sale de la caja (un retiro de efectivo, un proveedor, un adelanto) o lo que entra que no es venta (más sencillo).</p>'}
+          : `<div class="list-row"><span><b>${esc(m.concepto)}</b>${m.recibe ? ` <span class="muted small">· a ${esc(m.recibe)}</span>` : ''}${m.detalle ? `<div class="small mov-det">${esc(m.detalle)}</div>` : ''}${m.aprob ? `<div style="margin-top:2px">${aprobSello(m)}${m.aprob.motivo ? ` <span class="small">${esc(m.aprob.motivo)}</span>` : ''}</div>` : ''}${m.compId ? `<button class="lnk small" data-act="compVer" data-id="${m.compId}">Ver soporte</button>` : ''}<div class="muted small">${hhmm(m.fecha)} · ${esc(m.medio)} · ${esc(m.usuario)}${m.tipo === 'egreso' ? ` · <button class="lnk small" data-act="mvRecibo" data-id="${m.id}">Recibo</button>` : ''}${m.tipo === 'egreso' && !m.retiro && perm('caja') ? ` · <button class="lnk small" data-act="movDet" data-id="${m.id}">${m.detalle ? 'Cambiar detalle' : '⚠️ Agregar para qué fue'}</button>` : ''}</div></span><span class="row"><b style="color:${m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--bad)'}">${m.tipo === 'ingreso' ? '+' : '−'} ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`).join('') : '<p class="muted small">Registra aquí lo que sale de la caja (un retiro de efectivo, un proveedor, un adelanto) o lo que entra que no es venta (más sencillo).</p>'}
         ${salidas.length || entradas.length ? `<div class="list-row" style="font-weight:750"><span>Neto</span><span>${money(sum(entradas, m => m.monto) - sum(salidas, m => m.monto))}</span></div>` : ''}
       </div>
     </div>
@@ -2915,6 +2925,7 @@ A.mov = el => {
   openModal(`${mHead(t === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero')}<div class="mb">
     <div class="field"><label>¿Qué es?</label><input class="inp" id="mv_c" list="mv_cl" autocomplete="off" placeholder="${t === 'ingreso' ? 'Ej: sencillo adicional' : (esPelu() ? 'Ej: insumos, arreglo, proveedor, adelanto' : 'Ej: pago del hielo, proveedor, adelanto')}" autofocus>${t === 'egreso' ? `<datalist id="mv_cl">${(esPelu() ? ['Insumos', 'Arreglo o mantenimiento', 'Aseo y limpieza', 'Pago a proveedor', 'Adelanto', 'Domicilio o transporte', 'Otro'] : ['Proveedor', 'Hielo', 'Adelanto', 'Arreglo o mantenimiento', 'Otro']).map(x => `<option value="${x}">`).join('')}</datalist>` : ''}</div>
     <div class="field"><label>${t === 'egreso' ? 'Explica para qué fue la plata' : 'Detalle <span class="muted small">(opcional)</span>'}</label><textarea class="inp" id="mv_d" rows="2" maxlength="300" placeholder="${t === 'egreso' ? 'Ej: Faczully compró un aparato porque se le dañó el suyo; mañana tiene limpieza' : 'Ej: lo trajo la dueña para el cambio'}"></textarea>${t === 'egreso' ? '<p class="muted small" style="margin-top:4px">Así todos saben en qué se gastó, no solo cuánto.</p>' : ''}</div>
+    ${t === 'egreso' && esPelu() ? compCampoHTML('mv_comp', 'Foto de la factura o el recibo (opcional)') + (necesitaAprob() ? '<p class="small aprob-nota">⏳ Esta salida queda <b>por aprobar</b>: a la administración le sale la alerta para revisarla.</p>' : '') : ''}
     <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="mv_m" inputmode="numeric"></div>
     <div class="field"><label>Medio</label><select class="inp" id="mv_p">${medios().map(m => `<option>${esc(m)}</option>`).join('')}</select></div></div>
     ${t === 'egreso' ? `<div class="field"><label>¿A quién se le entrega?</label><input class="inp" id="mv_q" list="mv_ql" autocomplete="off" placeholder="Nombre de quien recibe la plata"><datalist id="mv_ql">${S.usuarios.filter(u => u.activo !== false).map(u => `<option value="${esc(u.nombre)}">`).join('')}</datalist></div>
@@ -2930,7 +2941,10 @@ A.saveMov = () => {
   const imprimir = MODAL.t === 'egreso' && $('#mv_r') && $('#mv_r').checked;
   const nRec = MODAL.t === 'egreso' ? (Number(S.cfg.reciboN) || 0) + 1 : 0;
   const mv = { arqueoId: S.arqueo.id, tipo: MODAL.t, concepto: c, monto: m, medio: $('#mv_p').value, usuario: S.user.nombre, fecha: now(), ...(det ? { detalle: det } : {}), ...(quien ? { recibe: quien, reciboN: nRec } : {}) };
+  if (MODAL.t === 'egreso' && necesitaAprob()) Object.assign(mv, marcaAprob('salida'));
   mv.id = DB.add('movimientos', mv);
+  if (MODAL.t === 'egreso' && $('#mv_comp') && $('#mv_comp').files && $('#mv_comp').files[0]) guardarComprobante('mv_comp', 'movimiento', mv.id).then(cid => { if (cid) DB.update('movimientos', mv.id, { compId: cid }); });
+  if (mv.porAprobar) toast('Quedó por aprobar: a la administración le sale la alerta', 'warn');
   if (nRec) DB.update('config', 'general', { reciboN: nRec });
   logAct('caja', `${MODAL.t === 'ingreso' ? 'Entrada' : 'Salida'} de dinero: ${c}${det ? ' (' + det + ')' : ''} · ${money(m)} (${$('#mv_p').value})${quien ? ' · se le entregó a ' + quien : ''}`, { monto: m });
   closeModal();
@@ -2991,6 +3005,7 @@ A.confCierre = () => {
     ventasTotal: k.ventasTotal, propinas: k.propinas, cuentas: k.vs.length, ingresos: k.ingresos, egresos: k.egresos, retiros: k.retiros, porMedio: k.porMedio, notas: $('#cc_n').value.trim(),
   };
   const pr = $('#cc_pr').checked; const a = { ...arq, ...data };
+  if (necesitaAprob()) Object.assign(data, marcaAprob('cierre'));
   S.cajaCerradaId = arq.id; DB.update('arqueos', arq.id, data);
   logAct('caja', `Cerró la caja ${pv('de la noche del', 'del')} ${fechaNoche(arq.abiertoEn)} · vendido ${money(data.ventasTotal)} · diferencia ${money(dif)}`, { monto: dif });
   closeModal(); toast('Caja cerrada', 'ok'); S.arqueosHist = null;
@@ -3295,7 +3310,7 @@ function vAjustes() {
     <div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">Salas</h3><div class="row"><button class="btn sm" data-act="goPlano">Editar plano</button><button class="btn sm pri" data-act="editSala">+ Sala</button></div></div>
     ${S.salas.map(s => { const n = S.mesas.filter(m => m.salaId === s.id).length; return `<div class="list-row"><span><b>${esc(s.nombre)}</b> <span class="muted">· ${n} mesas</span></span><span class="row"><button class="btn sm" data-act="addMesas" data-id="${s.id}">Armar mesas</button><button class="btn sm" data-act="editSala" data-id="${s.id}">Editar</button></span></div>`; }).join('') || '<p class="muted">No hay salas</p>'}
     <p class="muted small" style="margin-top:12px">Para mover mesas, cambiarles el nombre o eliminarlas usa "Editar plano" en el Salón.</p></div>`;
-  if (t === 'usuarios' && esPelu()) body = equipoPeluHTML();
+  if (t === 'usuarios' && esPelu()) body = equipoPeluHTML() + aprobAjustesHTML();
   else if (t === 'usuarios') body = `<div class="card" style="max-width:760px;overflow:auto"><div class="row between pad" style="padding-bottom:8px"><h3 class="sec-t" style="margin:0">Usuarios</h3><button class="btn sm pri" data-act="editUser">+ Usuario</button></div>
     <table class="tbl"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th></tr></thead><tbody>
     ${S.usuarios.map(u => `<tr class="click" data-act="editUser" data-id="${u.id}"><td><div class="row">${avatar(u, 32)}<b>${esc(u.nombre)}</b>${u.verVentas && u.rol !== 'admin' ? ' <span class="tag info">Ve ventas</span>' : ''}</div></td><td>${rolName(u.rol)}</td><td>${u.activo ? '<span class="tag ok">Activo</span>' : '<span class="tag">Inactivo</span>'}</td></tr>`).join('')}
@@ -4648,6 +4663,9 @@ function vFinalizar(st) {
     pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
+  /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
+  const bajados = (cp || []).filter(x => !x.garantia && !x.upgrade && (Number(x.precioLista) || 0) > (Number(x.precio) || 0));
+  if (esPelu() && necesitaAprob() && ((man && man.desc > 0) || bajados.length)) Object.assign(v, marcaAprob('descuento'), { aprobDesc: { ...(man && man.desc > 0 ? { desc: man.desc, motivo: man.motivo || '' } : {}), ...(bajados.length ? { precios: bajados.map(x => `${x.nombre}: ${money(x.precioLista)} → ${money(x.precio)}`).join(', ') } : {}) } });
   const id = DB.add('ventas', v);
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
@@ -6063,18 +6081,19 @@ function vPagos() {
     return `<article class="pg-card ${e.esEst ? '' : 'fijo'}">
       <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? (oficioDe(e.u) ? esc(oficioDe(e.u)) + ' · ' : '') : (e.u.cargo ? esc(e.u.cargo) + ' · ' : '') + 'Sueldo fijo · '}${textoForma(e.forma)}</span></div></header>
       ${e.pendientes.slice(-3).map(p => `<div class="pg-pend"><span>Sin registrar · ${esc(p.txt)}</span><b>${money(p.total)}</b></div>`).join('')}${e.pendientes.length > 3 ? `<div class="pg-pend"><span>y ${e.pendientes.length - 3} más</span><b></b></div>` : ''}
-      ${e.pendientes.length ? `<button class="lnk small" style="margin:-2px 0 6px" data-act="pgDesdePersona" data-u="${e.u.id}">Ya se le pagó por fuera: contar desde otra fecha</button>` : ''}
+      ${e.pendientes.length ? `<button class="lnk small" style="margin:-2px 0 6px" data-act="pgFuera" data-u="${e.u.id}">Registrar un pago que se hizo por fuera de la app</button>` : ''}
       ${vol ? `<div class="pg-vol">📄 Envió su cuenta de cobro · ${money(vol.total)}</div>` : ''}
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
       <p class="pg-det">${det}</p>
+      ${a.pago ? `<div class="pg-sellos">${a.pago.porFuera ? '<span class="tag">Pagado por fuera de la app</span>' : ''}${aprobSello(a.pago)}${a.pago.firma && a.pago.firma.img ? '<span class="firma-ok">✓ Firmó de recibido</span>' : '<span class="tag warn">✍️ Falta su firma (la hace en su app)</span>'}${a.pago.compId ? `<button class="lnk small" data-act="compVer" data-id="${a.pago.compId}">Ver soporte</button>` : ''}</div>` : ''}
       <footer>${e.esEst ? `<button class="btn sm" data-act="pgVer" data-u="${e.u.id}" data-d="${a.desde}">Ver servicios</button>` : ''}${a.pago ? `<button class="btn sm" data-act="pgRecibo" data-id="${a.pago.id}">Comprobante</button>` : `<button class="btn sm pri" data-act="pgPagar" data-u="${e.u.id}" data-d="${a.desde}" ${a.total > 0 ? '' : 'disabled'}>Registrar pago</button>`}</footer>
     </article>`;
   }).join('');
   const hist = (S.pagosEq || []).slice(0, 40);
-  const historial = `<h3 class="sec-t" style="margin:26px 0 10px">Pagos registrados</h3><div class="card" style="overflow:auto">${hist.length ? `<table class="tbl"><thead><tr><th>Fecha del pago</th><th>Persona</th><th>Periodo</th><th class="num">Le tocaba</th><th class="num">Descuentos</th><th class="num">Pagado</th><th>Medio</th><th></th></tr></thead><tbody>
-    ${hist.map(p => `<tr><td>${fecha(p.pagadoEn)}</td><td><b>${esc(p.estilistaNombre)}</b></td><td class="small">${esc(p.periodo || '')}</td><td class="num">${money(p.total ?? p.comision)}</td><td class="num">${p.descuento ? '− ' + money(p.descuento) : '—'}</td><td class="num"><b>${money(p.pagado)}</b></td><td class="small">${esc(p.medio || '')}</td><td style="white-space:nowrap"><button class="lnk small" data-act="pgRecibo" data-id="${p.id}">Comprobante</button> · <button class="lnk small" data-act="pgEditar" data-id="${p.id}">Editar</button></td></tr>`).join('')}
+  const historial = `<h3 class="sec-t" style="margin:26px 0 10px">Pagos registrados</h3><div class="card" style="overflow:auto">${hist.length ? `<table class="tbl"><thead><tr><th>Fecha del pago</th><th>Persona</th><th>Periodo</th><th class="num">Le tocaba</th><th class="num">Descuentos</th><th class="num">Pagado</th><th>Medio</th><th>Aprobación y firma</th><th></th></tr></thead><tbody>
+    ${hist.map(p => `<tr><td>${fecha(p.pagadoEn)}</td><td><b>${esc(p.estilistaNombre)}</b></td><td class="small">${esc(p.periodo || '')}</td><td class="num">${money(p.total ?? p.comision)}</td><td class="num">${p.descuento ? '− ' + money(p.descuento) : '—'}</td><td class="num"><b>${money(p.pagado)}</b></td><td class="small">${esc(p.medio || '')}${p.porFuera ? '<div class="muted">por fuera de la app</div>' : ''}</td><td class="small">${aprobSello(p)}${p.firma && p.firma.img ? ' <span class="firma-ok">✓ Firmado</span>' : ' <span class="tag warn">Sin firma</span>'}</td><td style="white-space:nowrap"><button class="lnk small" data-act="pgRecibo" data-id="${p.id}">Comprobante</button>${p.compId ? ` · <button class="lnk small" data-act="compVer" data-id="${p.compId}">Soporte</button>` : ''} · <button class="lnk small" data-act="pgEditar" data-id="${p.id}">Editar</button></td></tr>`).join('')}
   </tbody></table>` : '<div class="empty">Cuando registres un pago, aparece aquí con su comprobante.</div>'}</div>`;
   const ajuste = `<div class="pg-ajuste"><span>Los pagos semanales se hacen los</span><select class="inp" data-ch="pgDiaSem" aria-label="Día de pago semanal">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${diaPagoSem() === d ? 'selected' : ''}>${DIAS_NOM[d]}</option>`).join('')}</select><span>· los quincenales, el 15 y el último día del mes · los mensuales, el último día del mes.</span></div>
     <div class="pg-ajuste"><span>Llevo el control de pagos desde el</span><input type="date" class="inp" data-ch="pgDesde" max="${hoy}" value="${esc(S.cfg.pagosDesde || '')}" aria-label="Desde qué día se lleva el control de pagos"><span class="muted">Pon el día que abrió el salón y registra con su fecha los pagos que ya hiciste.</span></div>`;
@@ -6086,6 +6105,38 @@ function vPagos() {
 }
 const pgBuscar = (uid, desde) => { const e = estadoPagos().find(x => x.u.id === uid); if (!e) return null; const p = e.per.find(x => x.desde === desde); return p ? { e, p } : null; };
 A.pgRefrescar = () => { S.pgData = null; render(); };
+/* pago que se hizo por fuera de la app: se registra cada periodo con la fecha, el medio y el soporte; lo aprueba la administración */
+A.pgFuera = el => {
+  const u = gUser(el.dataset.u); if (!u) return;
+  const e = estadoPagos().find(x => x.u.id === u.id); if (!e || !e.pendientes.length) return toast('No tiene periodos pendientes', 'err');
+  MODAL = { type: 'pgFuera', uid: u.id };
+  const efectivo = medios().find(m => /efectivo/i.test(m)) || medios()[0];
+  openModal(`${mHead('Pago por fuera de la app · ' + esc(u.nombre))}<div class="mb">
+    <p class="small" style="margin-top:0">Marca los periodos que ya se le pagaron por fuera. Quedan registrados con su soporte${necesitaAprob() ? ' y <b>por aprobar</b> por la administración' : ''}, y salen en su cuenta de cobro y en su comprobante para que los firme en su app.</p>
+    ${e.pendientes.map((p, i) => `<label class="chk"><input type="checkbox" class="pf-p" value="${esc(p.desde)}" ${i === e.pendientes.length - 1 ? 'checked' : ''}> ${esc(p.txt)} · <b>${money(p.total)}</b></label>`).join('')}
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>Fecha en que se le pagó</label><input type="date" class="inp" id="pf_f" max="${diaJornada(now())}" value="${esc(diaJornada(now()))}"></div>
+      <div class="field"><label>Cómo se le pagó</label><select class="inp" id="pf_m">${medios().map(m => `<option ${m === efectivo ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div></div>
+    ${compCampoHTML('pf_comp', 'Soporte: foto de la transferencia o del recibo firmado')}
+    <div class="field"><label>Nota</label><input class="inp" id="pf_n" placeholder="Ej: se le transfirió desde la cuenta de la dueña"></div>
+    ${esAprobador() ? `<details style="margin-top:8px"><summary class="small">No hay soporte de esos pagos viejos</summary><p class="small muted">Si no quieres registrarlos, puedes dejar de contar los periodos antes de una fecha.</p><button class="btn sm" data-act="pgDesdePersona" data-u="${u.id}">Contar sus pagos desde otra fecha</button></details>` : ''}
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="pgFueraOk" data-primary>Registrar</button></div>`);
+};
+A.pgFueraOk = async () => {
+  const e = MODAL && estadoPagos().find(x => x.u.id === MODAL.uid); if (!e) return closeModal();
+  const sel = $$('.pf-p').filter(x => x.checked).map(x => x.value), f = $('#pf_f').value || diaJornada(now()), medio = $('#pf_m').value;
+  if (!sel.length) return toast('Marca al menos un periodo', 'err');
+  if (f > diaJornada(now())) return toast('La fecha no puede ser después de hoy', 'err');
+  if (!($('#pf_comp').files && $('#pf_comp').files[0])) return toast('Adjunta el soporte del pago (foto de la transferencia o del recibo)', 'err');
+  const cid = await guardarComprobante('pf_comp', 'pago', 'fuera:' + e.u.id); if (!cid) return;
+  const nota = $('#pf_n').value.trim(), t = f === diaJornada(now()) ? now() : mediodia(f);
+  sel.forEach(desde => {
+    const p = e.per.find(x => x.desde === desde); if (!p || (S.pagosEq || []).some(z => z.estilistaId === e.u.id && z.desde === p.desde && z.forma === e.forma && !z.anulado)) return;
+    const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: 0, pagado: p.total, medio, nota, pagadoEn: t, fechaPago: f, porFuera: true, registradoPor: S.user.nombre, compId: cid, ...(necesitaAprob() ? marcaAprob('pago') : {}) };
+    const id = DB.add('pagosEquipo', d); aprobarVolante(e.u.id, p.desde, id, p.total);
+  });
+  logAct('pago', `Registró ${sel.length === 1 ? 'un pago hecho' : sel.length + ' pagos hechos'} por fuera a ${e.u.nombre} (${medio}) con soporte${necesitaAprob() ? ' · por aprobar' : ''}`);
+  closeModal(); toast(necesitaAprob() ? 'Registrado: queda por aprobar' : 'Registrado con su soporte', 'ok'); S.pgData = null; render();
+};
 /* para alguien con pagos viejos que se hicieron por fuera: sus pagos se cuentan desde la fecha que se ponga */
 A.pgDesdePersona = el => {
   const u = gUser(el.dataset.u); if (!u) return;
@@ -6202,6 +6253,8 @@ A.pgPagar = el => {
       <div class="field"><label>Nota (opcional)</label><input class="inp" id="pg_nota" placeholder="Ej: se le descontó el adelanto del martes"></div></div>
     ${fDef < hoy ? '<p class="muted small" style="margin:-4px 0 8px">Es un pago de un periodo anterior: deja la fecha en que le pagaste.</p>' : ''}
     <label class="chk" id="pg_caja_l" ${S.arqueo && fDef === hoy ? '' : 'style="display:none"'}><input type="checkbox" id="pg_caja" ${S.arqueo && fDef === hoy && /efectivo/i.test(efectivo) ? 'checked' : ''}> Sacarlo de la caja de hoy (queda como salida de dinero)</label>
+    ${compCampoHTML('pg_comp', 'Foto de la transferencia o del recibo firmado')}<p class="muted small" style="margin:-6px 0 8px">Si no es en efectivo, es obligatoria: es el soporte para que no haya malentendidos.</p>
+    ${necesitaAprob() ? '<p class="small aprob-nota">⏳ Este pago queda <b>por aprobar</b> por la administración.</p>' : ''}
     <label class="chk"><input type="checkbox" id="pg_print"> Imprimir comprobante para que lo firme</label>
     <div class="pg-total"><span>Le pagas</span><b id="pg_tot">${money(p.total)}</b></div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="pgGuardar" data-primary>Registrar pago</button></div>`);
@@ -6217,6 +6270,8 @@ A.pgGuardar = () => {
   if ((S.pagosEq || []).some(z => z.estilistaId === e.u.id && z.desde === p.desde && z.forma === e.forma)) { closeModal(); return toast('Ese periodo ya estaba pagado', 'err'); }
   const f = $('#pg_fecha').value || hoy; if (f > hoy) return toast('La fecha del pago no puede ser después de hoy', 'err');
   const desc = Math.min(p.total, parseMoney($('#pg_desc').value)), pagado = p.total - desc, medio = $('#pg_medio').value;
+  const conComp = !!($('#pg_comp') && $('#pg_comp').files && $('#pg_comp').files[0]);
+  if (!/efectivo/i.test(medio) && pagado > 0 && !conComp) return toast('Adjunta la foto de la transferencia: es el soporte del pago', 'err');
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && S.arqueo && pagado > 0) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
@@ -6224,7 +6279,9 @@ A.pgGuardar = () => {
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
   if (p.r.mat) d.material = p.r.mat;
+  if (necesitaAprob()) Object.assign(d, marcaAprob('pago'));
   const id = DB.add('pagosEquipo', d);
+  if (conComp) guardarComprobante('pg_comp', 'pago', id).then(cid => { if (cid) DB.update('pagosEquipo', id, { compId: cid }); });
   (p.bonos || []).forEach(b => DB.update('bonos', b.id, { pagoId: id, pagadoEn: d.pagadoEn || now() }));
   aprobarVolante(e.u.id, p.desde, id, pagado);
   logAct('pago', `Le pagó a ${e.u.nombre} ${money(pagado)} · ${p.txt}${desc ? ' · descuento ' + money(desc) : ''} (${medio})${f !== hoy ? ' · fecha del pago ' + fecha(t) : ''}`, { monto: pagado });
@@ -6273,8 +6330,10 @@ function imprimirPago(p) {
     ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
     ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + (p.cobroClientes ? tl('Comisión', money(p.comisionBruta)) + tl(`Cobro por ${p.clientesAtendidos} ${p.clientesAtendidos === 1 ? 'cliente' : 'clientes'}`, '− ' + money(p.cobroClientes)) + tl('Comisión neta', money(p.comision)) : tl('Comisión', money(p.comision))) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
     ${p.comRecomendar ? tl(`Por recomendar (${p.recomendaciones})`, '+ ' + money(p.comRecomendar)) : ''}${p.material ? tl('Material aplicado', '− ' + money(p.material)) : ''}${(p.bonos || []).map(b => tl('Bonificación' + (b.motivo ? ' · ' + esc(b.motivo) : ''), '+ ' + money(b.valor))).join('')}
-    ${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}
-    ${p.firma && p.firma.img ? `<div style="margin-top:14px;text-align:center"><img src="${p.firma.img}" style="max-width:220px;height:70px;object-fit:contain"></div><div style="border-top:1px solid #000;padding-top:4px;text-align:center">Recibido a satisfacción · VoBo de ${esc(p.firma.nombre || p.estilistaNombre)}</div><div class="c" style="font-size:11px">Firmado en la app el ${fechaHora(p.firma.t)}</div>` : `<div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;text-align:center">Firma de ${esc(p.estilistaNombre)}</div>`}`);
+    ${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
+    ${tl('Pagado', money(p.pagado ?? total), 'b')}${tl('Medio', esc(p.medio || ''))}${p.porFuera ? `<div>Pago hecho por fuera de la app${p.registradoPor ? ', registrado por ' + esc(p.registradoPor) : ''}.</div>` : ''}${p.compId ? '<div>Soporte del pago adjunto en la app.</div>' : ''}
+    ${p.aprob ? `<div>${p.aprob.estado === 'aprobado' ? `Aprobado por ${esc(p.aprob.por || '')} el ${fecha(p.aprob.resuelto)}` : p.aprob.estado === 'rechazado' ? `NO APROBADO por ${esc(p.aprob.por || '')}: ${esc(p.aprob.motivo || '')}` : 'Pendiente de aprobación de la administración'}</div>` : ''}
+    ${p.firma && p.firma.img ? `<div style="margin-top:14px;text-align:center"><img src="${p.firma.img}" style="max-width:220px;height:70px;object-fit:contain"></div><div style="border-top:1px solid #000;padding-top:4px;text-align:center">Recibido a satisfacción · VoBo de ${esc(p.firma.nombre || p.estilistaNombre)}</div><div class="c" style="font-size:11px">Firmado en la app el ${fechaHora(p.firma.t)}</div>` : `<div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;text-align:center">Firma de ${esc(p.estilistaNombre)}</div><div class="c" style="font-size:11px">Pendiente de firma digital: ${esc(String(p.estilistaNombre || '').split(' ')[0])} la hace en su app, en "Mis cuentas de cobro y pagos"</div>`}`);
 }
 /* cuentas de cobro y firmas de recibido (para la administración) */
 function cuentasCobroHTML() {
@@ -6901,6 +6960,7 @@ function vEquipoDash(tablero) {
   const maxD = Math.max(1, ...porDia.map(d => d.t));
   const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
+    ${tablero ? porAprobarHTML() : ''}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
     ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}${tablero && admin ? expertaMesHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}
@@ -7012,6 +7072,7 @@ function vMio() {
   const anteriores = e ? e.per.filter(p => p.k < 0).slice(-4).reverse() : [];
   return head + `<div class="wrap mio">
     <div class="mio-hola"><h2>Hola, ${esc(me.nombre.split(' ')[0])}</h2>${oficioDe(me) ? `<span class="tag">${esc(oficioDe(me))}</span>` : ''}<p class="muted">${esEstMio ? 'Aquí ves lo que has vendido, lo que llevas ganado y tus pagos.' : 'Aquí ves tus pagos, tus cuentas de cobro y firmas de recibido cada pago.'}</p></div>
+    ${(() => { const n = (S.pagosEq || []).filter(p => p.estilistaId === me.id && !p.anulado && !(p.firma && p.firma.img)).length; return n ? `<div class="card pad aprob-espera"><b>✍️ ${n === 1 ? 'Tienes un pago por firmar' : `Tienes ${n} pagos por firmar`}</b><div class="small">Míralo abajo en "Mis cuentas de cobro y pagos" y toca <b>Firmar</b>: así queda el soporte de que lo recibiste.</div></div>` : ''; })()}
     ${kpis ? `<div class="kpis">${kpis}</div>` : ''}
     ${a ? bloquePeriodo(a, 'Periodo actual') : ''}
     ${anteriores.length ? `<h3 class="sec-t" style="margin:22px 0 10px">Periodos anteriores</h3>${anteriores.map(p => bloquePeriodo(p, p.pago ? 'Pagado' : p.total > 0 ? 'Sin pagar todavía' : 'Sin servicios')).join('')}` : ''}
@@ -7046,7 +7107,11 @@ function imprimirVolante(v) {
     ${tl(`Servicios (${v.servicios || 0})`, money(v.ventasServicios || 0))}${v.productos ? tl(`Productos (${v.productos})`, money(v.ventasProductos || 0)) : ''}
     ${tl('Comisión', money(v.comision || 0))}${v.recomendar ? tl('Por recomendar', '+ ' + money(v.recomendar)) : ''}${v.cobroClientes ? tl('Cobro por clientes', '− ' + money(v.cobroClientes)) : ''}${v.material ? tl('Material aplicado', '− ' + money(v.material)) : ''}${v.sueldo ? tl('Sueldo fijo', '+ ' + money(v.sueldo)) : ''}${v.bono ? tl('Bonificación', '+ ' + money(v.bono)) : ''}<hr>
     ${tl('TOTAL', money(v.total), 'b')}
-    <div class="c" style="margin-top:10px">${v.estado === 'aprobado' ? `PAGO APROBADO · ${money(v.pagado ?? v.total)}${v.aprobadoEn ? ' · ' + fecha(v.aprobadoEn) : ''}` : 'Pendiente de pago'}</div>`);
+    ${(() => { const pg = (S.pagosEq || []).find(x => (v.pagoId && x.id === v.pagoId) || (x.estilistaId === v.estilistaId && x.desde === v.desde && !x.anulado));
+      if (!pg) return `<div class="c" style="margin-top:10px">${v.estado === 'aprobado' ? `PAGO APROBADO · ${money(v.pagado ?? v.total)}${v.aprobadoEn ? ' · ' + fecha(v.aprobadoEn) : ''}` : 'Pendiente de pago'}</div>`;
+      return `<hr><div class="c b">PAGADA</div>${tl('Pagado', money(pg.pagado ?? pg.total), 'b')}${tl('Fecha del pago', fecha(pg.pagadoEn))}${tl('Medio', esc(pg.medio || ''))}${pg.porFuera ? '<div>Pago hecho por fuera de la app.</div>' : ''}${pg.compId ? '<div>Soporte del pago adjunto en la app.</div>' : ''}
+        ${pg.aprob ? `<div>${pg.aprob.estado === 'aprobado' ? 'Aprobado por ' + esc(pg.aprob.por || '') : pg.aprob.estado === 'rechazado' ? 'NO APROBADO: ' + esc(pg.aprob.motivo || '') : 'Pendiente de aprobación'}</div>` : ''}
+        ${pg.firma && pg.firma.img ? `<div style="margin-top:12px;text-align:center"><img src="${pg.firma.img}" style="max-width:220px;height:70px;object-fit:contain"></div><div style="border-top:1px solid #000;padding-top:4px;text-align:center">Recibido · ${esc(pg.firma.nombre || pg.estilistaNombre)} · ${fechaHora(pg.firma.t)}</div>` : '<div class="c" style="font-size:11px;margin-top:8px">Pendiente de su firma digital en la app</div>'}`; })()}`);
 }
 
 /* =====================================================================
@@ -9264,7 +9329,7 @@ A.plMas = () => { S.plN += 30; render(); };
    Los retiros de efectivo no restan: siguen siendo plata del negocio, solo que fuera de la caja.
    ===================================================================== */
 S.balData = null;
-const puedeCuadrar = () => !!S.user && puedeAdministrar();
+const puedeCuadrar = () => !!S.user && (puedeAdministrar() || (typeof esPelu === 'function' && esPelu() && perm('caja')));   /* en el salón cuadra recepción y aprueba la administración */
 const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...(extra || [])])].filter(m => m !== 'Gift card' && m !== 'Abono');
 /* lo que debería haber en cada medio a partir de un cuadre: saldos del cuadre + entradas − salidas ± lo movido (los retiros no restan) */
 const saldoDesde = (saldos, m) => { const sal = { ...(saldos || {}) }; Object.entries(m).forEach(([k, o]) => { sal[k] = (Number(sal[k]) || 0) + o.ventas + o.entradas - o.salidas + (o.mov || 0); }); return sal; };
@@ -9273,7 +9338,7 @@ function balCargar() {
   if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
   S.balData = { ...(prev || {}), t: now(), cargando: true };
   (async () => {
-    const cuadres = (await DB.query('saldos', []).catch(() => [])).sort((a, b) => (b.t || 0) - (a.t || 0)), base = cuadres[0] || null;
+    const cuadres = (await DB.query('saldos', []).catch(() => [])).sort((a, b) => (b.t || 0) - (a.t || 0)), base = cuadres.find(c => !(c.aprob && c.aprob.estado === 'rechazado')) || null;   /* uno no aprobado no cuenta */
     if (!base) { S.balData = { t: now(), cargando: false, listo: true, base: null, cuadres }; render(); return; }
     const { m } = await plDatos(base.t, Infinity);
     const sal = saldoDesde(base.saldos, m);
@@ -9305,7 +9370,7 @@ function balanceHTML() {
       <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas <span class="muted small">debería haber</span></span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span>${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}</div>
     </div>
     ${balDifsHTML(d)}
-    <p class="muted small" style="margin:8px 0 0">Último cuadre: ${esc(fechaHora(d.base.t))}${d.base.por ? ' por ' + esc(d.base.por) : ''}. Desde entonces entró ${money(d.entro)} y salió ${money(d.salio)}${d.retiros ? ` · se retiraron ${money(d.retiros)} de la caja (siguen contando en efectivo)` : ''}. Para comprobar, cuenten la plata y miren los saldos, y toquen <b>Cuadrar saldos</b>: la app dice si falta o sobra y cuánto.</p>
+    <p class="muted small" style="margin:8px 0 0">Último cuadre: ${esc(fechaHora(d.base.t))}${d.base.por ? ' por ' + esc(d.base.por) : ''}${d.base.aprob ? ' ' + aprobSello(d.base) : ''}. Desde entonces entró ${money(d.entro)} y salió ${money(d.salio)}${d.retiros ? ` · se retiraron ${money(d.retiros)} de la caja (siguen contando en efectivo)` : ''}. Para comprobar, cuenten la plata y miren los saldos, y toquen <b>Cuadrar saldos</b>: la app dice si falta o sobra y cuánto.</p>
   </section>`;
 }
 A.balCuadrar = () => {
@@ -9321,10 +9386,10 @@ A.balCuadrar = () => {
 A.balCuadrarOk = () => {
   const ms = MODAL.ms || [], saldos = {}, antes = (S.balData && S.balData.sal) || null;
   ms.forEach((m, i) => { saldos[m] = parseMoney($('#bc_' + i).value) || 0; });
-  DB.add('saldos', { t: now(), saldos, por: S.user.nombre, nota: $('#bc_n').value.trim(), ...(antes ? { antes } : {}) });
+  DB.add('saldos', { t: now(), saldos, por: S.user.nombre, nota: $('#bc_n').value.trim(), ...(antes ? { antes } : {}), ...(necesitaAprob() ? marcaAprob('cuadre') : {}) });
   const difs = antes ? ms.filter(m => (saldos[m] || 0) !== Math.round(Number(antes[m]) || 0)).map(m => `${m}: ${money(Math.round(Number(antes[m]) || 0))} → ${money(saldos[m] || 0)}`) : [];
   logAct('caja', `Cuadró los saldos: ${ms.map(m => `${m} ${money(saldos[m] || 0)}`).join(' · ')}${difs.length ? ' (diferencias: ' + difs.join(', ') + ')' : ''}`);
-  S.balData = null; closeModal(); toast(difs.length ? 'Guardado. Hubo diferencias: quedan anotadas en el Tablero' : 'Guardado: todo cuadra', difs.length ? '' : 'ok'); render();
+  S.balData = null; closeModal(); toast((necesitaAprob() ? 'Quedó por aprobar. ' : '') + (difs.length ? 'Hubo diferencias: quedan anotadas en el Tablero' : 'Todo cuadra'), difs.length || necesitaAprob() ? '' : 'ok'); render();
 };
 A.balMover = () => {
   if (!puedeCuadrar()) return;
@@ -9350,11 +9415,27 @@ A.balMoverOk = () => {
 
 /* diferencias: las del último cuadre (lo que había vs lo que decía la app) y las de los cierres de caja desde entonces */
 function balDifsHTML(d) {
-  const ult = difsDe(d.base), cierres = d.cierres || [];
+  const ult = d.base.difRevisada ? [] : difsDe(d.base), cierres = d.cierres || [];
+  const rev = d.base.difRevisada && difsDe(d.base).length ? `<div class="bal-ok">✓ La diferencia del último cuadre ya se revisó: ${esc(d.base.difRevisada.nota || '')} <span class="muted small">(${esc(d.base.difRevisada.por || '')})</span></div>` : '';
+  if (!ult.length && !cierres.length && rev) return rev;
   if (!ult.length && !cierres.length) return d.base.antes ? `<div class="bal-ok">✓ En el último cuadre todo dio exacto con lo que decía la app.</div>` : '';
-  return `<div class="bal-difs">${ult.length ? `<div class="bal-dif"><span>⚠️ <b>En el último cuadre (${esc(fechaHora(d.base.t))}) no dio exacto:</b> ${ult.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</span><button class="btn sm" data-act="balVerMovs" data-c="${d.base.id || ''}">Ver los movimientos de ese periodo</button></div>` : ''}
+  return `<div class="bal-difs">${ult.length ? `<div class="bal-dif"><span>⚠️ <b>En el último cuadre (${esc(fechaHora(d.base.t))}) no dio exacto:</b> ${ult.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</span><span class="row" style="gap:6px"><button class="btn sm" data-act="balVerMovs" data-c="${d.base.id || ''}">Ver los movimientos de ese periodo</button>${typeof esAprobador === 'function' && esAprobador() ? `<button class="btn sm" data-act="balDifRev" data-c="${d.base.id || ''}">Ya lo revisé</button>` : ''}</span></div>` : ''}
     ${cierres.map(c => `<div class="bal-dif"><span>⚠️ <b>Cierre de caja del ${esc(fechaHora(c.t))}${c.por ? ' (' + esc(c.por) + ')' : ''}:</b> ${c.difs.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${x < 0 ? 'faltaron ' + money(-x) : 'sobraron ' + money(x)}</b>`).join(' · ')}</span></div>`).join('')}</div>`;
 }
+/* la diferencia de un cuadre ya se revisó: se anota qué pasó y deja de salir el aviso */
+A.balDifRev = el => {
+  if (!esAprobador()) return toast('Solo quien aprueba puede darla por revisada', 'err');
+  MODAL = { type: 'balDifRev', id: el.dataset.c };
+  openModal(`${mHead('Diferencia revisada')}<div class="mb"><div class="field"><label>¿Qué pasó?</label><textarea class="inp" id="bdr_n" rows="3" autofocus placeholder="Ej: era un vuelto de $1.000 que no se le dio a una clienta"></textarea></div>
+    <p class="muted small">El aviso deja de salir y en el historial de cuadres queda lo que escribas, con tu nombre.</p></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="balDifRevOk" data-primary>Guardar</button></div>`);
+};
+A.balDifRevOk = () => {
+  const n = $('#bdr_n').value.trim(); if (n.length < 4) return toast('Escribe qué pasó con la diferencia', 'err');
+  DB.update('saldos', MODAL.id, { difRevisada: { nota: n, por: S.user.nombre, t: now() } });
+  logAct('caja', `Revisó la diferencia del cuadre: ${n}`);
+  S.balData = null; closeModal(); toast('Listo', 'ok'); render();
+};
 /* movimientos entre el cuadre anterior y este: para buscar de dónde salió la diferencia */
 A.balVerMovs = async el => {
   const cs = (S.balData && S.balData.cuadres) || [], i = Math.max(0, cs.findIndex(c => c.id === el.dataset.c)), c = cs[i], ant = cs[i + 1];
@@ -9384,8 +9465,8 @@ A.balHist = () => {
   const cs = (S.balData && S.balData.cuadres) || [];
   MODAL = { type: 'balHist' };
   openModal(`${mHead('Historial de cuadres')}<div class="mb">
-    ${cs.map(c => { const difs = difsDe(c); return `<div class="list-row bal-h"><span><b>${esc(fechaHora(c.t))}</b>${c.por ? ` · ${esc(c.por)}` : ''}${c.nota ? `<div class="muted small">${esc(c.nota)}</div>` : ''}<div class="small">${Object.entries(c.saldos || {}).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${money(v)}`).join(' · ') || '<span class="muted">Todo en $0</span>'}</div>
-      ${!c.antes ? '<div class="muted small">Primer cuadre</div>' : difs.length ? `<div class="small">${difs.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</div>` : '<div class="small" style="color:var(--ok)">✓ Dio exacto</div>'}</span>
+    ${cs.map(c => { const difs = difsDe(c); return `<div class="list-row bal-h"><span><b>${esc(fechaHora(c.t))}</b>${c.por ? ` · cuadró ${esc(c.por)}` : ''} ${aprobSello(c)}${c.aprob && c.aprob.motivo ? `<div class="small">${esc(c.aprob.motivo)}</div>` : ''}${c.nota ? `<div class="muted small">${esc(c.nota)}</div>` : ''}<div class="small">${Object.entries(c.saldos || {}).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${money(v)}`).join(' · ') || '<span class="muted">Todo en $0</span>'}</div>
+      ${!c.antes ? '<div class="muted small">Primer cuadre</div>' : difs.length ? `<div class="small">${difs.map(([k, x]) => `${esc(k)} <b class="${x < 0 ? 'neg' : 'pos'}">${difTxt(x)}</b>`).join(' · ')}</div>${c.difRevisada ? `<div class="small">✓ Revisado por ${esc(c.difRevisada.por || '')}: ${esc(c.difRevisada.nota || '')}</div>` : ''}` : '<div class="small" style="color:var(--ok)">✓ Dio exacto</div>'}</span>
       ${c.antes ? `<button class="btn sm" data-act="balVerMovs" data-c="${c.id}">Movimientos</button>` : ''}</div>`; }).join('')}
   </div><div class="mf"><button class="btn pri" data-act="closeModal">Listo</button></div>`, true);
 };
@@ -9396,6 +9477,124 @@ IN.balDif = el => {
   const d = Math.round(parseMoney(el.value) - (Number(ant[MODAL.ms[i]]) || 0));
   out.textContent = d ? (d < 0 ? 'Faltan ' + money(-d) : 'Sobran ' + money(d)) : '✓ Cuadra'; out.className = 'bal-d ' + (d < 0 ? 'neg' : d > 0 ? 'pos' : 'ok');
 };
+
+/* =====================================================================
+   APROBACIONES (peluquería)
+   Lo que hace recepción y tiene que aprobar la administración:
+   salidas de dinero, descuentos especiales y precios cambiados, cuadres de saldos,
+   cierres de caja y pagos al equipo. Quedan "por aprobar" con alerta roja en el
+   Tablero, la Caja y Pagos, y quien aprueba los revisa uno por uno.
+   ===================================================================== */
+/* quién aprueba: los que se escojan en Ajustes → Permisos; si no hay ninguno, el administrador */
+const aprobadoresCfg = () => (Array.isArray(S.cfg.aprobadores) ? S.cfg.aprobadores : []).filter(id => gUser(id));
+const esAprobador = () => !!S.user && (aprobadoresCfg().length ? aprobadoresCfg().includes(S.user.id) : (S.user.rol === 'admin' || (DB.isOwner && !S.user.mant)));
+const necesitaAprob = () => typeof esPelu === 'function' && esPelu() && !!S.user && !esAprobador();
+const marcaAprob = (que) => ({ porAprobar: true, aprob: { estado: 'pendiente', que, pide: S.user.nombre, pideId: S.user.id, en: now() } });
+
+const APROB_COLS = [
+  ['movimientos', 'Salida de dinero'], ['ventas', 'Descuento especial'], ['saldos', 'Cuadre de saldos'], ['arqueos', 'Cierre de caja'], ['pagosEquipo', 'Pago al equipo'],
+];
+S.aprob = null; let APROB_UNSUB = [], APROB_R = false;
+const aprobRender = () => { if (APROB_R) return; APROB_R = true; setTimeout(() => { APROB_R = false; render(); }, 0); };
+function aprobSubs() {
+  if (S.aprob || !S.user || !(typeof esPelu === 'function' && esPelu())) return;
+  S.aprob = {}; APROB_UNSUB.forEach(f => f && f()); APROB_UNSUB = [];
+  let primera = {};
+  APROB_COLS.forEach(([col]) => {
+    APROB_UNSUB.push(DB.sub(col, [['porAprobar', '==', true]], l => {
+      const antes = new Set((S.aprob[col] || []).map(x => x.id));
+      S.aprob[col] = l;
+      if (primera[col] && esAprobador()) { const nuevos = l.filter(x => !antes.has(x.id)); if (nuevos.length) avisarLocal('🔴 Por aprobar', `${nuevos[0].aprob && nuevos[0].aprob.pide ? nuevos[0].aprob.pide + ': ' : ''}${aprobTitulo(col, nuevos[0])}`); }
+      primera[col] = true; aprobRender();
+    }));
+  });
+}
+function aprobPendientes() {
+  aprobSubs(); const a = S.aprob || {};
+  return APROB_COLS.flatMap(([col, tipo]) => (a[col] || []).filter(x => x.porAprobar).map(x => ({ col, tipo, x }))).sort((p, q) => ((q.x.aprob || {}).en || 0) - ((p.x.aprob || {}).en || 0));
+}
+const aprobCuenta = () => esAprobador() ? aprobPendientes().length : 0;
+function aprobTitulo(col, x) {
+  if (col === 'movimientos') return `${x.concepto || 'Salida'} · ${money(x.monto)}${x.detalle ? ' — ' + x.detalle : ''}${x.recibe ? ' · se le entregó a ' + x.recibe : ''}`;
+  if (col === 'ventas') { const d = x.aprobDesc || {}; return `${x.cliente && x.cliente.nombre ? x.cliente.nombre + ' · ' : ''}venta de ${money(x.total)}${d.desc ? ' · descuento de ' + money(d.desc) + (d.motivo ? ' (' + d.motivo + ')' : '') : ''}${d.precios ? ' · ' + d.precios : ''}`; }
+  if (col === 'saldos') return Object.entries(x.saldos || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${money(v)}`).join(' · ') || 'Todo en $0';
+  if (col === 'arqueos') return `Caja del ${fCorta(x.jornada || dayInput(x.abiertoEn))} · vendido ${money(x.ventasTotal || 0)} · diferencia ${money(x.diferencia || 0)}`;
+  if (col === 'pagosEquipo') return `${x.estilistaNombre} · ${x.periodo || ''} · ${money(x.pagado ?? x.total)}${x.porFuera ? ' · pagado por fuera de la app' : ''} (${x.medio || ''})`;
+  return '';
+}
+/* tarjeta roja (para quien aprueba) o amarilla (para quien pidió y espera) */
+function porAprobarHTML() {
+  if (!(typeof esPelu === 'function' && esPelu()) || !S.user) return '';
+  const l = aprobPendientes();
+  if (esAprobador()) {
+    if (!l.length) return '';
+    return `<div class="card pad aprob-card"><div class="row between wrap" style="gap:8px;margin-bottom:8px"><h3 class="sec-t" style="margin:0">🔴 ${l.length === 1 ? 'Hay algo por aprobar' : `Hay ${l.length} cosas por aprobar`}</h3><span class="muted small">Lo hizo otra persona y necesita tu visto bueno</span></div>
+      ${l.slice(0, 12).map(({ col, tipo, x }) => `<div class="aprob-fila"><span><b>${esc(tipo)}</b> <span class="muted small">· ${esc((x.aprob || {}).pide || '')} · ${esc(fechaHora((x.aprob || {}).en || 0))}</span><div class="small">${esc(aprobTitulo(col, x))}</div>${x.compId ? `<button class="lnk small" data-act="compVer" data-id="${x.compId}">Ver soporte</button>` : ''}</span>
+        <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-act="aprobNo" data-c="${col}" data-id="${x.id}">No aprobar</button><button class="btn sm ok" data-act="aprobOk" data-c="${col}" data-id="${x.id}">Aprobar</button></span></div>`).join('')}
+      ${l.length > 12 ? `<p class="muted small" style="margin:6px 0 0">Y ${l.length - 12} más.</p>` : ''}</div>`;
+  }
+  const mios = l.filter(p => (p.x.aprob || {}).pideId === S.user.id);
+  if (!mios.length) return '';
+  return `<div class="card pad aprob-espera"><b>⏳ ${mios.length === 1 ? 'Una cosa tuya espera' : `${mios.length} cosas tuyas esperan`} la aprobación de la administración</b><div class="small" style="margin-top:4px">${mios.slice(0, 5).map(p => `${esc(p.tipo)}: ${esc(aprobTitulo(p.col, p.x))}`).join('<br>')}</div></div>`;
+}
+A.aprobOk = el => {
+  if (!esAprobador()) return toast('Solo quien aprueba puede hacerlo', 'err');
+  const col = el.dataset.c, x = ((S.aprob || {})[col] || []).find(z => z.id === el.dataset.id); if (!x) return;
+  DB.update(col, x.id, { porAprobar: false, aprob: { ...(x.aprob || {}), estado: 'aprobado', por: S.user.nombre, porId: S.user.id, resuelto: now() } });
+  logAct('caja', `Aprobó: ${APROB_COLS.find(c => c[0] === col)[1]} · ${aprobTitulo(col, x)}`);
+  toast('Aprobado', 'ok');
+};
+A.aprobNo = el => {
+  if (!esAprobador()) return toast('Solo quien aprueba puede hacerlo', 'err');
+  const col = el.dataset.c, x = ((S.aprob || {})[col] || []).find(z => z.id === el.dataset.id); if (!x) return;
+  MODAL = { type: 'aprobNo', col, id: x.id };
+  openModal(`${mHead('No aprobar')}<div class="mb"><p class="small" style="margin-top:0"><b>${esc(APROB_COLS.find(c => c[0] === col)[1])}</b> · ${esc(aprobTitulo(col, x))}</p>
+    <div class="field"><label>¿Por qué no se aprueba?</label><textarea class="inp" id="an_m" rows="3" autofocus placeholder="Ej: no se autorizó esa compra; hay que devolver la plata a la caja"></textarea></div>
+    <p class="muted small">Queda anotado con tu nombre y le sale a ${esc((x.aprob || {}).pide || 'quien lo hizo')} para que lo arregle.</p>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn bad" data-act="aprobNoOk" data-primary>No aprobar</button></div>`);
+};
+A.aprobNoOk = () => {
+  const m = $('#an_m').value.trim(); if (m.length < 4) return toast('Escribe por qué no se aprueba', 'err');
+  const x = ((S.aprob || {})[MODAL.col] || []).find(z => z.id === MODAL.id); if (!x) return closeModal();
+  DB.update(MODAL.col, x.id, { porAprobar: false, aprob: { ...(x.aprob || {}), estado: 'rechazado', por: S.user.nombre, porId: S.user.id, resuelto: now(), motivo: m } });
+  logAct('caja', `No aprobó: ${APROB_COLS.find(c => c[0] === MODAL.col)[1]} · ${aprobTitulo(MODAL.col, x)} · ${m}`);
+  if (MODAL.col === 'saldos') S.balData = null;
+  closeModal(); toast('Quedó como no aprobado');
+};
+/* sello que se muestra junto a cada cosa en las listas */
+const aprobSello = x => !x || !x.aprob ? '' : x.aprob.estado === 'pendiente' ? '<span class="tag warn">⏳ Por aprobar</span>' : x.aprob.estado === 'rechazado' ? `<span class="tag bad" title="${esc(x.aprob.motivo || '')}">✕ No aprobado por ${esc(x.aprob.por || '')}</span>` : `<span class="tag ok">✓ Aprobado por ${esc(x.aprob.por || '')}</span>`;
+
+/* Ajustes → Permisos: quién aprueba */
+function aprobAjustesHTML() {
+  if (!(typeof esPelu === 'function' && esPelu()) || !puedeAdministrar()) return '';
+  const sel = aprobadoresCfg(), us = (S.usuarios || []).filter(u => u.activo !== false && ['admin', 'cajero'].includes(u.rol));
+  const puede = esAprobador() || !sel.length;
+  return `<div class="card pad" style="margin-top:14px"><h3 class="sec-t" style="margin:0 0 4px">¿Quién aprueba la plata?</h3>
+    <p class="muted small" style="margin:0 0 10px">Las salidas de dinero, los descuentos especiales y precios cambiados, los cuadres, los cierres de caja y los pagos al equipo que haga cualquier otra persona quedan <b>por aprobar</b>, con alerta roja en el Tablero hasta que alguien de aquí los apruebe.</p>
+    ${us.map(u => `<label class="chk"><input type="checkbox" class="ap-u" value="${u.id}" ${sel.includes(u.id) ? 'checked' : ''} ${puede ? '' : 'disabled'}> ${esc(u.nombre)} <span class="muted small">· ${esc(rolName(u.rol))}</span></label>`).join('')}
+    ${!sel.length ? '<p class="small" style="margin:8px 0 0">Ahora no hay nadie escogido: aprueba quien tenga rol Administrador.</p>' : ''}
+    ${puede ? '<button class="btn pri" style="margin-top:10px" data-act="aprobGuardarQuien">Guardar</button>' : '<p class="muted small" style="margin:8px 0 0">Solo quien aprueba puede cambiar esta lista.</p>'}</div>`;
+}
+A.aprobGuardarQuien = () => {
+  if (aprobadoresCfg().length && !esAprobador()) return toast('Solo quien aprueba puede cambiar esta lista', 'err');
+  const ids = $$('.ap-u').filter(x => x.checked).map(x => x.value);
+  if (!ids.length) return toast('Escoge al menos una persona', 'err');
+  DB.update('config', 'general', { aprobadores: ids }); S.cfg.aprobadores = ids;
+  logAct('ajustes', `Aprueban la plata: ${ids.map(id => (gUser(id) || {}).nombre).join(', ')}`);
+  toast('Guardado', 'ok'); render();
+};
+
+/* aviso del sistema (notificación del celular o computador) + sonido; se pide permiso una vez */
+function avisarLocal(titulo, cuerpo) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(a.currentTime + 0.25); } catch (e) { }
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(titulo, { body: cuerpo, tag: 'nexora-' + titulo, renotify: true }); } catch (e) { }
+}
+A.avisosActivar = async () => {
+  if (!('Notification' in window)) return toast('Este navegador no deja mostrar avisos. En iPhone, agrega la app a la pantalla de inicio.', 'warn');
+  const r = await Notification.requestPermission().catch(() => 'denied');
+  toast(r === 'granted' ? 'Listo: te van a llegar los avisos en este equipo' : 'No se dio el permiso de avisos', r === 'granted' ? 'ok' : 'err'); render();
+};
+const avisosBotonHTML = () => 'Notification' in window && Notification.permission === 'default' ? '<button class="btn sm" data-act="avisosActivar">🔔 Activar avisos en este equipo</button>' : '';
 
 /* ===================== inicio ===================== */
 if (location.hash === '#nexora') bootAdmin(); else boot();
