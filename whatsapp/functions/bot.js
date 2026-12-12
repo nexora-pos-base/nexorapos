@@ -413,9 +413,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const items = l.map(x => ({ id: 'dia:' + x.f, titulo: (x.f === ahora.fecha ? 'Hoy · ' : x.f === sumarDias(ahora.fecha, 1) ? 'Mañana · ' : '') + diaCorto(x.f), desc: urg && x.n <= 3 ? `¡${x.n === 1 ? 'Solo queda 1 hora' : `Solo quedan ${x.n} horas`}! · desde ${horaTxt(x.desde)}` : `${x.n} ${x.n === 1 ? 'hora libre' : 'horas libres'} · desde ${horaTxt(x.desde)}` }));
     out.push(lista(`${aviso ? aviso + '\n\n' : ''}¿Qué día te queda bien? 📅`, 'Ver días', paginar(items, pag, 'diapag:', 'Más días ›', [VOLVER('dia', estsServ().length > 1 ? 'Escoger otra experta' : 'Escoger otro servicio')]), 'Días con espacio'));
   };
+  /* las citas que la clienta ya tiene ese día: no se le ofrece una hora que se cruce con ellas (no puede estar en dos puestos a la vez) */
+  const misDelDia = async f => cliente && cliente.id ? (await store.citasDeCliente(cliente.id)).filter(c => ocupa(c) && c.fecha === f && c.id !== s.d.reprog) : [];
+  const chocaConMias = (mias, m) => mias.some(c => cruza(c, m, m + dur(), hue()));
   const pedirHora = async (aviso) => {
     s.paso = 'hora'; const citas = await citasRango();
     let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
+    const mias = await misDelDia(s.d.fecha); if (mias.length) hs = hs.filter(x => !chocaConMias(mias, x.min));
     const J = s.d.junto && s.d.junto.fecha === s.d.fecha ? s.d.junto : null;
     if (J) { const d0 = dur(); hs = hs.filter(x => x.min >= J.fin || x.min + d0 <= J.ini).sort((a, b) => (a.min >= J.fin ? 0 : 1) - (b.min >= J.fin ? 0 : 1) || a.min - b.min); }
     if (!hs.length) { s.d.fecha = null; return pedirDia(`${aviso ? aviso + ' ' : ''}El ${diaLargo(s.d.fechaPedida || s.d.fecha || ahora.fecha)} ya no tengo espacio.`.trim()); }
@@ -467,6 +471,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!s.d.asignado) {
       const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
       const h = hs.find(x => x.min === s.d.hora);
+      if (h && chocaConMias(await misDelDia(s.d.fecha), h.min)) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya tienes otra cita con nosotros ese día.`); }
       if (!h) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya no tengo espacio${s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''}.`); }
       s.d.asignado = h.estId;
     }
