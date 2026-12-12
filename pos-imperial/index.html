@@ -1015,6 +1015,11 @@ body.tema-imperial{
 
 .ver-aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
 
+.com-h-f{display:grid;grid-template-columns:minmax(130px,1fr) 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.com-h-pct{display:flex;align-items:center;gap:4px}
+.com-h-pct span{color:var(--muted);font-size:13px}
+.com-nota{color:var(--ink2, var(--ink));background:color-mix(in srgb, var(--accent2, #f3ece4) 70%, transparent);border-radius:8px;padding:4px 8px}
+
 </style>
 </head>
 <body>
@@ -1023,7 +1028,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797106905';
+const APP_VER = '1797109910';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -3692,7 +3697,7 @@ A.editUser = el => {
     ${esPelu() ? `<div style="margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px">
       <label class="chk" style="margin-top:0"><input type="checkbox" id="us_at" ${u ? ((u.atiende ?? u.rol === 'mesero') ? 'checked' : '') : 'checked'}> Atiende clientes (sale en la agenda y gana comisión)</label>
       <div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : ''}" placeholder="Ej: 40"></div>
-      <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : ''}" placeholder="Ej: 10"></div></div></div>` : ''}
+      <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : ''}" placeholder="Ej: 10"></div></div>${comHistCampoHTML(u)}</div>` : ''}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveUser" data-primary>Guardar</button></div>`);
 };
 A.saveUser = async () => {
@@ -3706,7 +3711,7 @@ A.saveUser = async () => {
   const vv = r !== 'admin' && $('#us_vv').checked;
   const antesVV = !!(S.usuarios.find(u => u.id === MODAL.id) || {}).verVentas;
   const d = { nombre: n, rol: r, activo: a, verVentas: vv };
-  if ($('#us_at')) { d.atiende = $('#us_at').checked; d.comServ = Math.max(0, Math.min(100, parseFloat($('#us_cs').value) || 0)); d.comProd = Math.max(0, Math.min(100, parseFloat($('#us_cp').value) || 0)); }
+  if ($('#us_at')) { d.atiende = $('#us_at').checked; d.comServ = Math.max(0, Math.min(100, parseFloat($('#us_cs').value) || 0)); d.comProd = Math.max(0, Math.min(100, parseFloat($('#us_cp').value) || 0)); if (comHistLeido()) d.comHist = comHistLeido(); if (comNotaLeida() != null) d.comNota = comNotaLeida(); }
   let id = MODAL.id;
   if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, orden: S.usuarios.length + 1 });
   if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
@@ -4764,7 +4769,7 @@ function vFinalizar(st) {
   const t = atras ? msDe(atras.dia, atras.hora) : now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
-  const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
+  const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i, S.vFecha ? S.vFecha.dia : diaJornada(now())) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items);
   const gm = giftMonto(subtotal - desc), gift = gm ? { ...S.vGift } : null;
@@ -5670,10 +5675,25 @@ function itemPelu(p) {
   if (u && esServicio(p) && !haceProd(u, p)) { const l = estilistas().filter(x => haceProd(x, p)); if (l.length) u = l[0]; }
   return { tipo: esServicio(p) ? 'servicio' : 'producto', estilistaId: u ? u.id : null, estilistaNombre: u ? u.nombre : '' };
 }
-function comisionPct(item) {
-  const u = gUser(item.estilistaId); if (!u) return 0;
-  return Number(item.tipo === 'servicio' ? u.comServ : u.comProd) || 0;
+/* porcentaje de cada persona en una fecha: el de su ficha, o el de sus "cambios de porcentaje por fecha"
+   (ej: 50 % desde el 1 de diciembre y 40 % desde el 16, cuando ya trabaja con herramientas del salón).
+   Desde el primer cambio, cada venta se calcula con el porcentaje de su fecha, aunque ya esté registrada. */
+const comHist = u => ((u && u.comHist) || []).filter(x => x && x.desde).slice().sort((a, b) => a.desde.localeCompare(b.desde));
+const comHistDesde = u => { const l = comHist(u); return l.length ? l[0].desde : null; };
+function comPctEn(u, fecha, tipo) {
+  if (!u) return 0;
+  const k = tipo === 'servicio' ? 'serv' : 'prod', l = comHist(u).filter(x => x.desde <= (fecha || diaJornada(now())));
+  if (l.length && l[l.length - 1][k] != null && l[l.length - 1][k] !== '') return Number(l[l.length - 1][k]) || 0;
+  return Number(tipo === 'servicio' ? u.comServ : u.comProd) || 0;
 }
+function comisionPct(item, fecha) { return comPctEn(gUser(item.estilistaId), fecha, item.tipo); }
+/* el porcentaje de los servicios hoy y, si viene un cambio, cuándo */
+function comServTxt(u) {
+  const hoy = diaJornada(now()), act = comPctEn(u, hoy, 'servicio'), prox = comHist(u).find(x => x.desde > hoy && x.serv != null && x.serv !== '');
+  return `${act}%${prox && Number(prox.serv) !== act ? ` (${Number(prox.serv)}% desde el ${fCorta(prox.desde)})` : ''}`;
+}
+/* los porcentajes que se usaron en un periodo, según lo que se calculó */
+const pctsTxt = (r, u) => { const l = [...new Set(((r && r.det) || []).filter(d => d.tipo !== 'producto').map(d => d.pct))]; return (l.length ? l : [comPctEn(u, diaJornada(now()), 'servicio')]).map(x => x + '%').join(' y '); };
 /* lo que se hizo en una visita, para mostrarlo en Clientes: "Manicura Semipermanente, Cejas · con Kathe" */
 function resumenVisita(v) {
   const it = (v.items || []).filter(i => i.estado !== 'anulado');
@@ -6159,7 +6179,8 @@ function comisionesDe(list) {
       /* comisión por recomendar: otra persona le recomendó este servicio a la clienta */
       if (i.recomendoId && i.recomendoId !== i.estilistaId) { const rr = de(i.recomendoId, i.recomendoNombre), b0 = Math.round(i.precio * i.cant * factor), p0 = i.recPct != null ? Number(i.recPct) : recPct(), c0 = Math.round(b0 * p0 / 100); rr.nr++; rr.rc += c0; rr.rcDet.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, base: b0, pct: p0, com: c0, hizo: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '' }); }
       if (cobro && i.tipo !== 'producto' && !atendio.has(i.estilistaId)) { atendio.add(i.estilistaId); r.nc++; r.dc += cobro; r.dcDet.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', valor: cobro }); }
-      const base = Math.round(i.precio * i.cant * factor), pct = i.comPct != null ? Number(i.comPct) : comisionPct(i), com = Math.round(base * pct / 100);
+      const ue = gUser(i.estilistaId), dV = diaJornada(v.cerradaEn), hd = comHistDesde(ue);
+      const base = Math.round(i.precio * i.cant * factor), pct = hd && dV >= hd ? comPctEn(ue, dV, i.tipo) : i.comPct != null ? Number(i.comPct) : comisionPct(i, dV), com = Math.round(base * pct / 100);
       if (i.tipo === 'producto') { r.np += i.cant; r.pv += base; r.cp += com; } else { r.ns += i.cant; r.sv += base; r.cs += com; }
       r.det.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', nombre: i.nombre, cant: i.cant, base, pct, com, tipo: i.tipo, vid: v.id });
     });
@@ -6227,7 +6248,13 @@ const sueldoDe = u => Math.max(0, Number(u && u.sueldo) || 0);
 const equipoPago = () => { const es = estilistas(); return [...es, ...S.usuarios.filter(u => u.fijo && u.activo !== false && !es.includes(u))]; };
 /* desde qué día se lleva el control de cada persona (null = solo los últimos periodos) */
 const primerPagoDe = u => { const l = (S.pagosEq || []).filter(p => u && p.estilistaId === u.id && p.desde).map(p => p.desde).sort(); return l[0] || null; };
-const inicioPagos = u => [S.cfg.pagosDesde, u && u.desde, primerPagoDe(u)].filter(Boolean).sort().pop() || null;
+const inicioPagos = u => [S.cfg.pagosDesde, u && u.desde, primerPagoDe(u), u && u.ingreso].filter(Boolean).sort().pop() || null;
+/* el sueldo fijo del periodo en que ingresó: solo los días desde su ingreso */
+function sueldoPeriodo(u, p) {
+  const s = sueldoDe(u), ing = u && u.ingreso; if (!s || !ing || ing <= p.desde || ing > p.hasta) return { sueldo: s };
+  const dias = diasEntre(p.desde, p.hasta) + 1, trab = diasEntre(ing, p.hasta) + 1;
+  return { sueldo: Math.round(s * trab / dias), dias: trab, de: dias };
+}
 const RETRO = { semanal: -3, quincenal: -2, mensual: -1 };
 function periodosDe(u, hoy) {
   const forma = formaPago(u), ini = inicioPagos(u), l = [];
@@ -6239,7 +6266,7 @@ let PG_UNSUB = null; S.pagosEq = null; S.pgData = null;
 function syncPagos() {
   if (!(PG_UNSUB && SUBS.includes(PG_UNSUB))) { PG_UNSUB = DB.sub('pagosEquipo', null, l => { S.pagosEq = l.sort((a, b) => (b.pagadoEn || 0) - (a.pagadoEn || 0)); render(); }); SUBS.push(PG_UNSUB); }
   const hoy = diaJornada(now()), eq = equipoPago();
-  const clave = [hoy, diaPagoSem(), S.cfg.pagosDesde || '', ...eq.map(u => u.id + formaPago(u) + (u.desde || '') + (primerPagoDe(u) || ''))].join('|');
+  const clave = [hoy, diaPagoSem(), S.cfg.pagosDesde || '', ...eq.map(u => u.id + formaPago(u) + (u.desde || '') + (primerPagoDe(u) || '') + (u.ingreso || ''))].join('|');
   if (!S.pgData || S.pgData.clave !== clave) {
     const sts = eq.map(u => periodosDe(u, hoy)[0].st).concat(periodoDe('semanal', hoy, -3).st);
     const st = Math.max(Math.min(...sts), now() - 400 * 864e5);
@@ -6253,11 +6280,12 @@ function estadoPagos() {
   const ests = estilistas();
   return equipoPago().map(u => {
     const forma = formaPago(u), esEst = ests.includes(u), sueldo = sueldoDe(u);
+    const stIng = u.ingreso ? inicioDia(u.ingreso) : 0;
     const per = periodosDe(u, hoy).map(p => {
-      const r = (esEst ? comisionesDe(ventas.filter(v => v.cerradaEn >= p.st && v.cerradaEn < p.en)).find(x => x.id === u.id) : null) || vacioCom(u.id, u.nombre);
+      const r = (esEst ? comisionesDe(ventas.filter(v => v.cerradaEn >= Math.max(p.st, stIng) && v.cerradaEn < p.en)).find(x => x.id === u.id) : null) || vacioCom(u.id, u.nombre);
       const pago = pagos.find(x => x.estilistaId === u.id && x.desde === p.desde && x.forma === forma);
-      const com = netoDe(r);
-      return { ...p, r, com, sueldo, total: com + sueldo, pago };
+      const com = netoDe(r), sp = sueldoPeriodo(u, p);
+      return { ...p, r, com, sueldo: sp.sueldo, sueldoDias: sp.dias ? sp : null, total: com + sp.sueldo, pago };
     });
     const actual = per[per.length - 1];
     if (!actual.pago) { actual.bonos = bonosPendientes(u.id); actual.bono = sum(actual.bonos, b => b.valor); actual.total += actual.bono; }
@@ -6302,7 +6330,7 @@ function vPagos() {
   const tarjetas = E.map(e => {
     const a = e.actual, dur = diasEntre(a.desde, a.hasta) + 1, pasados = Math.min(dur, Math.max(0, diasEntre(a.desde, hoy) + 1)), f = diasEntre(hoy, a.hasta);
     const estado = a.pago ? `<span class="pg-est ok">Pagado el ${esc(fCorta(a.pago.fechaPago || dayInput(a.pago.pagadoEn)))}</span>` : f === 0 ? '<span class="pg-est hoy">Se paga hoy</span>' : `<span class="pg-est">Faltan ${f} ${f === 1 ? 'día' : 'días'}</span>`;
-    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${Number(e.u.comServ) || 0}% para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${a.r.rc ? ` · + ${money(a.r.rc)} por recomendar` : ''}${a.r.mat ? ` · − ${money(a.r.mat)} de material` : ''}${e.sueldo ? ` · + sueldo ${money(e.sueldo)}` : ''}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${money(e.sueldo)} cada pago${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}`;
+    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${pctsTxt(a.r, e.u)} para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${a.r.rc ? ` · + ${money(a.r.rc)} por recomendar` : ''}${a.r.mat ? ` · − ${money(a.r.mat)} de material` : ''}${a.sueldo ? ` · + sueldo ${money(a.sueldo)}${a.sueldoDias ? ` (${a.sueldoDias.dias} de ${a.sueldoDias.de} días, desde su ingreso)` : ''}` : ''}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${a.sueldoDias ? `${money(a.sueldo)} este periodo (${a.sueldoDias.dias} de ${a.sueldoDias.de} días, desde su ingreso el ${esc(fCorta(e.u.ingreso))})` : money(e.sueldo) + ' cada pago'}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}`;
     const vol = (S.volantes || []).find(x => x.estilistaId === e.u.id && x.desde === a.desde && x.estado === 'pendiente');
     return `<article class="pg-card ${e.esEst ? '' : 'fijo'}">
       <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? (oficioDe(e.u) ? esc(oficioDe(e.u)) + ' · ' : '') : (e.u.cargo ? esc(e.u.cargo) + ' · ' : '') + 'Sueldo fijo · '}${textoForma(e.forma)}</span></div></header>
@@ -6312,7 +6340,7 @@ function vPagos() {
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
-      <p class="pg-det">${det}</p>
+      <p class="pg-det">${det}</p>${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}
       ${a.pago ? `<div class="pg-sellos">${a.pago.porFuera ? '<span class="tag">Pagado por fuera de la app</span>' : ''}${aprobSello(a.pago)}${a.pago.firma && a.pago.firma.img ? '<span class="firma-ok">✓ Firmó de recibido</span>' : '<span class="tag warn">✍️ Falta su firma (la hace en su app)</span>'}${a.pago.compId ? `<button class="lnk small" data-act="compVer" data-id="${a.pago.compId}">Ver soporte</button>` : ''}</div>` : ''}
       <footer>${e.esEst ? `<button class="btn sm" data-act="pgVer" data-u="${e.u.id}" data-d="${a.desde}">Ver servicios</button>` : ''}${a.pago ? `<button class="btn sm" data-act="pgRecibo" data-id="${a.pago.id}">Comprobante</button>` : `<button class="btn sm pri" data-act="pgPagar" data-u="${e.u.id}" data-d="${a.desde}" ${a.total > 0 ? '' : 'disabled'}>Registrar pago</button>`}</footer>
     </article>`;
@@ -6357,7 +6385,7 @@ A.pgFueraOk = async () => {
   const nota = $('#pf_n').value.trim(), t = f === diaJornada(now()) ? now() : mediodia(f);
   sel.forEach(desde => {
     const p = e.per.find(x => x.desde === desde); if (!p || (S.pagosEq || []).some(z => z.estilistaId === e.u.id && z.desde === p.desde && z.forma === e.forma && !z.anulado)) return;
-    const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: 0, pagado: p.total, medio, nota, pagadoEn: t, fechaPago: f, porFuera: true, registradoPor: S.user.nombre, compId: cid, ...(necesitaAprob() ? marcaAprob('pago') : {}) };
+    const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, sueldo: p.sueldo, total: p.total, descuento: 0, pagado: p.total, medio, nota, pagadoEn: t, fechaPago: f, porFuera: true, registradoPor: S.user.nombre, compId: cid, ...(necesitaAprob() ? marcaAprob('pago') : {}) };
     const id = DB.add('pagosEquipo', d); aprobarVolante(e.u.id, p.desde, id, p.total);
   });
   logAct('pago', `Registró ${sel.length === 1 ? 'un pago hecho' : sel.length + ' pagos hechos'} por fuera a ${e.u.nombre} (${medio}) con soporte${necesitaAprob() ? ' · por aprobar' : ''}`);
@@ -6467,8 +6495,9 @@ A.pgPagar = el => {
   const efectivo = medios().find(m => /efectivo/i.test(m)) || medios()[0];
   openModal(`${mHead('Pagarle a ' + esc(e.u.nombre))}<div class="mb">
     <div class="list-row"><span>Periodo</span><b>${esc(p.txt)}</b></div>
-    ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${Number(e.u.comServ) || 0}%)</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
-    ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
+    ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${pctsTxt(p.r, e.u)})</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
+    ${e.u.comNota ? `<p class="small com-nota" style="margin:4px 0">📝 ${esc(e.u.comNota)}</p>` : ''}
+    ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}${p.sueldoDias ? ` <span class="muted small">(${p.sueldoDias.dias} de ${p.sueldoDias.de} días, desde su ingreso)</span>` : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
     ${(p.bonos || []).map(b => `<div class="list-row"><span>🎁 Bonificación · ${esc(b.motivo || '')}</span><b>+ ${money(b.valor)}</b></div>`).join('')}
     ${p.r.rc ? `<div class="list-row"><span>Por recomendar ${p.r.nr} ${p.r.nr === 1 ? 'servicio' : 'servicios'}</span><b>+ ${money(p.r.rc)}</b></div>` : ''}
     ${p.r.mat ? `<div class="list-row"><span>Material aplicado</span><b>− ${money(p.r.mat)}</b></div>` : ''}
@@ -6501,7 +6530,7 @@ A.pgGuardar = () => {
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && S.arqueo && pagado > 0) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
-  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
+  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
   if (p.r.mat) d.material = p.r.mat;
@@ -6556,7 +6585,7 @@ function imprimirPago(p) {
     ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
     ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + (p.cobroClientes ? tl('Comisión', money(p.comisionBruta)) + tl(`Cobro por ${p.clientesAtendidos} ${p.clientesAtendidos === 1 ? 'cliente' : 'clientes'}`, '− ' + money(p.cobroClientes)) + tl('Comisión neta', money(p.comision)) : tl('Comisión', money(p.comision))) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
     ${p.comRecomendar ? tl(`Por recomendar (${p.recomendaciones})`, '+ ' + money(p.comRecomendar)) : ''}${p.material ? tl('Material aplicado', '− ' + money(p.material)) : ''}${(p.bonos || []).map(b => tl('Bonificación' + (b.motivo ? ' · ' + esc(b.motivo) : ''), '+ ' + money(b.valor))).join('')}
-    ${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
+    ${p.comNota ? `<div style="margin-top:6px">Observación: ${esc(p.comNota)}</div>` : ''}${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
     ${tl('Pagado', money(p.pagado ?? total), 'b')}${tl('Medio', esc(p.medio || ''))}${p.porFuera ? `<div>Pago hecho por fuera de la app${p.registradoPor ? ', registrado por ' + esc(p.registradoPor) : ''}.</div>` : ''}${p.compId ? '<div>Soporte del pago adjunto en la app.</div>' : ''}
     ${p.aprob ? `<div>${p.aprob.estado === 'aprobado' ? `Aprobado por ${esc(p.aprob.por || '')} el ${fecha(p.aprob.resuelto)}` : p.aprob.estado === 'rechazado' ? `NO APROBADO por ${esc(p.aprob.por || '')}: ${esc(p.aprob.motivo || '')}` : 'Pendiente de aprobación de la administración'}</div>` : ''}
     ${p.firma && p.firma.img ? `<div style="margin-top:14px;text-align:center"><img src="${p.firma.img}" style="max-width:220px;height:70px;object-fit:contain"></div><div style="border-top:1px solid #000;padding-top:4px;text-align:center">Recibido a satisfacción · VoBo de ${esc(p.firma.nombre || p.estilistaNombre)}</div><div class="c" style="font-size:11px">Firmado en la app el ${fechaHora(p.firma.t)}</div>` : `<div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;text-align:center">Firma de ${esc(p.estilistaNombre)}</div><div class="c" style="font-size:11px">Pendiente de firma digital: ${esc(String(p.estilistaNombre || '').split(' ')[0])} la hace en su app, en "Mis cuentas de cobro y pagos"</div>`}`);
@@ -6822,7 +6851,7 @@ A.agIrEquipo = () => { S.view = 'ajustes'; S.ajTab = 'usuarios'; render(); };
 /* ===================== EQUIPO =====================
    Arriba, quién entra a la app y cómo (acceso en pelu2.js). Abajo, los estilistas
    (agenda, cobro y comisiones) y el personal de sueldo fijo. */
-/* fecha en que cada persona ingresó a trabajar (solo informativa: no cambia los pagos) */
+/* fecha en que cada persona ingresó a trabajar: los pagos se le cuentan desde ese día */
 const ingresoDe = u => (u && u.ingreso) || '';
 function antiguedadTxt(f) {
   if (!f) return '';
@@ -6835,9 +6864,23 @@ function antiguedadTxt(f) {
 const ingresoTxt = u => ingresoDe(u) ? `Ingresó el ${dLocal(ingresoDe(u)).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })} · ${antiguedadTxt(ingresoDe(u))}` : '';
 const ingresoCampoHTML = u => `<div class="field"><label>Ingresó a trabajar el</label><input type="date" class="inp" id="us_in" max="${diaJornada(now())}" value="${esc(ingresoDe(u))}"></div>`;
 const ingresoLeido = () => { const x = $('#us_in'); return x ? x.value || '' : undefined; };
+/* cambios de porcentaje por fecha y la observación que sale en Pagos y en la cuenta de cobro */
+const comHistFilaHTML = (x = {}) => `<div class="com-h-f"><input type="date" class="inp" data-k="desde" value="${esc(x.desde || '')}" aria-label="Desde"><label class="com-h-pct"><input class="inp" type="number" min="0" max="100" step="1" data-k="serv" value="${x.serv ?? ''}" placeholder="Servicios"><span>%</span></label><label class="com-h-pct"><input class="inp" type="number" min="0" max="100" step="1" data-k="prod" value="${x.prod ?? ''}" placeholder="Productos"><span>%</span></label><button type="button" class="lnk small" data-act="comHistQuitar">Quitar</button></div>`;
+function comHistCampoHTML(u) {
+  const l = comHist(u);
+  return `<div class="field com-h"><label>Cambios de porcentaje por fecha <span class="muted small">(opcional)</span></label>
+    <div id="us_ch">${l.map(comHistFilaHTML).join('')}</div><button type="button" class="lnk small" data-act="comHistAgregar">+ Agregar un cambio</button>
+    <p class="muted small" style="margin:4px 0 0">Desde cada fecha se usa ese porcentaje (ej: 50 % desde el 1 de diciembre y 40 % desde el 16). Las ventas desde el primer cambio se recalculan con el porcentaje de su fecha.</p></div>
+    <div class="field"><label>Observación del porcentaje <span class="muted small">(sale en Pagos y en la cuenta de cobro)</span></label><input class="inp" id="us_cn" value="${esc((u && u.comNota) || '')}" placeholder="Ej: usa sus herramientas; desde la próxima quincena usa las del salón y pasa a 40 %"></div>`;
+}
+A.comHistAgregar = () => { const c = $('#us_ch'); if (c) c.insertAdjacentHTML('beforeend', comHistFilaHTML({})); };
+A.comHistQuitar = el => { const f = el.closest('.com-h-f'); if (f) f.remove(); };
+const comHistLeido = () => { const c = $('#us_ch'); if (!c) return undefined; const pc = v => v === '' ? null : Math.max(0, Math.min(100, parseFloat(v) || 0));
+  return [...c.querySelectorAll('.com-h-f')].map(f => { const g = k => f.querySelector(`[data-k="${k}"]`).value; return { desde: g('desde'), serv: pc(g('serv')), prod: pc(g('prod')) }; }).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.desde) && (x.serv != null || x.prod != null)).sort((a, b) => a.desde.localeCompare(b.desde)); };
+const comNotaLeida = () => { const x = $('#us_cn'); return x ? x.value.trim() : undefined; };
 function equipoPeluHTML() {
   const admins = S.usuarios.filter(u => u.rol === 'admin'), ests = S.usuarios.filter(u => u.rol !== 'admin' && !u.fijo), fijos = S.usuarios.filter(u => u.fijo);
-  const com = u => `${u.comServ || 0}% servicios · ${u.comProd || 0}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>`;
+  const com = u => `${comServTxt(u)} servicios · ${comPctEn(u, diaJornada(now()), 'producto')}% productos · pago ${formaPago(u)}<div class="muted small">Hace: ${esc(haceTxt(u))}</div>${u.comNota ? `<div class="small com-nota">📝 ${esc(u.comNota)}</div>` : ''}`;
   return `${accesoHTML()}
     <div class="card" style="max-width:760px;overflow:auto;margin-top:14px">
     <div class="row between pad" style="padding-bottom:8px"><div><h3 class="sec-t" style="margin:0 0 4px">Especialistas</h3><p class="muted small" style="margin:0">Manicuristas, estilistas, cosmiatras, barberos, maquillistas… Salen en la agenda, se escogen al cobrar y aquí se calcula lo que gana cada uno. Para que entren a la app, dales acceso arriba.</p></div><button class="btn sm pri" data-act="editUser">+ Especialista</button></div>
@@ -6899,6 +6942,7 @@ function editUserPelu(u) {
   const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : nuevo ? 50 : ''}" placeholder="Ej: 50"></div>
     <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : nuevo ? 0 : ''}" placeholder="0 = no gana por productos"></div></div>
     ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para quien lo hace y mitad para el salón.</p>' : ''}
+    ${comHistCampoHTML(u)}
     <div class="field"><label>Forma de pago</label><div class="chips" id="us_pago">${FORMAS_PAGO.map(([k, l]) => `<button type="button" class="${formaPago(u) === k ? 'on' : ''}" data-act="usPago" data-k="${k}">${l}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>
     ${gruposCatalogo().length ? `<div class="field"><label>Qué hace</label><div class="chips" id="us_hace">${gruposCatalogo().map(g => `<button type="button" class="${((u && u.especialidades) || []).includes(g) ? 'on' : ''}" data-act="usHace" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
@@ -6930,12 +6974,12 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
+    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
@@ -7146,7 +7190,7 @@ const porCobrarEn = k => { const l = carteraDatos(), f = finPer(k); if (!l || !f
 /* lo de una cita repartido por área (uñas, peluquería…) */
 const areasDeCita = c => { const sv = c.servicios || [], tot = valorCita(c), suma = sum(sv, x => Number(x.precio) || 0); if (!sv.length) return [['Sin servicio', tot]]; return sv.map(x => [areaDeItem({ productoId: x.productoId, nombre: x.nombre, tipo: 'servicio' }), suma ? tot * (Number(x.precio) || 0) / suma : tot / sv.length]); };
 /* de un valor de servicios: cuánto es para la persona (su %) y cuánto para el Studio */
-const partePersona = (uid, v) => Math.round(v * (Number((gUser(uid) || {}).comServ) || 0) / 100);
+const partePersona = (uid, v, fecha) => Math.round(v * comPctEn(gUser(uid), fecha || diaJornada(now()), 'servicio') / 100);
 const metaRecaudo = () => ({ dia: 0, semana: 0, mes: 0, ...(S.cfg.metaRecaudo || {}) });
 S.carPer = 'hoy';
 function carteraHTML() {
