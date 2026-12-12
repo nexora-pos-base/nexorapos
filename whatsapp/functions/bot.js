@@ -416,14 +416,19 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const pedirHora = async (aviso) => {
     s.paso = 'hora'; const citas = await citasRango();
     let hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
-    if (!hs.length) { s.d.fecha = null; return pedirDia(`${aviso ? aviso + ' ' : ''}El ${diaLargo(s.d.fechaPedida || ahora.fecha)} ya no tengo espacio.`.trim()); }
+    const J = s.d.junto && s.d.junto.fecha === s.d.fecha ? s.d.junto : null;
+    if (J) { const d0 = dur(); hs = hs.filter(x => x.min >= J.fin || x.min + d0 <= J.ini).sort((a, b) => (a.min >= J.fin ? 0 : 1) - (b.min >= J.fin ? 0 : 1) || a.min - b.min); }
+    if (!hs.length) { s.d.fecha = null; return pedirDia(`${aviso ? aviso + ' ' : ''}El ${diaLargo(s.d.fechaPedida || s.d.fecha || ahora.fecha)} ya no tengo espacio.`.trim()); }
     const fr = s.d.franja; const hf = hs.filter(x => enFranja(x.min, fr)); let nota = '';
     if (fr && hf.length) hs = hf; else if (fr) nota = ` (en la ${fr === 'manana' ? 'mañana' : fr} ya no hay, te muestro todo el día)`;
     const pag = s.d.pagHora || 0;
     const quien = s.d.estId && s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : '';
-    const items = hs.map(x => ({ id: `hora:${x.min}:${x.estId}`, titulo: horaTxt(x.min), desc: (!quien && estsServ().length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : '') }));
+    const prim = s.d.primera && !J && !fr;
+    const items = hs.map((x, i) => ({ id: `hora:${x.min}:${x.estId}`, titulo: (prim && i === 0 ? '⚡ ' : '') + horaTxt(x.min), desc: [prim && i === 0 ? 'La primera libre' : '', J && x.min === J.fin ? '✨ Justo después de tu otra cita' : '', !quien && estsServ().length > 1 ? 'con ' + (gEst(x.estId) || {}).nombre : ''].filter(Boolean).join(' · ') }));
     const pocas = cfg.waUrgencia !== false && hs.length <= 3 ? `\n\n⏳ Ese día ${hs.length === 1 ? 'solo me queda *1 espacio*' : `solo me quedan *${hs.length} espacios*`}${quien}. Si te sirve, apártalo de una vez.` : '';
-    out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒${pocas}`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›', [VOLVER('hora', 'Escoger otro día')]), 'Horas'));
+    const cuando = s.d.fecha === ahora.fecha ? 'hoy' : s.d.fecha === sumarDias(ahora.fecha, 1) ? 'mañana' : 'el ' + diaLargo(s.d.fecha);
+    if (prim) { out.push(lista(`${aviso ? aviso + '\n\n' : ''}⚡ La primera hora libre es *${cuando}* a las *${horaTxt(hs[0].min)}*${hs[0].estId && gEst(hs[0].estId) ? ' con ' + gEst(hs[0].estId).nombre : ''}.\n\nEscoge esa u otra hora de ${cuando === 'hoy' || cuando === 'mañana' ? cuando : 'ese día'} 👇`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›', [VOLVER('hora', 'Ver otros días')]), 'Horas')); return; }
+    out.push(lista(`${aviso ? aviso + '\n\n' : ''}Horas libres el *${diaLargo(s.d.fecha)}*${quien}${nota} 🕒${J ? `\n\nTu otra cita termina a las *${horaTxt(J.fin)}*.` : ''}${pocas}`, 'Ver horas', paginar(items, pag, 'horapag:', 'Más horas ›', [VOLVER('hora', 'Escoger otro día')]), 'Horas'));
   };
   const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${nomServ(x)}*\n👤 ${e ? 'Con ' + e.nombre : 'Con la primera experta disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)} (${dur()} min aprox.)\n💰 ${money(x.precio)}`; };
   const pedirConfirmacion = () => {
@@ -456,6 +461,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
       out.push(txt(`${e ? e.nombre : 'Esa persona'} no hace ${grupoDe(gCat(x.categoriaId)).toLowerCase()}${l.length === 1 ? `; eso lo hace ${l[0].nombre}` : '; te muestro quién sí'}.`));
     }
     if (!s.d.estId) { const l = estsServ(); if (l.length <= 1) s.d.estId = l[0] ? l[0].id : '*'; else return pedirEstilista(); }
+    if (!s.d.fecha && s.d.junto && !s.d.juntoVisto) { s.d.juntoVisto = true; if (abre(R, s.d.junto.fecha) && s.d.junto.fecha >= ahora.fecha) s.d.fecha = s.d.junto.fecha; }   /* otro servicio: el mismo día de la cita que acaba de apartar */
     if (!s.d.fecha) return pedirDia(aviso);
     if (s.d.hora == null) return pedirHora(aviso);
     if (!s.d.asignado) {
@@ -474,7 +480,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     return avanzar();
   };
   const aplicar = it => {
-    if (it.servicios && it.servicios.length) { s.d.servId = null; s.d.asignado = null; if (it.servicioSeguro) s.d.servId = it.servicios[0]; else s.d.cand = it.servicios; s.d.pag = 0; }
+    if (it.servicios && it.servicios.length) { s.d.servId = null; s.d.asignado = null; if (it.servicioSeguro) s.d.servId = it.servicios[0]; else s.d.cand = it.servicios; s.d.pag = 0; s.d.pagDia = 0; s.d.pagHora = 0; }
     else if (it.categoriaId) { s.d.servId = null; s.d.catId = it.categoriaId; s.d.cand = null; s.d.pag = 0; }
     else if (it.grupo || it.grupos) { s.d.servId = null; s.d.catId = null; s.d.cand = null; s.d.pag = 0; s.d.grupo = it.grupo || null; s.d.grupos = it.grupos || null; }
     if (it.estilistaId) { s.d.estId = it.estilistaId; s.d.asignado = null; }
@@ -492,8 +498,10 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const ab = abonoDe(cfg, ahora.fecha), vieja = s.d.reprog && cliente ? (await store.citasDeCliente(cliente.id)).find(z => z.id === s.d.reprog) : null;
     const yaAbono = vieja && vieja.abono && Number(vieja.abono.monto) > 0 ? vieja.abono : null;   /* cambió la fecha de una cita ya abonada: el abono pasa a la nueva */
     if (yaAbono) Object.assign(cita, { abono: yaAbono, nota: 'Agendada por WhatsApp · abono pasado de la cita anterior' });
+    const junto = s.d.junto && s.d.junto.fecha === s.d.fecha ? s.d.junto : null;
+    if (junto) Object.assign(cita, { nota: `${cita.nota} · junto con su cita de las ${horaTxt(junto.ini)}`, juntoCon: junto.citaId || null });
     const vAb = ab.activo && !yaAbono ? valorAbono(cita.total, ab.pct) : 0;
-    if (vAb > 0) Object.assign(cita, { estado: 'agendada', abonoPendiente: true, abonoPct: ab.pct, abonoValor: vAb, nota: `Agendada por WhatsApp · falta el abono del ${ab.pct} % (${money(vAb)})` });
+    if (vAb > 0) Object.assign(cita, { estado: 'agendada', abonoPendiente: true, abonoPct: ab.pct, abonoValor: vAb, nota: `${cita.nota} · falta el abono del ${ab.pct} % (${money(vAb)})` });
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
     s.leadHecho = false; await lead({ convertido: true, convertidoEn: ahoraMs, citaId: r.id || null });
@@ -516,10 +524,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const dir = cfg.direccion ? '\n📍 ' + cfg.direccion : '';
     if (vAb > 0) out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Apartamos tu ritual ✨\n\n${resumen()}${dir}${extra}\n\n💳 Para confirmarlo se paga un abono del ${ab.pct} %: *${money(vAb)}*.${ab.pago ? `\n${ab.pago}\n\nCuando pagues, envíanos el comprobante por aquí y nuestra anfitriona te confirma.` : ' En unos minutos nuestra anfitriona te escribe por aquí con el link de pago.'}\n\nSi necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
     else out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Tu ritual quedó agendado para el *${diaLargo(s.d.fecha)}* a las *${horaTxt(s.d.hora)}*${e ? ' con *' + e.nombre + '*' : ''} ✅\n\n${resumen()}${dir}${extra}\n\nTe esperamos con tu bebida favorita ✨ Si necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
-    s.paso = 'menu'; s.d = {}; s.ultimaCita = { id: r.id || null, ts: ahoraMs };
+    const fechaR = s.d.fecha, iniR = s.d.hora, finR = s.d.hora + dur(), eraReprog = !!s.d.reprog;
+    s.paso = 'menu'; s.d = {}; s.ultimaCita = { id: r.id || null, ts: ahoraMs, fecha: fechaR, ini: iniR, fin: finR };
+    /* ¿algo más ese mismo día? (uñas + blower = dos citas seguidas) */
+    if (!eraReprog && cfg.waOtroServicio !== false) out.push(botones(`¿Te quieres hacer algo más ese mismo día? 💅💇 Te busco espacio justo después de las *${horaTxt(finR)}*.`, [['m:otro', '➕ Agregar servicio'], ['m:nada', 'No, gracias']]));
     if (cfg.tipo === 'peluqueria') {
       const pol = cfg.politicas || {};
-      if (pol.activa !== false) out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio)));
+      if (pol.activa !== false && !(s.polEn && ahoraMs - s.polEn < 12 * 3600000)) { out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio))); s.polEn = ahoraMs; }
       const gr = cfg.grabacion || {};
       if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; out.push(botones(textoGrab(cfg).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
       if (cfg.preguntarOrigen !== false && !cd.origen && !s.origen) { if (s.esperaGrab) s.preguntarOrigen = true; else preguntarOrigen(); }
@@ -552,15 +563,22 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (op) {
     s.fallos = 0; delete s.d.bienvenida;
     const [k, ...rest] = op.split(':'); const v = rest.join(':');
-    if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else if (v === 'gift') await humano('gift card'); else menu(); return guardar(); }
-    if (k === 'vit') { s.d = { reprog: s.d.reprog || null }; pedirVit(v); return guardar(); }
+    /* la página de días u horas solo vale para la lista que se estaba viendo (si no, otro servicio arrancaba en "Más días") */
+    if (k !== 'diapag') s.d.pagDia = 0; if (k !== 'horapag') s.d.pagHora = 0; if (k !== 'hora' && k !== 'horapag') s.d.primera = false;
+    if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else if (v === 'gift') await humano('gift card'); else if (v === 'otro') { const u = s.ultimaCita; if (u && u.fecha && u.fecha >= ahora.fecha) { s.d = { junto: { fecha: u.fecha, ini: u.ini, fin: u.fin, citaId: u.id } }; pedirCategoria(null, `¿Qué otro servicio te agrego para el *${diaLargo(u.fecha)}*? 👇`); } else await empezarReserva(); } else if (v === 'nada') { s.paso = 'menu'; out.push(txt('¡Perfecto! Te esperamos ✨')); } else menu(); return guardar(); }
+    if (k === 'vit') { s.d = { reprog: s.d.reprog || null, junto: s.d.junto || null }; pedirVit(v); return guardar(); }
     if (k === 'bk') { await volver(v); return guardar(); }
     if (k === 'rc') { if (v === 'dia' && s.d.servId && gServ(s.d.servId)) { s.d.fecha = null; s.d.hora = null; s.d.asignado = null; s.d.pagDia = 0; s.d.reprog = null; await pedirDia(); } else { s.d = {}; pedirCategoria(); } return guardar(); }
     if (k === 'grp') { s.d.servId = null; s.d.catId = null; s.d.cand = null; s.d.pag = 0; pedirSub(v); return guardar(); }
     if (k === 'cat' && gCat(v)) { s.d.catId = v; s.d.servId = null; s.d.cand = null; s.d.pag = 0; s.d.grupo = null; await avanzar(); return guardar(); }
     if (k === 'srvpag') { s.d.pag = +v || 0; pedirServicio(s.d.cand || [], 'Más servicios 👇'); return guardar(); }
     if (k === 'srv' && gServ(v)) { s.d.servId = v; s.d.asignado = null; await avanzar(); return guardar(); }
-    if (k === 'est' && (v === '*' || gEst(v))) { s.d.estId = v; s.d.asignado = null; if (!s.d.servId) { await avanzar(); return guardar(); } await avanzar(); return guardar(); }
+    if (k === 'est' && (v === '*' || gEst(v))) {
+      s.d.estId = v; s.d.asignado = null;
+      /* "la primera disponible": directo a las horas del día más cercano (hoy o mañana si hay) */
+      if (v === '*' && s.d.servId && !s.d.fecha) { const l = diasDisponibles(await citasRango()); if (l.length) { s.d.fecha = l[0].f; s.d.fechaPedida = l[0].f; s.d.primera = true; } }
+      await avanzar(); return guardar();
+    }
     if (k === 'diapag') { s.d.pagDia = +v || 0; await pedirDia(); return guardar(); }
     if (k === 'dia') { s.d.fecha = v; s.d.fechaPedida = v; s.d.hora = null; s.d.asignado = null; s.d.pagHora = 0; await avanzar(); return guardar(); }
     if (k === 'horapag') { s.d.pagHora = +v || 0; await pedirHora(); return guardar(); }
