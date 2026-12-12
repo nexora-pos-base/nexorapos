@@ -112,12 +112,14 @@ async function atenderCon(clave, entrada, enviar) {
   if (!nid) { logger.error('No sé a qué negocio pertenece el número ' + clave + '. Revisa WA_NEGOCIO o la colección waNumeros.'); return; }
   const respuestas = await atender({ store: storeFirestore(nid), entrada });
   for (const m of respuestas) await enviar(m);
+  return respuestas;
 }
 
 /* ---------- procesar un aviso de Meta ---------- */
 async function manejar(phoneId, entrada, msgId) {
-  if (msgId) llamarMeta(phoneId, { messaging_product: 'whatsapp', status: 'read', message_id: msgId, typing_indicator: { type: 'text' } }).catch(() => {});
-  await atenderCon(phoneId, entrada, m => llamarMeta(phoneId, aMeta(entrada.tel, m)));
+  /* el "visto" solo cuando el asistente contesta: si se queda callado (lo atiende una persona) el mensaje sigue sin leer en el celular del salón */
+  const r = await atenderCon(phoneId, entrada, m => llamarMeta(phoneId, aMeta(entrada.tel, m)));
+  if (msgId && r && r.length) llamarMeta(phoneId, { messaging_product: 'whatsapp', status: 'read', message_id: msgId }).catch(() => {});
 }
 
 async function procesar(body) {
@@ -187,8 +189,8 @@ export async function procesarYCloud(ev) {
   if (ev.type === 'whatsapp.inbound_message.received') {
     const m = ev.whatsappInboundMessage || {}, negocio = digitos(m.to), e = entradaYCloud(m);
     if (!negocio || !e.tel) return;
-    if (m.id) llamarYC(`/whatsapp/inboundMessages/${encodeURIComponent(m.id)}/markAsRead`).catch(() => {});
-    await atenderCon(negocio, e, r => llamarYC('/whatsapp/messages/sendDirectly', aYCloud(negocio, e.tel, r)));
+    const r = await atenderCon(negocio, e, x => llamarYC('/whatsapp/messages/sendDirectly', aYCloud(negocio, e.tel, x)));
+    if (m.id && r && r.length) llamarYC(`/whatsapp/inboundMessages/${encodeURIComponent(m.id)}/markAsRead`).catch(() => {});   /* "visto" solo si el asistente contestó */
   } else if (ev.type === 'whatsapp.smb.message.echoes') {      /* el salón escribió desde su celular */
     const m = ev.whatsappMessage || {};
     if (digitos(m.from) && digitos(m.to)) await atenderCon(digitos(m.from), { tel: digitos(m.to), id: m.wamid || m.id, eco: true }, async () => {});
