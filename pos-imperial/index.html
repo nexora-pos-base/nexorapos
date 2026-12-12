@@ -1756,6 +1756,7 @@ function startSubs() {
   S.dayStart = inicioJornada();
   const loaded = {};
   const mark = k => { loaded[k] = true; if (S.screen === 'loading' && loaded.cfg && loaded.usuarios) enterAfterLoad(); };
+  CARGADO = loaded;
   if (!S.user) S.screen = 'loading';
   SUBS.push(DB.subDoc('config', 'general', d => { S.cfg = d || {}; if (!S.cfg.permisos) S.cfg.permisos = DEFAULT_PERMS; mark('cfg'); render(); }));
   SUBS.push(DB.sub('usuarios', null, list => {
@@ -1769,8 +1770,8 @@ function startSubs() {
   }));
   SUBS.push(DB.sub('salas', null, l => { S.salas = l.sort(byOrden); render(); }));
   SUBS.push(DB.sub('mesas', null, l => { S.mesas = l.sort(byOrden); render(); }));
-  SUBS.push(DB.sub('categorias', null, l => { S.categorias = l.sort(byOrden); render(); }));
-  SUBS.push(DB.sub('productos', null, l => { S.productos = l.sort(byOrden); render(); }));
+  SUBS.push(DB.sub('categorias', null, l => { S.categorias = l.sort(byOrden); loaded.cat = true; render(); }));
+  SUBS.push(DB.sub('productos', null, l => { S.productos = l.sort(byOrden); loaded.prod = true; render(); }));
   SUBS.push(DB.sub('ventas', [['estado', '==', 'abierta']], l => mergeVentas('A', l)));
   SUBS.push(DB.sub('ventas', [['abiertaEn', '>=', S.dayStart]], l => mergeVentas('B', l)));
   SUBS.push(DB.sub('comandas', [['creadaEn', '>=', S.dayStart]], onComandas));
@@ -1826,7 +1827,25 @@ function beep() {
 
 /* ===================== render ===================== */
 let rq = false;
-function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); }
+function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); try { barberiaDic12(); } catch (e) { console.error(e); } }
+/* Una sola vez (12 dic 2026, lo pidió Jorge): Imperial abre Barbería con el servicio "Corte y barba", desde $45.000.
+   Lo hace la primera vez que entra alguien que administra; si ya existe, no repite nada. Después se edita en Productos. */
+let CARGADO = {}, BARB_CORRIENDO = false, BARB_FALLO = false;
+function barberiaDic12() {
+  if (BARB_CORRIENDO || BARB_FALLO || !S.user || !S.cfg || S.cfg.barberiaDic12 || !CARGADO.cfg || !CARGADO.cat || !CARGADO.prod) return;
+  if (!esImperial() || typeof puedeAdministrar !== 'function' || !puedeAdministrar()) return;
+  BARB_CORRIENDO = true;
+  const cat = S.categorias.find(c => /barber/i.test(c.nombre || '')), catId = cat ? cat.id : 'barberia';
+  const ya = S.productos.find(p => esServicio(p) && /corte/i.test(p.nombre || '') && /barba/i.test(p.nombre || ''));
+  const maxO = l => l.reduce((m, x) => Math.max(m, Number(x.orden) || 0), 0);
+  const tareas = [];
+  if (!cat) tareas.push(DB.setAsync('categorias', 'barberia', { nombre: 'Barbería', color: '#5a6b8c', area: 'Barbería', orden: maxO(S.categorias) + 1 }, false));
+  if (!ya) tareas.push(DB.setAsync('productos', 'corte-y-barba', { nombre: 'Corte y barba', tipo: 'servicio', categoriaId: catId, precio: 45000, costo: 0, duracion: 45, cocina: true, activo: true, controlStock: false, stockMin: 0, opciones: [], orden: maxO(S.productos) + 1 }, false));
+  Promise.all(tareas).then(() => {
+    DB.update('config', 'general', { barberiaDic12: now() }); S.cfg.barberiaDic12 = now();
+    if (tareas.length) logAct('ajustes', 'Se abrió Barbería con el servicio Corte y barba (desde $45.000, 45 min)');
+  }).catch(e => { BARB_FALLO = true; console.error('barberia', e); }).finally(() => { BARB_CORRIENDO = false; });
+}
  /* lista pública para la pantalla de entrada (solo nombres y roles, nunca contraseñas) */
 let ACC_LAST = null;
 /* en la peluquería, con alguien en la app, administra solo quien tiene el rol de administrador (aunque el equipo sea el del negocio) */
@@ -2439,7 +2458,7 @@ function vPedido() {
   const left = editable ? `<div class="pv-left" data-sk="pl">
       <input class="inp" id="psearch" data-in="q" placeholder="Buscar producto…" value="${esc(S.q)}" autocomplete="off">
       <div class="cats"><button class="${S.catId === 'all' ? 'on' : ''}" data-act="cat" data-id="all">Todo</button>${S.categorias.map(ct => `<button class="${S.catId === ct.id ? 'on' : ''}" data-act="cat" data-id="${ct.id}"><i style="background:${ct.color}"></i>${esc(ct.nombre)}</button>`).join('')}</div>
-      <div class="prods">${prods.map(p => `<button class="prod" style="--c:${(gCat(p.categoriaId) || {}).color || '#cbd5e1'}" data-act="addProd" data-id="${p.id}"><b>${esc(p.nombre)}</b>${p.controlStock && (Number(p.stock) || 0) <= 0 ? '<i class="ag">Agotado</i>' : (p.controlStock && p.stockMin && p.stock <= p.stockMin ? `<i class="ag low">Quedan ${num(p.stock)}</i>` : '')}<span>${money(p.precio)}</span>${dq[p.id] ? `<em class="pq">${dq[p.id]}</em>` : ''}</button>`).join('') || '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Créalos en el módulo Productos') + '</div>'}</div>
+      <div class="prods">${prods.map(p => `<button class="prod" style="--c:${(gCat(p.categoriaId) || {}).color || '#cbd5e1'}" data-act="addProd" data-id="${p.id}"><b>${esc(p.nombre)}</b>${p.controlStock && (Number(p.stock) || 0) <= 0 ? '<i class="ag">Agotado</i>' : (p.controlStock && p.stockMin && p.stock <= p.stockMin ? `<i class="ag low">Quedan ${num(p.stock)}</i>` : '')}<span>${precioTxt(p)}</span>${dq[p.id] ? `<em class="pq">${dq[p.id]}</em>` : ''}</button>`).join('') || '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Créalos en el módulo Productos') + '</div>'}</div>
     </div>` : `<div class="pv-left"><div class="card empty">${v.estado === 'cerrada' ? 'Esta venta ya fue cobrada.' : 'Esta venta fue anulada.'}<br><br><button class="btn" data-act="backPedido">Volver</button></div></div>`;
 
   const right = `<div class="pv-right">
@@ -3292,7 +3311,7 @@ function vProductos() {
     </div>
     <div class="card" style="overflow:auto"><div class="row pad" style="padding-bottom:10px"><input class="inp" id="prodq" data-in="prodQ" placeholder="Buscar producto…" value="${esc(S.prodQ)}" style="max-width:320px"><div class="grow" style="flex:1"></div>${perm('productos') ? '<button class="btn" data-act="impAbrir">Importar Excel</button>' : ''}<button class="btn pri" data-act="editProd">+ Producto</button></div>
       ${ps.length ? `<table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th>${perm('costos') ? '<th class="num">Costo</th><th class="num">Ganancia x und</th>' : ''}<th class="num">Stock</th><th>${esPelu() ? 'Tipo' : 'Comanda'}</th><th>Activo</th></tr></thead><tbody>
-      ${ps.map(p => { const c = gCat(p.categoriaId); return `<tr class="click" data-act="editProd" data-id="${p.id}" style="${p.activo === false ? 'opacity:.5' : ''}"><td class="p-nd">${nomDescHTML(p)}</td><td>${c ? `<span class="tag" style="background:${c.color}22;color:${c.color}">${esc(c.nombre)}</span>` : '<span class="muted">—</span>'}</td><td class="num">${money(p.precio)}</td>${perm('costos') ? `<td class="num">${p.costo ? money(p.costo) : '<span class="muted">—</span>'}</td><td class="num">${p.costo ? `${money(p.precio - p.costo)} <span class="muted small">${Math.round((p.precio - p.costo) / p.costo * 100)}%</span>` : '<span class="muted">—</span>'}</td>` : ''}<td class="num">${stockTag(p)}</td><td>${esPelu() ? (p.tipo === 'producto' ? 'Producto' : `Servicio <span class="muted small">${p.duracion || 30} min</span>`) : p.cocina !== false ? 'Sí' : '<span class="muted">No</span>'}</td><td data-act="noop"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)" data-ch="prodActivo" data-id="${p.id}" ${p.activo !== false ? 'checked' : ''}></td></tr>`; }).join('')}
+      ${ps.map(p => { const c = gCat(p.categoriaId); return `<tr class="click" data-act="editProd" data-id="${p.id}" style="${p.activo === false ? 'opacity:.5' : ''}"><td class="p-nd">${nomDescHTML(p)}</td><td>${c ? `<span class="tag" style="background:${c.color}22;color:${c.color}">${esc(c.nombre)}</span>` : '<span class="muted">—</span>'}</td><td class="num">${precioTxt(p)}</td>${perm('costos') ? `<td class="num">${p.costo ? money(p.costo) : '<span class="muted">—</span>'}</td><td class="num">${p.costo ? `${money(p.precio - p.costo)} <span class="muted small">${Math.round((p.precio - p.costo) / p.costo * 100)}%</span>` : '<span class="muted">—</span>'}</td>` : ''}<td class="num">${stockTag(p)}</td><td>${esPelu() ? (p.tipo === 'producto' ? 'Producto' : `Servicio <span class="muted small">${p.duracion || 30} min</span>`) : p.cocina !== false ? 'Sí' : '<span class="muted">No</span>'}</td><td data-act="noop"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)" data-ch="prodActivo" data-id="${p.id}" ${p.activo !== false ? 'checked' : ''}></td></tr>`; }).join('')}
       </tbody></table>` : '<div class="empty">No hay productos' + (S.productos.length ? ' con ese filtro' : '. Crea el primero con "+ Producto"') + '</div>'}
     </div></div></div>`;
 }
@@ -3969,6 +3988,28 @@ function relTxt(s) {
   return '';
 }
 function telWa(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '3') d = '57' + d; return d; }
+/* ===================== WHATSAPP DESDE EL SALÓN =====================
+   Cita agendada en el salón: confirmación. Cliente nuevo (o al que se le pone el celular): bienvenida.
+   Se abre WhatsApp con el mensaje ya escrito; quien atiende solo toca Enviar. (Las citas que se
+   agendan por el asistente de WhatsApp ya reciben su confirmación allá.) */
+const celOk = t => /^573\d{9}$/.test(telWa(t));
+const IMP_DIR = 'Carrera 52 #75-149, Alto Prado, Barranquilla', IMP_IG = '@imperial.studiobyktc';
+const dirSalon = () => String(S.cfg.direccion || '').trim() || IMP_DIR;
+const esImperial = () => /imperial/i.test(S.cfg.nombre || '');
+const igSalon = () => esImperial() ? IMP_IG : '';
+const bienvenidaTxt = nombre => { const n = String(nombre || '').trim().split(' ')[0], ig = igSalon();
+  return `¡Hola${n ? ', ' + n : ''}! ✨ Te damos la bienvenida a *${S.cfg.nombre || 'nuestro salón'}*. Desde hoy haces parte de nuestra familia 💖\n\n📍 Estamos en ${dirSalon()}.${ig ? `\n📸 Síguenos en Instagram: ${ig}` : ''}\n\nGracias por confiar en nosotros.`; };
+const citaTxtWa = (c, horas) => {
+  const n = String(c.clienteNombre || '').trim().split(' ')[0];
+  return `¡Hola${n ? ', ' + n : ''}! ✨ Tu cita en *${S.cfg.nombre || 'nuestro salón'}* quedó agendada:\n\n📅 ${capital(diaTxt(c.fecha))}\n${horas || `🕒 ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + c.estilistaNombre : ''}\n✨ ${serviciosTxt(c) || 'Tu servicio'}`}\n📍 ${dirSalon()}\n\nSi necesitas cambiarla, escríbenos por aquí. ¡Te esperamos! 💖`; };
+/* la ventana de después de guardar: un botón verde que abre WhatsApp con el mensaje listo */
+function waDespues(titulo, html, tel, msg, boton) {
+  const t = String(tel || '').trim();
+  const cuerpo = !t ? '<p class="muted small">No tiene celular guardado, así que no se le puede escribir por WhatsApp.</p>'
+    : !celOk(t) ? `<p class="small" style="color:var(--bad)">El celular <b>${esc(t)}</b> no parece un número de Colombia (deben ser 10 dígitos y empezar por 3). Corrígelo en la ficha del cliente para poder escribirle.</p>`
+    : `<a class="btn ok block" style="margin-top:10px" href="https://wa.me/${telWa(t)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${boton}</a><p class="muted small" style="margin:6px 0 0">Se abre WhatsApp con el mensaje escrito; solo toca Enviar.</p>`;
+  openModal(`${mHead(titulo)}<div class="mb">${html}${cuerpo}</div><div class="mf"><button class="btn" data-act="closeModal">Listo</button></div>`);
+}
 function cobroMsg(l) {
   const s = licStatus(l);
   let m;
@@ -4243,7 +4284,7 @@ function vInventario() {
     </div>
     <div class="card" style="overflow:auto">${list.length ? `<table class="tbl"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Stock</th><th class="num">Mínimo</th>${verC ? '<th class="num">Costo</th>' : ''}<th class="num">Precio</th>${verC ? '<th class="num">Valor a costo</th>' : ''}<th></th></tr></thead><tbody>
       ${list.map(p => { const c = gCat(p.categoriaId); return `<tr><td><b>${esc(p.nombre)}</b></td><td>${c ? `<span class="tag" style="background:${c.color}22;color:${c.color}">${esc(c.nombre)}</span>` : ''}</td>
-        <td class="num">${stockTag(p)}</td><td class="num muted">${p.stockMin ? num(p.stockMin) : '—'}</td>${verC ? `<td class="num">${money(p.costo)}</td>` : ''}<td class="num">${money(p.precio)}</td>${verC ? `<td class="num">${money(stk(p) * (Number(p.costo) || 0))}</td>` : ''}
+        <td class="num">${stockTag(p)}</td><td class="num muted">${p.stockMin ? num(p.stockMin) : '—'}</td>${verC ? `<td class="num">${money(p.costo)}</td>` : ''}<td class="num">${precioTxt(p)}</td>${verC ? `<td class="num">${money(stk(p) * (Number(p.costo) || 0))}</td>` : ''}
         <td class="num"><button class="btn sm" data-act="invAjuste" data-id="${p.id}">Ajustar</button></td></tr>`; }).join('')}
       </tbody></table>` : '<div class="empty">No hay productos con ese filtro</div>'}</div>
     <h3 class="sec-t" style="margin-top:22px">Movimientos recientes</h3>
@@ -4928,6 +4969,8 @@ A.aSoloAnul = () => { S.aTipo = 'anulacion'; render(); };
    ===================================================================== */
 const esPelu = () => !!S.cfg && S.cfg.tipo === 'peluqueria';
 const esServicio = p => !!p && p.tipo === 'servicio';
+/* los servicios se muestran "Desde $X" (el valor final depende de cada clienta); lo que se cobra sigue igual */
+const precioTxt = p => (esServicio(p) ? 'Desde ' : '') + money(p.precio);
 const estilistas = () => S.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero'));
 const gUser = id => S.usuarios.find(u => u.id === id);
 /* oficio de cada persona: manicurista, estilista, cosmiatra, barbero, maquillista… */
@@ -5251,9 +5294,10 @@ function clienteDelModal() {
   if (!id) { const ex = S.clientes.find(c => norm(c.nombre) === norm(nombre) && (!tel || String(c.telefono || '').replace(/\D/g, '') === tel.replace(/\D/g, ''))); if (ex) id = ex.id; }
   let ref = leerReferido('ct_ref', id);
   if (ref === false) { toast('No encontré entre los clientes a quien lo refirió; se guarda sin referido', 'err'); ref = null; }
-  if (id) { const c = S.clientes.find(x => x.id === id), d = {}; if (c && tel && tel !== c.telefono) d.telefono = tel; if (c && mail && mail !== c.email) d.email = mail; if (c && cu && cu !== c.cumple) d.cumple = cu; if (c && ref && !c.referidoPor) Object.assign(d, ref); if (Object.keys(d).length) DB.update('clientes', id, d); }
-  else id = DB.add('clientes', { nombre, telefono: tel, ...(mail ? { email: mail } : {}), notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) });
-  return { id, nombre, telefono: tel, email: mail };
+  let bienvenida = false;
+  if (id) { const c = S.clientes.find(x => x.id === id), d = {}; if (c && tel && tel !== c.telefono) { d.telefono = tel; if (!String(c.telefono || '').replace(/\D/g, '')) bienvenida = true; } if (c && mail && mail !== c.email) d.email = mail; if (c && cu && cu !== c.cumple) d.cumple = cu; if (c && ref && !c.referidoPor) Object.assign(d, ref); if (Object.keys(d).length) DB.update('clientes', id, d); }
+  else { id = DB.add('clientes', { nombre, telefono: tel, ...(mail ? { email: mail } : {}), notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) }); bienvenida = !!tel; }
+  return { id, nombre, telefono: tel || (S.clientes.find(x => x.id === id) || {}).telefono || '', email: mail, bienvenida };
 }
 const ORIGEN_REDES = ['Instagram', 'TikTok', 'Facebook', 'Google / Maps', 'Anuncio de Meta', 'Me recomendaron', 'Pasé por el salón', 'Página web', 'Volante o QR', 'Otro'];
 const mailOk = m => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
@@ -5267,8 +5311,8 @@ function serviciosPickerHTML(sel) {
   const sueltos = servs.filter(p => !S.categorias.some(c => c.id === p.categoriaId));
   return `<div class="field"><label>Servicios</label>
     <input class="inp" id="sv_q" data-in="svBuscar" placeholder="Buscar servicio: uñas, tinte, cejas…" autocomplete="off" style="margin-bottom:6px">
-    <div id="sv_lista">${porCat.map(([c, l]) => `<div class="sv-g ${l.some(p => ids.has(p.id)) ? '' : 'hidden'}"><p class="small muted" style="margin:8px 0 4px;font-weight:650">${esc(c.nombre)}</p><div class="chips">${l.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(c.nombre + ' ' + p.nombre + ' ' + (p.descripcion || '')))}">${esc(nomServ(p))}${descServ(p) ? ` <span class="sv-desc">· ${esc(descServ(p))}</span>` : ''} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div></div>`).join('')}
-    ${sueltos.length ? `<div class="sv-g ${sueltos.some(p => ids.has(p.id)) ? '' : 'hidden'}"><div class="chips">${sueltos.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(p.nombre + ' ' + (p.descripcion || '')))}">${esc(nomServ(p))}${descServ(p) ? ` <span class="sv-desc">· ${esc(descServ(p))}</span>` : ''} <span class="muted">${money(p.precio)}</span></button>`).join('')}</div></div>` : ''}
+    <div id="sv_lista">${porCat.map(([c, l]) => `<div class="sv-g ${l.some(p => ids.has(p.id)) ? '' : 'hidden'}"><p class="small muted" style="margin:8px 0 4px;font-weight:650">${esc(c.nombre)}</p><div class="chips">${l.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(c.nombre + ' ' + p.nombre + ' ' + (p.descripcion || '')))}">${esc(nomServ(p))}${descServ(p) ? ` <span class="sv-desc">· ${esc(descServ(p))}</span>` : ''} <span class="muted">${precioTxt(p)}</span></button>`).join('')}</div></div>`).join('')}
+    ${sueltos.length ? `<div class="sv-g ${sueltos.some(p => ids.has(p.id)) ? '' : 'hidden'}"><div class="chips">${sueltos.map(p => `<button class="sv-chip ${ids.has(p.id) ? 'on' : 'hidden'}" data-act="svToggle" data-id="${p.id}" data-q="${esc(norm(p.nombre + ' ' + (p.descripcion || '')))}">${esc(nomServ(p))}${descServ(p) ? ` <span class="sv-desc">· ${esc(descServ(p))}</span>` : ''} <span class="muted">${precioTxt(p)}</span></button>`).join('')}</div></div>` : ''}
     <p class="muted small" id="sv_hint" style="margin:2px 0 0">Escribe el nombre del servicio y tócalo para agregarlo.</p>
     <p class="muted small hidden" id="sv_nada">Ningún servicio coincide. Prueba con otra palabra.</p></div>
     <div class="small" id="sv_tot" style="margin-top:4px"></div></div>`;
@@ -5414,6 +5458,7 @@ A.agGuardar = (el, ev, forzar) => {
       if (cr.length) { return confirmEnForm('Se cruza con otra cita', cr.map(([g, x]) => `${esc((gUser(g.e) || {}).nombre || '')} ya tiene a <b>${esc(x.clienteNombre || '')}</b> a las ${hmTxt(x.hora)}`).join('<br>') + '<br>¿Agendar igual?', 'Agendar igual', () => A.agGuardar(null, null, true)); }
     }
     const cl2 = clienteDelModal(); if (!cl2) return;
+    const nuevaG = !MODAL.id;
     const grupoId = (MODAL.id && (gCita(MODAL.id) || {}).grupoId) || uid(), nota = ($('#ag_n').value || '').trim();
     grupos.forEach((g, k) => {
       const ug = gUser(g.e), dd = { origen: 'cita', fecha, hora: g.h, inicio: new Date(fecha + 'T' + g.h + ':00').getTime(), duracion: g.dur, huecos: huecosDe(g.servs), estilistaId: g.e || null, estilistaNombre: ug ? ug.nombre : '', clienteId: cl2.id, clienteNombre: cl2.nombre, telefono: cl2.telefono, email: cl2.email || '', servicios: g.servs.map(z => ({ ...z, estilistaId: g.e || null, estilistaNombre: ug ? ug.nombre : '' })), total: sum(g.servs, z => z.precio), nota, grupoId };
@@ -5421,7 +5466,11 @@ A.agGuardar = (el, ev, forzar) => {
     });
     logAct('agenda', `Agendó a ${cl2.nombre} el ${diaTxt(fecha)}: ${grupos.map(g => `${hmTxt(g.h)} ${g.servs.map(z => z.nombre).join(', ')}${g.e ? ' con ' + (gUser(g.e) || {}).nombre : ''}`).join(' · ')}`);
     if (fecha !== S.agDia) S.agDia = fecha;
-    closeModal(); toast(`Quedaron ${grupos.length} citas seguidas, cada una con su persona`, 'ok'); render(); return;
+    closeModal(); toast(`Quedaron ${grupos.length} citas seguidas, cada una con su persona`, 'ok'); render();
+    if (nuevaG && cl2.telefono) { const cx = { clienteNombre: cl2.nombre, fecha }, horas = grupos.map(g => `🕒 ${hmTxt(g.h)} · ${g.servs.map(z => z.nombre).join(', ')}${g.e ? ' con ' + ((gUser(g.e) || {}).nombre || '') : ''}`).join('\n');
+      const msg = cl2.bienvenida ? bienvenidaTxt(cl2.nombre) + '\n\n' + citaTxtWa(cx, horas).replace(/^¡Hola[^!]*! ✨ /, '') : citaTxtWa(cx, horas);
+      waDespues('Cita agendada', `<p>Quedaron ${grupos.length} citas seguidas para <b>${esc(cl2.nombre)}</b>. Envíale la confirmación${cl2.bienvenida ? ' con la bienvenida' : ''}:</p>`, cl2.telefono, msg, cl2.bienvenida ? 'Enviarle bienvenida y confirmación' : 'Enviarle la confirmación por WhatsApp'); }
+    return;
   }
   const cl = clienteDelModal(); if (!cl) return;
   const u = gUser(estId), editando = !!MODAL.id;
@@ -5430,6 +5479,9 @@ A.agGuardar = (el, ev, forzar) => {
   else { const nid = DB.add('citas', { ...d, estado: 'agendada', creadaPor: S.user.nombre, creadaEn: now() }); if (S.proxDeVenta) { DB.update('ventas', S.proxDeVenta, { proximaCita: nid }); S.proxDeVenta = null; } logAct('agenda', `Agendó a ${cl.nombre} el ${diaTxt(fecha)} a las ${hmTxt(hora)}${u ? ' con ' + u.nombre : ''}`); }
   if (fecha !== S.agDia) S.agDia = fecha;
   closeModal(); toast(editando ? 'Cita actualizada' : 'Cita agendada', 'ok'); render();
+  if (!editando && cl.telefono) { const cx = { ...d, clienteNombre: cl.nombre };
+    const msg = cl.bienvenida ? bienvenidaTxt(cl.nombre) + '\n\n' + citaTxtWa(cx).replace(/^¡Hola[^!]*! ✨ /, '') : citaTxtWa(cx);
+    waDespues('Cita agendada', `<p>La cita de <b>${esc(cl.nombre)}</b> quedó para el ${diaTxt(fecha)} a las ${hmTxt(hora)}</p><p>Envíale la confirmación${cl.bienvenida ? ' con la bienvenida' : ''}:</p>`, cl.telefono, msg, cl.bienvenida ? 'Enviarle bienvenida y confirmación' : 'Enviarle la confirmación por WhatsApp'); }
 };
 
 /* ---------- llegó sin cita (fila) ---------- */
@@ -5449,6 +5501,7 @@ A.agGuardarLlegada = () => {
   DB.add('citas', { origen: 'llegada', fecha: hoyStr(), hora: min2hm(new Date().getHours() * 60 + new Date().getMinutes()), llegadaEn: now(), duracion: sum(servs, s => s.duracion) || 30, estilistaId: estId || null, estilistaNombre: u ? u.nombre : '', clienteId: cl.id, clienteNombre: cl.nombre, telefono: cl.telefono, servicios: servs, total: sum(servs, s => s.precio), estado: 'espera', nota: '', creadaPor: S.user.nombre, creadaEn: now() });
   logAct('agenda', `${cl.nombre} llegó sin cita y quedó en la fila${u ? ' (pidió a ' + u.nombre + ')' : ''}`);
   S.agDia = hoyStr(); S.agTab = 'fila'; closeModal(); toast('Agregado a la fila', 'ok'); render();
+  if (cl && cl.bienvenida) waDespues('Cliente nuevo', `<p><b>${esc(cl.nombre)}</b> quedó en la fila. Como es nuevo, envíale la bienvenida:</p>`, cl.telefono, bienvenidaTxt(cl.nombre), 'Enviarle la bienvenida por WhatsApp');
 };
 
 /* ---------- ver cita / cambiar estado ---------- */
@@ -5947,8 +6000,10 @@ A.clCrear = () => {
   const n = $('#cn_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
   const cu = leerCumple('cn_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
   const ref = leerReferido('cn_ref'); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
-  DB.add('clientes', { nombre: n, telefono: $('#cn_t').value.trim(), notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) });
+  const tel = $('#cn_t').value.trim();
+  DB.add('clientes', { nombre: n, telefono: tel, notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) });
   closeModal(); toast('Cliente guardado', 'ok');
+  if (tel) waDespues('Cliente guardado', `<p><b>${esc(n)}</b> ya hace parte de ${esc(S.cfg.nombre || 'el salón')}. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
 };
 /* permiso para grabar el servicio (lo responde el cliente por WhatsApp o se marca aquí) */
 function grabFichaHTML(c) {
@@ -6093,8 +6148,10 @@ A.clGuardar = () => {
   const ref = leerReferido('cv_ref', MODAL.id); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
   const mail = ($('#cv_mail') ? $('#cv_mail').value : '').trim().toLowerCase(); if (mail && !mailOk(mail)) return toast('Revisa el correo: debe ser como nombre@gmail.com', 'err');
   const c0 = gCliente(MODAL.id) || {}, orSel = $('#cv_or') ? $('#cv_or').value : '', orNuevo = orSel && (!c0.origen || c0.origen.red !== orSel) ? { origen: { red: orSel, como: 'salón', t: now(), por: S.user.nombre } } : !orSel && c0.origen ? { origen: null } : {};
-  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: $('#cv_t').value.trim(), email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida() });
+  const tel = $('#cv_t').value.trim(), telNuevo = tel && !String(c0.telefono || '').replace(/\D/g, '');
+  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida() });
   closeModal(); toast('Cliente guardado', 'ok');
+  if (telNuevo) waDespues('Celular guardado', `<p>Ahora <b>${esc(n)}</b> tiene celular. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
 };
 
 /* ===================== COMISIONES ===================== */
@@ -8187,7 +8244,7 @@ A.veLinea = el => {
   MODAL.motivo = ($('#ve_m') || {}).value || MODAL.motivo || '';
   const k = el.dataset.k, nueva = k === 'nueva', i = nueva ? { cant: 1 } : MODAL.items[+k];
   const prev = { ...MODAL };
-  openModal(`${mHead(nueva ? 'Agregar a la venta' : 'Editar ' + esc(i.nombre))}<div class="mb">${nueva ? `<div class="field"><label>Del catálogo (opcional)</label><select class="inp" id="li_cat" data-ch="liCat"><option value="">— Escribir a mano —</option>${S.productos.filter(p => p.activo !== false && p.tipo !== 'insumo').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(p => `<option value="${p.id}">${esc(p.nombre)} · ${money(p.precio)}</option>`).join('')}</select></div>` : ''}${lineaFormHTML(i, nueva)}</div>
+  openModal(`${mHead(nueva ? 'Agregar a la venta' : 'Editar ' + esc(i.nombre))}<div class="mb">${nueva ? `<div class="field"><label>Del catálogo (opcional)</label><select class="inp" id="li_cat" data-ch="liCat"><option value="">— Escribir a mano —</option>${S.productos.filter(p => p.activo !== false && p.tipo !== 'insumo').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(p => `<option value="${p.id}">${esc(p.nombre)} · ${precioTxt(p)}</option>`).join('')}</select></div>` : ''}${lineaFormHTML(i, nueva)}</div>
     <div class="mf">${nueva ? '' : '<button class="btn bad" data-act="veQuitar" style="margin-right:auto">Quitar</button>'}<button class="btn" data-act="veVolver">Volver</button><button class="btn pri" data-act="veLineaOk" data-primary>Listo</button></div>`);
   MODAL = { ...prev, type: 'ventaEditar', linea: k };
 };
