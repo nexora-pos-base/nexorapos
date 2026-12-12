@@ -980,6 +980,11 @@ body.tema-imperial{
 .ag-cita.ag-bloq{background:repeating-linear-gradient(135deg,#eceae6 0 8px,#f6f4f0 8px 16px);border:1px dashed #9a948a;color:#4a463f;border-left:4px solid #6b665e}
 .ag-cita.ag-bloq b{color:#3a362f}
 
+.man-ed{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+.man-ed summary{cursor:pointer;font-weight:600;font-size:14px}
+.man-ed textarea{margin-top:6px;font-size:13.5px;line-height:1.45}
+.man-head .btn{margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -8175,7 +8180,7 @@ const MAN_VAMOS = 'En 90 días, Imperial debe ser el estudio de belleza de lujo 
 const FASES = [['2026-12-09', '2027-01-09', 'Fase 1 · darnos a conocer'], ['2027-01-10', '2027-02-09', 'Fase 2 · que prueben más servicios'], ['2027-02-10', '2027-03-09', 'Fase 3 · que vuelvan y nos recomienden']];
 const faseDe = f => FASES.find(([a, b]) => f >= a && f <= b) || null;
 const MAN_SI_NO_COMUN = 'No decimos: "mi amor", "mami", "reina" · promoción, descuento, barato.';
-const CARGOS_MAN = [['anfitriona', 'Asistente Administrativa (Host)'], ['estilista', 'Estilista'], ['cosmetologa', 'Esteticista y Cosmetóloga'], ['manicurista', 'Manicurista']];
+const CARGOS_MAN = [['anfitriona', 'Asistente Administrativa (Host)'], ['estilista', 'Estilista'], ['cosmetologa', 'Esteticista y Cosmetóloga'], ['manicurista', 'Manicurista'], ['community', 'Community Manager'], ['trafficker', 'Trafficker (pauta digital)']];
 const MANUALES = {
   anfitriona: {
     titulo: 'Asistente Administrativa', sub: 'Host · anfitriona y asesora de WhatsApp',
@@ -8295,7 +8300,65 @@ const MANUALES = {
     chequeo: ['Uniforme completo, zapatos negros y uñas impecables.', 'Fichas de las clientas del día leídas.', 'Puesto listo con kits sellados, colores de temporada y parafina si hay pedi spa.', 'Clienta llamada por su nombre y ritual iniciado a tiempo.', 'Expectativas preguntadas en el diagnóstico.', 'Complemento ofrecido sin presionar.', 'Pregunta de contenido hecha y grabación solo con permiso.', '"¿Superamos lo que esperabas?" y foto del resultado.', 'Próxima cita entregada a la anfitriona.', 'Servicio, insumos y colores registrados.', 'Puesto desinfectado entre clientas.', 'Clips entregados a la anfitriona y esterilización firmada.'],
     firmaVoBo: 'Socia cofundadora (visto bueno)', reconocimiento: 'Experta del mes: foto e historia en las redes de Imperial.',
   },
+  community: {
+    titulo: 'Community Manager', sub: 'Redes sociales, contenido y comunidad',
+    mision: 'Que Imperial se vea en redes como lo que es: un estudio de belleza de lujo cercano. Que cada publicación muestre el trabajo real de las expertas, haga que las personas quieran vivir un ritual y las lleve a escribir al WhatsApp para agendar.',
+    intro: 'La Community Manager es la voz de Imperial en Instagram, Facebook y TikTok. Convierte los clips y las fotos que se graban en el estudio en contenido que enamora, responde a la comunidad y trabaja de la mano con la anfitriona (que le pasa los clips) y con el Trafficker (que pauta lo que mejor funciona).',
+    objetivos: ['Publicar todos los días contenido de marca, con el trabajo real de las expertas.', 'Llegar a 10.000 seguidores en 90 días con una comunidad que interactúa.', 'Que cada mensaje directo y comentario tenga respuesta y termine en el WhatsApp para agendar.', 'Que las clientas quieran mostrar su ritual y recomendarnos.'],
+    funciones: [['Contenido', 'planea el calendario del mes, edita los clips del estudio y publica reels, historias y publicaciones.'], ['Comunidad', 'responde comentarios y mensajes directos en menos de 1 hora en horario de atención y los lleva al WhatsApp.'], ['Marca', 'cuida el estilo visual (negro, gris y beige), el tono y la forma de hablar de Imperial.'], ['Reportes', 'mide cada semana qué funcionó y se lo pasa al Trafficker y a la Gerencia.']],
+    estructura: [['Gerencia General', 'A quien reporta. Aprueba el calendario y las campañas.'], ['Anfitriona', 'Le pasa los clips y fotos autorizados de cada día.'], ['Expertas', 'Proponen diseños y temas; aparecen en el contenido con su autorización.'], ['Trafficker', 'Recibe el contenido que mejor funciona para pautarlo.']],
+    extra: [['Horario', 'Publica en las horas de más alcance que muestren las estadísticas. Las respuestas a la comunidad se hacen en el horario del estudio, de 9 a. m. a 7 p. m.']],
+    dia: [['Cada día', ['Revisar los clips y fotos que dejó la anfitriona y verificar que cada clienta autorizó la grabación.', 'Publicar las historias del día: el estudio, los rituales, las expertas.', 'Publicar el reel o la publicación del calendario.', 'Responder comentarios y mensajes directos y pasar al WhatsApp a quien quiere agendar.', 'Revisar qué dicen de Imperial en etiquetas y menciones.']]],
+    semana: ['Reporte de la semana: alcance, seguidores nuevos, mensajes que llegaron al WhatsApp y las 3 publicaciones que mejor funcionaron.', 'Pasar al Trafficker el contenido para pautar.', 'Planear los temas de la semana siguiente con las expertas.', 'Revisar las reseñas de Google y responderlas.'],
+    mes: ['Calendario del mes siguiente aprobado por la Gerencia.', 'Contenido de cumpleaños, fechas especiales y la Experta del mes.', 'Revisión de la marca: estilo, colores y textos.', 'Reporte del mes con lo que se aprendió.'],
+    expTit: 'Lo que vive la comunidad con Imperial', expFrase: 'En redes no vendemos un servicio: mostramos lo que se siente vivir un ritual Imperial.',
+    experiencia: [['Ve una publicación', 'Trabajo real, bien iluminado, con el antes y el después y el nombre del ritual.'], ['Comenta o escribe', 'Recibe respuesta rápida, cálida y con su nombre; se le invita al WhatsApp para agendar.'], ['Viene al estudio', 'Se le pregunta si quiere salir en el contenido y se respeta su respuesta.'], ['Comparte', 'Se le agradece y se republica su historia.']],
+    cajas: [['Ejemplo de respuesta', '"Hola, [nombre]. Qué bonito que te guste este ritual ✨ Escríbenos al WhatsApp y te ayudamos a escoger día y hora."'], ['Lo que siempre lleva una publicación', 'Nombre del ritual · experta que lo hizo · invitación a escribir al WhatsApp.']],
+    protocolos: [['Autorización de imagen', ['Solo se publica a quien autorizó la grabación (queda en la app).', 'En uñas y pies solo salen manos o pies; en cabello, cejas o maquillaje puede salir el perfil del rostro.', 'Si una clienta pide bajar una publicación, se baja el mismo día.']], ['Calidad del contenido', ['Luz natural o aro de luz, fondo ordenado, sin objetos personales.', 'Videos cortos, verticales y con subtítulos.']]],
+    marca: ['Colores de Imperial: negro, gris y beige.', 'Tono cercano y elegante; nunca vulgar ni de oferta.', 'Contenido inclusivo: Imperial atiende a mujeres y a hombres.'],
+    si: '"tu ritual" · "nuestras expertas" · "vívelo en Imperial".', no: '"promoción", "descuento", "barato" · "mi amor", "mami", "reina" · contenido de otras marcas sin permiso.',
+    normasTit: 'Normas de redes', normas: [['Datos de clientas', 'Nunca se publican teléfonos, nombres completos ni datos de la ficha'], ['Contraseñas', 'Las cuentas son de Imperial; las claves las tiene la Gerencia'], ['Quejas en redes', 'Se responden con cortesía y se pasan a la Gerencia el mismo día']],
+    auditoria: 'La Gerencia revisa cada semana el calendario, la calidad del contenido, el tiempo de respuesta y el reporte. La meta es el 100 % de cumplimiento.',
+    ventas: [['Mensajes que llegan al WhatsApp desde redes', 'El origen queda en la ficha de la clienta'], ['Clientas nuevas por red', 'En el Tablero → origen de los clientes']],
+    ventasTxt: 'La Community Manager no cobra: su resultado se ve en cuántas personas llegan desde redes y cuántas agendan.',
+    estandares: [['Publicaciones', 'Todos los días'], ['Respuesta a comentarios y mensajes', 'Menos de 1 hora en horario'], ['Seguidores nuevos', 'Meta del plan de 90 días'], ['Reporte semanal', 'Cada lunes']],
+    app: ['Ver en la app las autorizaciones de grabación de cada clienta.', 'Ver en el Tablero de dónde llegan las clientas nuevas.'],
+    inventario: ['Aro de luz, trípode y celular de contenido del estudio.', 'Fondos y elementos de marca para fotos.'],
+    faltas: 'Publicar sin autorización de la clienta · publicar datos de clientas · dejar comentarios o mensajes sin responder · usar las cuentas de Imperial para algo personal.',
+    chequeo: ['Clips del día revisados y con autorización.', 'Historias del día publicadas.', 'Publicación del calendario hecha.', 'Comentarios y mensajes respondidos.', 'Quien quiere agendar quedó en el WhatsApp.'],
+    firmaVoBo: 'Gerencia General (visto bueno)',
+  },
+  trafficker: {
+    titulo: 'Trafficker', sub: 'Pauta digital (Meta Ads y Google)',
+    mision: 'Que cada peso invertido en publicidad traiga conversaciones al WhatsApp de Imperial que terminen en citas, y que se sepa exactamente cuánto cuesta cada clienta nueva.',
+    intro: 'El Trafficker maneja las campañas pagas de Imperial. Usa el contenido que funciona en redes, define a quién se le muestra, cuida el presupuesto y mide cada semana cuántas citas y ventas trajo la pauta.',
+    objetivos: ['Conversaciones de WhatsApp a buen costo.', 'Que las clientas que llegan por anuncio queden marcadas con ese origen.', 'Saber cada semana cuánto cuesta una clienta nueva y cuánto vende.', 'Cuidar el presupuesto aprobado por la Gerencia.'],
+    funciones: [['Campañas', 'arma y ajusta las campañas de mensajes al WhatsApp en Meta Ads y, si aplica, Google.'], ['Públicos', 'define a quién se le muestra: El Prado y el norte de Barranquilla, intereses de belleza y bienestar.'], ['Presupuesto', 'controla el gasto diario y mensual aprobado.'], ['Medición', 'cruza lo que dice la pauta con las clientas nuevas por anuncio y lo vendido en la app.']],
+    estructura: [['Gerencia General', 'A quien reporta. Aprueba el presupuesto y las campañas.'], ['Community Manager', 'Le pasa el contenido que mejor funciona.'], ['Anfitriona', 'Atiende las conversaciones que trae la pauta y marca el origen.']],
+    extra: [['Presupuesto', 'Ninguna campaña sube de presupuesto sin aprobación de la Gerencia.']],
+    dia: [['Cada día', ['Revisar el gasto del día y que ninguna campaña se haya pasado.', 'Revisar el costo por conversación de cada anuncio.', 'Pausar lo que no está funcionando y avisar a la Gerencia de cualquier cambio grande.']]],
+    semana: ['Reporte de la semana: inversión, conversaciones, costo por conversación, clientas nuevas por anuncio y lo que vendieron.', 'Probar al menos un anuncio nuevo con el contenido de la Community Manager.', 'Revisar con la anfitriona que las clientas de anuncio queden con su origen en la app.'],
+    mes: ['Plan y presupuesto del mes siguiente aprobado por la Gerencia.', 'Reporte del mes: cuánto costó cada clienta nueva y cuánto vendieron.', 'Revisión de públicos y campañas.'],
+    expTit: 'El camino de una clienta que llega por anuncio', expFrase: 'Un buen anuncio no termina en un "me gusta": termina en una cita.',
+    experiencia: [['Ve el anuncio', 'Trabajo real de Imperial, con el ritual y la invitación a escribir.'], ['Escribe al WhatsApp', 'La asistente virtual le responde al instante y la ayuda a agendar.'], ['Agenda y viene', 'Queda con origen "anuncio" en su ficha para poder medir.']],
+    cajas: [['Lo que se mide', 'Inversión · conversaciones · costo por conversación · citas · ventas · costo por clienta nueva.']],
+    protocolos: [['Antes de publicar un anuncio', ['Contenido aprobado y con autorización de imagen.', 'Texto sin "promoción", "descuento" ni "barato".', 'Botón a WhatsApp de Imperial.']]],
+    marca: ['Mismo estilo de Imperial: negro, gris y beige.', 'Anuncios elegantes y con trabajo real, nunca de oferta.'],
+    si: '"vive tu ritual" · "agenda por WhatsApp".', no: '"promoción", "descuento", "barato" · promesas que el estudio no puede cumplir.',
+    normasTit: 'Normas de la pauta', normas: [['Presupuesto', 'Solo el aprobado por la Gerencia'], ['Accesos', 'Las cuentas publicitarias son de Imperial'], ['Datos', 'No se suben listas de clientas a la pauta sin autorización de la Gerencia']],
+    auditoria: 'La Gerencia revisa cada semana el gasto, el costo por conversación y el reporte. La meta es el 100 % de cumplimiento.',
+    ventas: [['Clientas nuevas por anuncio', 'Con origen "anuncio" en la app'], ['Lo que vendieron', 'En el Tablero → reporte por origen']],
+    ventasTxt: 'El Trafficker no cobra: su resultado se ve en cuántas citas y ventas trae la pauta y a qué costo.',
+    estandares: [['Gasto dentro del presupuesto', '100 %'], ['Reporte semanal', 'Cada lunes'], ['Clientas de anuncio con origen marcado', '100 %']],
+    app: ['Ver en el Tablero el reporte por origen: nuevas, citas, cancelaciones y ventas de las que llegaron por anuncio.'],
+    inventario: ['Accesos a Meta Business y Google Ads de Imperial (los administra la Gerencia).'],
+    faltas: 'Gastar por encima del presupuesto · usar contenido sin autorización · no reportar · usar las cuentas de Imperial para algo personal.',
+    chequeo: ['Gasto del día revisado.', 'Costo por conversación revisado.', 'Anuncios que no funcionan pausados.', 'Cambios grandes avisados a la Gerencia.'],
+    firmaVoBo: 'Gerencia General (visto bueno)',
+  },
 };
+/* copia original (para restaurar lo que se edite) */
+const MANUALES_BASE = JSON.parse(JSON.stringify(MANUALES));
 /* el cargo de cada persona: el que se escogió en su ficha, o el que se deduce de su oficio */
 function cargoManDe(u) {
   if (!u) return '';
@@ -8304,6 +8367,8 @@ function cargoManDe(u) {
   if (/manicur|unas|pedicur/.test(t)) return 'manicurista';
   if (/cosmet|cosmiatr|estetic|facial|corporal/.test(t)) return 'cosmetologa';
   if (/estilist|peluquer|cabello|color|colorist/.test(t)) return 'estilista';
+  if (/community|redes sociales|contenido/.test(t)) return 'community';
+  if (/traffick|trafick|pauta/.test(t)) return 'trafficker';
   if (u.rol === 'cajero' || /anfitri|host|recepci|asistente/.test(t)) return 'anfitriona';
   return '';
 }
@@ -8311,7 +8376,11 @@ function cargoManDe(u) {
 /* ---------- datos: firmas del manual y listas de cada cargo ---------- */
 S.manFirmas = []; S.listasCargo = []; S.manVer = ''; S.lcVer = '';
 let MF_UNSUB = null, LC_UNSUB = null, LC_KEY = '';
-function syncManuales() { if (!(MF_UNSUB && SUBS.includes(MF_UNSUB))) { MF_UNSUB = DB.sub('manualFirmas', [], l => { S.manFirmas = l; render(); }); SUBS.push(MF_UNSUB); } }
+let ME_UNSUB = null;
+function syncManuales() {
+  if (!(MF_UNSUB && SUBS.includes(MF_UNSUB))) { MF_UNSUB = DB.sub('manualFirmas', [], l => { S.manFirmas = l; render(); }); SUBS.push(MF_UNSUB); }
+  if (!(ME_UNSUB && SUBS.includes(ME_UNSUB))) { ME_UNSUB = DB.sub('manuales', [], l => { S.manEd = {}; Object.keys(MANUALES_BASE).forEach(k => { MANUALES[k] = JSON.parse(JSON.stringify(MANUALES_BASE[k])); }); l.forEach(d => { S.manEd[d.id] = d; MANUALES[d.id] = { ...(MANUALES_BASE[d.id] || {}), ...(d.datos || {}) }; }); setTimeout(render, 0); }); SUBS.push(ME_UNSUB); }
+}
 const perLista = () => { const hoy = diaJornada(now()); return { dia: hoy, semana: lunesDe(hoy), mes: hoy.slice(0, 7) }; };
 function syncListasCargo() {
   const p = perLista();
@@ -8322,7 +8391,9 @@ function syncListasCargo() {
     SUBS.push(LC_UNSUB);
   }
 }
-const firmaManual = (uid, k) => (S.manFirmas || []).find(f => f.usuarioId === uid && f.cargo === k && f.version === MAN_VERSION) || null;
+S.manEd = {};   /* manuales editados por la Gerencia: { cargo: { datos, version, editadoPor, editadoEn } } */
+const manVer = k => (S.manEd[k] && S.manEd[k].version) || MAN_VERSION;
+const firmaManual = (uid, k) => (S.manFirmas || []).find(f => f.usuarioId === uid && f.cargo === k && f.version === manVer(k)) || null;
 const lcId = (uid, tipo) => `${uid}_${tipo}_${perLista()[tipo]}`;
 const lcDoc = (uid, tipo) => (S.listasCargo || []).find(d => d.id === lcId(uid, tipo)) || { marcas: {} };
 const lcItems = (k, tipo) => { const m = MANUALES[k]; return !m ? [] : tipo === 'dia' ? m.chequeo : tipo === 'semana' ? m.semana : m.mes; };
@@ -8330,7 +8401,8 @@ const lcAvance = (u, tipo) => { const k = cargoManDe(u), l = lcItems(k, tipo), m
 
 /* ---------- el manual como se lee en la app ---------- */
 function manualHTML(k, u) {
-  const m = MANUALES[k]; if (!m) return '';
+  const m0 = MANUALES[k]; if (!m0) return '';
+  const m = { funciones: [], estructura: [], dia: [], semana: [], mes: [], experiencia: [], cajas: [], protocolos: [], marca: [], normas: [], ventas: [], estandares: [], app: [], inventario: [], chequeo: [], ...m0 };
   const ul = (l, cls = '') => `<ul class="man-ul ${cls}">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const ol = l => `<ol class="man-ol">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   const tabla = (l, a, b) => `<div class="tbl-wrap"><table class="man-t"><thead><tr><th>${a}</th><th>${b}</th></tr></thead><tbody>${l.map(([x, y]) => `<tr><td><b>${esc(x)}</b></td><td>${esc(y)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -8338,7 +8410,7 @@ function manualHTML(k, u) {
   const sec = (n, t, h, body) => `<section class="man-sec"><p class="man-n">${n} · ${esc(t)}</p><h3>${esc(h)}</h3>${body}</section>`;
   const fir = u ? firmaManual(u.id, k) : null, propio = u && S.user && u.id === S.user.id;
   return `<div class="manual">
-    <header class="man-head"><h2>Manual de funciones · ${esc(m.titulo)}</h2><p>${esc(m.sub)} · versión del 10 de diciembre de 2026 · Gerencia General</p></header>
+    <header class="man-head"><h2>Manual de funciones · ${esc(m.titulo)}</h2><p>${esc(m.sub || '')} · ${S.manEd[k] ? 'versión editada por ' + esc(S.manEd[k].editadoPor || 'la Gerencia') + ' el ' + esc(fecha(S.manEd[k].editadoEn)) : 'versión del 10 de diciembre de 2026'} · Gerencia General</p>${puedeEditarManual() ? `<button class="btn sm" data-act="manEditar" data-k="${k}">✏️ Editar este manual</button>` : ''}</header>
     ${sec(1, 'El cargo', 'Misión', `<p class="man-mision">${esc(m.mision)}</p><p>${esc(m.intro)}</p>
       <div class="man-2">${m.objetivos ? caja('Objetivo del cargo', ul(m.objetivos)) : ''}${caja('Hacia dónde vamos', `<p>${esc(MAN_VAMOS)}</p><p class="small">${FASES.map(([a, b, n]) => `<b>${esc(n.split(' · ')[0])}</b> (${esc(fCorta(a))} a ${esc(fCorta(b))}): ${esc(n.split(' · ')[1])}.`).join(' ')}</p>`)}</div>
       <h4>Funciones del puesto</h4>${m.funcionesTxt ? `<p>${esc(m.funcionesTxt)}</p>` : ''}<ul class="man-ul">${m.funciones.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul>
@@ -8348,7 +8420,7 @@ function manualHTML(k, u) {
       ${m.jornada ? `<h4>${esc(m.jornadaTit)}</h4>${tabla(m.jornada, 'Hora', 'Ejemplo de agenda')}<p class="muted small">${esc(m.jornadaNota)}</p>` : ''}${m.etiquetas ? `<h4>Etiquetas de cada conversación</h4>${tabla(m.etiquetas, 'Etiqueta', 'Cuándo se usa')}` : ''}</div></div>`)}
     ${sec(3, 'Funciones de la experiencia de lujo', m.expTit || 'De la primera conversación a la próxima cita', `<p class="man-frase">${esc(m.expFrase)}</p>${tabla(m.experiencia, 'Momento', 'Qué hace')}<div class="man-3">${m.cajas.map(([t, x]) => caja(t, `<p>${esc(x)}</p>`)).join('')}</div>`)}
     ${sec(4, 'Protocolos', 'Técnica, imagen y cuidado', `<div class="man-2"><div>${m.protocolos.map(([t, l]) => `<h4>${esc(t)}</h4>${l.length > 1 ? ol(l) : `<p>${esc(l[0])}</p>`}`).join('')}<p class="muted small">Sujetos a verificación con el área y la Gerencia.</p></div>
-      <div><h4>${k === 'anfitriona' ? 'La anfitriona' : 'La experta'} también es la marca</h4>${ul(m.marca)}<h4>Trato y lenguaje</h4><p><b>Sí decimos:</b> ${esc(m.si)}</p><p><b>No decimos:</b> ${esc(m.no)}</p>${m.siNota ? `<p>${esc(m.siNota)}</p>` : ''}
+      <div><h4>${k === 'anfitriona' ? 'La anfitriona también es la marca' : ['community', 'trafficker'].includes(k) ? 'Su trabajo también es la marca' : 'La experta también es la marca'}</h4>${ul(m.marca)}<h4>Trato y lenguaje</h4><p><b>Sí decimos:</b> ${esc(m.si)}</p><p><b>No decimos:</b> ${esc(m.no)}</p>${m.siNota ? `<p>${esc(m.siNota)}</p>` : ''}
       <h4>${esc(m.normasTit)}</h4>${tabla(m.normas, 'Norma', 'Cómo se cumple')}${caja('Cliente incógnito y auditoría', `<p>${esc(m.auditoria)}</p>`)}</div></div>`)}
     ${sec(5, 'Registro de ventas y estándares', 'Cómo se registra lo vendido y cómo se trabaja', `<p class="man-aviso"><b>Por ahora no hay metas de ventas.</b> Las metas, la base y el reconocimiento por ventas se definirán cuando quede lista la lista de precios y se entregarán en una nueva versión de este manual. Mientras tanto, solo se registra lo que vende cada una.</p>
       <div class="man-2"><div><h4>Registro de lo vendido</h4>${tabla(m.ventas, 'Qué se registra', 'Cómo')}<p>${esc(m.ventasTxt)} Se revisa con la Gerencia al cierre de cada fase.</p></div><div><h4>Estándares del puesto</h4>${tabla(m.estandares, 'Estándar', 'Esperado')}${m.reconocimiento ? `<h4>Reconocimiento</h4><p>${esc(m.reconocimiento)}</p>` : ''}</div></div>`)}
@@ -8373,7 +8445,7 @@ A.manFirmaOk = () => {
   if (!(+c.dataset.trazos > 8)) return toast('Firma dentro del recuadro', 'err');
   const o = document.createElement('canvas'); o.width = 320; o.height = 120; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
   const k = MODAL.k;
-  DB.set('manualFirmas', `${S.user.id}_${k}_${MAN_VERSION}`, { usuarioId: S.user.id, nombre: S.user.nombre, cargo: k, version: MAN_VERSION, img: o.toDataURL('image/png'), en: now() });
+  DB.set('manualFirmas', `${S.user.id}_${k}_${manVer(k)}`, { usuarioId: S.user.id, nombre: S.user.nombre, cargo: k, version: manVer(k), img: o.toDataURL('image/png'), en: now() });
   logAct('equipo', `${S.user.nombre} firmó de recibido el manual de funciones de ${MANUALES[k].titulo}`);
   closeModal(); toast('Listo: firmaste el manual', 'ok');
 };
@@ -8422,6 +8494,58 @@ function listaCargoTabHTML(yo) {
 }
 A.lcVerU = el => { S.lcVer = el.dataset.u; render(); };
 const MES_N = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/* ---------- editar un manual (la Gerencia) ----------
+   Cada parte del manual se edita como texto: listas una cosa por línea, tablas "Título: texto"
+   y los bloques del día con "## Momento" y debajo "- tarea". Al guardar cambia la versión
+   y cada persona lo vuelve a firmar. */
+const puedeEditarManual = () => !!S.user && puedeAdministrar() && (S.user.rol === 'admin' || (typeof esAprobador === 'function' && esAprobador()));
+const MAN_CAMPOS = [
+  ['titulo', 's', 'Nombre del cargo'], ['sub', 's', 'Subtítulo'], ['mision', 's', 'Misión'], ['intro', 's', 'Introducción'],
+  ['objetivos', 'l', 'Objetivos del cargo (uno por línea)'], ['funcionesTxt', 's', 'Texto antes de las funciones (opcional)'], ['funciones', 'p', 'Funciones del puesto (Título: descripción)'],
+  ['estructura', 'p', 'Ubicación en la estructura (Rol: relación)'], ['extra', 'p', 'Otros apartados (Título: texto)'],
+  ['dia', 'g', 'Cada día (## Momento y debajo - tareas)'], ['semana', 'l', 'Cada semana (una por línea)'], ['mes', 'l', 'Cada mes (una por línea)'],
+  ['jornadaTit', 's', 'Título del ejemplo de jornada (opcional)'], ['jornada', 'p', 'Ejemplo de jornada (Hora: qué se hace)'], ['jornadaNota', 's', 'Nota de la jornada'], ['etiquetas', 'p', 'Etiquetas de conversación (Etiqueta: cuándo)'],
+  ['expTit', 's', 'Título de la experiencia'], ['expFrase', 's', 'Frase de la experiencia'], ['experiencia', 'p', 'Experiencia (Momento: qué hace)'], ['cajas', 'p', 'Recuadros (Título: texto)'],
+  ['protocolos', 'g', 'Protocolos (## Protocolo y debajo - pasos)'], ['marca', 'l', 'También es la marca (una por línea)'], ['si', 's', 'Sí decimos'], ['no', 's', 'No decimos'], ['siNota', 's', 'Nota de trato (opcional)'],
+  ['normasTit', 's', 'Título de las normas'], ['normas', 'p', 'Normas (Norma: cómo se cumple)'], ['auditoria', 's', 'Cliente incógnito y auditoría'],
+  ['ventas', 'p', 'Registro de lo vendido (Qué: cómo)'], ['ventasTxt', 's', 'Texto del registro de ventas'], ['estandares', 'p', 'Estándares del puesto (Estándar: esperado)'], ['reconocimiento', 's', 'Reconocimiento'],
+  ['app', 'l', 'Aplicación (una por línea)'], ['inventario', 'l', 'Inventario (una por línea)'], ['faltas', 's', 'Faltas que la Gerencia no deja pasar'], ['chequeo', 'l', 'Lista de chequeo diaria (una por línea)'],
+];
+const manATexto = (t, v) => { if (v == null) return ''; if (t === 's') return String(v); if (t === 'l') return (v || []).join('\n'); if (t === 'p') return (v || []).map(([a, b]) => `${a}: ${b}`).join('\n'); return (v || []).map(([a, l]) => `## ${a}\n${(l || []).map(x => '- ' + x).join('\n')}`).join('\n\n'); };
+const manDeTexto = (t, x) => {
+  const ls = String(x || '').split('\n').map(z => z.trim()).filter(Boolean);
+  if (t === 's') return String(x || '').trim();
+  if (t === 'l') return ls.map(z => z.replace(/^[-•*]\s*/, ''));
+  if (t === 'p') return ls.map(z => { const i = z.indexOf(': '); return i > 0 ? [z.slice(0, i).trim(), z.slice(i + 2).trim()] : [z.replace(/:$/, ''), '']; });
+  const out = []; ls.forEach(z => { if (/^##\s*/.test(z)) out.push([z.replace(/^##\s*/, ''), []]); else { if (!out.length) out.push(['', []]); out[out.length - 1][1].push(z.replace(/^[-•*]\s*/, '')); } }); return out;
+};
+A.manEditar = el => {
+  if (!puedeEditarManual()) return toast('Solo la Gerencia edita los manuales', 'err');
+  const k = el.dataset.k, m = MANUALES[k]; if (!m) return;
+  MODAL = { type: 'manEditar', k };
+  openModal(`${mHead('Editar manual · ' + esc(m.titulo))}<div class="mb"><p class="muted small" style="margin-top:0">Escribe como quieras que quede. Las listas van una cosa por línea; las tablas, <b>Título: texto</b>; y los bloques del día y los protocolos, con <b>## Nombre</b> y debajo <b>- cada tarea</b>. Al guardar cambia la versión y cada persona de este cargo lo vuelve a firmar.</p>
+    ${MAN_CAMPOS.map(([c, t, l]) => { const v = manATexto(t, m[c]), rows = Math.min(16, Math.max(t === 's' ? 2 : 3, v.split('\n').length + 1)); return `<details class="man-ed" ${['mision', 'funciones', 'dia', 'chequeo'].includes(c) ? 'open' : ''}><summary>${esc(l)}</summary><textarea class="inp" id="me_${c}" rows="${rows}">${esc(v)}</textarea></details>`; }).join('')}
+  </div><div class="mf">${S.manEd[k] ? '<button class="btn bad" data-act="manRestaurar" style="margin-right:auto">Volver al original</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="manEditarOk" data-primary>Guardar manual</button></div>`, true);
+};
+A.manEditarOk = () => {
+  if (!MODAL || MODAL.type !== 'manEditar') return;
+  const k = MODAL.k, datos = {};
+  MAN_CAMPOS.forEach(([c, t]) => { const e = $('#me_' + c); if (e) { const v = manDeTexto(t, e.value); if ((Array.isArray(v) && v.length) || (!Array.isArray(v) && v)) datos[c] = v; else if (MANUALES_BASE[k] && MANUALES_BASE[k][c] != null) datos[c] = Array.isArray(MANUALES_BASE[k][c]) ? [] : ''; } });
+  if (!datos.titulo) return toast('El manual necesita el nombre del cargo', 'err');
+  const version = diaJornada(now()) + '-' + String(now()).slice(-5);
+  DB.set('manuales', k, { datos, version, editadoPor: S.user.nombre, editadoEn: now() }, false);
+  S.manEd[k] = { datos, version, editadoPor: S.user.nombre, editadoEn: now() }; MANUALES[k] = { ...(MANUALES_BASE[k] || {}), ...datos };
+  logAct('equipo', `Editó el manual de funciones de ${datos.titulo}`);
+  closeModal(); toast('Manual guardado: el equipo de ese cargo lo debe volver a firmar', 'ok'); render();
+};
+A.manRestaurar = () => {
+  const k = MODAL && MODAL.k; if (!k) return;
+  confirmBox('Volver al original', '¿Dejar este manual como estaba originalmente? Se pierden los cambios que se le hicieron.', 'Volver al original', () => {
+    DB.del('manuales', k); delete S.manEd[k]; if (MANUALES_BASE[k]) MANUALES[k] = JSON.parse(JSON.stringify(MANUALES_BASE[k]));
+    logAct('equipo', `Dejó el manual de ${(MANUALES[k] || {}).titulo || k} como el original`); closeModal(); render();
+  }, true);
+};
 
 /* =====================================================================
    FICHA DE LA CLIENTA (lo que piden los manuales)
