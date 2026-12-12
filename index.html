@@ -1905,8 +1905,7 @@ function corregirComoFudo() {
 function aguardienteDe(tam) {
   return (ps, clave) => {
     const c = ps.filter(p => { const k = clave(p); return /aguardiente/.test(k) && tam.test(k) && !/amarillo|pipo|\bron\b/.test(k); });
-    const plano = c.filter(p => !/antioque/.test(clave(p)));   /* si hay uno que dice solo "aguardiente", ese; si no, el antioqueño */
-    return plano.length ? plano : c;
+    return c.filter(p => !/antioque|nectar|manzanares/.test(clave(p)));   /* solo el que dice "aguardiente" a secas; el antioqueño y los demás no se tocan */
   };
 }
 const PRECIOS_DIC11 = [
