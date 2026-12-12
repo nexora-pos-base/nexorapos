@@ -77,6 +77,7 @@ function storeFirestore(nid) {
     sesion: async t => (await ref('waSesiones').doc(t).get()).data() || null,
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
+    urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
     registrarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
   };
 }
@@ -98,6 +99,7 @@ export function aMeta(to, m) {
   const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to };
   if (m.tipo === 'botones') return { ...base, type: 'interactive', interactive: { type: 'button', body: { text: m.texto.slice(0, 1024) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { buttons: m.botones.map(b => ({ type: 'reply', reply: { id: b.id, title: b.titulo } })) } } };
   if (m.tipo === 'lista') return { ...base, type: 'interactive', interactive: { type: 'list', body: { text: m.texto.slice(0, 4096) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { button: m.boton, sections: m.secciones.map(s => ({ title: s.titulo, rows: s.filas.map(f => ({ id: f.id, title: f.titulo, ...(f.desc ? { description: f.desc } : {}) })) })) } } };
+  if (m.tipo === 'imagen') return { ...base, type: 'image', image: { link: m.url, ...(m.texto ? { caption: m.texto.slice(0, 1024) } : {}) } };
   return { ...base, type: 'text', text: { body: m.texto.slice(0, 4096), preview_url: false } };
 }
 async function llamarMeta(phoneId, body) {
@@ -199,7 +201,19 @@ export async function procesarYCloud(ev) {
 
 export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [YC_API_KEY, YC_WEBHOOK_SECRET] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 10, invoker: 'public' }, async (req, res) => {
   if (!YC_ON) return res.status(200).send('NEXORA Citas · YCloud (sin activar)');   /* responde 200 para que YCloud pueda registrar el webhook antes de activarlo */
-  if (req.method === 'GET') return res.status(200).send('NEXORA Citas · YCloud');
+  if (req.method === 'GET') {
+    /* la foto del QR de pago que el asistente le manda a la clienta (WhatsApp la baja de este link) */
+    const nid = String(req.query.qr || '');
+    if (/^[A-Za-z0-9]{10,40}$/.test(nid)) {
+      try {
+        const d = (await getFirestore().collection('negocios').doc(nid).collection('config').doc('pagoQR').get()).data() || {};
+        const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(String(d.img || ''));
+        if (!m) return res.sendStatus(404);
+        res.set('Content-Type', m[1]); res.set('Cache-Control', 'public, max-age=3600'); return res.status(200).send(Buffer.from(m[2], 'base64'));
+      } catch (e) { logger.error(e); return res.sendStatus(500); }
+    }
+    return res.status(200).send('NEXORA Citas · YCloud');
+  }
   if (req.method !== 'POST') return res.sendStatus(405);
   if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value().trim())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
   try { await procesarYCloud(req.body || {}); } catch (e) { logger.error(e); }

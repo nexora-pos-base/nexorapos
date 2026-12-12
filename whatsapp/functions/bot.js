@@ -54,6 +54,7 @@ export function interpretar(texto, ctx) {
   if (/^\s*(menu|inicio|volver|empezar|comenzar|opciones)\s*$/.test(t)) r.intencion = 'menu';
   else if (/^\s*(cancelar|salir|chao|adios|no gracias|nada)\s*$/.test(t)) r.intencion = 'cancelar';
   else if (/ (asesor|asesora|humano|hablar con|una persona|alguien|atencion personal|llamar|llamenme) /.test(t)) r.intencion = 'humano';
+  else if (/ (datos de pago|medios? de pago|(numero|datos) de (la )?cuenta|cuenta (de ahorros|corriente|bancaria|davivienda|bancolombia)|qr|llave|bre ?b|transfer\w*|consign\w*|como (te |les |le )?(pago|cancelo|consigno|transfiero)|donde (pago|consigno|transfiero)|a que cuenta) /.test(t)) r.intencion = 'pago';
   else if (/ (mis citas|mi cita|tengo cita|tengo una cita|cancelar (la|mi) cita|cambiar (la|mi) cita|mover (la|mi) cita|reprogramar) /.test(t)) r.intencion = 'mis';
   else if (/ (cita|agendar|agendame|agenda|reservar|reserva|turno|espacio|cupo|disponib|separar|apartar) /.test(t)) r.intencion = 'agendar';
   else if (/^\s*(hola|holi|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|ola|saludos)\b/.test(t)) r.intencion = 'saludo';
@@ -278,7 +279,18 @@ export function esCortesia(texto) {
   return /^((muchas|mil|muchisimas|super) )?gracias\b/.test(t) || /^(ok|okay|okey|oki|okis|listo|lista|dale|bueno|buenisimo|perfecto|genial|super|vale|bien|entendido|entendida|de nada|igualmente|con gusto|amen|bendiciones|feliz (dia|tarde|noche)|que (dios|estes)|j[aesj]{2,}|ja)\b/.test(t);
 }
 /* abono para apartar la cita por WhatsApp (cfg.waAbono = { activo, pct }); por defecto 30 % */
-export const abonoDe = (cfg, fecha) => { const a = (cfg && cfg.waAbono) || {}, desde = String(a.desde || ''); return { activo: a.activo !== false && !(desde && fecha && fecha < desde), desde, pct: Number(a.pct) > 0 ? Math.min(100, Number(a.pct)) : 30, pago: String(a.pago || '').trim() }; };
+/* datos para pagar (Ajustes → WhatsApp → Datos de pago): cuenta, llave y otros; el QR va aparte como foto */
+export const pagoTexto = cfg => {
+  const p = (cfg && cfg.pago) || {}, l = [];
+  if (p.numero) l.push(`🏦 *${p.banco || 'Banco'}*${p.tipo ? ' · cuenta de ' + String(p.tipo).toLowerCase() : ''}\nNº *${p.numero}*${p.titular ? '\nA nombre de ' + p.titular : ''}`);
+  if (p.llave) l.push(`🔑 Llave${/bre/i.test(p.llave) ? '' : ' Bre-B'}: *${p.llave}*`);
+  if (p.otros) l.push(String(p.otros).trim());
+  const viejo = String(((cfg && cfg.waAbono) || {}).pago || '').trim();
+  if (!l.length && viejo) l.push(viejo);
+  return l.join('\n\n');
+};
+export const hayPago = cfg => !!(pagoTexto(cfg) || (cfg && cfg.pago && cfg.pago.qrV));
+export const abonoDe = (cfg, fecha) => { const a = (cfg && cfg.waAbono) || {}, desde = String(a.desde || ''); return { activo: a.activo !== false && !(desde && fecha && fecha < desde), desde, pct: Number(a.pct) > 0 ? Math.min(100, Number(a.pct)) : 30, pago: pagoTexto(cfg) }; };
 export const valorAbono = (total, pct) => Math.ceil((Number(total) || 0) * pct / 100 / 1000) * 1000;   /* redondeado a los mil de arriba */
 const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', 'ephemeral', 'unknown', 'request_welcome']);   /* no se contestan nunca */
 
@@ -346,7 +358,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (vt) {
       out.push(listaSec(bienvenida({ cfg, negocio, nombre: nombre1(), grupos: vt.map(v => v.n) }), 'Ver servicios', [
         ['Servicios', [...vt.slice(0, 6).map(filaVit), ...(cfg.giftcardsWa !== false ? [{ id: 'm:gift', titulo: '🎁 Gift Card', desc: 'Regala un ritual a alguien especial' }] : [])]],
-        ['Más opciones', [{ id: 'm:agendar', titulo: '📅 Agendar cita', desc: 'Escoge servicio, día y hora' }, { id: 'm:mis', titulo: '🗓️ Mis citas', desc: 'Ver, cambiar o cancelar' }, { id: 'm:humano', titulo: '💬 Atención personal', desc: 'Te escribe una persona del equipo' }]]]));
+        ['Más opciones', [{ id: 'm:agendar', titulo: '📅 Agendar cita', desc: 'Escoge servicio, día y hora' }, { id: 'm:mis', titulo: '🗓️ Mis citas', desc: 'Ver, cambiar o cancelar' }, { id: 'm:humano', titulo: '💬 Atención personal', desc: 'Te escribe una persona del equipo' }, ...(hayPago(cfg) ? [{ id: 'm:pago', titulo: '💳 Datos de pago', desc: 'Cuenta, llave y QR' }] : [])]]]));
       return;
     }
     const gs = grupos(), extra = [{ id: 'm:mis', titulo: '🗓️ Mis citas', desc: 'Ver, cambiar o cancelar' }, { id: 'm:humano', titulo: '💬 Hablar con alguien', desc: 'Te escribe una persona del equipo' }];
@@ -439,6 +451,14 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     s.paso = 'ok';
     const ab = abonoDe(cfg, ahora.fecha).activo;
     out.push(botones(`Este es tu ritual:\n\n${resumen()}\n\n${ab ? '¿Te lo aparto?' : '¿Te lo agendo?'}`, [['ok:si', ab ? '✅ Sí, apartarlo' : '✅ Sí, agendarlo'], ['ok:hora', '🔄 Cambiar hora'], ['ok:no', '❌ Cancelar']]));
+  };
+  /* datos para pagar: texto + la foto del QR; luego el comprobante que mande le avisa al salón */
+  const mandarPago = async () => {
+    const t = pagoTexto(cfg), q = cfg.pago && cfg.pago.qrV && store.urlQR ? store.urlQR(cfg.pago.qrV) : '';
+    if (!t && !q) { await humano('datos de pago'); return; }
+    s.esperaComp = ahoraMs; s.paso = 'menu'; s.d = {};
+    out.push(txt(`💳 *Datos de pago de ${negocio}*\n\n${t || 'Escanea el QR 👇'}\n\nCuando pagues, mándanos la foto del comprobante por aquí 🙏`));
+    if (q) out.push({ tipo: 'imagen', url: q, texto: `QR para pagar${cfg.pago.banco ? ' · ' + cfg.pago.banco : ''}` });
   };
   /* dijo que no a la propuesta: no soltarla, ofrecerle otra opción */
   const noSuelta = () => {
@@ -570,7 +590,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const [k, ...rest] = op.split(':'); const v = rest.join(':');
     /* la página de días u horas solo vale para la lista que se estaba viendo (si no, otro servicio arrancaba en "Más días") */
     if (k !== 'diapag') s.d.pagDia = 0; if (k !== 'horapag') s.d.pagHora = 0; if (k !== 'hora' && k !== 'horapag') s.d.primera = false;
-    if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else if (v === 'gift') await humano('gift card'); else if (v === 'otro') { const u = s.ultimaCita; if (u && u.fecha && u.fecha >= ahora.fecha) { s.d = { junto: { fecha: u.fecha, ini: u.ini, fin: u.fin, citaId: u.id } }; pedirCategoria(null, `¿Qué otro servicio te agrego para el *${diaLargo(u.fecha)}*? 👇`); } else await empezarReserva(); } else if (v === 'nada') { s.paso = 'menu'; out.push(txt('¡Perfecto! Te esperamos ✨')); } else menu(); return guardar(); }
+    if (k === 'm') { if (v === 'agendar') await empezarReserva(); else if (v === 'mis') await misCitas(); else if (v === 'humano') await humano(); else if (v === 'gift') await humano('gift card'); else if (v === 'pago') await mandarPago(); else if (v === 'otro') { const u = s.ultimaCita; if (u && u.fecha && u.fecha >= ahora.fecha) { s.d = { junto: { fecha: u.fecha, ini: u.ini, fin: u.fin, citaId: u.id } }; pedirCategoria(null, `¿Qué otro servicio te agrego para el *${diaLargo(u.fecha)}*? 👇`); } else await empezarReserva(); } else if (v === 'nada') { s.paso = 'menu'; out.push(txt('¡Perfecto! Te esperamos ✨')); } else menu(); return guardar(); }
     if (k === 'vit') { s.d = { reprog: s.d.reprog || null, junto: s.d.junto || null }; pedirVit(v); return guardar(); }
     if (k === 'bk') { await volver(v); return guardar(); }
     if (k === 'rc') { if (v === 'dia' && s.d.servId && gServ(s.d.servId)) { s.d.fecha = null; s.d.hora = null; s.d.asignado = null; s.d.pagDia = 0; s.d.reprog = null; await pedirDia(); } else { s.d = {}; pedirCategoria(); } return guardar(); }
@@ -633,6 +653,11 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const texto = String(entrada.texto || '').trim();
   if (s.esperaGrab && texto) { const t = norm(texto); if (/^(si|claro|dale|ok|okay|acepto|autorizo|de una|listo)\b/.test(t)) { await guardarGrab(true, 'texto: ' + texto.slice(0, 60)); return guardar(); } if (/^no\b/.test(t)) { await guardarGrab(false, 'texto: ' + texto.slice(0, 60)); return guardar(); } }
   const enFlujo = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok', 'nombre', 'cita', 'cc'].includes(s.paso) && !s.d.bienvenida;   /* recién saludado no cuenta */
+  if (!texto && s.esperaComp && ahoraMs - s.esperaComp < 48 * 3600000 && ['image', 'document'].includes(entrada.tipo)) {   /* el comprobante de pago */
+    s.esperaComp = 0;
+    await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'mandó comprobante de pago' });
+    out.push(txt('¡Gracias! 🙏 Recibimos tu comprobante. Nuestra anfitriona lo revisa y te confirma por aquí.')); return guardar();
+  }
   if (!texto) {   /* audio, foto, video, documento, ubicación… */
     if (enFlujo) { out.push(txt('No puedo abrir audios ni fotos 🙈. Escoge una opción de la lista o escríbeme.')); return guardar(); }
     if (s.avisoMedia) return guardar();   /* ya avisamos: que lo vea una persona */
@@ -654,6 +679,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (s.paso === 'ok' && it.si) { await reservar(); return guardar(); }
   if (s.paso === 'ok' && it.no) { noSuelta(); return guardar(); }
   if (it.intencion === 'humano') { await humano(); return guardar(); }
+  if (it.intencion === 'pago') { await mandarPago(); return guardar(); }
   if (it.intencion === 'menu') { menu(); return guardar(); }
   if (it.intencion === 'cancelar') { if (s.d.servId && ['est', 'dia', 'hora', 'ok'].includes(s.paso)) { noSuelta(); return guardar(); } if (s.paso && !['menu'].includes(s.paso)) out.push(txt('Listo, dejemos así. Cuando quieras, escríbeme 🙂')); menu(false); return guardar(); }
   if (it.intencion === 'mis') { await misCitas(); return guardar(); }
@@ -697,6 +723,7 @@ export function storeMemoria(data) {
     sesion: async t => D.sesiones[t] ? JSON.parse(JSON.stringify(D.sesiones[t])) : null,
     guardarSesion: async (t, s) => { D.sesiones[t] = JSON.parse(JSON.stringify(s)); },
     avisarHumano: async a => { D.avisos.push(a); },
+    urlQR: v => 'https://prueba.test/qr?v=' + v,
     registrarLead: async (tel, x) => { D.leads = D.leads || {}; D.leads[tel] = { ...(D.leads[tel] || {}), ...x }; },
   };
 }
