@@ -1921,6 +1921,25 @@ const PRECIOS_DIC11 = [
   [aguardienteDe(/limo/), null, 90000, 'Limosina de aguardiente'],
   [aguardienteDe(/garraf|^aguardiente g$/), null, 150000, 'Garrafón de aguardiente'],
 ];
+/* 12 de dic: Juanse pidió que la limosina de aguardiente pase a $90.000 (seguía en $85.000). Solo la limosina de aguardiente: ni el amarillo, ni la pipona, ni los rones */
+let MIG_LD12 = false;
+function limosinaDic12() {
+  if (MIG_LD12 || !S.user || !S.cfg || !S.cfg.permisos || !S.productos || !S.productos.length || esPelu()) return;
+  if (DB.mode === 'local' && !/[?&]migprecios=1/.test(location.search)) return; // en la demo solo para pruebas
+  MIG_LD12 = true; if (S.cfg.limosinaDic12V1) return;
+  const k = p => norm(p.nombre).trim();
+  const esAC = /boutique/.test(norm(S.cfg.nombre || '')) || S.productos.some(p => /michelada/.test(k(p)));
+  if (!esAC) return;
+  const limo = p => /\bli?m[ou]sina\b|\blimo\b/.test(k(p)) && !/amarillo|\bron\b|medellin|caldas|pipo|whisky|vodka|tequila/.test(k(p));
+  let l = S.productos.filter(p => limo(p) && /aguardiente/.test(k(p)));
+  if (!l.length) l = S.productos.filter(p => /^(li?m[ou]sina|limo)$/.test(k(p)));
+  let n = 0;
+  l.forEach(p => { if (Number(p.precio) === 90000) return; DB.update('productos', p.id, { precio: 90000 }); n++;
+    logAct('ajustes', `Editó el producto ${p.nombre} · precio ${money(p.precio)} → ${money(90000)} (limosina de aguardiente, 12 de dic)`); });
+  DB.update('config', 'general', { limosinaDic12V1: true });
+  if (!l.length) logAct('ajustes', 'Limosina de aguardiente a $90.000: no se encontró el producto');
+  if (n) toast('Limosina de aguardiente actualizada a $90.000', 'ok');
+}
 let MIG_PD11 = false;
 /* Lista de precios que Juanse pidió el 11 de dic para AC Boutique. Corre una vez en el primer equipo que abra la app con cualquier usuario (no solo el administrador). */
 function preciosDic11() {
@@ -1976,7 +1995,7 @@ function irAMiCopia() {
 }
 function doRender() {
   rq = false;
-  try { irAMiCopia(); if (REDIR_HECHO) return; migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); preciosDic11(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
+  try { irAMiCopia(); if (REDIR_HECHO) return; migrarPorCaja(); syncAcceso(); migrarPines(); corregirComoFudo(); preciosDic11(); limosinaDic12(); if (esPelu()) syncPelu(); } catch (e) { console.warn(e); }
   if (S.dragging) { setTimeout(render, 150); return; }
   const root = $('#root');
   const act = document.activeElement;
