@@ -985,6 +985,9 @@ body.tema-imperial{
 .man-ed textarea{margin-top:6px;font-size:13.5px;line-height:1.45}
 .man-head .btn{margin-top:8px}
 
+.seg-auto .auto-ojo{background:color-mix(in srgb, var(--warn, #d9a441) 10%, transparent);border-radius:8px}
+.seg-auto .auto-com{margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -3419,6 +3422,8 @@ function waAjustesHTML() {
       <p class="muted small" style="margin-top:4px">El equipo, proveedores, familia… Con ellos sigues hablando normal desde el celular y el asistente no se mete.</p></div>
     <div class="field"><label>Cuando alguien del salón contesta un chat desde el celular</label>${opt('wa_pausa', [[2, 'El asistente se calla 2 horas en ese chat'], [6, 'Se calla 6 horas en ese chat'], [12, 'Se calla 12 horas en ese chat'], [24, 'Se calla 24 horas en ese chat'], [72, 'Se calla 3 días en ese chat']], c.waPausaHoras || 24)}
       <p class="muted small" style="margin-top:4px">Apenas tú o tu equipo responden a mano, el asistente deja de mandar mensajes automáticos en esa conversación, aunque el cliente escriba "cita" o toque un botón. Cada mensaje tuyo vuelve a contar el tiempo. Tampoco contesta un "gracias", un "ok", reacciones ni stickers.</p></div>
+    <div class="field"><label>Mensajes automáticos de tu celular <span class="muted small">(opcional)</span></label><textarea class="inp" id="wa_ecos" rows="2" placeholder="Uno por línea. Ej: el saludo de tu anuncio de Facebook">${esc((c.waEcosAuto || []).join('\n'))}</textarea>
+      <p class="muted small" style="margin-top:4px">El saludo de un anuncio de Facebook o Instagram, el mensaje de bienvenida o el de ausencia de WhatsApp Business. El asistente ya reconoce los más comunes ("Gracias por escribir…", "Saludo automático"); si usas otro texto, pega aquí una parte para que no lo tome como si alguien del salón hubiera contestado.</p></div>
     <h4 style="margin:16px 0 6px;font-size:14px">Abono para apartar</h4>
     <label class="chk"><input type="checkbox" id="wa_ab_on" ${(c.waAbono || {}).activo !== false ? 'checked' : ''}> El asistente aparta la cita y pide un abono antes de confirmarla</label>
     <div class="grid2" style="margin-top:6px"><div class="field"><label>Abono</label>${opt('wa_ab_pct', [[20, '20 % del servicio'], [30, '30 % del servicio'], [40, '40 % del servicio'], [50, '50 % del servicio'], [100, 'El 100 %']], (c.waAbono || {}).pct || 30)}</div>
@@ -3446,9 +3451,28 @@ function waAjustesHTML() {
     <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="wa_urg" ${c.waUrgencia !== false ? 'checked' : ''}> Avisar cuando de verdad quedan pocos espacios ese día</label>
     <div class="field"><label>Link para calificar en Google</label><input class="inp" id="wa_gres" value="${esc(c.googleResenas || '')}" placeholder="Ej: https://g.page/r/XXXXXXXX/review">
       <p class="muted small" style="margin-top:4px">En Google Maps: tu perfil del salón → <b>Pedir reseñas</b> → copiar el link. Con él sale el QR para imprimir.</p></div>
+    ${autoAjustesHTML()}
     <button class="btn pri" data-act="saveWhatsApp">Guardar</button></div>
     ${linksRedesHTML()}`;
 }
+/* mensajes automáticos (los envía el servidor cada 10 minutos, de 7:30 a. m. a 9 p. m.) */
+function autoAjustesHTML() {
+  const a = S.cfg.waAuto || {}, ch = (id, on, txt, sub) => `<label class="chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${txt}${sub ? ` <span class="muted small">· ${sub}</span>` : ''}</label>`;
+  return `<h4 style="margin:16px 0 6px;font-size:14px">Mensajes automáticos</h4>
+    <p class="muted small" style="margin:0 0 8px">Los manda el sistema solo, desde el WhatsApp del salón (nunca de 9 p. m. a 7:30 a. m.). Cada envío y lo que respondió la clienta queda en <b>Seguimiento → Mensajes automáticos</b>, donde la anfitriona los revisa.</p>
+    ${ch('au_on', !!a.activo, '<b>Enviar mensajes automáticos</b>')}
+    <div style="margin:6px 0 0 22px">
+      ${ch('au_r24', a.activo ? a.rec !== false && a.r24 !== false : false, 'Recordatorio 24 horas antes', 'botones Confirmo / Cambiar o cancelar')}
+      ${ch('au_r4', a.activo ? a.rec !== false && a.r4 !== false : false, 'Recordatorio 4 horas antes')}
+      ${ch('au_r1', a.activo ? a.rec !== false && a.r1 !== false : false, 'Recordatorio 1 hora antes')}
+      ${ch('au_cal', !!a.cal, 'Calificación después de la visita', '2 horas después de cobrar: Excelente / Buena / Por mejorar y un comentario')}
+      ${ch('au_na', !!a.na, 'Al día siguiente, a quien no llegó a su cita', '¿reagendamos?')}
+      ${ch('au_cot', !!a.cot, 'A quien escogió un servicio y no agendó', '3 horas después; no tiene costo')}
+    </div>
+    <p class="muted small" style="margin:6px 0 12px">Los recordatorios, la calificación y el de "no llegó" usan plantillas que Meta aprueba (1 o 2 días). Mientras no estén aprobadas, salen como <b>No salió</b> en Seguimiento.</p>`;
+}
+const autoLeido = () => { const a = S.cfg.waAuto || {}, on = !!($('#au_on') || {}).checked, g = id => !!($('#' + id) || {}).checked, r24 = g('au_r24'), r4 = g('au_r4'), r1 = g('au_r1'), cal = g('au_cal');
+  return { ...a, activo: on, rec: r24 || r4 || r1, r24, r4, r1, cal, na: g('au_na'), cot: g('au_cot'), desde: a.desde || (on ? now() : 0) }; };
 /* links de WhatsApp para cada red (así se sabe de dónde llega cada cliente) y QR para imprimir */
 const REDES_LINK = [['IG', 'Instagram', 'Para la bio y las historias de Instagram'], ['TT', 'TikTok', 'Para la bio de TikTok'], ['FB', 'Facebook', 'Para la página de Facebook'], ['GM', 'Google / Maps', 'Para el perfil de Google'], ['QR', 'Volante o QR', 'Para volantes, tarjetas y el QR del salón'], ['WEB', 'Página web', 'Para la página web']];
 const waNumSalon = () => telWa(S.cfg.telefono || '');
@@ -3520,6 +3544,8 @@ A.saveCuponera = () => {
 };
 A.saveWhatsApp = () => {
   const exc = [...new Set(($('#wa_exc') ? $('#wa_exc').value : '').split(/[\n,;]+/).map(x => x.replace(/\D/g, '').slice(-10)).filter(x => x.length === 10))];
+  if ($('#au_on')) DB.update('config', 'general', { waAuto: autoLeido() });
+  if ($('#wa_ecos')) DB.update('config', 'general', { waEcosAuto: $('#wa_ecos').value.split('\n').map(x => x.trim()).filter(x => x.length >= 6).slice(0, 20) });
   DB.update('config', 'general', { waActivo: $('#wa_on').checked, waAnticipacion: parseInt($('#wa_ant').value, 10) || 0, waPausaHoras: parseInt(($('#wa_pausa') || {}).value, 10) || 24, waAbono: { activo: !!($('#wa_ab_on') || {}).checked, desde: ($('#wa_ab_desde') || {}).value || '', pct: parseInt(($('#wa_ab_pct') || {}).value, 10) || 30, pago: '' }, pago: { banco: ($('#pg_banco') || {}).value ? $('#pg_banco').value.trim() : '', tipo: ($('#pg_tipo') || {}).value || 'Ahorros', numero: (($('#pg_num') || {}).value || '').trim(), titular: (($('#pg_tit') || {}).value || '').trim(), llave: (($('#pg_llave') || {}).value || '').trim(), otros: (($('#pg_otros') || {}).value || '').trim(), qrV: (S.cfg.pago || {}).qrV || 0 }, waDiasMax: parseInt($('#wa_max').value, 10) || 14, waExcluir: exc,
     politicas: { activa: $('#wa_pol_on').checked, texto: $('#wa_pol').value.trim() || WA_POLITICA },
     grabacion: { activa: $('#wa_gr_on').checked, texto: $('#wa_gr').value.trim() || WA_GRABACION },
@@ -8757,9 +8783,10 @@ const retornoDe = (area, nombre) => area === 'Peluquería' && /corte|cepill|pein
 const nom1 = n => String(n || '').trim().split(' ')[0];
 const waLink = (tel, txt) => `https://wa.me/${telWa(tel)}?text=${encodeURIComponent(txt)}`;
 const negocioNom = () => S.cfg.nombre || 'Imperial Studio';
-S.seg = null; S.segMarcas = []; S.listaEspera = []; let SG_UNSUB = null, LE_UNSUB = null, SG_CARGANDO = false;
+S.seg = null; S.segMarcas = []; S.listaEspera = []; S.waAuto = []; let SG_UNSUB = null, LE_UNSUB = null, AU_UNSUB = null, SG_CARGANDO = false;
 function syncSeg() {
   if (!(SG_UNSUB && SUBS.includes(SG_UNSUB))) { SG_UNSUB = DB.sub('seguimientos', [['dia', '>=', masDias(diaJornada(now()), -2)]], l => { S.segMarcas = l; render(); }); SUBS.push(SG_UNSUB); }
+  if (!(AU_UNSUB && SUBS.includes(AU_UNSUB))) { AU_UNSUB = DB.sub('waAuto', [['dia', '>=', masDias(diaJornada(now()), -1)]], l => { S.waAuto = l.filter(a => a.tipo !== 'marca'); render(); }); SUBS.push(AU_UNSUB); }
   if (!(LE_UNSUB && SUBS.includes(LE_UNSUB))) { LE_UNSUB = DB.sub('listaEspera', [['estado', '==', 'esperando']], l => { S.listaEspera = l.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')); render(); }); SUBS.push(LE_UNSUB); }
 }
 const segHecho = (tipo, ref) => (S.segMarcas || []).find(m => m.id === tipo + '_' + ref) || null;
@@ -8768,10 +8795,10 @@ async function cargarSeg() {
   if (SG_CARGANDO) return; SG_CARGANDO = true;
   try {
     const hoy = diaJornada(now()), man = masDias(hoy, 1), ayer = masDias(hoy, -1), desde = msDe(masDias(hoy, -150), '00:00');
-    const [cMan, cFut, vs, leads, planes] = await Promise.all([
+    const [cMan, cFut, vs, leads, planes, calif] = await Promise.all([
       DB.query('citas', [['fecha', '==', man]]), DB.query('citas', [['fecha', '>=', hoy]]), DB.query('ventas', [['cerradaEn', '>=', desde]]),
-      DB.query('waLeads', [['convertido', '==', false]]).catch(() => []), DB.query('planesTrat', [['estado', '==', 'activo']]).catch(() => [])]);
-    S.seg = { hoy, man, ayer, cMan, cFut, vs: vs.filter(v => v.estado === 'cerrada'), leads, planes, t: now() };
+      DB.query('waLeads', [['convertido', '==', false]]).catch(() => []), DB.query('planesTrat', [['estado', '==', 'activo']]).catch(() => []), DB.query('calificaciones', [['dia', '>=', masDias(hoy, -30)]]).catch(() => [])]);
+    S.seg = { hoy, man, ayer, cMan, cFut, vs: vs.filter(v => v.estado === 'cerrada'), leads, planes, calif, t: now() };
   } catch (e) { console.error(e); S.seg = S.seg || { error: true }; }
   SG_CARGANDO = false; render();
 }
@@ -8800,11 +8827,12 @@ function vSeguimiento() {
   /* 1) confirmar las citas de mañana */
   const man = d.cMan.filter(ocupa).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
   const fConf = man.map(c => segFila(`<b>${hmTxt(c.hora)} · ${esc(c.clienteNombre || 'Sin nombre')}</b> <span class="muted small">${esc(serviciosTxt(c))}${c.estilistaNombre ? ' · ' + esc(c.estilistaNombre) : ''}${c.abonoPendiente ? ' · 💳 falta abono' : ''}</span>`,
-    (c.estado === 'confirmada' ? '<span class="tag ok">Confirmó</span>' : `<button class="btn sm" data-act="segConfirmo" data-id="${c.id}">Confirmó</button>`) + segBtn('conf', c.id, c.telefono || cli(c.clienteId).telefono, `Hola, ${nom1(c.clienteNombre)} ✨ Te esperamos mañana, ${diaTxt(c.fecha)}, a las ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + c.estilistaNombre : ''} para tu ritual de ${serviciosTxt(c)}${dir}. ¿Nos confirmas tu asistencia?`, c.clienteId, 'Recordar')));
+    (c.estado === 'confirmada' ? '<span class="tag ok">Confirmó</span>' : `<button class="btn sm" data-act="segConfirmo" data-id="${c.id}">Confirmó</button>`) + (autoDe(c.id + '_r24', true) ? autoTag(autoDe(c.id + '_r24', true), 'Recordatorio') : '') + (autoDe(c.id + '_r24', true) ? '' : segBtn('conf', c.id, c.telefono || cli(c.clienteId).telefono, `Hola, ${nom1(c.clienteNombre)} ✨ Te esperamos mañana, ${diaTxt(c.fecha)}, a las ${hmTxt(c.hora)}${c.estilistaNombre ? ' con ' + c.estilistaNombre : ''} para tu ritual de ${serviciosTxt(c)}${dir}. ¿Nos confirmas tu asistencia?`, c.clienteId, 'Recordar'))));
   /* 2) agradecimiento con reseña (atendidas hoy) y 3) cómo siguió su piel (estética de ayer) */
   const porCli = (l) => { const m = {}; l.forEach(v => { if (v.clienteId && !m[v.clienteId]) m[v.clienteId] = v; }); return Object.values(m); };
   const hoyV = porCli(d.vs.filter(v => diaJornada(v.cerradaEn) === d.hoy && v.clienteId));
-  const fGra = hoyV.map(v => { const c = cli(v.clienteId); return segFila(`<b>${esc(c.nombre || v.clienteNombre || '')}</b> <span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span>`, segBtn('gracias', v.clienteId + '_' + d.hoy, c.telefono, `Gracias por vivir Imperial hoy, ${nom1(c.nombre)} ✨ ¿Superamos lo que esperabas? Tu opinión nos ayuda mucho${resena ? ': ' + resena : '.'}`, v.clienteId)); });
+  const calAuto = !!(S.cfg.waAuto && S.cfg.waAuto.activo && S.cfg.waAuto.cal), calDe = cid => (S.waAuto || []).find(a => a.tipo === 'cal' && a.clienteId === cid && a.dia === d.hoy && a.ok) || null;
+  const fGra = hoyV.map(v => { const c = cli(v.clienteId), au = calDe(v.clienteId); return segFila(`<b>${esc(c.nombre || v.clienteNombre || '')}</b> <span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span>`, au ? autoTag(au, 'Calificación') : calAuto && c.telefono && !segHecho('gracias', v.clienteId + '_' + d.hoy) && now() < v.cerradaEn + 2 * 3600e3 + 25 * 60e3 ? `<span class="tag" title="Lo manda el sistema">🤖 Sale solo a las ${esc(hhmm(v.cerradaEn + 2 * 3600e3))}</span>` : segBtn('gracias', v.clienteId + '_' + d.hoy, c.telefono, `Gracias por vivir Imperial hoy, ${nom1(c.nombre)} ✨ ¿Superamos lo que esperabas? Tu opinión nos ayuda mucho${resena ? ': ' + resena : '.'}`, v.clienteId)); });
   const ayerEst = porCli(d.vs.filter(v => diaJornada(v.cerradaEn) === d.ayer && v.clienteId && (v.items || []).some(i => i.estado !== 'anulado' && areaDeItem(i) === 'Cosmetología')));
   const fPiel = ayerEst.map(v => { const c = cli(v.clienteId); return segFila(`<b>${esc(c.nombre || '')}</b> <span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span>`, segBtn('piel', v.clienteId + '_' + d.ayer, c.telefono, `Hola, ${nom1(c.nombre)} ✨ ¿Cómo siguió tu piel después de tu ritual de ayer? Cualquier cosa que sientas, cuéntanos por aquí.`, v.clienteId)); });
   /* 4) cotizando: escogieron servicio en WhatsApp y no agendaron (más de 1 hora) */
@@ -8827,9 +8855,10 @@ function vSeguimiento() {
   const fPas = S.clientes.filter(c => (Number(c.sellos) || 0) >= meta - 2).sort((a, b) => (b.sellos || 0) - (a.sellos || 0)).slice(0, 20).map(c => segFila(`<b>${esc(c.nombre)}</b> <span class="muted small">${num(c.sellos || 0)} de ${meta} visitas</span>`, (Number(c.sellos) || 0) >= meta ? '<span class="tag ok">Le toca su beneficio</span>' : `<span class="tag">Le falta${meta - c.sellos === 1 ? '' : 'n'} ${meta - c.sellos}</span>`));
   /* 9) lista de espera */
   const fEsp = (S.listaEspera || []).map(x => segFila(`<b>${esc(x.nombre)}</b> <span class="muted small">${esc(x.servicio || '')}${x.fecha ? ' · ' + esc(capital(diaTxt(x.fecha))) : ''}${x.franja ? ' · ' + esc(x.franja) : ''}${x.nota ? ' · ' + esc(x.nota) : ''}</span>`, `${x.tel ? `<a class="btn sm ok" href="${waLink(x.tel, `Hola, ${nom1(x.nombre)} ✨ Se liberó un espacio${x.fecha ? ' el ' + diaTxt(x.fecha) : ''} para tu ritual de ${x.servicio || ''}. ¿Te lo aparto?`)}" target="_blank" rel="noopener">Avisarle</a>` : ''}<button class="btn sm" data-act="leAgendada" data-id="${x.id}">Ya se agendó</button><button class="btn sm" data-act="leQuitar" data-id="${x.id}">Quitar</button>`));
-  const pend = [fConf.filter((f, i) => man[i].estado !== 'confirmada' && !segHecho('conf', man[i].id)).length, ...[['gracias', hoyV.map(v => v.clienteId + '_' + d.hoy)], ['piel', ayerEst.map(v => v.clienteId + '_' + d.ayer)]].map(([t, l]) => l.filter(r => !segHecho(t, r)).length)].reduce((a, b) => a + b, 0);
+  const pend = [fConf.filter((f, i) => man[i].estado !== 'confirmada' && !segHecho('conf', man[i].id) && !autoDe(man[i].id + '_r24', true)).length, ...[['gracias', calAuto ? [] : hoyV.map(v => v.clienteId + '_' + d.hoy)], ['piel', ayerEst.map(v => v.clienteId + '_' + d.ayer)]].map(([t, l]) => l.filter(r => !segHecho(t, r)).length), autoPorRevisar().length].reduce((a, b) => a + b, 0);
   return topHTML('Seguimiento', `<span class="tag ${pend ? 'warn' : 'ok'}">${pend ? pend + ' por hacer hoy' : 'Al día'}</span>`) + `<div class="wrap">
     <div class="row between wrap" style="gap:8px;margin-bottom:12px"><p class="muted small" style="margin:0">Lo que pide el manual de la anfitriona, cada día. Toca <b>Escribirle</b>: se abre WhatsApp con el mensaje listo y queda marcado.${resena ? '' : ' <b>Falta el link de reseñas de Google</b> en Ajustes → WhatsApp.'}</p><span class="row" style="gap:6px"><button class="btn sm" data-act="leNueva">+ Lista de espera</button><button class="btn sm" data-act="segActualizar">Actualizar</button></span></div>
+    ${autoCardHTML(d)}
     <div class="seg-grid">
       ${segCard('📅', 'Confirmar las citas de mañana', `${esc(capital(diaTxt(d.man)))} · meta: 100 % confirmadas 24 horas antes.`, fConf, 'No hay citas mañana.')}
       ${segCard('💌', 'Agradecimiento y reseña', 'Clientas atendidas hoy · se envía el mismo día.', fGra, 'Todavía no hay clientas atendidas hoy.')}
@@ -8840,7 +8869,7 @@ function vSeguimiento() {
       ${segCard('🎂', 'Cumpleaños', 'Próximos 30 días · el mensaje se envía el día del cumpleaños.', fCum, 'Nadie cumple años en los próximos 30 días.')}
       ${segCard('🎟️', 'Pasaporte Imperial', `Clientas a 2 visitas o menos de completar ${meta}.`, fPas, 'Nadie está cerca todavía.')}
       ${segCard('⏳', 'Lista de espera', 'Para llenar las cancelaciones.', fEsp, 'Nadie en lista de espera.')}
-    </div></div>`;
+    </div>${califCardHTML(d)}</div>`;
 }
 /* el cumpleaños "MM-DD" contra un día (29 de febrero cuenta el 1 de marzo en años no bisiestos) */
 const esCumpleDia = (cu, f) => { const md = f.slice(5), y = +f.slice(0, 4), bis = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; return cu === md || (cu === '02-29' && !bis && md === '03-01'); };
@@ -8900,6 +8929,57 @@ A.vGarantiaOk = () => {
   saveCart(); closeModal(); render();
 };
 
+/* ---------- mensajes automáticos: lo que mandó el sistema y lo que respondió cada clienta ----------
+   La anfitriona revisa cada uno (su métrica de atención): confirmar a quien no respondió, llamar a quien
+   quiere cambiar, atender a quien calificó "por mejorar", escribir a mano los que no salieron. */
+const AUTO_TIPO = { rec: ['🔔', 'Recordatorio'], cal: ['⭐', 'Calificación'], na: ['💌', 'No llegó'], cot: ['💬', 'Cotizando'] };
+const autoDe = (id, soloOk) => { const a = (S.waAuto || []).find(x => x.id === id) || null; return a && (!soloOk || a.estado === 'enviado') ? a : null; };
+const autoTag = (a, t) => `<span class="tag ${a.respuesta === 'confirmó' || (a.estrellas || 0) >= 4 ? 'ok' : ''}" title="Lo mandó el sistema">🤖 ${esc(t)} ${esc(hhmm(a.enviadoEn))}${a.respuesta ? ' · ' + esc(autoResp(a).txt) : ''}</span>`;
+function autoResp(a) {
+  if (a.estado === 'falló') return { txt: 'No salió', k: 'bad', ojo: true };
+  if (a.estado === 'enviando') return { txt: 'Enviando…', k: '' };
+  if (a.tipo === 'cal' && a.estrellas) return a.estrellas >= 5 ? { txt: '😍 Excelente', k: 'ok' } : a.estrellas >= 4 ? { txt: '🙂 Buena', k: 'ok' } : { txt: '😕 Por mejorar', k: 'bad', ojo: true };
+  if (a.respuesta === 'confirmó') return { txt: '✅ Confirmó', k: 'ok' };
+  if (a.respuesta === 'quiere cambiar o cancelar') return { txt: '📅 Quiere cambiar o cancelar', k: 'warn', ojo: true };
+  if (a.respuesta === 'quiere reagendar' || a.respuesta === 'quiere ver espacios') return { txt: '📅 ' + capital(a.respuesta), k: 'ok' };
+  if (a.respuesta === 'ahora no') return { txt: 'Ahora no', k: '' };
+  return { txt: 'Sin respuesta', k: '', sin: true };
+}
+const autoSinNovedad = a => { const r = autoResp(a); return a.estado === 'enviado' && !r.ojo && !r.sin; };
+const autoPorRevisar = () => (S.waAuto || []).filter(a => (a.estado === 'enviado' || a.estado === 'falló') && !a.revisado);
+function autoFallbackTxt(a) {
+  const n = nom1(a.nombre || a.clienteNombre);
+  if (a.tipo === 'rec') return `Hola, ${n} ✨ Te recordamos tu cita ${a.fecha === diaJornada(now()) ? 'hoy' : 'el ' + diaTxt(a.fecha)} a las ${hmTxt(a.hora)}${a.estilistaNombre ? ' con ' + nom1(a.estilistaNombre) : ''}: ${a.servicios || 'tu ritual'}. ¿Nos confirmas tu asistencia?`;
+  if (a.tipo === 'cal') return `Hola, ${n} 💖 Gracias por tu visita a ${negocioNom()}. ¿Cómo te pareció tu experiencia con ${a.servicios || 'nosotras'}? Tu opinión nos ayuda mucho${(S.cfg.googleResenas || '').trim() ? ': ' + S.cfg.googleResenas.trim() : '.'}`;
+  if (a.tipo === 'na') return `Hola, ${n} 💖 Te esperábamos ayer para tu cita de ${a.servicios || 'tu ritual'}. ¿Quieres que te busquemos otro espacio?`;
+  return `Hola, ${n} 💖 ¿Te ayudo a escoger día y hora para ${a.servicio || 'tu ritual'}?`;
+}
+A.autoRev = el => { const id = el.dataset.id; DB.update('waAuto', id, { revisado: { por: S.user.nombre, en: now() } }); logAct('agenda', `Revisó un mensaje automático de WhatsApp`); };
+A.autoRevTodo = () => { const l = autoPorRevisar().filter(autoSinNovedad); l.forEach(a => DB.update('waAuto', a.id, { revisado: { por: S.user.nombre, en: now(), sinNovedad: true } })); toast(`${l.length} revisados`, 'ok'); };
+function autoCardHTML(d) {
+  const on = !!(S.cfg.waAuto && S.cfg.waAuto.activo), l = (S.waAuto || []).filter(a => a.dia === d.hoy || !a.revisado).sort((a, b) => (b.enviadoEn || 0) - (a.enviadoEn || 0));
+  if (!on && !l.length) return puedeAdministrar() ? `<div class="card pad seg-auto" style="margin-bottom:12px"><b>🤖 Mensajes automáticos</b><p class="muted small" style="margin:4px 0 0">Están apagados. Se encienden en <b>Ajustes → WhatsApp → Mensajes automáticos</b>: recordatorios 24 h, 4 h y 1 h antes, calificación después de la visita y seguimiento a quien no llegó o no agendó.</p></div>` : '';
+  const hoyL = l.filter(a => a.dia === d.hoy), cnt = f => hoyL.filter(f).length, pr = autoPorRevisar(), sn = pr.filter(autoSinNovedad).length;
+  const filas = l.map(a => { const [ic, t] = AUTO_TIPO[a.tipo] || ['🤖', 'Mensaje'], r = autoResp(a);
+    return `<div class="list-row seg-fila ${r.ojo && !a.revisado ? 'auto-ojo' : ''}"><span><b>${a.dia !== d.hoy ? 'Ayer ' : ''}${esc(hhmm(a.enviadoEn))} · ${esc(a.clienteNombre || a.nombre || a.tel || '')}</b> <span class="muted small">${ic} ${esc(t)} · ${esc(a.resumen || '')}</span>${a.comentario ? `<div class="small auto-com">💬 “${esc(a.comentario)}”</div>` : ''}${a.estado === 'falló' && a.error ? `<div class="muted small">${esc(String(a.error).slice(0, 120))}</div>` : ''}</span>
+      <span class="row wrap" style="gap:6px;justify-content:flex-end"><span class="tag ${r.k}">${esc(r.txt)}</span>${a.estado === 'falló' && a.tel ? `<a class="btn sm ok" href="${waLink(a.tel, autoFallbackTxt(a))}" target="_blank" rel="noopener">Escribirle</a>` : ''}${a.revisado ? `<span class="tag ok" title="${esc(a.revisado.por || '')}">✓ Revisado ${esc(hhmm(a.revisado.en))}</span>` : a.estado === 'enviando' ? '' : `<button class="btn sm" data-act="autoRev" data-id="${esc(a.id)}">Revisado</button>`}</span></div>`; });
+  const ab = S.segAb.auto, ver = ab ? filas : filas.slice(0, 12);
+  return `<section class="card pad seg-card seg-auto" style="margin-bottom:12px"><div class="row between wrap" style="gap:6px;margin-bottom:6px"><h3 class="sec-t" style="margin:0">🤖 Mensajes automáticos</h3><span class="tag ${pr.length ? 'warn' : 'ok'}">${pr.length ? pr.length + ' por revisar' : 'Todo revisado'}</span></div>
+    <p class="muted small" style="margin:0 0 8px">${on ? '' : '<b>Apagados en Ajustes.</b> '}Hoy: ${cnt(a => a.estado === 'enviado')} enviados · ${cnt(a => a.respuesta === 'confirmó')} confirmaron · ${cnt(a => a.respuesta === 'quiere cambiar o cancelar')} quieren cambiar · ${cnt(a => a.estrellas)} calificaron · ${cnt(a => a.estado === 'falló')} no salieron. Revisa cada uno: a quien no responde el de 24 horas, llámala; a quien quiere cambiar o calificó "por mejorar", escríbele.</p>
+    ${filas.length ? ver.join('') : '<p class="muted small">Todavía no ha salido ningún mensaje hoy.</p>'}
+    <div class="row wrap" style="gap:8px;margin-top:8px">${filas.length > 12 ? `<button class="lnk small" data-act="segVer" data-t="auto">${ab ? 'Ver menos' : `Ver los ${filas.length}`}</button>` : ''}${sn ? `<button class="btn sm" data-act="autoRevTodo">Marcar revisados los ${sn} sin novedad</button>` : ''}</div></section>`;
+}
+/* ---------- calificaciones de las clientas (últimos 30 días) ---------- */
+function califCardHTML(d) {
+  const l = (d.calif || []).filter(c => c.estrellas).sort((a, b) => (b.en || 0) - (a.en || 0)); if (!l.length) return '';
+  const pr = l => Math.round(sum(l, c => c.estrellas) / l.length * 10) / 10, fx = n => String(n).replace('.', ',');
+  const porE = {}; l.forEach(c => (c.expertas || []).forEach(e => { (porE[e.id] = porE[e.id] || { n: e.nombre, l: [] }).l.push(c); }));
+  const coms = l.filter(c => c.comentario).slice(0, 15);
+  return `<section class="card pad" style="margin-top:12px"><div class="row between wrap" style="gap:6px"><h3 class="sec-t" style="margin:0">⭐ Calificaciones · últimos 30 días</h3><span class="tag ${pr(l) >= 4.5 ? 'ok' : 'warn'}">${fx(pr(l))} ★ · ${l.length}</span></div>
+    <div class="row wrap" style="gap:6px;margin:8px 0">${Object.values(porE).sort((a, b) => pr(b.l) - pr(a.l)).map(e => `<span class="tag">${esc(nom1(e.n))}: ${fx(pr(e.l))} ★ (${e.l.length})</span>`).join('')}</div>
+    ${coms.length ? coms.map(c => `<div class="list-row"><span><b>${esc(c.clienteNombre || '')}</b> <span class="muted small">${'★'.repeat(c.estrellas)} · ${esc(c.servicios || '')} · ${esc(fCorta(c.dia))}</span><div class="small">“${esc(c.comentario)}”</div></span></div>`).join('') : '<p class="muted small" style="margin:0">Todavía no hay comentarios.</p>'}</section>`;
+}
+
 /* =====================================================================
    ESTÁNDARES DEL PUESTO Y REPORTES POR ORIGEN (lo que piden los manuales)
    - Estándares del salón (anfitriona): confirmadas 24 h antes, inasistencias,
@@ -8916,8 +8996,8 @@ function datosStd() {
   if (S.stdData && S.stdData.key === key && (S.stdData.listo || S.stdData.cargando) && Date.now() - S.stdData.t < 180000) return S.stdData.listo ? S.stdData : null;
   S.stdData = { key, t: Date.now(), cargando: true };
   const hasta = diaJornada(r.en - 1), q = (c, f) => DB.query(c, f).catch(() => []);
-  Promise.all([q('citas', [['fecha', '>=', r.desde], ['fecha', '<=', hasta]]), q('citas', [['creadaEn', '>=', r.st]]), q('arqueos', [['abiertoEn', '>=', r.st]]), q('seguimientos', [['dia', '>=', r.desde]]), q('waAvisos', [['creadoEn', '>=', r.st]]), q('fichasTec', [['creadoEn', '>=', r.st]]), q('listasCargo', [['periodo', '>=', r.desde]])])
-    .then(([citas, creadas, arqueos, segs, avisos, fichas, listas]) => { if (S.stdData && S.stdData.key === key) { Object.assign(S.stdData, { citas, creadas, arqueos, segs, avisos, fichas, listas: listas.filter(d => d.tipo === 'dia' && d.periodo <= hasta), listo: true, cargando: false, hasta }); render(); } });
+  Promise.all([q('citas', [['fecha', '>=', r.desde], ['fecha', '<=', hasta]]), q('citas', [['creadaEn', '>=', r.st]]), q('arqueos', [['abiertoEn', '>=', r.st]]), q('seguimientos', [['dia', '>=', r.desde]]), q('waAvisos', [['creadoEn', '>=', r.st]]), q('fichasTec', [['creadoEn', '>=', r.st]]), q('waAuto', [['dia', '>=', r.desde]]), q('calificaciones', [['dia', '>=', r.desde]]), q('listasCargo', [['periodo', '>=', r.desde]])])
+    .then(([citas, creadas, arqueos, segs, avisos, fichas, auto, calif, listas]) => { if (S.stdData && S.stdData.key === key) { Object.assign(S.stdData, { citas, creadas, arqueos, segs, avisos, fichas, auto: auto.filter(a => a.dia <= hasta && a.tipo !== 'marca'), calif: calif.filter(c => c.dia <= hasta), listas: listas.filter(d => d.tipo === 'dia' && d.periodo <= hasta), listo: true, cargando: false, hasta }); render(); } });
   return null;
 }
 const pctN = (a, b) => b ? Math.round(a / b * 100) : null;
@@ -8940,7 +9020,8 @@ function estandaresHTML(vs) {
   const conServ = vs.filter(v => v.clienteId && (v.items || []).some(i => i.estado !== 'anulado' && i.tipo === 'servicio'));
   const conProx = conServ.filter(v => (v.proximaCita && v.proximaCita !== 'no') || d.creadas.some(c => c.clienteId === v.clienteId && c.creadaEn >= v.cerradaEn - 600e3 && c.creadaEn <= v.cerradaEn + 864e5 && c.fecha > diaJornada(v.cerradaEn)));
   const cerr = d.arqueos.filter(a => a.estado === 'cerrado' && a.contado != null), sinDif = cerr.filter(a => Math.abs(Number(a.diferencia) || 0) < 1000);
-  const atendDias = new Set(vs.filter(v => v.clienteId).map(v => v.clienteId + '_' + diaJornada(v.cerradaEn))), grac = d.segs.filter(s => s.tipo === 'gracias');
+  const atendDias = new Set(vs.filter(v => v.clienteId).map(v => v.clienteId + '_' + diaJornada(v.cerradaEn))), grac = [...d.segs.filter(s => s.tipo === 'gracias'), ...(d.auto || []).filter(a => a.tipo === 'cal' && a.ok)];
+  const auEnv = (d.auto || []).filter(a => a.estado === 'enviado' || a.estado === 'falló'), auRev = auEnv.filter(a => a.revisado), cal = d.calif || [], calProm = cal.length ? Math.round(sum(cal, c => c.estrellas || 0) / cal.length * 10) / 10 : null;
   const avAt = d.avisos.filter(a => a.atendido && a.atendidoEn), av5 = avAt.filter(a => a.atendidoEn - a.creadoEn <= 5 * 60e3);
   const nuevos = (S.clientes || []).filter(c => (c.creado || 0) >= r.st && (c.creado || 0) < r.en), conOr = nuevos.filter(c => c.origen && c.origen.red);
   const ocu = ocupacionDe(d.citas, r.desde, d.hasta);
@@ -8955,6 +9036,8 @@ function estandaresHTML(vs) {
     ${fila('Clientas con enlace de reseña enviado', '100 %', pctN(Math.min(grac.length, atendDias.size), atendDias.size), v => v >= 100, `${grac.length} de ${atendDias.size}`)}
     ${fila('Conversaciones que pasa la IA tomadas en menos de 5 min', '100 %', pctN(av5.length, avAt.length), v => v >= 100, `${av5.length} de ${avAt.length}`)}
     ${fila('Clientas nuevas con origen', '100 %', pctN(conOr.length, nuevos.length), v => v >= 100, `${conOr.length} de ${nuevos.length}`)}
+    ${fila('Mensajes automáticos revisados (Seguimiento)', '100 %', pctN(auRev.length, auEnv.length), v => v >= 100, `${auRev.length} de ${auEnv.length}`)}
+    <tr><td>Calificación de las clientas</td><td class="muted small">4,5 o más</td><td class="num">${calProm == null ? '<span class="muted">—</span>' : `<span class="tag ${calProm >= 4.5 ? 'ok' : 'bad'}">${String(calProm).replace('.', ',')} ★</span>`}</td><td class="muted small">${cal.length ? `${cal.length} ${cal.length === 1 ? 'calificación' : 'calificaciones'}` : ''}</td></tr>
   </tbody></table>`;
   /* cada experta */
   const ests = estilistas();
@@ -8971,12 +9054,12 @@ function estandaresHTML(vs) {
     d.fichas.filter(f => f.estilistaId === u.id && f.garantia).forEach(f => { const n = f.servicio || f.area || 'Servicio'; garN[n] = (garN[n] || 0) + 1; });
     const garTxt = Object.entries(garN).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, x]) => `${n} ×${x}`).join(', ');
     const lst = d.listas.filter(x => x.usuarioId === u.id), k = cargoManDe(u), tot = (MANUALES[k] || { chequeo: [] }).chequeo.length, lista = lst.length && tot ? Math.round(sum(lst, x => Object.keys(x.marcas || {}).length) / (lst.length * tot) * 100) : null;
-    return `<tr><td><b>${esc(u.nombre)}</b></td><td class="num">${stdTag(prox, v => v >= (k === 'estilista' ? 50 : k === 'cosmetologa' ? 70 : 40))}</td><td class="num">${porVenir ? `<b>${porVenir}</b>` : '<span class="muted">0</span>'}</td><td class="num">${stdTag(punt, v => v >= 90)}</td><td class="num">${stdTag(puntC, v => v >= 80)}${promT ? `<div class="muted small">las tarde: ${promT} min</div>` : ''}</td><td class="num">${colorItems ? stdTag(pctN(Math.min(form, colorItems), colorItems), v => v >= 100) : '<span class="muted">—</span>'}</td><td class="num">${servN ? stdTag(pctN(gar, servN), v => v < 3) : '<span class="muted">—</span>'}${garTxt ? `<div class="muted small">${esc(garTxt)}</div>` : ''}</td><td class="num">${stdTag(lista, v => v >= 100)}</td><td class="num">${stdTag(ocupacionDe(d.citas, r.desde, d.hasta, u.id), v => v >= 60 && v <= 80)}</td></tr>`;
+    return `<tr><td><b>${esc(u.nombre)}</b></td><td class="num">${stdTag(prox, v => v >= (k === 'estilista' ? 50 : k === 'cosmetologa' ? 70 : 40))}</td><td class="num">${porVenir ? `<b>${porVenir}</b>` : '<span class="muted">0</span>'}</td><td class="num">${stdTag(punt, v => v >= 90)}</td><td class="num">${stdTag(puntC, v => v >= 80)}${promT ? `<div class="muted small">las tarde: ${promT} min</div>` : ''}</td><td class="num">${colorItems ? stdTag(pctN(Math.min(form, colorItems), colorItems), v => v >= 100) : '<span class="muted">—</span>'}</td><td class="num">${servN ? stdTag(pctN(gar, servN), v => v < 3) : '<span class="muted">—</span>'}${garTxt ? `<div class="muted small">${esc(garTxt)}</div>` : ''}</td><td class="num">${stdTag(lista, v => v >= 100)}</td><td class="num">${stdTag(ocupacionDe(d.citas, r.desde, d.hasta, u.id), v => v >= 60 && v <= 80)}</td><td class="num">${(() => { const l = (d.calif || []).filter(c => (c.expertas || []).some(e => e.id === u.id)); if (!l.length) return '<span class="muted">—</span>'; const pr = Math.round(sum(l, c => c.estrellas || 0) / l.length * 10) / 10; return `<span class="tag ${pr >= 4.5 ? 'ok' : 'bad'}">${String(pr).replace('.', ',')} ★</span><div class="muted small">${l.length}</div>`; })()}</td></tr>`;
   }).join('');
   return `<div class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:6px"><h3 class="sec-t" style="margin:0">Estándares del manual · ${perTxt(S.eqPer).toLowerCase()}</h3><span class="muted small">Verde: cumple · rojo: por mejorar · — sin datos todavía</span></div>
     <h4 style="margin:12px 0 6px;font-size:14px">El salón (anfitriona)</h4><div style="overflow:auto">${salon}</div>
-    <h4 style="margin:14px 0 6px;font-size:14px">Cada experta</h4><div style="overflow:auto"><table class="tbl"><thead><tr><th>Experta</th><th class="num">Próxima cita</th><th class="num">Citas por venir</th><th class="num">Puntualidad de ella</th><th class="num">Puntualidad de sus clientas</th><th class="num">Fórmulas de color</th><th class="num">Garantías (de qué)</th><th class="num">Lista del día</th><th class="num">Ocupación</th></tr></thead><tbody>${filasE}</tbody></table></div>
-    <p class="muted small" style="margin:8px 0 0">Próxima cita: estilista 50 %, cosmetóloga 70 %, manicurista 40 %. Puntualidad: empezar máximo 10 minutos después de la hora. Fórmulas: cada color con su registro del servicio. Garantías: menos de 3 % de los servicios. Lista del día: qué tanto marcó cada día su lista de chequeo del manual (en Checklist → "Mi lista del día": abrir el puesto, bioseguridad, inventario…). Puntualidad de sus clientas: llegar máximo 10 minutos tarde (se toma de "🙋 Llegó" en la cita); sirve para que cada experta eduque a sus clientas. Citas por venir: las que tiene agendadas de hoy en adelante.</p></div>`;
+    <h4 style="margin:14px 0 6px;font-size:14px">Cada experta</h4><div style="overflow:auto"><table class="tbl"><thead><tr><th>Experta</th><th class="num">Próxima cita</th><th class="num">Citas por venir</th><th class="num">Puntualidad de ella</th><th class="num">Puntualidad de sus clientas</th><th class="num">Fórmulas de color</th><th class="num">Garantías (de qué)</th><th class="num">Lista del día</th><th class="num">Ocupación</th><th class="num">Calificación</th></tr></thead><tbody>${filasE}</tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0">Próxima cita: estilista 50 %, cosmetóloga 70 %, manicurista 40 %. Puntualidad: empezar máximo 10 minutos después de la hora. Fórmulas: cada color con su registro del servicio. Garantías: menos de 3 % de los servicios. Lista del día: qué tanto marcó cada día su lista de chequeo del manual (en Checklist → "Mi lista del día": abrir el puesto, bioseguridad, inventario…). Puntualidad de sus clientas: llegar máximo 10 minutos tarde (se toma de "🙋 Llegó" en la cita); sirve para que cada experta eduque a sus clientas. Citas por venir: las que tiene agendadas de hoy en adelante. Calificación: lo que respondieron sus clientas al mensaje automático después de la visita (Excelente 5, Buena 4, Por mejorar 2).</p></div>`;
 }
 /* ---------- reporte por origen: de dónde llega lo que se vende ---------- */
 function origenReporteHTML(vs) {

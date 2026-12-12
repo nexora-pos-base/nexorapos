@@ -294,6 +294,10 @@ export const abonoDe = (cfg, fecha) => { const a = (cfg && cfg.waAbono) || {}, d
 export const valorAbono = (total, pct) => Math.ceil((Number(total) || 0) * pct / 100 / 1000) * 1000;   /* redondeado a los mil de arriba */
 const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', 'ephemeral', 'unknown', 'request_welcome']);   /* no se contestan nunca */
 
+/* textos de los mensajes automáticos del celular del salón (anuncios, bienvenida, ausencia) */
+const ECO_SEG = 20;
+const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)/;
+export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); if (!t) return false; if (ECO_AUTO.test(t)) return true; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
 export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const ahora = ahoraBog(ahoraMs);
   const tel = String(entrada.tel || '').replace(/\D/g, '');
@@ -305,9 +309,22 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   let s = (await store.sesion(tel)) || {};
   if (s.ids && entrada.id && s.ids.includes(entrada.id)) return [];               /* WhatsApp a veces repite el aviso */
   s.ids = [...(s.ids || []), entrada.id].filter(Boolean).slice(-15);
-  /* alguien del salón contestó a mano desde el celular: el asistente se calla en este chat y suelta lo que venía haciendo */
-  if (entrada.eco) { s.manualHasta = ahoraMs + pausaMs(cfg); s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return []; }
-  if (s.manualHasta && ahoraMs < s.manualHasta) { await store.guardarSesion(tel, s); return []; }   /* mientras tanto no contesta nada, ni botones viejos */
+  /* alguien del salón contestó a mano desde el celular: el asistente se calla en este chat y suelta lo que venía haciendo.
+     Los mensajes automáticos del celular (el "Saludo automático" de un anuncio, el de bienvenida o el de ausencia)
+     NO son una persona: llegan con el texto conocido, segundos después del mensaje del cliente, o justo antes
+     de su primer mensaje (el saludo del anuncio). Esos no callan al asistente. */
+  if (entrada.eco) {
+    if (ecoAutomatico(entrada.texto, cfg) || (s.ultEntrada && ahoraMs - s.ultEntrada < ECO_SEG * 1000)) { await store.guardarSesion(tel, s); return []; }
+    const quieto = !s.ultEntrada || ahoraMs - s.ultEntrada > 30 * 60000;
+    s.manualHasta = ahoraMs + pausaMs(cfg); s.ecoSolo = quieto ? ahoraMs : 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
+  }
+  /* el cliente escribió segundos después de un mensaje del salón en un chat quieto: era el saludo del anuncio, no una persona */
+  if (s.manualHasta && s.ecoSolo && ahoraMs - s.ecoSolo < ECO_SEG * 1000) { s.manualHasta = 0; s.ecoSolo = 0; }
+  s.ultEntrada = ahoraMs;
+  if (s.manualHasta && ahoraMs < s.manualHasta) {   /* mientras tanto no contesta nada, ni botones viejos */
+    await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* pero si confirmó la cita o calificó con los botones del recordatorio, queda guardado */
+    await store.guardarSesion(tel, s); return [];
+  }
   if (entrada.tipo && SIN_RESPUESTA.has(entrada.tipo)) { await store.guardarSesion(tel, s); return []; }   /* reacciones, stickers… */
   if (s.humanoHasta && ahoraMs < s.humanoHasta) {
     const it = entrada.texto ? interpretar(entrada.texto, {}) : {};
@@ -619,6 +636,36 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     }
     if (k === 'ok') { if (v === 'si') await reservar(); else if (v === 'hora') { s.d.hora = null; s.d.asignado = null; s.d.fecha = null; s.d.pagDia = 0; await pedirDia(); } else if (v === 'no') noSuelta(); else menu(); return guardar(); }
     if (k === 'cita') { await verCita(v); return guardar(); }
+    /* botones de los mensajes automáticos (recordatorio, calificación, seguimiento) */
+    if (k === 'rec' || k === 'cal' || (k === 'sg' && /^(no|reag):/.test(v))) {
+      const r = await registrarAuto(store, op, ahoraMs, s, tel10);
+      const dir = cfg.direccion ? '\n📍 ' + cfg.direccion : '';
+      if (k === 'rec') {
+        const c = r.cita;
+        if (!c || !ocupa(c) || c.estado === 'terminada') { s.paso = 'menu'; out.push(botones('Esa cita ya no está activa en nuestra agenda. ¿Quieres agendar una nueva?', [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])); return guardar(); }
+        if (r.accion === 'si') { s.paso = 'menu'; s.d = {}; out.push(txt(`¡Gracias${nombre1() ? ', ' + nombre1() : ''}! Tu cita quedó confirmada ✅\n\n📅 ${cap(diaLargo(c.fecha))} a las ${horaTxt(hm2min(c.hora))}${c.estilistaNombre ? '\n👤 Con ' + c.estilistaNombre : ''}${dir}\n\nTe esperamos ✨`)); return guardar(); }
+        if (cliente && c.clienteId === cliente.id) { await verCita(c.id); return guardar(); }
+        await humano('quiere cambiar o cancelar su cita'); return guardar();
+      }
+      if (k === 'cal') {
+        const e = r.estrellas, resena = String(cfg.googleResenas || '').trim();
+        s.esperaComent = { id: r.ventaId, ts: ahoraMs, estrellas: e };
+        if (e >= 5) out.push(txt(`¡Qué alegría${nombre1() ? ', ' + nombre1() : ''}! 💖 Gracias por contarnos.${resena ? `\n\n¿Nos regalas una reseña en Google? Nos ayuda muchísimo y toma un minuto:\n${resena}` : ''}\n\nSi quieres dejarle un mensaje a tu experta, escríbelo aquí 👇`));
+        else if (e >= 4) out.push(txt(`¡Gracias${nombre1() ? ', ' + nombre1() : ''}! 💗 Queremos que la próxima sea perfecta: ¿qué podríamos mejorar? Escríbenos aquí tu comentario 👇`));
+        else {
+          await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'calificó: por mejorar', ...(r.ventaId ? { ventaId: r.ventaId } : {}) });
+          out.push(txt(`Lamentamos que tu experiencia no haya sido perfecta${nombre1() ? ', ' + nombre1() : ''} 🙏 Cuéntanos qué pasó: la Gerencia lo revisa personalmente y te escribimos.`));
+        }
+        return guardar();
+      }
+      if (v.startsWith('no:')) { s.paso = 'menu'; s.d = {}; out.push(txt('Entendido 💖 Aquí estamos cuando quieras: escribe *cita* y te muestro los espacios.')); return guardar(); }
+      /* sg:reag → no llegó: buscamos otro espacio con el mismo servicio (la cita vieja queda como "no asistió") */
+      const c = r.cita, sv = c && (c.servicios || [])[0];
+      s.d = { servId: sv && gServ(sv.productoId) ? sv.productoId : null, ...(c && c.estilistaId && gEst(c.estilistaId) ? { estId: c.estilistaId } : {}) };
+      if (!s.d.servId) { s.d = {}; await empezarReserva(); return guardar(); }
+      await avanzar('Busquemos un nuevo espacio para ti ✨'); return guardar();
+    }
+    if (k === 'sg' && v.startsWith('cot:')) { const [id, aid] = v.slice(4).split(':'); if (store.marcarAuto && aid) await store.marcarAuto(aid, { respuesta: 'quiere ver espacios', respuestaEn: ahoraMs }).catch(() => {}); s.d = gServ(id) ? { servId: id } : {}; if (!s.d.servId) { await empezarReserva(); return guardar(); } await avanzar(); return guardar(); }
     if (k === 'gr') { await guardarGrab(v === 'si', 'botón'); return guardar(); }
     if (k === 'or') {
       s.esperaOrigen = false; const o = ORIGEN_OPC.find(x => x[0] === v), red = o ? o[1] : 'Otro';
@@ -653,6 +700,15 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const texto = String(entrada.texto || '').trim();
   if (s.esperaGrab && texto) { const t = norm(texto); if (/^(si|claro|dale|ok|okay|acepto|autorizo|de una|listo)\b/.test(t)) { await guardarGrab(true, 'texto: ' + texto.slice(0, 60)); return guardar(); } if (/^no\b/.test(t)) { await guardarGrab(false, 'texto: ' + texto.slice(0, 60)); return guardar(); } }
   const enFlujo = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok', 'nombre', 'cita', 'cc'].includes(s.paso) && !s.d.bienvenida;   /* recién saludado no cuenta */
+  if (s.esperaComent && texto && !enFlujo && ahoraMs - (s.esperaComent.ts || 0) < 24 * 3600000 && !esCortesia(texto)) {
+    const it0 = interpretar(texto, { hoy: ahora.fecha });
+    if (!it0.intencion || it0.intencion === 'saludo' && texto.length > 25) {
+      const ec = s.esperaComent; s.esperaComent = null;
+      if (store.comentar) await store.comentar(ec.id, { comentario: texto.slice(0, 1000), comentarioEn: ahoraMs });
+      if ((ec.estrellas || 0) <= 2) await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'comentario de la calificación', detalle: texto.slice(0, 300) });
+      out.push(txt('¡Gracias por tu comentario! 💖 Se lo hacemos llegar al equipo.')); return guardar();
+    }
+  }
   if (!texto && s.esperaComp && ahoraMs - s.esperaComp < 48 * 3600000 && ['image', 'document'].includes(entrada.tipo)) {   /* el comprobante de pago */
     s.esperaComp = 0;
     await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'mandó comprobante de pago' });
@@ -703,6 +759,32 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   return guardar();
 }
 
+/* ---------------- respuestas a los mensajes automáticos ----------------
+   rec:si|cambiar:<etapa>:<citaId> · cal:<5|4|2>:<ventaId> · sg:reag:<citaId> · sg:no:<id del envío> */
+export async function registrarAuto(store, op, ahoraMs, s = {}, tel10 = '') {
+  const [k, a, b, ...r] = String(op || '').split(':'), out = {};
+  const suya = c => { const t = String((c && (c.telDigitos || c.telefono)) || '').replace(/\D/g, '').slice(-10); return c && (!tel10 || !t || t === tel10) ? c : null; };   /* solo su propia cita */
+  if (k === 'rec' && (a === 'si' || a === 'cambiar')) {
+    const cid = r.join(':') || b, et = r.length ? b : '';
+    out.accion = a; out.cita = suya(store.citaPorId ? await store.citaPorId(cid) : null);
+    const c = out.cita;
+    if (a === 'si' && c && ocupa(c) && ['agendada', 'confirmada'].includes(c.estado || 'agendada')) {
+      await store.actualizarCita(c.id, { ...(c.estado !== 'confirmada' ? { estado: 'confirmada' } : {}), confirmadaEn: ahoraMs, confirmadaPor: 'La clienta (WhatsApp)' });
+      out.cita = { ...c, estado: 'confirmada' };
+    }
+    if (store.marcarAuto && et && out.cita) await store.marcarAuto(`${cid}_${et}`, { respuesta: a === 'si' ? 'confirmó' : 'quiere cambiar o cancelar', respuestaEn: ahoraMs }).catch(() => {});
+  } else if (k === 'cal' && /^[1-5]$/.test(a)) {
+    out.estrellas = +a; out.ventaId = [b, ...r].join(':');
+    if (store.calificar) await store.calificar(out.ventaId, { estrellas: out.estrellas, en: ahoraMs, tel10 });
+  } else if (k === 'sg' && a === 'reag') {
+    const cid = [b, ...r].join(':'); out.cita = suya(store.citaPorId ? await store.citaPorId(cid) : null);
+    if (store.marcarAuto) await store.marcarAuto('na_' + cid, { respuesta: 'quiere reagendar', respuestaEn: ahoraMs }).catch(() => {});
+  } else if (k === 'sg' && a === 'no') {
+    if (store.marcarAuto) await store.marcarAuto([b, ...r].join(':'), { respuesta: 'ahora no', respuestaEn: ahoraMs }).catch(() => {});
+  }
+  return out;
+}
+
 /* ---------------- store en memoria (simulador y pruebas) ---------------- */
 export function storeMemoria(data) {
   const D = data; D.sesiones = D.sesiones || {}; D.avisos = D.avisos || [];
@@ -725,5 +807,9 @@ export function storeMemoria(data) {
     avisarHumano: async a => { D.avisos.push(a); },
     urlQR: v => 'https://prueba.test/qr?v=' + v,
     registrarLead: async (tel, x) => { D.leads = D.leads || {}; D.leads[tel] = { ...(D.leads[tel] || {}), ...x }; },
+    citaPorId: async cid => D.citas.find(c => c.id === cid) || null,
+    marcarAuto: async (aid, x) => { D.auto = D.auto || {}; D.auto[aid] = { ...(D.auto[aid] || {}), ...x }; },
+    calificar: async (vid, x) => { D.calif = D.calif || {}; D.calif[vid] = { ...(D.calif[vid] || {}), ...x }; D.auto = D.auto || {}; D.auto['cal_' + vid] = { ...(D.auto['cal_' + vid] || {}), respuesta: 'calificó ' + x.estrellas, estrellas: x.estrellas, respuestaEn: x.en }; },
+    comentar: async (vid, x) => { D.calif = D.calif || {}; D.calif[vid] = { ...(D.calif[vid] || {}), ...x }; D.auto = D.auto || {}; D.auto['cal_' + vid] = { ...(D.auto['cal_' + vid] || {}), ...x }; },
   };
 }

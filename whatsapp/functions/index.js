@@ -7,12 +7,14 @@
      en la misma agenda que ve el salón en la app.
    ===================================================================== */
 import { onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import crypto from 'node:crypto';
-import { atender, hm2min, tramos } from './bot.js';
+import { atender, hm2min, tramos, ahoraBog } from './bot.js';
+import { correrAutomaticos } from './automaticos.js';
 
 initializeApp();
 const db = getFirestore();
@@ -31,6 +33,7 @@ const YC = 'https://api.ycloud.com/v2';
 const digitos = s => String(s || '').replace(/\D/g, '');
 
 /* ---------- datos del negocio en Firestore ---------- */
+const ID_OK = id => /^[A-Za-z0-9_-]{1,80}$/.test(String(id || ''));
 function storeFirestore(nid) {
   const ref = c => db.collection('negocios').doc(nid).collection(c);
   const lista = q => q.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -79,6 +82,25 @@ function storeFirestore(nid) {
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
     urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
     registrarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
+    /* ---- mensajes automáticos (recordatorios, calificación, seguimiento) ---- */
+    citaPorId: async id => { if (!ID_OK(id)) return null; const d = await ref('citas').doc(id).get(); return d.exists ? { id: d.id, ...d.data() } : null; },
+    marcarAuto: async (id, x) => { if (ID_OK(id)) await ref('waAuto').doc(id).update(x).catch(() => {}); },
+    calificar: async (vid, x) => {
+      if (!ID_OK(vid)) return;
+      const a = await ref('waAuto').doc('cal_' + vid).get(), d = a.exists ? a.data() : null;
+      if (!d || (x.tel10 && String(d.tel || '').slice(-10) !== x.tel10)) return;   /* solo quien recibió la encuesta */
+      await ref('calificaciones').doc(vid).set({ ventaId: vid, estrellas: x.estrellas, en: x.en, dia: ahoraBog(x.en).fecha, clienteId: d.clienteId || null, clienteNombre: d.clienteNombre || d.nombre || '', expertas: d.expertas || [], servicios: d.servicios || '', ventaEn: d.ventaEn || null }, { merge: true });
+      await a.ref.update({ respuesta: 'calificó ' + x.estrellas, estrellas: x.estrellas, respuestaEn: x.en });
+    },
+    comentar: async (vid, x) => { if (!ID_OK(vid)) return; const c = await ref('calificaciones').doc(vid).get(); if (!c.exists) return; await c.ref.update(x); await ref('waAuto').doc('cal_' + vid).update(x).catch(() => {}); },
+    autoIds: async desdeDia => new Set((await ref('waAuto').where('dia', '>=', desdeDia).select().get()).docs.map(d => d.id)),
+    autoApartar: async (id, doc) => { try { await ref('waAuto').doc(id).create(doc); return true; } catch (e) { if (e.code === 6 || /already exists/i.test(String(e.message))) return false; throw e; } },
+    autoActualizar: async (id, x) => { await ref('waAuto').doc(id).update(x); },
+    ventasDesde: async ms => lista(await ref('ventas').where('cerradaEn', '>=', ms).get()),
+    clientesPorIds: async ids => { const m = {}; for (let i = 0; i < ids.length; i += 100) { const ds = await db.getAll(...ids.slice(i, i + 100).map(x => ref('clientes').doc(x))); ds.forEach(d => { if (d.exists) m[d.id] = { id: d.id, ...d.data() }; }); } return m; },
+    leadsAbiertos: async () => lista(await ref('waLeads').where('actualizadoEn', '>=', Date.now() - 23 * 3600000).get()),
+    sesiones: async tels => { const m = {}; if (!tels.length) return m; const ds = await db.getAll(...tels.map(t => ref('waSesiones').doc('57' + t))); ds.forEach((d, i) => { if (d.exists) m[tels[i]] = d.data(); }); return m; },
+    marcarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
   };
 }
 
@@ -99,6 +121,9 @@ export function aMeta(to, m) {
   const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to };
   if (m.tipo === 'botones') return { ...base, type: 'interactive', interactive: { type: 'button', body: { text: m.texto.slice(0, 1024) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { buttons: m.botones.map(b => ({ type: 'reply', reply: { id: b.id, title: b.titulo } })) } } };
   if (m.tipo === 'lista') return { ...base, type: 'interactive', interactive: { type: 'list', body: { text: m.texto.slice(0, 4096) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { button: m.boton, sections: m.secciones.map(s => ({ title: s.titulo, rows: s.filas.map(f => ({ id: f.id, title: f.titulo, ...(f.desc ? { description: f.desc } : {}) })) })) } } };
+  if (m.tipo === 'plantilla') return { ...base, type: 'template', template: { name: m.nombre, language: { code: m.idioma || 'es' }, components: [
+    ...((m.params || []).length ? [{ type: 'body', parameters: m.params.map(t => ({ type: 'text', text: String(t).replace(/\s+/g, ' ').trim().slice(0, 900) || '-' })) }] : []),
+    ...(m.botones || []).map((p, i) => ({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: p }] }))] } };
   if (m.tipo === 'imagen') return { ...base, type: 'image', image: { link: m.url, ...(m.texto ? { caption: m.texto.slice(0, 1024) } : {}) } };
   return { ...base, type: 'text', text: { body: m.texto.slice(0, 4096), preview_url: false } };
 }
@@ -129,7 +154,7 @@ async function procesar(body) {
     const v = ch.value || {}, phoneId = v.metadata && v.metadata.phone_number_id;
     if (!phoneId) continue;
     if (ch.field === 'smb_message_echoes') {            /* el salón escribió desde su app de WhatsApp Business */
-      for (const m of v.message_echoes || []) await manejar(phoneId, { tel: m.to, id: m.id, eco: true });
+      for (const m of v.message_echoes || []) await manejar(phoneId, { tel: m.to, id: m.id, eco: true, texto: (m.text && m.text.body) || '', ...(m.timestamp ? { ecoTs: Number(m.timestamp) * 1000 } : {}) });
       continue;
     }
     if (ch.field !== 'messages') continue;
@@ -139,7 +164,7 @@ async function procesar(body) {
       if (m.referral) e.referral = m.referral;
       if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
       else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
-      else if (m.type === 'button') e.texto = (m.button && m.button.text) || '';
+      else if (m.type === 'button') { e.texto = (m.button && m.button.text) || ''; if (m.button && PAYLOAD_OK(m.button.payload)) e.opcion = m.button.payload; }
       else e.texto = '';
       try { await manejar(phoneId, e, m.id); } catch (err) { logger.error('Error atendiendo ' + m.from, err); }
     }
@@ -178,24 +203,28 @@ export function firmaYCloudOk(raw, cabecera, secreto, ahora = Date.now()) {
   const esperada = crypto.createHmac('sha256', secreto).update(t + '.').update(raw).digest();
   return firmas.some(f => /^[a-f0-9]{64}$/i.test(f || '') && crypto.timingSafeEqual(esperada, Buffer.from(f, 'hex')));
 }
+const PAYLOAD_OK = p => /^(rec|cal|sg):[A-Za-z0-9_:-]{1,200}$/.test(String(p || ''));
 export function entradaYCloud(m) {
   const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '', tipo: m.type || '' };
   if (m.referral) e.referral = m.referral;   /* llegó desde un anuncio o una publicación de Facebook o Instagram */
   if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
   else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
-  else if (m.type === 'button') e.texto = (m.button && m.button.text) || '';
+  else if (m.type === 'button') { e.texto = (m.button && m.button.text) || ''; if (m.button && PAYLOAD_OK(m.button.payload)) e.opcion = m.button.payload; }
   else e.texto = '';
   return e;
 }
+const CANAL_YC = new Set();
+function marcarCanalYC(num, wabaId) { if (!num || CANAL_YC.has(num)) return; CANAL_YC.add(num); db.collection('waNumeros').doc(num).set({ canal: 'yc', ...(wabaId ? { wabaId } : {}) }, { merge: true }).catch(() => {}); }
 export async function procesarYCloud(ev) {
   if (ev.type === 'whatsapp.inbound_message.received') {
     const m = ev.whatsappInboundMessage || {}, negocio = digitos(m.to), e = entradaYCloud(m);
     if (!negocio || !e.tel) return;
     const r = await atenderCon(negocio, e, x => llamarYC('/whatsapp/messages/sendDirectly', aYCloud(negocio, e.tel, x)));
+    marcarCanalYC(negocio, m.wabaId);
     if (m.id && r && r.length) llamarYC(`/whatsapp/inboundMessages/${encodeURIComponent(m.id)}/markAsRead`).catch(() => {});   /* "visto" solo si el asistente contestó */
   } else if (ev.type === 'whatsapp.smb.message.echoes') {      /* el salón escribió desde su celular */
     const m = ev.whatsappMessage || {};
-    if (digitos(m.from) && digitos(m.to)) await atenderCon(digitos(m.from), { tel: digitos(m.to), id: m.wamid || m.id, eco: true }, async () => {});
+    if (digitos(m.from) && digitos(m.to)) await atenderCon(digitos(m.from), { tel: digitos(m.to), id: m.wamid || m.id, eco: true, texto: (m.text && m.text.body) || '' }, async () => {});
   }
 }
 
@@ -218,4 +247,31 @@ export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [Y
   if (!firmaYCloudOk(req.rawBody, req.get('ycloud-signature'), YC_WEBHOOK_SECRET.value().trim())) { logger.warn('Aviso de YCloud con firma inválida: se ignora'); return res.sendStatus(401); }
   try { await procesarYCloud(req.body || {}); } catch (e) { logger.error(e); }
   res.sendStatus(200);
+});
+
+/* =====================================================================
+   Mensajes automáticos (cada 10 minutos, hora de Colombia): recordatorios
+   24 h / 4 h / 1 h, calificación, no asistió y "cotizando".
+   Solo para los negocios con el número en YCloud y waAuto.activo.
+   ===================================================================== */
+async function enviarYC(body) {
+  try {
+    const r = await fetch(YC + '/whatsapp/messages/sendDirectly', { method: 'POST', headers: { 'X-API-Key': YC_API_KEY.value().trim(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const t = await r.text().catch(() => ''); let j = {}; try { j = JSON.parse(t); } catch (e) { /* no era JSON */ }
+    if (!r.ok) return { ok: false, error: (j.error && (j.error.message || j.error.code)) || t.slice(0, 300) || 'HTTP ' + r.status };
+    if (j.status === 'failed') return { ok: false, error: j.errorMessage || j.errorCode || 'falló' };
+    return { ok: true, wamid: j.wamid || j.id || '' };
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+}
+export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone: 'America/Bogota', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 300, maxInstances: 1 }, async () => {
+  if (!YC_ON) return;
+  const q = await db.collection('waNumeros').where('canal', '==', 'yc').get(), hechos = new Set();
+  for (const d of q.docs) {
+    const nid = d.get('nid') || await negocioDe(d.id);
+    if (!nid || hechos.has(nid)) continue; hechos.add(nid);
+    try {
+      const r = await correrAutomaticos({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(d.id, to, m)) });
+      if (r.plan) logger.info('Automáticos ' + nid, r);
+    } catch (e) { logger.error('Automáticos ' + nid, e); }
+  }
 });

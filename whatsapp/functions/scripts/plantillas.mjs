@@ -1,0 +1,36 @@
+/* Plantillas de Meta para los mensajes automáticos (recordatorio, calificación, "te esperamos").
+   Meta las revisa en 1 o 2 días. Uso en Cloud Shell (la API key de YCloud se lee del secreto, no se imprime):
+     export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b)"
+     node scripts/plantillas.mjs crear     → las manda a aprobación (las que ya existen las deja)
+     node scripts/plantillas.mjs estado    → cómo van                                                    */
+const KEY = String(process.env.YC_API_KEY || '').trim(), YC = 'https://api.ycloud.com/v2';
+if (!KEY) { console.error('Falta YC_API_KEY'); process.exit(1); }
+const api = async (ruta, body) => { const r = await fetch(YC + ruta, { method: body ? 'POST' : 'GET', headers: { 'X-API-Key': KEY, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = { texto: t }; } return { ok: r.ok, status: r.status, j }; };
+export const PLANTILLAS = [
+  { name: 'recordatorio_cita', category: 'UTILITY', components: [
+    { type: 'BODY', text: 'Hola {{1}} ✨ Te recordamos tu cita en Imperial Studio {{2}} a las {{3}}: {{4}}.\n\nToca *Confirmo mi cita* para asegurar tu espacio o *Cambiar o cancelar* si necesitas otro horario.', example: { body_text: [['Paola', 'mañana, sábado 13 de diciembre', '3:00 p. m.', 'Manos con Katherine']] } },
+    { type: 'FOOTER', text: 'Imperial Studio by KTC' },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Confirmo mi cita' }, { type: 'QUICK_REPLY', text: 'Cambiar o cancelar' }] }] },
+  { name: 'calificacion_visita', category: 'UTILITY', components: [
+    { type: 'BODY', text: 'Hola {{1}} 💖 Gracias por tu visita a Imperial Studio. ¿Cómo te pareció tu experiencia con {{2}}? Tu opinión nos ayuda a cuidar cada detalle.', example: { body_text: [['Paola', 'Manos con Katherine']] } },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Excelente' }, { type: 'QUICK_REPLY', text: 'Buena' }, { type: 'QUICK_REPLY', text: 'Por mejorar' }] }] },
+  { name: 'te_esperamos', category: 'MARKETING', components: [
+    { type: 'BODY', text: 'Hola {{1}} 💖 Te esperábamos {{2}} para tu cita de {{3}} y nos quedamos con ganas de consentirte. ¿Quieres que te busquemos otro espacio?', example: { body_text: [['Paola', 'ayer', 'Manos']] } },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Sí, reagendar' }, { type: 'QUICK_REPLY', text: 'Ahora no' }] }] },
+];
+const [cmd = 'estado', wabaArg] = process.argv.slice(2);
+const nums = await api('/whatsapp/phoneNumbers?limit=20');
+const lista = (nums.j.items || nums.j.data || []);
+const waba = wabaArg || (lista[0] && lista[0].wabaId);
+if (!waba) { console.error('No encontré la cuenta de WhatsApp (WABA) en YCloud:', nums.status, JSON.stringify(nums.j).slice(0, 200)); process.exit(1); }
+console.log('Cuenta de WhatsApp:', waba, '·', lista.map(x => (x.verifiedName || '') + ' ' + String(x.phoneNumber || '').replace(/\d(?=\d{4})/g, '•')).join(', '));
+const actuales = async () => { const r = await api(`/whatsapp/templates?filter.wabaId=${encodeURIComponent(waba)}&limit=100`); return (r.j.items || []).filter(t => PLANTILLAS.some(p => p.name === t.name)); };
+if (cmd === 'crear') {
+  const ya = await actuales();
+  for (const p of PLANTILLAS) {
+    if (ya.some(t => t.name === p.name && t.language === 'es')) { console.log('· ' + p.name + ': ya existe'); continue; }
+    const r = await api('/whatsapp/templates', { wabaId: waba, name: p.name, language: 'es', category: p.category, components: p.components });
+    console.log((r.ok ? '✓ ' : '✗ ') + p.name + ': ' + (r.ok ? (r.j.status || 'enviada') : JSON.stringify(r.j).slice(0, 300)));
+  }
+}
+for (const t of await actuales()) console.log(`  ${t.name} (${t.language}) · ${t.category} · ${t.status}${t.reason ? ' · ' + t.reason : ''}`);
