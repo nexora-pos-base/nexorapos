@@ -4643,6 +4643,20 @@ const puedePrecioVenta = () => typeof puedeCambiarPrecio === 'function' ? puedeC
 const canjeCliente = () => !!(S.vCliente && (gCliente(S.vCliente.id) || {}).canje);
 const canjeOn = () => esPelu() && (S.vCanje && S.vCanje.cid === ((S.vCliente && S.vCliente.id) || '') ? !!S.vCanje.on : canjeCliente());
 const puedeCanje = () => puedeAdministrar() || perm('caja');
+/* MODELO DE CONTENIDO / EMBAJADORA DE LA MARCA: no paga los servicios, son canje por contenido (le trae público al salón).
+   El salón asume el valor como promoción: la especialista gana su % normal en Pagos, igual que con la cuponera. */
+const TIPO_MODELO = 'modelo';
+const esModeloCl = c => !!(c && c.tipoCliente === TIPO_MODELO);
+const modeloOn = () => esPelu() && !canjeOn() && !!S.vCliente && (S.vModelo && S.vModelo.cid === S.vCliente.id ? !!S.vModelo.on : esModeloCl(gCliente(S.vCliente.id)));
+const modeloDe = items => ({ serv: sum(items.filter(i => i.tipo !== 'producto' && i.estado !== 'anulado'), i => i.precio * i.cant) });
+function modeloHTML(dv) {
+  if (!dv.modelo && !(S.vCliente && esModeloCl(gCliente(S.vCliente.id))) || dv.canje) return '';
+  const on = !!dv.modelo, puede = puedeCanje();
+  return `<label class="cup-venta canje"><input type="checkbox" data-ch="vModelo" ${on ? 'checked' : ''} ${puede ? '' : 'disabled'}> 📸 <span><b>Modelo / embajadora de la marca:</b> ${on ? 'canje por contenido, no paga los servicios' : 'esta vez paga los servicios'}</span></label>`
+    + (on ? `<div class="tot cup-desc"><span>📸 Canje por contenido</span><span>− ${money(dv.desc)}</span></div>` : '');
+}
+CH.vModelo = el => { S.vModelo = { cid: (S.vCliente && S.vCliente.id) || '', on: el.checked }; render(); };
+const tipoClienteHTML = (id, v, off) => `<div class="field"><label>Tipo de cliente</label><select class="inp" id="${id}" ${off ? 'disabled' : ''}><option value="">Cliente normal</option><option value="${TIPO_MODELO}" ${v === TIPO_MODELO ? 'selected' : ''}>📸 Modelo de contenido / Embajadora de la marca (no paga, canje por servicio)</option></select></div>`;
 function canjeDe(items) {
   const fecha = S.vFecha ? S.vFecha.dia : diaJornada(now()), by = {}; let serv = 0;
   items.filter(i => i.tipo !== 'producto' && i.estado !== 'anulado').forEach(i => {
@@ -4661,19 +4675,20 @@ function canjeHTML(dv) {
 }
 CH.vCanje = el => { S.vCanje = { cid: (S.vCliente && S.vCliente.id) || '', on: el.checked }; render(); };
 A.vCanjeOk = () => {
-  if (!S.cart.length || !canjeOn()) return;
+  if (!S.cart.length || !(canjeOn() || modeloOn())) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
   if (S.cart.some(i => i.tipo !== 'producto' && !i.estilistaId)) return toast('Escoge quién atendió cada servicio', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal);
   if (subtotal - dv.desc > 0) return A.vCobrar({ dataset: { m: '' } });
   PAY = { cart: true, c: { subtotal, desc: dv.desc, envio: 0, total: 0, propSug: 0, gift: 0, giftCodigo: '', abono: 0 }, propinaOn: false, propina: 0, pagos: [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
-  openModal(`${mHead('Registrar sin cobro del salón')}<div class="mb"><div class="card pad" style="box-shadow:none">
+  const mo = !!dv.modelo;
+  openModal(`${mHead(mo ? 'Registrar canje por contenido' : 'Registrar sin cobro del salón')}<div class="mb"><div class="card pad" style="box-shadow:none">
     <div class="tot"><span>Servicios</span><span>${money(dv.desc)}</span></div>
-    <div class="tot cup-desc"><span>💼 El salón no cobra</span><span>− ${money(dv.desc)}</span></div>
-    ${dv.canje.pagos.map(p => `<div class="tot"><span>Le paga directo a <b>${esc(p.nombre)}</b> (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}
+    <div class="tot cup-desc"><span>${mo ? '📸 Canje por contenido (modelo / embajadora)' : '💼 El salón no cobra'}</span><span>− ${money(dv.desc)}</span></div>
+    ${mo ? '' : dv.canje.pagos.map(p => `<div class="tot"><span>Le paga directo a <b>${esc(p.nombre)}</b> (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}
     <div class="tot big"><span>Entra a la caja</span><span>$ 0</span></div>
-    <p class="muted small" style="margin-top:8px">El servicio queda en el historial del cliente y en el registro de cada especialista. Como se le paga directo, no suma a su comisión en Pagos.</p></div>
+    <p class="muted small" style="margin-top:8px">${mo ? 'El servicio queda en el historial de la clienta. El salón lo asume como promoción: cada especialista gana su % normal en Pagos.' : 'El servicio queda en el historial del cliente y en el registro de cada especialista. Como se le paga directo, no suma a su comisión en Pagos.'}</p></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="vCanjeFin" data-primary>Confirmar</button></div>`);
 };
@@ -4681,6 +4696,7 @@ A.vCanjeFin = () => vFinalizar({ ok: true, cambio: 0 });
 
 function descVender(subtotal) {
   if (canjeOn()) { const d = canjeDe(S.cart); return { cup: null, cum: null, auto: d.serv, man: null, txtMan: '', desc: d.serv, descuento: d.serv ? { tipo: 'valor', valor: d.serv, motivo: 'Sin cobro del salón: paga directo a cada especialista su %', por: S.user.nombre } : null, canje: d }; }
+  if (modeloOn()) { const d = modeloDe(S.cart); if (d.serv) return { cup: null, cum: null, auto: d.serv, man: null, txtMan: '', desc: d.serv, descuento: { tipo: 'valor', valor: d.serv, motivo: 'Canje por contenido (modelo / embajadora de la marca)', por: S.user.nombre }, modelo: d }; }
   const auto = esPelu() ? descuentosVenta(subtotal) : { cup: null, cum: null, desc: 0, descuento: null };
   const m = S.vDescMan, resto = subtotal - auto.desc;
   const man = m && resto > 0 ? { ...m, desc: Math.min(resto, m.tipo === 'pct' ? Math.round(resto * (Number(m.valor) || 0) / 100) : (Number(m.valor) || 0)) } : null;
@@ -4731,13 +4747,13 @@ function vVender() {
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
-      ${pelu && cart.some(i => i.tipo !== 'producto') ? canjeHTML(dv) : ''}
+      ${pelu && cart.some(i => i.tipo !== 'producto') ? canjeHTML(dv) + modeloHTML(dv) : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
-      ${cart.length && !dv.canje && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
+      ${cart.length && !dv.canje && !dv.modelo && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       ${pelu && (S.vGift || am) && cart.length ? giftFilaHTML(total) + abonoFilaHTML(am) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
       ${(gm || am) && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>${gm ? '🎁 Cobrar con la gift card' : '💳 Cobrar con el abono'}</button></div>`
-        : dv.canje && total <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCanjeOk" ${puedeCobrar ? '' : 'disabled'}>💼 Registrar (paga directo a la especialista)</button></div>`
+        : (dv.canje || dv.modelo) && total <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCanjeOk" ${puedeCobrar ? '' : 'disabled'}>${dv.modelo ? '📸 Registrar canje por contenido' : '💼 Registrar (paga directo a la especialista)'}</button></div>`
         : `<div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>`}
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
@@ -4816,7 +4832,7 @@ A.vDescOk = () => {
   closeModal(); render();
 };
 A.vDescQuitar = () => { S.vDescMan = null; saveDescMan(); closeModal(); render(); };
-A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); S.vCanje = null; if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); S.vCanje = null; S.vModelo = null; if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -4841,7 +4857,7 @@ A.vCobrar = el => {
   if (canjeOn() && S.cart.some(i => i.tipo !== 'producto' && !i.estilistaId)) return toast('Escoge quién atendió cada servicio', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), am = abonoMonto(subtotal - desc - gm), total = subtotal - desc - gm - am;
   if ((gm || am) && total <= 0) return A.vCobrarGift();
-  if (dv.canje && total <= 0) return A.vCanjeOk();
+  if ((dv.canje || dv.modelo) && total <= 0) return A.vCanjeOk();
   const m = el.dataset.m;
   PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '', abono: am }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
@@ -4874,7 +4890,7 @@ function vFinalizar(st) {
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
   const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i, S.vFecha ? S.vFecha.dia : diaJornada(now())) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
-  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() && !dv.canje ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items), cj = dv.canje ? canjeDe(items) : null;
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() && !dv.canje && !dv.modelo ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items), cj = dv.canje ? canjeDe(items) : null;
   const gm = giftMonto(subtotal - desc), gift = gm ? { ...S.vGift } : null;
   if (gift) pagos.push({ medio: GC_MEDIO, monto: gm, giftId: gift.id, codigo: gift.codigo });
   const abc = abonoCita(), am = abonoMonto(subtotal - desc - gm);
@@ -4883,7 +4899,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv } } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
@@ -4893,7 +4909,7 @@ function vFinalizar(st) {
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · sin cobro del salón: ${cj.pagos.map(p => `le paga directo a ${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · sin cobro del salón: ${cj.pagos.map(p => `le paga directo a ${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -5316,7 +5332,8 @@ function clientePickerHTML(pre) {
     <div class="field"><label>Celular (para recordarle por WhatsApp)</label><input class="inp" id="ct_tel" inputmode="tel" autocomplete="off" value="${esc(pre ? pre.telefono || '' : '')}" placeholder="Ej: 300 123 4567"></div>
     <div class="field"><label>Correo (opcional)</label><input class="inp" id="ct_mail" type="email" inputmode="email" autocomplete="off" value="${esc(pre ? (pre.id && gCliente(pre.id) ? gCliente(pre.id).email || '' : pre.email || '') : '')}" placeholder="Ej: nombre@gmail.com"></div>
     <div id="ct_cumple">${cumpleHTML('ct_cu', pre && pre.id ? ((S.clientes.find(c => c.id === pre.id) || {}).cumple || '') : '')}</div>
-    <div id="ct_refbox">${refFieldHTML('ct_ref', pre && pre.id ? gCliente(pre.id) : null)}</div>`;
+    <div id="ct_refbox">${refFieldHTML('ct_ref', pre && pre.id ? gCliente(pre.id) : null)}</div>
+    ${esPelu() && puedeCanje() ? tipoClienteHTML('ct_tc', pre && pre.id ? (gCliente(pre.id) || {}).tipoCliente || '' : '') : ''}`;
 }
 IN.ctBuscar = el => {
   if (MODAL) MODAL.clienteId = null;
@@ -5328,7 +5345,7 @@ IN.ctBuscar = el => {
 };
 A.ctElegir = el => {
   const c = S.clientes.find(x => x.id === el.dataset.id); if (!c || !MODAL) return;
-  MODAL.clienteId = c.id; $('#ct_q').value = c.nombre || ''; $('#ct_tel').value = c.telefono || ''; if ($('#ct_mail')) $('#ct_mail').value = c.email || ''; const cb = $('#ct_cumple'); if (cb) cb.innerHTML = cumpleHTML('ct_cu', c.cumple || ''); const rb = $('#ct_refbox'); if (rb) rb.innerHTML = refFieldHTML('ct_ref', c);
+  MODAL.clienteId = c.id; $('#ct_q').value = c.nombre || ''; $('#ct_tel').value = c.telefono || ''; if ($('#ct_mail')) $('#ct_mail').value = c.email || ''; const cb = $('#ct_cumple'); if (cb) cb.innerHTML = cumpleHTML('ct_cu', c.cumple || ''); const rb = $('#ct_refbox'); if (rb) rb.innerHTML = refFieldHTML('ct_ref', c); if ($('#ct_tc')) $('#ct_tc').value = c.tipoCliente || '';
   $('#ct_res').innerHTML = `<div class="small" style="color:var(--ok);padding:4px 2px">✓ Cliente registrado${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}${c.notas ? ' · ' + esc(c.notas) : ''}${cumpleHoy(c) ? ' · 🎂 <b>hoy cumple años</b>' : ''}${cuponLleno(c) ? ` · 🎁 <b>tiene ${cupCfg().pct}% de descuento</b>` : cupCfg().activa && sellosDe(c) ? ` · cuponera ${sellosDe(c)} de ${cupCfg().meta}` : ''}</div>`;
 };
 /* devuelve {id, nombre, telefono}; crea el cliente si es nuevo */
@@ -5342,8 +5359,8 @@ function clienteDelModal() {
   let ref = leerReferido('ct_ref', id);
   if (ref === false) { toast('No encontré entre los clientes a quien lo refirió; se guarda sin referido', 'err'); ref = null; }
   let bienvenida = false;
-  if (id) { const c = S.clientes.find(x => x.id === id), d = {}; if (c && tel && tel !== c.telefono) { d.telefono = tel; if (!String(c.telefono || '').replace(/\D/g, '')) bienvenida = true; } if (c && mail && mail !== c.email) d.email = mail; if (c && cu && cu !== c.cumple) d.cumple = cu; if (c && ref && !c.referidoPor) Object.assign(d, ref); if (Object.keys(d).length) DB.update('clientes', id, d); }
-  else { id = DB.add('clientes', { nombre, telefono: tel, ...(mail ? { email: mail } : {}), notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) }); bienvenida = !!tel; }
+  if (id) { const c = S.clientes.find(x => x.id === id), d = {}; if (c && tel && tel !== c.telefono) { d.telefono = tel; if (!String(c.telefono || '').replace(/\D/g, '')) bienvenida = true; } if (c && mail && mail !== c.email) d.email = mail; if (c && cu && cu !== c.cumple) d.cumple = cu; if (c && ref && !c.referidoPor) Object.assign(d, ref); if (c && $('#ct_tc') && $('#ct_tc').value !== (c.tipoCliente || '')) d.tipoCliente = $('#ct_tc').value; if (Object.keys(d).length) DB.update('clientes', id, d); }
+  else { id = DB.add('clientes', { nombre, telefono: tel, ...(mail ? { email: mail } : {}), notas: '', visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}), ...($('#ct_tc') && $('#ct_tc').value ? { tipoCliente: $('#ct_tc').value } : {}) }); bienvenida = !!tel; }
   return { id, nombre, telefono: tel || (S.clientes.find(x => x.id === id) || {}).telefono || '', email: mail, bienvenida };
 }
 const ORIGEN_REDES = ['Instagram', 'TikTok', 'Facebook', 'Google / Maps', 'Anuncio de Meta', 'Me recomendaron', 'Pasé por el salón', 'Página web', 'Volante o QR', 'Otro'];
@@ -5829,7 +5846,7 @@ function cerrarVentaPelu(v, id) {
     if (!S.vCitaId) { const c = (S.citasHoy || []).find(x => x.id === citaId); setTimeout(() => toast(`También quedó cobrada la cita de ${(c && c.clienteNombre) || 'este cliente'} en la agenda`, 'ok'), 900); logAct('agenda', `La venta #${v.numero} quedó como el cobro de la cita de ${(c && c.clienteNombre) || ''}${c ? ' · ' + hmTxt(c.hora) : ''}`); }
   }
   cuponTrasVenta(v);
-  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vCanje = null; saveCartMeta();
+  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vCanje = null; S.vModelo = null; saveCartMeta();
 }
 
 /* ===================== CUPONERA =====================
@@ -6039,6 +6056,7 @@ A.clNuevo = () => {
     <div class="field"><label>Nombre</label><input class="inp" id="cn_n" autofocus></div>
     <div class="field"><label>Celular</label><input class="inp" id="cn_t" inputmode="tel"></div>
     ${cumpleHTML('cn_cu', '')}
+    ${esPelu() && puedeCanje() ? tipoClienteHTML('cn_tc', '') : ''}
     <div class="field"><label>Notas (opcional)</label><input class="inp" id="cn_o" placeholder="Ej: alérgica al amoníaco, tinte 6.1"></div>
     ${refFieldHTML('cn_ref', null)}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="clCrear" data-primary>Guardar</button></div>`);
@@ -6048,7 +6066,7 @@ A.clCrear = () => {
   const cu = leerCumple('cn_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
   const ref = leerReferido('cn_ref'); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
   const tel = $('#cn_t').value.trim();
-  DB.add('clientes', { nombre: n, telefono: tel, notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}) });
+  DB.add('clientes', { nombre: n, telefono: tel, notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}), ...($('#cn_tc') && $('#cn_tc').value ? { tipoCliente: $('#cn_tc').value } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
   if (tel) waDespues('Cliente guardado', `<p><b>${esc(n)}</b> ya hace parte de ${esc(S.cfg.nombre || 'el salón')}. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
 };
@@ -6127,6 +6145,7 @@ A.clVer = async el => {
     ${experienciaCamposHTML(c)}
     ${novedadesFichaHTML(c)}
     <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
+    ${esPelu() ? tipoClienteHTML('cv_tc', c.tipoCliente || '', !puedeCanje()) : ''}
     <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="cv_cj" ${c.canje ? 'checked' : ''} ${puedeCanje() ? '' : 'disabled'}> 💼 <span><b>Paga directo a la especialista:</b> el salón no le cobra los servicios; le paga a cada especialista su % (ej: la administradora)</span></label>
     ${cuponFichaHTML(c)}${refFieldHTML('cv_ref', c)}${grabFichaHTML(c)}
     <div class="field"><label>¿Por dónde nos conoció?</label><select class="inp" id="cv_or"><option value="">Sin dato</option>${ORIGEN_REDES.map(r => `<option ${c.origen && c.origen.red === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}${c.origen && c.origen.red && !ORIGEN_REDES.includes(c.origen.red) ? `<option selected>${esc(c.origen.red)}</option>` : ''}</select>${c.origen && c.origen.como ? `<p class="muted small" style="margin-top:4px">${c.origen.como === 'anuncio' ? `Llegó por un anuncio${c.origen.detalle ? ': ' + esc(c.origen.detalle) : ''}` : c.origen.como === 'link' ? 'Llegó por el link de WhatsApp de esa red' : c.origen.como === 'pregunta' ? 'Lo respondió en WhatsApp' : 'Lo anotó el salón'}${c.origen.t ? ' · ' + fecha(c.origen.t) : ''}</p>` : ''}</div>
@@ -6197,7 +6216,7 @@ A.clGuardar = () => {
   const mail = ($('#cv_mail') ? $('#cv_mail').value : '').trim().toLowerCase(); if (mail && !mailOk(mail)) return toast('Revisa el correo: debe ser como nombre@gmail.com', 'err');
   const c0 = gCliente(MODAL.id) || {}, orSel = $('#cv_or') ? $('#cv_or').value : '', orNuevo = orSel && (!c0.origen || c0.origen.red !== orSel) ? { origen: { red: orSel, como: 'salón', t: now(), por: S.user.nombre } } : !orSel && c0.origen ? { origen: null } : {};
   const tel = $('#cv_t').value.trim(), telNuevo = tel && !String(c0.telefono || '').replace(/\D/g, '');
-  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida(), ...($('#cv_cj') && !$('#cv_cj').disabled ? { canje: $('#cv_cj').checked } : {}) });
+  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida(), ...($('#cv_cj') && !$('#cv_cj').disabled ? { canje: $('#cv_cj').checked } : {}), ...($('#cv_tc') && !$('#cv_tc').disabled ? { tipoCliente: $('#cv_tc').value } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
   if (telNuevo) waDespues('Celular guardado', `<p>Ahora <b>${esc(n)}</b> tiene celular. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
 };
