@@ -6579,7 +6579,7 @@ A.pgPagar = el => {
     <div class="grid2"><div class="field"><label>Adelantos o descuentos</label><input class="inp money" id="pg_desc" inputmode="numeric" data-in="pgDesc" placeholder="0"></div>
       <div class="field"><label>Nota (opcional)</label><input class="inp" id="pg_nota" placeholder="Ej: se le descontó el adelanto del martes"></div></div>
     ${fDef < hoy ? '<p class="muted small" style="margin:-4px 0 8px">Es un pago de un periodo anterior: deja la fecha en que le pagaste.</p>' : ''}
-    <label class="chk" id="pg_caja_l" ${S.arqueo && fDef === hoy ? '' : 'style="display:none"'}><input type="checkbox" id="pg_caja" ${S.arqueo && fDef === hoy && /efectivo/i.test(efectivo) ? 'checked' : ''}> Sacarlo de la caja de hoy (queda como salida de dinero)</label>
+    <label class="chk" id="pg_caja_l" ${pgCajaPuede() && fDef === hoy ? '' : 'style="display:none"'}><input type="checkbox" id="pg_caja" ${pgCajaPuede() && fDef === hoy ? 'checked' : ''}> Descontarlo de la caja de hoy (sale del efectivo o de las transferencias, según cómo le pagues)</label>
     ${compCampoHTML('pg_comp', 'Foto de la transferencia o del recibo firmado')}<p class="muted small" style="margin:-6px 0 8px">Si no es en efectivo, es obligatoria: es el soporte para que no haya malentendidos.</p>
     ${necesitaAprob() ? '<p class="small aprob-nota">⏳ Este pago queda <b>por aprobar</b> por la administración.</p>' : ''}
     <label class="chk"><input type="checkbox" id="pg_print"> Imprimir comprobante para que lo firme</label>
@@ -6587,8 +6587,11 @@ A.pgPagar = el => {
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="pgGuardar" data-primary>Registrar pago</button></div>`);
 };
 IN.pgDesc = () => { const x = MODAL && pgBuscar(MODAL.uid, MODAL.desde); if (!x) return; let d = parseMoney($('#pg_desc').value); $('#pg_tot').textContent = money(Math.max(0, x.p.total - d)); };
-CH.pgMedio = el => { const c = $('#pg_caja'); if (c && S.arqueo) c.checked = /efectivo/i.test(el.value) && ($('#pg_fecha').value || '') === diaJornada(now()); };
-CH.pgFecha = el => { const hoyEs = (el.value || '') === diaJornada(now()), l = $('#pg_caja_l'); if (l) l.style.display = S.arqueo && hoyEs ? '' : 'none'; const c = $('#pg_caja'); if (c && !hoyEs) c.checked = false; };
+/* pagos de nómina: si el pago es de hoy se descuenta de la caja del día con el medio elegido (efectivo o transferencia).
+   Si nadie ha abierto la caja, se abre sola (base $0), igual que con el primer cobro, salvo que la caja sea obligatoria. */
+const pgCajaPuede = () => !!S.arqueo || !cajaObligatoria();
+CH.pgMedio = el => { const c = $('#pg_caja'); if (c && pgCajaPuede()) c.checked = ($('#pg_fecha').value || '') === diaJornada(now()); };
+CH.pgFecha = el => { const hoyEs = (el.value || '') === diaJornada(now()), l = $('#pg_caja_l'); if (l) l.style.display = pgCajaPuede() && hoyEs ? '' : 'none'; const c = $('#pg_caja'); if (c) c.checked = pgCajaPuede() && hoyEs; };
 const mediodia = f => { const d = dLocal(f); d.setHours(12, 0, 0, 0); return d.getTime(); };
 A.pgGuardar = () => {
   if (!MODAL || MODAL.type !== 'pgPagar') return;
@@ -6601,7 +6604,7 @@ A.pgGuardar = () => {
   if (!/efectivo/i.test(medio) && pagado > 0 && !conComp) return toast('Adjunta la foto de la transferencia: es el soporte del pago', 'err');
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
-  if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && S.arqueo && pagado > 0) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
+  if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && pgCajaPuede() && pagado > 0) movId = DB.add('movimientos', { arqueoId: asegurarCaja(), tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
   const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
