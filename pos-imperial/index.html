@@ -4637,7 +4637,50 @@ function loadDescMan() { try { S.vDescMan = JSON.parse(localStorage.getItem(VDKE
 function saveDescMan() { try { if (S.vDescMan) localStorage.setItem(VDKEY(), JSON.stringify(S.vDescMan)); else localStorage.removeItem(VDKEY()); } catch (e) { } }
 const puedePrecioVenta = () => typeof puedeCambiarPrecio === 'function' ? puedeCambiarPrecio() : (puedeAdministrar() || perm('descuentos'));
 /* todos los descuentos de la venta rápida: primero los automáticos de la peluquería (cuponera, cumpleaños) y después el que se escribe a mano */
+/* CANJE (ej: Paula Machado): la persona no le paga los servicios al salón; le paga directo a cada
+   especialista su porcentaje. El salón no recibe nada por esos servicios, no entra a la caja y,
+   como ya se le pagó directo, tampoco suma a la comisión de nómina de la especialista. */
+const canjeCliente = () => !!(S.vCliente && (gCliente(S.vCliente.id) || {}).canje);
+const canjeOn = () => esPelu() && (S.vCanje && S.vCanje.cid === ((S.vCliente && S.vCliente.id) || '') ? !!S.vCanje.on : canjeCliente());
+const puedeCanje = () => puedeAdministrar() || perm('caja');
+function canjeDe(items) {
+  const fecha = S.vFecha ? S.vFecha.dia : diaJornada(now()), by = {}; let serv = 0;
+  items.filter(i => i.tipo !== 'producto' && i.estado !== 'anulado').forEach(i => {
+    const b = i.precio * i.cant; serv += b; if (!i.estilistaId) return;
+    const pct = comisionPct(i, fecha), u = gUser(i.estilistaId);
+    const r = by[i.estilistaId] = by[i.estilistaId] || { estilistaId: i.estilistaId, nombre: (u && u.nombre) || i.estilistaNombre || '', pct, monto: 0 };
+    r.monto += Math.round(b * pct / 100);
+  });
+  return { serv, pagos: Object.values(by), total: sum(Object.values(by), x => x.monto) };
+}
+function canjeHTML(dv) {
+  const on = !!dv.canje, puede = puedeCanje();
+  if (!on && !puede) return '';
+  return `<label class="cup-venta canje"><input type="checkbox" data-ch="vCanje" ${on ? 'checked' : ''} ${puede ? '' : 'disabled'}> 🤝 <span><b>Canje:</b> ${on ? 'el salón no cobra los servicios; le paga directo a cada especialista su %' : 'paga solo el % de cada especialista, directo a ella'}</span></label>`
+    + (on ? `<div class="tot cup-desc"><span>🤝 Canje · el salón no cobra los servicios</span><span>− ${money(dv.desc)}</span></div>${dv.canje.pagos.map(p => `<div class="tot small"><span>Le paga directo a ${esc(p.nombre)} (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}` : '');
+}
+CH.vCanje = el => { S.vCanje = { cid: (S.vCliente && S.vCliente.id) || '', on: el.checked }; render(); };
+A.vCanjeOk = () => {
+  if (!S.cart.length || !canjeOn()) return;
+  if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
+  if (S.cart.some(i => i.tipo !== 'producto' && !i.estilistaId)) return toast('Escoge quién atendió cada servicio', 'err');
+  const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal);
+  if (subtotal - dv.desc > 0) return A.vCobrar({ dataset: { m: '' } });
+  PAY = { cart: true, c: { subtotal, desc: dv.desc, envio: 0, total: 0, propSug: 0, gift: 0, giftCodigo: '', abono: 0 }, propinaOn: false, propina: 0, pagos: [], imprimir: prefPrint() };
+  MODAL = { type: 'pay' };
+  openModal(`${mHead('Registrar canje')}<div class="mb"><div class="card pad" style="box-shadow:none">
+    <div class="tot"><span>Servicios</span><span>${money(dv.desc)}</span></div>
+    <div class="tot cup-desc"><span>🤝 Canje · el salón no cobra</span><span>− ${money(dv.desc)}</span></div>
+    ${dv.canje.pagos.map(p => `<div class="tot"><span>Le paga directo a <b>${esc(p.nombre)}</b> (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}
+    <div class="tot big"><span>Entra a la caja</span><span>$ 0</span></div>
+    <p class="muted small" style="margin-top:8px">El servicio queda en el historial del cliente y en el registro de cada especialista. Como se le paga directo, no suma a su comisión en Pagos.</p></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="vCanjeFin" data-primary>Confirmar canje</button></div>`);
+};
+A.vCanjeFin = () => vFinalizar({ ok: true, cambio: 0 });
+
 function descVender(subtotal) {
+  if (canjeOn()) { const d = canjeDe(S.cart); return { cup: null, cum: null, auto: d.serv, man: null, txtMan: '', desc: d.serv, descuento: d.serv ? { tipo: 'valor', valor: d.serv, motivo: 'Canje: paga directo a cada especialista su %', por: S.user.nombre } : null, canje: d }; }
   const auto = esPelu() ? descuentosVenta(subtotal) : { cup: null, cum: null, desc: 0, descuento: null };
   const m = S.vDescMan, resto = subtotal - auto.desc;
   const man = m && resto > 0 ? { ...m, desc: Math.min(resto, m.tipo === 'pct' ? Math.round(resto * (Number(m.valor) || 0) / 100) : (Number(m.valor) || 0)) } : null;
@@ -4688,11 +4731,13 @@ function vVender() {
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
       ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${pelu && cart.some(i => i.tipo !== 'producto') ? canjeHTML(dv) : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
-      ${cart.length && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
+      ${cart.length && !dv.canje && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       ${pelu && (S.vGift || am) && cart.length ? giftFilaHTML(total) + abonoFilaHTML(am) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
       ${(gm || am) && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>${gm ? '🎁 Cobrar con la gift card' : '💳 Cobrar con el abono'}</button></div>`
+        : dv.canje && total <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCanjeOk" ${puedeCobrar ? '' : 'disabled'}>🤝 Registrar canje</button></div>`
         : `<div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>`}
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
@@ -4771,7 +4816,7 @@ A.vDescOk = () => {
   closeModal(); render();
 };
 A.vDescQuitar = () => { S.vDescMan = null; saveDescMan(); closeModal(); render(); };
-A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); S.vCanje = null; if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -4793,8 +4838,10 @@ A.vCobrar = el => {
   if (!S.cart.length) return;
   if (!S.vFecha && !S.arqueo && cajaObligatoria()) return toast('Primero abre la caja', 'err');
   if (S.cart.some(i => !(i.precio > 0) && !i.garantia && !i.upgrade)) return toast('Hay algo en la venta sin precio', 'err');
+  if (canjeOn() && S.cart.some(i => i.tipo !== 'producto' && !i.estilistaId)) return toast('Escoge quién atendió cada servicio', 'err');
   const subtotal = sum(S.cart, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc, gm = giftMonto(subtotal - desc), am = abonoMonto(subtotal - desc - gm), total = subtotal - desc - gm - am;
   if ((gm || am) && total <= 0) return A.vCobrarGift();
+  if (dv.canje && total <= 0) return A.vCanjeOk();
   const m = el.dataset.m;
   PAY = { cart: true, c: { subtotal, desc, envio: 0, total, propSug: 0, gift: gm, giftCodigo: gm ? S.vGift.codigo : '', abono: am }, propinaOn: false, propina: 0, pagos: m ? [{ medio: m, monto: total }] : [], imprimir: prefPrint() };
   MODAL = { type: 'pay' };
@@ -4827,7 +4874,7 @@ function vFinalizar(st) {
   if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
   const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i, S.vFecha ? S.vFecha.dia : diaJornada(now())) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
-  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items);
+  const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() && !dv.canje ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items), cj = dv.canje ? canjeDe(items) : null;
   const gm = giftMonto(subtotal - desc), gift = gm ? { ...S.vGift } : null;
   if (gift) pagos.push({ medio: GC_MEDIO, monto: gm, giftId: gift.id, codigo: gift.codigo });
   const abc = abonoCita(), am = abonoMonto(subtotal - desc - gm);
@@ -4836,7 +4883,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv } } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
@@ -4846,7 +4893,7 @@ function vFinalizar(st) {
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · canje: ${cj.pagos.map(p => `le paga directo a ${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -5782,7 +5829,7 @@ function cerrarVentaPelu(v, id) {
     if (!S.vCitaId) { const c = (S.citasHoy || []).find(x => x.id === citaId); setTimeout(() => toast(`También quedó cobrada la cita de ${(c && c.clienteNombre) || 'este cliente'} en la agenda`, 'ok'), 900); logAct('agenda', `La venta #${v.numero} quedó como el cobro de la cita de ${(c && c.clienteNombre) || ''}${c ? ' · ' + hmTxt(c.hora) : ''}`); }
   }
   cuponTrasVenta(v);
-  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; saveCartMeta();
+  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vCanje = null; saveCartMeta();
 }
 
 /* ===================== CUPONERA =====================
@@ -6080,6 +6127,7 @@ A.clVer = async el => {
     ${experienciaCamposHTML(c)}
     ${novedadesFichaHTML(c)}
     <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
+    <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="cv_cj" ${c.canje ? 'checked' : ''} ${puedeCanje() ? '' : 'disabled'}> 🤝 <span><b>Canje:</b> no le paga los servicios al salón; le paga directo a cada especialista su %</span></label>
     ${cuponFichaHTML(c)}${refFieldHTML('cv_ref', c)}${grabFichaHTML(c)}
     <div class="field"><label>¿Por dónde nos conoció?</label><select class="inp" id="cv_or"><option value="">Sin dato</option>${ORIGEN_REDES.map(r => `<option ${c.origen && c.origen.red === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}${c.origen && c.origen.red && !ORIGEN_REDES.includes(c.origen.red) ? `<option selected>${esc(c.origen.red)}</option>` : ''}</select>${c.origen && c.origen.como ? `<p class="muted small" style="margin-top:4px">${c.origen.como === 'anuncio' ? `Llegó por un anuncio${c.origen.detalle ? ': ' + esc(c.origen.detalle) : ''}` : c.origen.como === 'link' ? 'Llegó por el link de WhatsApp de esa red' : c.origen.como === 'pregunta' ? 'Lo respondió en WhatsApp' : 'Lo anotó el salón'}${c.origen.t ? ' · ' + fecha(c.origen.t) : ''}</p>` : ''}</div>
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
@@ -6149,7 +6197,7 @@ A.clGuardar = () => {
   const mail = ($('#cv_mail') ? $('#cv_mail').value : '').trim().toLowerCase(); if (mail && !mailOk(mail)) return toast('Revisa el correo: debe ser como nombre@gmail.com', 'err');
   const c0 = gCliente(MODAL.id) || {}, orSel = $('#cv_or') ? $('#cv_or').value : '', orNuevo = orSel && (!c0.origen || c0.origen.red !== orSel) ? { origen: { red: orSel, como: 'salón', t: now(), por: S.user.nombre } } : !orSel && c0.origen ? { origen: null } : {};
   const tel = $('#cv_t').value.trim(), telNuevo = tel && !String(c0.telefono || '').replace(/\D/g, '');
-  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida() });
+  DB.update('clientes', MODAL.id, { ...orNuevo, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida(), ...($('#cv_cj') && !$('#cv_cj').disabled ? { canje: $('#cv_cj').checked } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
   if (telNuevo) waDespues('Celular guardado', `<p>Ahora <b>${esc(n)}</b> tiene celular. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
 };
@@ -6247,6 +6295,8 @@ function comisionesDe(list) {
     const de = (id, n) => by[id] = by[id] || vacioCom(id, n);
     (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => {
       const r = de(i.estilistaId, (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre);
+      /* canje: el servicio se lo pagaron directo a la especialista; queda en su registro pero no suma a lo que le paga el salón */
+      if (v.canje && i.tipo !== 'producto') { const b0 = Math.round(i.precio * i.cant), p0 = i.comPct != null ? Number(i.comPct) : comisionPct(i, diaJornada(v.cerradaEn)); r.det.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, cant: i.cant, base: b0, pct: p0, com: 0, tipo: i.tipo, vid: v.id, canje: Math.round(b0 * p0 / 100) }); return; }
       /* comisión por recomendar: otra persona le recomendó este servicio a la clienta */
       if (i.recomendoId && i.recomendoId !== i.estilistaId) { const rr = de(i.recomendoId, i.recomendoNombre), b0 = Math.round(i.precio * i.cant * factor), p0 = i.recPct != null ? Number(i.recPct) : recPct(), c0 = Math.round(b0 * p0 / 100); rr.nr++; rr.rc += c0; rr.rcDet.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, base: b0, pct: p0, com: c0, hizo: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '' }); }
       if (cobro && i.tipo !== 'producto' && !atendio.has(i.estilistaId)) { atendio.add(i.estilistaId); r.nc++; r.dc += cobro; r.dcDet.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', valor: cobro }); }
@@ -6265,7 +6315,7 @@ A.coVer = el => {
   const r = (S.coRows || [])[+el.dataset.i]; if (!r) return;
   MODAL = { type: 'coVer' };
   openModal(`${mHead('Comisiones de ' + esc(r.nombre))}<div class="mb"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué</th><th class="num">Valor</th><th class="num">%</th><th class="num">Comisión</th></tr></thead><tbody>
-    ${r.det.sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td></tr>`).join('')}
+    ${r.det.sort((a, b) => b.t - a.t).map(d => `<tr><td class="small">${fecha(d.t)} ${hhmm(d.t)}</td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num">${d.canje != null ? `<span class="muted small">Canje · le pagaron directo ${money(d.canje)}</span>` : `<b>${money(d.com)}</b>`}</td></tr>`).join('')}
   </tbody></table></div>${r.dc ? `<div class="list-row" style="margin-top:8px"><span>Cobro por ${r.nc} ${r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><span>− ${money(r.dc)}</span></div>` : ''}<div class="list-row" style="font-weight:750;margin-top:8px"><span>Total a pagar</span><span>${money(netoDe(r))}</span></div></div>
   <div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`, true);
 };
@@ -6498,7 +6548,7 @@ A.pgVer = el => {
 };
 A.pgVerTab = el => { if (!MODAL || MODAL.type !== 'pgVer') return; MODAL.tab = el.dataset.t; MODAL.n = 150; pgVerPintar(); };
 A.pgVerMas = () => { if (!MODAL || MODAL.type !== 'pgVer') return; MODAL.n = (MODAL.n || 150) + 150; pgVerPintar(); };
-const pgFilaDet = (d, borrar) => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(dayInput(d.t)))}<div class="muted">${hhmm(d.t)}</div></td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num"><b>${money(d.com)}</b></td>${borrar ? `<td class="num">${d.vid ? `<button class="lnk small pg-del" data-act="pgVentaBorrar" data-v="${d.vid}">Eliminar</button>` : ''}</td>` : ''}</tr>`;
+const pgFilaDet = (d, borrar) => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(dayInput(d.t)))}<div class="muted">${hhmm(d.t)}</div></td><td class="small">${esc(d.cliente)}</td><td>${d.cant > 1 ? d.cant + ' ' : ''}${esc(d.nombre)}${d.tipo === 'producto' ? ' <span class="tag">producto</span>' : ''}</td><td class="num">${money(d.base)}</td><td class="num">${d.pct}%</td><td class="num">${d.canje != null ? `<span class="muted small">Canje · le pagaron directo ${money(d.canje)}</span>` : `<b>${money(d.com)}</b>`}</td>${borrar ? `<td class="num">${d.vid ? `<button class="lnk small pg-del" data-act="pgVentaBorrar" data-v="${d.vid}">Eliminar</button>` : ''}</td>` : ''}</tr>`;
 const pgCab = '<thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th></tr></thead>';
 const pgCabB = '<thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th class="num">Valor</th><th class="num">%</th><th class="num">Le toca</th><th></th></tr></thead>';
 function pgVerPintar() {
@@ -6605,7 +6655,7 @@ A.pgGuardar = () => {
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && pgCajaPuede() && pagado > 0) movId = DB.add('movimientos', { arqueoId: asegurarCaja(), tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
-  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com })) };
+  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com, ...(z.canje != null ? { canje: z.canje } : {}) })) };
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
   if (p.r.mat) d.material = p.r.mat;
@@ -6657,7 +6707,7 @@ function imprimirPago(p) {
   const total = p.total ?? p.comision;
   printHTML(`${tHead()}<div class="c b l">COMPROBANTE DE PAGO</div><div class="c">${esc(p.periodo || '')}</div><hr>
     ${tl(p.cargo != null ? 'Nombre' : 'Especialista', esc(p.estilistaNombre))}${p.cargo ? tl('Cargo', esc(p.cargo)) : ''}${tl('Fecha de pago', p.fechaPago ? fecha(p.pagadoEn) : fechaHora(p.pagadoEn))}${tl('Forma de pago', p.forma === 'mensual' ? 'Mensual' : p.forma === 'quincenal' ? 'Quincenal' : 'Semanal')}<hr>
-    ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
+    ${(p.detalle || []).slice().sort((a, b) => a.t - b.t).map(d => tl(`${fecha(d.t)} · ${esc(d.nombre)}${d.canje != null ? ' (canje, pagado directo ' + money(d.canje) + ')' : ''}`, money(d.com))).join('')}${(p.detalle || []).length ? '<hr>' : ''}
     ${p.servicios ? tl('Servicios (' + (p.servicios || 0) + ')', money(p.ventasServicios || 0)) + (p.cobroClientes ? tl('Comisión', money(p.comisionBruta)) + tl(`Cobro por ${p.clientesAtendidos} ${p.clientesAtendidos === 1 ? 'cliente' : 'clientes'}`, '− ' + money(p.cobroClientes)) + tl('Comisión neta', money(p.comision)) : tl('Comisión', money(p.comision))) : ''}${p.sueldo ? tl('Sueldo fijo', money(p.sueldo)) : ''}${tl('Le toca', money(total))}${p.descuento ? tl('Adelantos / descuentos', '− ' + money(p.descuento)) : ''}${tl('PAGADO', money(p.pagado), 'b l')}${tl('Medio', esc(p.medio || ''))}
     ${p.comRecomendar ? tl(`Por recomendar (${p.recomendaciones})`, '+ ' + money(p.comRecomendar)) : ''}${p.material ? tl('Material aplicado', '− ' + money(p.material)) : ''}${(p.bonos || []).map(b => tl('Bonificación' + (b.motivo ? ' · ' + esc(b.motivo) : ''), '+ ' + money(b.valor))).join('')}
     ${p.comNota ? `<div style="margin-top:6px">Observación: ${esc(p.comNota)}</div>` : ''}${p.anotacion ? `<div style="margin-top:6px">Anotación: ${esc(p.anotacion)}</div>` : ''}${p.nota ? `<div style="margin-top:6px">${esc(p.nota)}</div>` : ''}<hr>
