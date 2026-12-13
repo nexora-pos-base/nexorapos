@@ -5203,6 +5203,7 @@ function vAgenda() {
   const slots = []; for (let m = ap; m < ci; m += paso) slots.push(m);
   const citas = S.citas.filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && (!soloYo || c.estilistaId === S.user.id));
   const fila = S.citas.filter(c => c.origen === 'llegada' && (c.estado === 'espera' || c.estado === 'atendiendo')).sort((a, b) => (a.llegadaEn || 0) - (b.llegadaEn || 0));
+  if (!lectura) setTimeout(() => filaAutoCerrar(fila), 0);   /* quien ya se cobró hoy sale sola de la fila */
   const sinAsignar = soloYo ? [] : citas.filter(c => !c.estilistaId || !ests.some(u => u.id === c.estilistaId));
   const cols = [...ests.map(u => ({ id: u.id, nombre: u.nombre, oficio: oficioDe(u), color: colorEst(u.id) })), ...(sinAsignar.length ? [{ id: '', nombre: 'Sin asignar', color: '#868e96' }] : [])];
   const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
@@ -5242,7 +5243,7 @@ function vAgenda() {
       return `<div class="fila-it ${c.estado}"><div class="fila-n">${i + 1}</div><div style="flex:1;min-width:0"><b>${esc(c.clienteNombre || 'Cliente')}</b>
         <div class="small muted">${esc(serviciosTxt(c) || 'Servicio por definir')} · ${esc(c.estilistaNombre || 'Cualquiera')}</div>
         <div class="small">${c.estado === 'espera' ? `Esperando <b>${espera} min</b>` : `<b style="color:var(--warn)">Atendiendo</b>${c.estilistaNombre ? ' con ' + esc(c.estilistaNombre) : ''}`}</div></div>
-        <div class="col-acts">${c.estado === 'espera' ? `<button class="btn sm pri" data-act="agAtender" data-id="${c.id}">Atender</button>` : `<button class="btn sm ok" data-act="agCobrar" data-id="${c.id}">Cobrar</button>`}<button class="lnk small" data-act="agVer" data-id="${c.id}">Ver</button></div></div>`;
+        <div class="col-acts">${c.estado === 'espera' ? `<button class="btn sm pri" data-act="agAtender" data-id="${c.id}">Atender</button>` : `<button class="btn sm ok" data-act="agCobrar" data-id="${c.id}">Cobrar</button>`}<button class="lnk small" data-act="agVer" data-id="${c.id}">Ver</button><button class="lnk small" style="color:var(--bad)" data-act="agFilaEliminar" data-id="${c.id}">Eliminar</button></div></div>`;
     }).join('') : '<p class="muted small">Nadie esperando. Cuando llegue alguien sin cita, toca <b>+ Llegó</b>.</p>'}</div>`;
   const nCitas = citas.filter(c => c.estado !== 'noasistio' && c.estado !== 'bloqueo').length;
   const ocuDia = !soloYo && typeof ocupacionDe === 'function' ? ocupacionDe(S.citas, dia, dia) : null;   /* ocupación sana: 60 a 75 %, nunca más de 80 % */
@@ -5636,8 +5637,8 @@ A.agVer = el => {
   const llegada = c.origen === 'llegada';
   let acts = '';
   if (['agendada', 'confirmada'].includes(c.estado)) acts = (c.abonoPendiente ? b('agAbono', '💳 Abono recibido', 'ok') : '') + (c.estado === 'agendada' && !c.abonoPendiente ? b('agEstado" data-e="confirmada', 'Confirmó') : '') + (!c.llegoEn ? b('agLlego', '🙋 Llegó (espera)') : '') + b('agAtender', c.llegoEn ? 'Atender' : 'Llegó · atender', 'pri') + b('agEstado" data-e="noasistio', 'No asistió') + b('agNueva" data-cita="' + c.id, 'Editar') + b('agEstado" data-e="cancelada', 'Cancelar cita', 'bad');
-  else if (c.estado === 'espera') acts = b('agAtender', 'Atender', 'pri') + b('agEstado" data-e="cancelada', 'Se fue / quitar', 'bad');
-  else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? '' : b('agNueva" data-cita="' + c.id, 'Editar'));
+  else if (c.estado === 'espera') acts = b('agAtender', 'Atender', 'pri') + b(llegada ? 'agFilaEliminar' : 'agEstado" data-e="cancelada', llegada ? 'Eliminar de la fila' : 'Se fue / quitar', 'bad');
+  else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? b('agFilaEliminar', 'Eliminar de la fila', 'bad') : b('agNueva" data-cita="' + c.id, 'Editar'));
   else if (['noasistio', 'cancelada'].includes(c.estado)) acts = b('agEstado" data-e="agendada', 'Volver a agendar');
   openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
     ${avisoCumple(S.clientes.find(x => x.id === c.clienteId))}${novedadesAvisoHTML(gCliente(c.clienteId))}${experienciaChipsHTML(gCliente(c.clienteId))}${['terminada', 'cancelada', 'noasistio'].includes(c.estado) ? '' : avisosCitaHTML(c, gCliente(c.clienteId))}
@@ -5756,7 +5757,7 @@ function citasParaVenta(items, cli) {
     const sv = (c.servicios || []).filter(s => s.productoId), comun = sv.filter(s => prods.has(s.productoId)).length;
     const mismoCli = !!cli && ((!!c.clienteId && c.clienteId === cli.id) || (tel.length === 10 && telDiez(c.telefono) === tel) || (!!nom && norm(c.clienteNombre || '') === nom));
     const mismaEst = !!c.estilistaId && ests.has(c.estilistaId);
-    const ok = mismoCli ? (comun > 0 || !sv.length) : (!cli && sv.length > 0 && comun === sv.length && (mismaEst || !c.estilistaId));
+    const ok = mismoCli ? (comun > 0 || !sv.length || c.origen === 'llegada') : (!cli && sv.length > 0 && comun === sv.length && (mismaEst || !c.estilistaId));
     return { c, ok, mismoCli, score: (mismoCli ? 100 : 0) + comun * 10 + (mismaEst ? 5 : 0) + (c.estado === 'atendiendo' ? 3 : 0) };
   }).filter(x => x.ok).sort((a, b) => b.score - a.score);
 }
@@ -5782,20 +5783,50 @@ A.vCitaSi = el => {
   saveCartMeta(); render();
 };
 A.vCitaNo = () => { S.vCitaId = null; saveCartMeta(); render(); };
+/* las ventas cerradas que hay a la mano (la caja abierta y las recientes), sin repetir */
+const ventasCerradasHoy = () => { const m = new Map(); [...(S.ventasHoyQ && S.ventasHoyQ.dia === hoyStr() ? S.ventasHoyQ.list : []), ...(S.ventasCaja || []), ...ventas()].forEach(v => { if (v && v.id && v.estado === 'cerrada' && !v.anulada) m.set(v.id, v); }); return [...m.values()]; };
+/* FILA DE LLEGADA: si el cliente ya se cobró hoy (por la fila, por Vender o desde otro equipo) y la entrada
+   quedó "Atendiendo", se marca cobrada sola con esa venta. Solo une; no borra ventas, pagos ni clientes. */
+const FILA_UNIDAS = new Set();
+function filaAutoCerrar(fila) {
+  if (!esPelu() || !perm('cobrar') && !puedeAdministrar()) return;
+  const hoy = hoyStr(), usadas = new Set([...(S.citasHoy || []), ...S.citas].map(x => x.ventaId).filter(Boolean));
+  /* también las ventas de hoy de otra caja o de otro equipo: se leen de nuevo cada 2 minutos mientras haya alguien en la fila */
+  const q = S.ventasHoyQ;
+  if (fila.some(c => c.fecha === hoy && citaPorCobrar(c)) && !(q && q.cargando) && (!q || q.dia !== hoy || now() - q.en > 120e3)) {
+    S.ventasHoyQ = { dia: hoy, en: now(), cargando: true, list: (q && q.dia === hoy && q.list) || [] };
+    DB.query('ventas', [['cerradaEn', '>=', inicioDia(hoy)]]).then(l => { S.ventasHoyQ = { dia: hoy, en: now(), list: l || [] }; render(); }).catch(e => { console.warn('ventas de hoy', e); S.ventasHoyQ = { dia: hoy, en: now(), list: (q && q.list) || [] }; });
+  }
+  fila.filter(c => c.fecha === hoy && citaPorCobrar(c) && !FILA_UNIDAS.has(c.id)).forEach(c => {
+    const v = ventasParaCita(c).find(x => !usadas.has(x.id) && (x.cerradaEn || 0) >= (c.llegadaEn || 0) - 15 * 60e3); if (!v) return;
+    FILA_UNIDAS.add(c.id); usadas.add(v.id);
+    DB.update('citas', c.id, { estado: 'terminada', terminadaEn: v.cerradaEn || now(), ventaId: v.id, ventaNumero: v.numero || null });
+    logAct('agenda', `${c.clienteNombre || 'El cliente'} salió de la fila: ya se había cobrado en la venta #${v.numero || ''}`);
+  });
+}
+/* quitar a alguien de la fila (se fue, quedó repetido o ya se cobró): no toca ventas, pagos ni clientes */
+A.agFilaEliminar = el => {
+  const c = gCita(el.dataset.id); if (!c) return;
+  confirmBox('Eliminar de la fila', `¿Quitar a <b>${esc(c.clienteNombre || 'este cliente')}</b> de la fila de llegada? Sus ventas, pagos y su ficha de cliente no se tocan.`, 'Eliminar', () => {
+    DB.update('citas', c.id, { estado: 'cancelada', canceladaEn: now(), quitadaDeFila: true, quitadaPor: S.user.nombre });
+    logAct('agenda', `Quitó a ${c.clienteNombre || 'un cliente'} de la fila de llegada`);
+    closeModal(); toast('Listo: salió de la fila', 'ok'); render();
+  }, true);
+};
 /* en la agenda: la cita sigue pendiente pero ya se cobró hoy en Vender → unirla con esa venta */
 function ventasParaCita(c) {
   if (!c || c.fecha !== hoyStr() || !citaPorCobrar(c)) return [];
   const unidas = new Set([...(S.citasHoy || []), ...S.citas].map(x => x.ventaId).filter(Boolean));
   const tel = telDiez(c.telefono), nom = norm(c.clienteNombre || ''), sv = (c.servicios || []).filter(s => s.productoId);
-  return (S.ventasCaja || []).filter(v => v.estado === 'cerrada' && !unidas.has(v.id) && (v.cerradaEn || 0) >= inicioDia(c.fecha)).filter(v => {
+  return ventasCerradasHoy().filter(v => !unidas.has(v.id) && (v.cerradaEn || 0) >= inicioDia(c.fecha)).filter(v => {
     const its = (v.items || []).filter(i => i.estado !== 'anulado'), prods = new Set(its.map(i => i.productoId)), comun = sv.filter(s => prods.has(s.productoId)).length;
     const vc = v.cliente || {}, mismoCli = (!!c.clienteId && v.clienteId === c.clienteId) || (tel.length === 10 && telDiez(vc.telefono) === tel) || (!!nom && norm(vc.nombre || '') === nom);
-    if (mismoCli) return comun > 0 || !sv.length;
+    if (mismoCli) return comun > 0 || !sv.length || c.origen === 'llegada';
     return !v.clienteId && sv.length > 0 && comun === sv.length && (!c.estilistaId || its.some(i => i.estilistaId === c.estilistaId));
   }).sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0)).slice(0, 3);
 }
 A.agUnirVenta = el => {
-  const c = [...(S.citasHoy || []), ...S.citas].find(x => x.id === el.dataset.id), v = (S.ventasCaja || []).find(x => x.id === el.dataset.v); if (!c || !v) return;
+  const c = [...(S.citasHoy || []), ...S.citas].find(x => x.id === el.dataset.id), v = ventasCerradasHoy().find(x => x.id === el.dataset.v); if (!c || !v) return;
   DB.update('citas', c.id, { estado: 'terminada', terminadaEn: v.cerradaEn, ventaId: v.id, ventaNumero: v.numero || null });
   logAct('agenda', `Marcó como cobrada la cita de ${c.clienteNombre || ''} (${hmTxt(c.hora)}) con la venta #${v.numero || ''}`);
   closeModal(); toast('Listo: la cita quedó cobrada', 'ok'); render();
