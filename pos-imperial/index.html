@@ -4637,9 +4637,10 @@ function loadDescMan() { try { S.vDescMan = JSON.parse(localStorage.getItem(VDKE
 function saveDescMan() { try { if (S.vDescMan) localStorage.setItem(VDKEY(), JSON.stringify(S.vDescMan)); else localStorage.removeItem(VDKEY()); } catch (e) { } }
 const puedePrecioVenta = () => typeof puedeCambiarPrecio === 'function' ? puedeCambiarPrecio() : (puedeAdministrar() || perm('descuentos'));
 /* todos los descuentos de la venta rápida: primero los automáticos de la peluquería (cuponera, cumpleaños) y después el que se escribe a mano */
-/* PAGA DIRECTO A LA ESPECIALISTA (ej: Paola Machado, la administradora): no le paga los servicios al salón; le paga directo a cada
-   especialista su porcentaje. El salón no recibe nada por esos servicios, no entra a la caja y,
-   como ya se le pagó directo, tampoco suma a la comisión de nómina de la especialista. */
+/* PAGA SOLO EL % DE LA ESPECIALISTA (ej: Paola Machado, la administradora): el salón no se queda con ganancia de sus servicios.
+   Se le cobra solo el porcentaje de cada especialista; ese pago entra a la caja (efectivo, transferencia…) y la especialista
+   gana su comisión completa en Pagos (el resto del precio lo asume el salón, como una promoción).
+   Las ventas viejas sin canje.caja eran "le pagó directo por fuera" y no suman en Pagos. */
 const canjeCliente = () => !!(S.vCliente && (gCliente(S.vCliente.id) || {}).canje);
 const canjeOn = () => esPelu() && (S.vCanje && S.vCanje.cid === ((S.vCliente && S.vCliente.id) || '') ? !!S.vCanje.on : canjeCliente());
 const puedeCanje = () => puedeAdministrar() || perm('caja');
@@ -4670,8 +4671,8 @@ function canjeDe(items) {
 function canjeHTML(dv) {
   const on = !!dv.canje, puede = puedeCanje();
   if (!on && !puede) return '';
-  return `<label class="cup-venta canje"><input type="checkbox" data-ch="vCanje" ${on ? 'checked' : ''} ${puede ? '' : 'disabled'}> 💼 <span><b>Paga directo a la especialista:</b> ${on ? 'el salón no le cobra los servicios; le paga a cada especialista su %' : 'el salón no le cobra, solo paga el % de cada especialista'}</span></label>`
-    + (on ? `<div class="tot cup-desc"><span>💼 El salón no cobra los servicios</span><span>− ${money(dv.desc)}</span></div>${dv.canje.pagos.map(p => `<div class="tot small"><span>Le paga directo a ${esc(p.nombre)} (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}` : '');
+  return `<label class="cup-venta canje"><input type="checkbox" data-ch="vCanje" ${on ? 'checked' : ''} ${puede ? '' : 'disabled'}> 💼 <span><b>Paga solo el % de la especialista:</b> ${on ? 'el salón no se queda con ganancia; lo que paga entra a la caja y suma en Pagos' : 'el salón no se queda con ganancia, solo cobra el % de cada especialista'}</span></label>`
+    + (on ? `<div class="tot cup-desc"><span>💼 Parte del salón (no se cobra)</span><span>− ${money(dv.desc)}</span></div>${dv.canje.pagos.map(p => `<div class="tot small"><span>Para ${esc(p.nombre)} (${p.pct}%), suma en Pagos</span><span>${money(p.monto)}</span></div>`).join('')}` : '');
 }
 CH.vCanje = el => { S.vCanje = { cid: (S.vCliente && S.vCliente.id) || '', on: el.checked }; render(); };
 A.vCanjeOk = () => {
@@ -4685,17 +4686,17 @@ A.vCanjeOk = () => {
   const mo = !!dv.modelo;
   openModal(`${mHead(mo ? 'Registrar canje por contenido' : 'Registrar sin cobro del salón')}<div class="mb"><div class="card pad" style="box-shadow:none">
     <div class="tot"><span>Servicios</span><span>${money(dv.desc)}</span></div>
-    <div class="tot cup-desc"><span>${mo ? '📸 Canje por contenido (modelo / embajadora)' : '💼 El salón no cobra'}</span><span>− ${money(dv.desc)}</span></div>
-    ${mo ? '' : dv.canje.pagos.map(p => `<div class="tot"><span>Le paga directo a <b>${esc(p.nombre)}</b> (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}
+    <div class="tot cup-desc"><span>${mo ? '📸 Canje por contenido (modelo / embajadora)' : '💼 Parte del salón (no se cobra)'}</span><span>− ${money(dv.desc)}</span></div>
+    ${mo ? '' : dv.canje.pagos.map(p => `<div class="tot"><span>Para <b>${esc(p.nombre)}</b> (${p.pct}%)</span><span>${money(p.monto)}</span></div>`).join('')}
     <div class="tot big"><span>Entra a la caja</span><span>$ 0</span></div>
-    <p class="muted small" style="margin-top:8px">${mo ? 'El servicio queda en el historial de la clienta. El salón lo asume como promoción: cada especialista gana su % normal en Pagos.' : 'El servicio queda en el historial del cliente y en el registro de cada especialista. Como se le paga directo, no suma a su comisión en Pagos.'}</p></div>
+    <p class="muted small" style="margin-top:8px">${mo ? 'El servicio queda en el historial de la clienta. El salón lo asume como promoción: cada especialista gana su % normal en Pagos.' : 'El servicio queda en el historial del cliente y en el registro de cada especialista.'}</p></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="vCanjeFin" data-primary>Confirmar</button></div>`);
 };
 A.vCanjeFin = () => vFinalizar({ ok: true, cambio: 0 });
 
 function descVender(subtotal) {
-  if (canjeOn()) { const d = canjeDe(S.cart); return { cup: null, cum: null, auto: d.serv, man: null, txtMan: '', desc: d.serv, descuento: d.serv ? { tipo: 'valor', valor: d.serv, motivo: 'Sin cobro del salón: paga directo a cada especialista su %', por: S.user.nombre } : null, canje: d }; }
+  if (canjeOn()) { const d = canjeDe(S.cart), x = Math.max(0, d.serv - d.total); return { cup: null, cum: null, auto: x, man: null, txtMan: '', desc: x, descuento: x ? { tipo: 'valor', valor: x, motivo: 'Paga solo el % de la especialista: el salón no se queda con ganancia', por: S.user.nombre } : null, canje: d }; }
   if (modeloOn()) { const d = modeloDe(S.cart); if (d.serv) return { cup: null, cum: null, auto: d.serv, man: null, txtMan: '', desc: d.serv, descuento: { tipo: 'valor', valor: d.serv, motivo: 'Canje por contenido (modelo / embajadora de la marca)', por: S.user.nombre }, modelo: d }; }
   const auto = esPelu() ? descuentosVenta(subtotal) : { cup: null, cum: null, desc: 0, descuento: null };
   const m = S.vDescMan, resto = subtotal - auto.desc;
@@ -4753,7 +4754,7 @@ function vVender() {
       <div class="tot big"><span>Total${n ? ` · ${n} und` : ''}</span><span>${money(total)}</span></div>
       ${pelu && (S.vGift || am) && cart.length ? giftFilaHTML(total) + abonoFilaHTML(am) + `<div class="tot v-falta"><span>Falta por pagar</span><span>${money(falta)}</span></div>` : ''}
       ${(gm || am) && falta <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCobrarGift" ${puedeCobrar ? '' : 'disabled'}>${gm ? '🎁 Cobrar con la gift card' : '💳 Cobrar con el abono'}</button></div>`
-        : (dv.canje || dv.modelo) && total <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCanjeOk" ${puedeCobrar ? '' : 'disabled'}>${dv.modelo ? '📸 Registrar canje por contenido' : '💼 Registrar (paga directo a la especialista)'}</button></div>`
+        : (dv.canje || dv.modelo) && total <= 0 && cart.length ? `<div class="medbtns one"><button class="btn ok lg" data-act="vCanjeOk" ${puedeCobrar ? '' : 'disabled'}>${dv.modelo ? '📸 Registrar canje por contenido' : '💼 Registrar'}</button></div>`
         : `<div class="medbtns">${medios().map(m => `<button class="btn ${m === 'Efectivo' ? 'ok' : ''} lg" data-act="vCobrar" data-m="${esc(m)}" ${cart.length && puedeCobrar ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div>`}
       <div class="acts" style="grid-template-columns:${pelu ? '1fr' : '1fr 1fr'}"><button class="btn" data-act="vCobrar" data-m="" ${cart.length && puedeCobrar ? '' : 'disabled'}>Pago mixto</button>${pelu ? '' : `<button class="btn" data-act="vMesa" ${cart.length && perm('salon') ? '' : 'disabled'}>Pasar a una mesa</button>`}</div>
     </div></div>`;
@@ -4899,7 +4900,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv, caja: true } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
@@ -4909,7 +4910,7 @@ function vFinalizar(st) {
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); S.vMat = []; cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · sin cobro del salón: ${cj.pagos.map(p => `le paga directo a ${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · paga solo el % de la especialista: ${cj.pagos.map(p => `${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -6146,7 +6147,7 @@ A.clVer = async el => {
     ${novedadesFichaHTML(c)}
     <div class="field"><label>Notas (fórmulas, gustos, alergias…)</label><textarea class="inp" id="cv_o" rows="2">${esc(c.notas || '')}</textarea></div>
     ${esPelu() ? tipoClienteHTML('cv_tc', c.tipoCliente || '', !puedeCanje()) : ''}
-    <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="cv_cj" ${c.canje ? 'checked' : ''} ${puedeCanje() ? '' : 'disabled'}> 💼 <span><b>Paga directo a la especialista:</b> el salón no le cobra los servicios; le paga a cada especialista su % (ej: la administradora)</span></label>
+    <label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="cv_cj" ${c.canje ? 'checked' : ''} ${puedeCanje() ? '' : 'disabled'}> 💼 <span><b>Paga solo el % de la especialista:</b> el salón no se queda con ganancia; lo que paga entra a la caja y suma en Pagos de la especialista (ej: la administradora)</span></label>
     ${cuponFichaHTML(c)}${refFieldHTML('cv_ref', c)}${grabFichaHTML(c)}
     <div class="field"><label>¿Por dónde nos conoció?</label><select class="inp" id="cv_or"><option value="">Sin dato</option>${ORIGEN_REDES.map(r => `<option ${c.origen && c.origen.red === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}${c.origen && c.origen.red && !ORIGEN_REDES.includes(c.origen.red) ? `<option selected>${esc(c.origen.red)}</option>` : ''}</select>${c.origen && c.origen.como ? `<p class="muted small" style="margin-top:4px">${c.origen.como === 'anuncio' ? `Llegó por un anuncio${c.origen.detalle ? ': ' + esc(c.origen.detalle) : ''}` : c.origen.como === 'link' ? 'Llegó por el link de WhatsApp de esa red' : c.origen.como === 'pregunta' ? 'Lo respondió en WhatsApp' : 'Lo anotó el salón'}${c.origen.t ? ' · ' + fecha(c.origen.t) : ''}</p>` : ''}</div>
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${c.visitas || 0} ${c.visitas === 1 ? 'visita' : 'visitas'}</span>${perm('ventas') ? `<span class="tag">Ha gastado ${money(c.gastado || 0)}</span>` : ''}${c.ultimaVisita ? `<span class="tag">Última: ${fecha(c.ultimaVisita)}</span>` : ''}</div>
@@ -6314,8 +6315,8 @@ function comisionesDe(list) {
     const de = (id, n) => by[id] = by[id] || vacioCom(id, n);
     (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => {
       const r = de(i.estilistaId, (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre);
-      /* sin cobro del salón: el servicio se lo pagaron directo a la especialista; queda en su registro pero no suma a lo que le paga el salón */
-      if (v.canje && i.tipo !== 'producto') { const b0 = Math.round(i.precio * i.cant), p0 = i.comPct != null ? Number(i.comPct) : comisionPct(i, diaJornada(v.cerradaEn)); r.det.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, cant: i.cant, base: b0, pct: p0, com: 0, tipo: i.tipo, vid: v.id, canje: Math.round(b0 * p0 / 100) }); return; }
+      /* ventas viejas (sin canje.caja): el servicio se lo pagaron directo a la especialista; queda en su registro pero no suma a lo que le paga el salón */
+      if (v.canje && !v.canje.caja && i.tipo !== 'producto') { const b0 = Math.round(i.precio * i.cant), p0 = i.comPct != null ? Number(i.comPct) : comisionPct(i, diaJornada(v.cerradaEn)); r.det.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, cant: i.cant, base: b0, pct: p0, com: 0, tipo: i.tipo, vid: v.id, canje: Math.round(b0 * p0 / 100) }); return; }
       /* comisión por recomendar: otra persona le recomendó este servicio a la clienta */
       if (i.recomendoId && i.recomendoId !== i.estilistaId) { const rr = de(i.recomendoId, i.recomendoNombre), b0 = Math.round(i.precio * i.cant * factor), p0 = i.recPct != null ? Number(i.recPct) : recPct(), c0 = Math.round(b0 * p0 / 100); rr.nr++; rr.rc += c0; rr.rcDet.push({ t: v.cerradaEn, cliente: cli, nombre: i.nombre, base: b0, pct: p0, com: c0, hizo: (gUser(i.estilistaId) || {}).nombre || i.estilistaNombre || '' }); }
       if (cobro && i.tipo !== 'producto' && !atendio.has(i.estilistaId)) { atendio.add(i.estilistaId); r.nc++; r.dc += cobro; r.dcDet.push({ t: v.cerradaEn, cliente: (v.cliente && v.cliente.nombre) || '', valor: cobro }); }
