@@ -4637,7 +4637,7 @@ function loadDescMan() { try { S.vDescMan = JSON.parse(localStorage.getItem(VDKE
 function saveDescMan() { try { if (S.vDescMan) localStorage.setItem(VDKEY(), JSON.stringify(S.vDescMan)); else localStorage.removeItem(VDKEY()); } catch (e) { } }
 const puedePrecioVenta = () => typeof puedeCambiarPrecio === 'function' ? puedeCambiarPrecio() : (puedeAdministrar() || perm('descuentos'));
 /* todos los descuentos de la venta rápida: primero los automáticos de la peluquería (cuponera, cumpleaños) y después el que se escribe a mano */
-/* PAGA DIRECTO A LA ESPECIALISTA (ej: Paula Machado, la administradora): no le paga los servicios al salón; le paga directo a cada
+/* PAGA DIRECTO A LA ESPECIALISTA (ej: Paola Machado, la administradora): no le paga los servicios al salón; le paga directo a cada
    especialista su porcentaje. El salón no recibe nada por esos servicios, no entra a la caja y,
    como ya se le pagó directo, tampoco suma a la comisión de nómina de la especialista. */
 const canjeCliente = () => !!(S.vCliente && (gCliente(S.vCliente.id) || {}).canje);
