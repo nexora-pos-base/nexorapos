@@ -229,6 +229,9 @@ textarea.inp{min-height:70px;resize:vertical}
 .pl-res b.in{color:var(--ok)}
 .pl-res b.out{color:var(--bad)}
 .pl-dia{margin:12px 0 2px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.pl-fechas{margin-top:10px;gap:8px;align-items:center}
+.pl-fechas label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.pl-fechas input{width:auto;min-height:36px;padding:4px 8px}
 .pl-mov{display:grid;grid-template-columns:84px 1fr auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .pl-h{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pl-c{display:flex;flex-direction:column;min-width:0}
@@ -1028,7 +1031,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797270420';
+const APP_VER = '1797274804';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -6242,7 +6245,7 @@ A.vtFechaOk = async () => {
   /* la última visita del cliente puede cambiar */
   const cl = MODAL.cl;
   if (v.clienteId) { try { const l = (await DB.query('ventas', [['clienteId', '==', v.clienteId]])).filter(x => x.estado === 'cerrada').map(x => x.id === v.id ? { ...x, ...patch } : x); const u = l.sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0))[0]; if (u) DB.update('clientes', v.clienteId, { ultimaVisita: u.cerradaEn, ultimaVentaId: u.id, ultimoServicio: resumenVisita(u) }); } catch (e) { console.warn(e); } }
-  S.ventasDiaData = null; S.plData = null; S.balData = null;
+  S.ventasDiaData = null; S.plData = null; S.plLData = null; S.balData = null;
   closeModal(); toast('Fecha corregida', 'ok');
   if (cl) A.clVer({ dataset: { id: cl } });
 };
@@ -6662,7 +6665,7 @@ A.pgVentaBorrarOk = () => {
   anularVentaCerrada(id, m, v);
   if (PG_HIST) PG_HIST.l = (PG_HIST.l || []).filter(x => x.id !== id);
   const enPagos = S.pgData && (S.pgData.list || []).find(x => x.id === id); if (enPagos) Object.assign(enPagos, { estado: 'anulada', anuladaMotivo: m });
-  S.plData = null; S.balData = null;
+  S.plData = null; S.plLData = null; S.balData = null;
   closeModal(); toast('Venta eliminada', 'ok'); pgVolver(vo);
 };
 A.pgPagar = el => {
@@ -9958,7 +9961,7 @@ function repartirPagos(pagos0, total, v) {
    gift cards y entradas de dinero) y lo que salió (gastos, pagos al equipo y salidas).
    Los retiros de efectivo se muestran aparte: es plata del negocio que salió de la caja.
    ===================================================================== */
-S.plPer = 'hoy'; S.plData = null; S.plVer = 'todo'; S.plMedio = ''; S.plN = 30;
+S.plPer = 'hoy'; S.plData = null; S.plLData = null; S.plVer = 'todo'; S.plMedio = ''; S.plN = 30;
 const puedePlata = () => !!S.user && (puedeAdministrar() || perm('ventas'));
 const esEfectivo = m => /efectivo/i.test(m || '');
 function plRango(per) {
@@ -10037,25 +10040,56 @@ function plataHTML(titulo) {
   </section>`;
 }
 A.plPer = el => { S.plPer = el.dataset.p; S.plN = 30; render(); };
+/* el listado de pagos y gastos tiene su propio periodo: todos los días (por defecto), hoy, ayer, la semana, el mes
+   o las fechas que se escojan (un día o de una fecha a otra). Cada día va de 6:00 a. m. a 6:00 a. m. */
+S.plLPer = 'todo'; S.plLDesde = ''; S.plLHasta = ''; S.plLData = null;
+function plLRango() {
+  const hoy = diaJornada(now()), p = S.plLPer, mas1 = f => { const d = dLocal(f); d.setDate(d.getDate() + 1); return fISO(d); }, min1 = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  if (p === 'ayer') { const y = ayerJornada(); return { key: 'd|' + y, a: inicioDia(y), b: inicioDia(hoy), tit: 'ayer', vacio: 'ayer', dia: y }; }
+  if (p === 'rango' && S.plLDesde) {
+    let d = S.plLDesde, h = S.plLHasta || d; if (h < d) [d, h] = [h, d];
+    return d === h ? { key: 'r|' + d, a: inicioDia(d), b: inicioDia(mas1(d)), tit: min1(fLarga(d)), vacio: 'ese día', dia: d }
+      : { key: 'r|' + d + '|' + h, a: inicioDia(d), b: inicioDia(mas1(h)), tit: `del ${fCorta(d)} al ${fCorta(h)}`, vacio: 'en esas fechas' };
+  }
+  if (p === 'hoy' || p === 'semana' || p === 'mes') { const r = plRango(p), t = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[p]; return { key: p + '|' + r.desde, a: r.a, b: r.b, tit: t, vacio: t, dia: p === 'hoy' ? hoy : null }; }
+  return { key: 'todo', a: 0, b: Infinity, tit: 'todos los días', vacio: 'registrados' };
+}
+function plLCargar(r) {
+  const prev = S.plLData && S.plLData.key === r.key ? S.plLData : null;
+  if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
+  S.plLData = { key: r.key, t: now(), cargando: !prev, lista: prev ? prev.lista : null };
+  plDatos(r.a, r.b).then(({ lista }) => { if (S.plLData && S.plLData.key === r.key) { Object.assign(S.plLData, { lista, cargando: false, t: now() }); render(); } });
+  return S.plLData;
+}
+function plLFechasHTML() {
+  const hoy = diaJornada(now()), rg = S.plLPer === 'rango';
+  return `<div class="row wrap pl-fechas"><div class="chips pl-per">${[['todo', 'Todos los días'], ['hoy', 'Hoy'], ['ayer', 'Ayer'], ['semana', 'Esta semana'], ['mes', 'Este mes']].map(([k, t]) => `<button class="${S.plLPer === k ? 'on' : ''}" data-act="plLPer" data-p="${k}">${t}</button>`).join('')}</div>
+    <label>📅 Desde <input type="date" class="inp" data-ch="plLD" value="${rg ? S.plLDesde : ''}" max="${hoy}"></label>
+    <label>Hasta <input type="date" class="inp" data-ch="plLH" value="${rg ? (S.plLHasta || S.plLDesde) : ''}" max="${hoy}"></label></div>`;
+}
+A.plLPer = el => { S.plLPer = el.dataset.p; S.plLDesde = ''; S.plLHasta = ''; S.plN = 30; render(); };
+CH.plLD = el => { const v = el.value; if (!v) { S.plLPer = 'todo'; S.plLDesde = S.plLHasta = ''; } else { S.plLPer = 'rango'; S.plLDesde = v; if (!S.plLHasta || S.plLHasta < v) S.plLHasta = v; } S.plN = 30; render(); };
+CH.plLH = el => { const v = el.value; if (!v) S.plLHasta = S.plLDesde; else { S.plLHasta = v; if (!S.plLDesde || S.plLDesde > v) S.plLDesde = v; S.plLPer = 'rango'; } S.plN = 30; render(); };
 /* listado sencillo de todo lo que entró y salió en el periodo (va en el Tablero, debajo del resumen) */
 function plListaHTML() {
   if (!puedePlata()) return '';
-  const d = plCargar(S.plPer), per = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[S.plPer];
+  const r = plLRango(), d = plLCargar(r);
   const l = (d.lista || []).filter(x => (S.plVer === 'todo' || (S.plVer === 'in' ? x.tipo === 'in' : x.tipo !== 'in' && x.tipo !== 'tras')) && (!S.plMedio || x.tipo === 'tras' || (S.plMedio === 'ef' ? esEfectivo(x.medio) : !esEfectivo(x.medio))));
   const entro = sum(l.filter(x => x.tipo === 'in'), x => x.monto), salio = sum(l.filter(x => x.tipo === 'out'), x => x.monto), ret = sum(l.filter(x => x.tipo === 'retiro'), x => x.monto);
   let dia = '';
   const filas = l.slice(0, S.plN).map(x => {
-    const f = dayInput(x.t || 0), cab = S.plPer !== 'hoy' && f !== dia ? `<div class="pl-dia">${esc(capital(fLarga(f)))}</div>` : ''; dia = f;
+    const f = dayInput(x.t || 0), cab = !r.dia && f !== dia ? `<div class="pl-dia">${esc(capital(fLarga(f)))}</div>` : ''; dia = f;
     const signo = x.tipo === 'in' ? '+' : x.tipo === 'tras' ? '↔' : '−', cls = x.tipo === 'in' ? 'in' : x.tipo === 'retiro' ? 'ret' : x.tipo === 'tras' ? 'tras' : 'out';
     return `${cab}<div class="pl-mov ${cls}"><span class="pl-h">${hhmm(x.t)}</span><span class="pl-c"><b>${esc(x.concepto)}</b>${x.nota ? `<span class="small pl-nota">${esc(x.nota)}</span>` : ''}${x.detalle ? `<span class="muted small">${esc(x.detalle)}</span>` : ''}</span><span class="pl-m ${x.tipo === 'tras' ? 'mv' : esEfectivo(x.medio) ? 'ef' : 'tr'}">${esc(x.medio)}</span><b class="pl-monto">${signo} ${money(x.monto)}</b></div>`;
   }).join('');
-  return `<section class="card pad pl-lista"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Pagos y gastos · ${per}</h3>
+  return `<section class="card pad pl-lista"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">Pagos y gastos · ${esc(r.tit)}</h3>
       <div class="row wrap" style="gap:8px"><div class="chips pl-per">${[['todo', 'Todo'], ['in', 'Lo que entró'], ['out', 'Lo que salió']].map(([k, t]) => `<button class="${S.plVer === k ? 'on' : ''}" data-act="plVer" data-v="${k}">${t}</button>`).join('')}</div>
         <div class="chips pl-per">${[['', 'Todos los medios'], ['ef', '💵 Efectivo'], ['tr', '📲 Transferencias']].map(([k, t]) => `<button class="${S.plMedio === k ? 'on' : ''}" data-act="plMedio" data-m="${k}">${t}</button>`).join('')}</div></div></div>
+    ${plLFechasHTML()}
     ${d.cargando && !d.lista ? '<p class="muted small" style="margin:12px 0 0">Cargando…</p>' : l.length ? `
     <div class="pl-res"><span>Entró <b class="in">${money(entro)}</b></span><span>Salió <b class="out">${money(salio)}</b></span>${ret ? `<span>Retiros <b>${money(ret)}</b></span>` : ''}<span>${l.length} ${l.length === 1 ? 'movimiento' : 'movimientos'}</span></div>
     <div class="pl-movs">${filas}</div>
-    ${l.length > S.plN ? `<button class="btn block" data-act="plMas" style="margin-top:10px">Ver ${Math.min(30, l.length - S.plN)} más</button>` : ''}` : `<div class="empty">No hay movimientos ${per}${S.plVer !== 'todo' || S.plMedio ? ' con ese filtro' : ''}.</div>`}
+    ${l.length > S.plN ? `<button class="btn block" data-act="plMas" style="margin-top:10px">Ver ${Math.min(30, l.length - S.plN)} más</button>` : ''}` : `<div class="empty">No hay movimientos ${r.vacio}${S.plVer !== 'todo' || S.plMedio ? ' con ese filtro' : ''}.</div>`}
   </section>`;
 }
 A.plVer = el => { S.plVer = el.dataset.v; S.plN = 30; render(); };
@@ -10151,7 +10185,7 @@ A.balMoverOk = () => {
   const nota = $('#bm_n').value.trim();
   DB.add('traslados', { t: now(), de, a, monto: v, nota, por: S.user.nombre });
   logAct('caja', `Movió ${money(v)} de ${de} a ${a}${nota ? ' · ' + nota : ''}`, { monto: v });
-  S.balData = null; S.plData = null; closeModal(); toast('Listo, quedó movida', 'ok'); render();
+  S.balData = null; S.plData = null; S.plLData = null; closeModal(); toast('Listo, quedó movida', 'ok'); render();
 };
 
 /* diferencias: las del último cuadre (lo que había vs lo que decía la app) y las de los cierres de caja desde entonces */
