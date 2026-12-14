@@ -268,6 +268,15 @@ function paginar(items, pag, idMas, titMas, fijas = []) {
 
 /* ---------------- el asistente ---------------- */
 const SESION_MIN = 45;           /* minutos sin escribir para empezar de cero */
+/* horario en que una persona del equipo contesta por WhatsApp (fuera de él, el asistente se excusa y queda el aviso para el día siguiente) */
+export function horarioAsesor(cfg, ahoraMs) {
+  const a = ahoraBog(ahoraMs), desde = hm2min(cfg.asesorDesde || cfg.horaApertura || '08:00'), hasta = hm2min(cfg.asesorHasta || '18:30');
+  const dias = Array.isArray(cfg.diasAtencion) && cfg.diasAtencion.length ? cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6];
+  const abierto = dias.includes(dowDe(a.fecha)) && a.min >= desde && a.min < hasta;
+  let f = a.fecha; if (!(dias.includes(dowDe(f)) && a.min < desde)) { f = sumarDias(f, 1); for (let k = 0; k < 7 && !dias.includes(dowDe(f)); k++) f = sumarDias(f, 1); }
+  const cuando = f === a.fecha ? 'hoy' : f === sumarDias(a.fecha, 1) ? 'mañana' : 'el ' + DIAS[dowDe(f)];
+  return { abierto, desde, hasta, cuando, txtHorario: `de ${horaTxt(desde)} a ${horaTxt(hasta)}` };
+}
 const HUMANO_MIN = 120;          /* minutos que el asistente se calla cuando piden a una persona (vuelve si escriben "menú" o "cita") */
 const PAUSA_H = 24;              /* horas que se calla en un chat cuando alguien del salón contesta desde el celular (cfg.waPausaHoras) */
 export const pausaMs = cfg => (Number(cfg && cfg.waPausaHoras) > 0 ? Number(cfg.waPausaHoras) : PAUSA_H) * 3600000;
@@ -591,6 +600,17 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     out.push(botones(`Tu cita:\n\n✨ *${(c.servicios || []).map(nomZ).join(', ') || 'Cita'}*\n${c.estilistaNombre ? '👤 Con ' + c.estilistaNombre + '\n' : ''}📅 ${cap(diaLargo(c.fecha))}\n🕒 ${horaTxt(hm2min(c.hora))}${c.abonoPendiente ? `\n💳 Falta el abono de ${money(c.abonoValor || 0)}` : c.abono && c.abono.monto ? `\n💳 Abonaste ${money(c.abono.monto)}` : ''}\n\n¿Qué quieres hacer?`, [['cc:cambiar', '🔄 Cambiar fecha'], ['cc:cancelar', '❌ Cancelar cita'], ['cc:volver', '↩️ Volver']]));
   };
   const humano = async (porque) => {
+    const ha = horarioAsesor(cfg, ahoraMs);
+    if (!ha.abierto) {   /* fuera de horario: se excusa, deja el aviso para el equipo y el asistente sigue disponible */
+      s.paso = 'menu'; s.d = {}; s.fallos = 0;
+      await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: (porque ? porque + ' · ' : '') + 'fuera de horario' });
+      out.push(botones(`Qué pena contigo${nombre1() ? ', ' + nombre1() : ''} 🙏 En este momento nuestro equipo no está disponible: te atendemos por aquí ${ha.txtHorario} 💬
+
+Ya dejé tu mensaje y te respondemos ${ha.cuando} desde las ${horaTxt(ha.desde)} 💖
+
+Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']]));
+      return;
+    }
     s.humanoHasta = ahoraMs + HUMANO_MIN * 60000; s.humanoDesde = ahoraMs; s.humanoRecordado = false; s.paso = null; s.d = {}; s.fallos = 0;
     await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, ...(porque ? { motivo: porque } : {}) });
     out.push(txt(porque === 'no entendí'
