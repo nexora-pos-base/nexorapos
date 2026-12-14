@@ -1069,7 +1069,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797280281';
+const APP_VER = '1797280505';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -7775,7 +7775,7 @@ function vChecklist() {
     ${porAprobar}
     <div class="row wrap between" style="gap:10px;margin-bottom:14px">
       ${aseo ? `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckDia" data-d="-1" aria-label="Día anterior">‹</button><b style="min-width:170px;text-align:center">${dia === hoy ? 'Hoy, ' : ''}${esc(fLarga ? fLarga(dia) : fCorta(dia))}</b><button class="btn sm" data-act="ckDia" data-d="1" ${dia >= hoy ? 'disabled' : ''} aria-label="Día siguiente">›</button></div>` : `<div class="row" style="gap:6px"><button class="btn sm" data-act="ckSem" data-d="-7" aria-label="Semana anterior">‹</button><b style="min-width:150px;text-align:center">Semana del ${esc(semTxt)}</b><button class="btn sm" data-act="ckSem" data-d="7" ${sem >= esta ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>`}
-      <div class="row wrap" style="gap:8px">${esEstilistaUser() || aseo ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeAdministrar() ? '<button class="btn sm" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
+      <div class="row wrap" style="gap:8px">${esEstilistaUser() || aseo ? '' : `<label class="small muted" for="ck_q">Lo marca</label><select class="inp" id="ck_q" data-ch="ckQuien" style="width:auto">${equipo.map(u => `<option ${u.nombre === quien ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}</select>`}${puedeEditarListas() ? '<button class="btn sm" data-act="ckEditar">Editar listas</button>' : ''}</div></div>
     <div class="card pad" style="margin-bottom:14px"><div class="row between"><b>${hechas} de ${tot} tareas hechas</b><span class="muted small">${tot ? Math.round(hechas / tot * 100) : 0}%</span></div><div class="ck-barra"><i style="width:${tot ? Math.round(hechas / tot * 100) : 0}%"></i></div></div>
     <div class="ck-grid">${areas.length ? areas.map(a => ckAreaHTML(a, docDe(a), actualDe(a))).join('') : '<div class="card empty">No hay una lista de aseo. La administración la crea en Checklist → Editar listas.</div>'}</div>
     <p class="muted small" style="margin-top:12px">${aseo ? 'Cada día empieza una lista nueva. Al terminar, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves los días anteriores.' : 'Las áreas van por semana (cada lunes empieza una lista nueva) y el aseo va por día. Al terminar un área, toca <b>Terminé: enviar a recepción</b>. Con ‹ ves las semanas anteriores.'}</p></div>`;
@@ -7922,7 +7922,7 @@ A.ckDevolverOk = () => {
   closeModal(); toast('Devuelto', 'ok');
 };
 A.ckEditar = () => {
-  if (!puedeAdministrar()) return;
+  if (!puedeEditarListas()) return;
   MODAL = { type: 'ckEditar' };
   openModal(`${mHead('Listas del checklist')}<div class="mb">
     <p class="muted small" style="margin-top:0">Una tarea por línea. Para quitar un área, borra todas sus tareas.</p>
@@ -7931,6 +7931,7 @@ A.ckEditar = () => {
   </div><div class="mf"><button class="btn" data-act="ckRestaurar" style="margin-right:auto">Volver a las listas de ejemplo</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ckGuardar" data-primary>Guardar</button></div>`, true);
 };
 A.ckGuardar = () => {
+  if (!puedeEditarListas()) return;
   const actuales = ckAreas(), areas = [];
   actuales.forEach((a, k) => { const n = ($(`[data-ck-n="${k}"]`).value || '').trim() || a.nombre, t = ($(`[data-ck-t="${k}"]`).value || '').split('\n').map(x => x.trim()).filter(Boolean); if (t.length) areas.push({ id: a.id, frecuencia: ($(`[data-ck-f="${k}"]`) || {}).checked ? 'dia' : 'semana', nombre: n, tareas: t }); });
   const nn = ($('[data-ck-n="nuevo"]').value || '').trim(), nt = ($('[data-ck-t="nuevo"]').value || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -8874,6 +8875,30 @@ const firmaManual = (uid, k) => (S.manFirmas || []).find(f => f.usuarioId === ui
 const lcId = (uid, tipo) => `${uid}_${tipo}_${perLista()[tipo]}`;
 const lcDoc = (uid, tipo) => (S.listasCargo || []).find(d => d.id === lcId(uid, tipo)) || { marcas: {} };
 const lcItems = (k, tipo) => { const m = MANUALES[k]; return !m ? [] : tipo === 'dia' ? m.chequeo : tipo === 'semana' ? m.semana : m.mes; };
+/* las listas de cada cargo (del día, la semana y el mes) las cambian la administradora y recepción (Rapchell).
+   Se guardan con el manual pero no cambian su versión: nadie tiene que volver a firmarlo por eso. */
+const puedeEditarListas = () => esPelu() && !!S.user && (puedeAdministrar() || esRecepcion());
+const LC_TIT = { dia: 'Lista de chequeo diaria', semana: 'Lista de cada semana', mes: 'Lista de cada mes' }, LC_CAMPO = { dia: 'chequeo', semana: 'semana', mes: 'mes' };
+A.lcEditar = el => {
+  if (!puedeEditarListas()) return;
+  const k = el.dataset.k, tipo = el.dataset.t, m = MANUALES[k]; if (!m || !LC_CAMPO[tipo]) return;
+  const l = lcItems(k, tipo) || [];
+  MODAL = { type: 'lcEditar', k, tipo };
+  openModal(`${mHead(`${LC_TIT[tipo]} · ${esc(m.titulo || k)}`)}<div class="mb"><p class="muted small" style="margin-top:0">Una tarea por línea. Es la lista de todas las personas con el cargo <b>${esc(m.titulo || k)}</b>.</p>
+    <textarea class="inp" id="lce_t" rows="${Math.min(18, Math.max(6, l.length + 2))}">${esc(l.join('\n'))}</textarea></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="lcEditarOk" data-primary>Guardar lista</button></div>`);
+};
+A.lcEditarOk = () => {
+  if (!MODAL || MODAL.type !== 'lcEditar' || !puedeEditarListas()) return;
+  const { k, tipo } = MODAL, l = $('#lce_t').value.split('\n').map(x => x.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
+  if (!l.length) return toast('Deja al menos una tarea', 'err');
+  const prev = S.manEd[k] || {}, datos = { ...(prev.datos || {}), [LC_CAMPO[tipo]]: l };
+  const d = { datos, version: manVer(k), ...(prev.editadoPor ? { editadoPor: prev.editadoPor, editadoEn: prev.editadoEn } : {}), listasPor: S.user.nombre, listasEn: now() };
+  DB.set('manuales', k, d, false);
+  S.manEd[k] = d; MANUALES[k] = { ...(MANUALES_BASE[k] || {}), ...datos };
+  logAct('equipo', `Editó la ${LC_TIT[tipo].toLowerCase()} de ${(MANUALES[k] || {}).titulo || k}`);
+  closeModal(); toast('Lista guardada', 'ok'); render();
+};
 const lcAvance = (u, tipo) => { const k = cargoManDe(u), l = lcItems(k, tipo), mk = lcDoc(u.id, tipo).marcas || {}; return l.length ? Math.round(l.filter((t, i) => mk[i]).length / l.length * 100) : 0; };
 
 /* ---------- el manual como se lee en la app ---------- */
@@ -8949,7 +8974,7 @@ function manualTabHTML(yo) {
 /* ---------- pestaña "Mi lista del día": la lista de chequeo diaria, la semana y el mes ---------- */
 function lcCardHTML(u, tipo, titulo, sub) {
   const k = cargoManDe(u), l = lcItems(k, tipo), d = lcDoc(u.id, tipo), mk = d.marcas || {}, n = l.filter((t, i) => mk[i]).length, propio = S.user && u.id === S.user.id;
-  return `<section class="card pad ck-area ${n === l.length && n ? 'lista' : ''}"><div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">${esc(titulo)} <span class="muted small" style="font-weight:500">· ${esc(sub)}</span></h3><span class="tag ${n === l.length ? 'ok' : ''}">${n}/${l.length}</span></div>
+  return `<section class="card pad ck-area ${n === l.length && n ? 'lista' : ''}"><div class="row between" style="margin-bottom:6px"><h3 class="sec-t" style="margin:0">${esc(titulo)} <span class="muted small" style="font-weight:500">· ${esc(sub)}</span></h3><span class="row" style="gap:6px">${puedeEditarListas() ? `<button class="btn sm" data-act="lcEditar" data-k="${k}" data-t="${tipo}">Editar</button>` : ''}<span class="tag ${n === l.length ? 'ok' : ''}">${n}/${l.length}</span></span></div>
     ${l.map((t, i) => `<label class="ck-it ${mk[i] ? 'on' : ''}"><input type="checkbox" data-ch="lcMarca" data-u="${u.id}" data-t="${tipo}" data-i="${i}" ${mk[i] ? 'checked' : ''} ${propio || puedeAdministrar() ? '' : 'disabled'}><span>${esc(t)}${mk[i] ? `<small>${esc(mk[i].por || '')} · ${esc(hhmm(mk[i].en))}</small>` : ''}</span></label>`).join('')}</section>`;
 }
 CH.lcMarca = el => {
