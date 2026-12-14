@@ -551,7 +551,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (yaAbono) Object.assign(cita, { abono: yaAbono, nota: 'Agendada por WhatsApp · abono pasado de la cita anterior' });
     const junto = s.d.junto && s.d.junto.fecha === s.d.fecha ? s.d.junto : null;
     if (junto) Object.assign(cita, { nota: `${cita.nota} · junto con su cita de las ${horaTxt(junto.ini)}`, juntoCon: junto.citaId || null });
-    const vAb = ab.activo && !yaAbono ? valorAbono(cita.total, ab.pct) : 0;
+    /* quien paga solo el % de la especialista (ej: Paola Machado, la administradora) no deja abono */
+    const pagaPct = ab.activo && !yaAbono && !!((cliente && cliente.canje !== undefined ? cliente : (await store.clientePorTel(tel10))) || {}).canje;
+    const vAb = ab.activo && !yaAbono && !pagaPct ? valorAbono(cita.total, ab.pct) : 0;
     if (vAb > 0) Object.assign(cita, { estado: 'agendada', abonoPendiente: true, abonoPct: ab.pct, abonoValor: vAb, nota: `${cita.nota} · falta el abono del ${ab.pct} % (${money(vAb)})` });
     const r = await store.reservar(cita);
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
