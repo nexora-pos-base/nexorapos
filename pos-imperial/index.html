@@ -880,6 +880,31 @@ body.tema-imperial{
 .ga-cat-v{display:flex;flex-direction:column;align-items:flex-end;min-width:100px}
 .ga-cat-f{color:var(--ink2)}
 .ga-cat.abierta .tbl{border-top:1px solid var(--line)}
+.ga-tabs{max-width:460px;margin-bottom:14px}
+.ga-sec{margin-bottom:6px;overflow:hidden}
+.ga-sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px}
+.ga-sec-h>div{display:flex;flex-direction:column}
+.ga-sec-v{font-size:20px;font-variant-numeric:tabular-nums}
+.ga-sec .tbl{border-top:1px solid var(--line)}
+.ga-res-k .ga-k-fijo{background:var(--info2)}
+.ga-res-k .ga-k-sc{background:var(--warn2)}
+.ga-pend{border-top:1px solid var(--line);padding:10px 14px 12px;background:var(--bg)}
+.ga-pend-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ga-pend-i{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px;font-size:13.5px}
+.ga-sc{margin-bottom:14px;border:1px solid var(--warn2)}
+.ga-sc-i{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ga-sc-c{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pr-form .pr-row2{grid-template-columns:minmax(220px,2fr) minmax(150px,1fr) auto;margin-top:6px}
+.pr-tipo{padding:3px;gap:3px}.pr-tipo button{padding:8px 12px;font-size:13.5px}
+.pr-socios{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.pr-socio{overflow:hidden}
+.pr-socio-h{display:flex;align-items:center;gap:14px;padding:12px 14px;flex-wrap:wrap}
+.pr-socio-h>div:first-child{display:flex;flex-direction:column;flex:1;min-width:180px}
+.pr-nom{font-size:16px}
+.pr-debe{display:flex;flex-direction:column;align-items:flex-end}
+.pr-debe b{font-size:20px;font-variant-numeric:tabular-nums}
+.pr-socio .tbl{border-top:1px solid var(--line)}
+@media (max-width:700px){.ga-sc-i{grid-template-columns:1fr auto}.ga-sc-i>span:first-child{grid-column:1/-1}.pr-form .pr-row2{grid-template-columns:1fr}}
 .ga-desc{font-size:13px;color:var(--ink);background:var(--bg);border-radius:8px;padding:3px 8px;margin-top:3px;display:inline-block}
 @media (max-width:700px){.ga-cat-h{grid-template-columns:1fr auto 18px}.ga-cat-b{display:none}}
 .ga-cats,.ga-res{}
@@ -942,6 +967,14 @@ body.tema-imperial{
 .wa-aviso.queja{background:#fdecec;border-color:#f2b8b8}
 .wa-aviso.queja b{color:#9b2c2c}
 /* seguimiento */
+.seg-tabs{max-width:360px;margin-bottom:14px}
+.rmk-plan{border:1px solid var(--line)}
+.rmk-acc{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.rmk-meta{margin-top:14px}
+.rmk-aud{display:flex;flex-direction:column}
+.rmk-aud-i{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.rmk-aud-i>div{display:flex;flex-direction:column;flex:1;min-width:0}
+.rmk-pasos{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.45}
 .seg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
 @media (max-width:520px){.seg-grid{grid-template-columns:1fr}}
 .seg-fila{align-items:center;gap:8px}
@@ -1031,7 +1064,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797274804';
+const APP_VER = '1797276548';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -9134,6 +9167,14 @@ A.quejaOkGuardar = () => { const r = $('#qj_r').value.trim(); if (!r) return toa
 const RETORNO = { 'Uñas': 21, 'Peluquería': 42, 'Cosmetología': 30, 'Barbería': 21, 'Maquillaje': 0 };
 const retornoDe = (area, nombre) => area === 'Peluquería' && /corte|cepill|peinad|ondas/i.test(nombre || '') ? 49 : area === 'Peluquería' && /tratamient|hidrat|nutri|reconstr|keratin/i.test(nombre || '') ? 28 : RETORNO[area] || 0;
 const nom1 = n => String(n || '').trim().split(' ')[0];
+/* "¿Cómo siguió tu piel?" va solo para faciales (limpiezas, dermapen, plasma, peeling…):
+   nunca para depilación (ni la de rostro), cejas, pestañas ni masajes */
+function esFacial(i) {
+  const p = S.productos.find(x => x.id === i.productoId), c = p ? gCat(p.categoriaId) : null;
+  const n = norm((p && p.nombre) || i.nombre || ''), cn = norm(c ? c.nombre : '').replace(/faciales y masajes/g, 'faciales');
+  if (/depil|\bcera\b|ceja|pestan|lifting|laminad|masaj|espalda|cuerpo|corporal/.test(n + ' ' + cn)) return false;
+  return /facial|limpieza|derma ?pen|plasma|peeling|microderm|hydra|hidrafac|antiacne|despigment/.test(n) || /facial/.test(cn);
+}
 const waLink = (tel, txt) => `https://wa.me/${telWa(tel)}?text=${encodeURIComponent(txt)}`;
 const negocioNom = () => S.cfg.nombre || 'Imperial Studio';
 S.seg = null; S.segMarcas = []; S.listaEspera = []; S.waAuto = []; let SG_UNSUB = null, LE_UNSUB = null, AU_UNSUB = null, SG_CARGANDO = false;
@@ -9171,10 +9212,153 @@ const segCard = (icon, titulo, sub, filas, vacio) => { const ab = S.segAb[titulo
 A.segVer = el => { S.segAb[el.dataset.t] = !S.segAb[el.dataset.t]; render(); };
 const segFila = (izq, der) => `<div class="list-row seg-fila"><span>${izq}</span><span class="row wrap" style="gap:6px;justify-content:flex-end">${der}</span></div>`;
 
+/* =====================================================================
+   REMARKETING (pestaña de Seguimiento)
+   Dice qué hacer esta semana para que vuelvan o lleguen por primera vez, con la lista de cada grupo
+   y el mensaje de WhatsApp listo: canceló o no llegó · cotizó y no agendó · se registró y nunca vino ·
+   vino una sola vez · frecuentes que no vuelven · ofrecer otra área · pedir referidos a las fieles.
+   Cada clienta sale en un solo grupo (el primero que aplica) y no se le vuelve a escribir en 30 días.
+   También descarga las listas para subirlas a Meta Ads como público personalizado.
+   ===================================================================== */
+S.segTab = 'hoy'; S.rmk = null; S.rmkAud = {}; let RMK_CARGANDO = false;
+async function cargarRmk() {
+  if (RMK_CARGANDO) return; RMK_CARGANDO = true;
+  try {
+    const hoy = diaJornada(now());
+    const [cit, marcas] = await Promise.all([DB.query('citas', [['fecha', '>=', masDias(hoy, -60)]]), DB.query('seguimientos', [['tipo', '==', 'rmk']]).catch(() => [])]);
+    S.rmk = { hoy, cit, marcas: Object.fromEntries(marcas.map(m => [m.ref, m])), t: now() };
+  } catch (e) { console.error(e); S.rmk = { error: true }; }
+  RMK_CARGANDO = false; render();
+}
+A.segTab = el => { S.segTab = el.dataset.t; render(); };
+A.rmkActualizar = () => { S.rmk = null; cargarRmk(); };
+A.rmkWa = el => {
+  const { ref, tel, seg, txt, cli } = el.dataset;
+  window.open(waLink(tel, txt), '_blank', 'noopener');
+  const m = { tipo: 'rmk', ref, seg, dia: diaJornada(now()), por: S.user.nombre, en: now(), ...(cli ? { clienteId: cli } : {}) };
+  DB.set('seguimientos', 'rmk_' + ref, m); if (S.rmk && S.rmk.marcas) S.rmk.marcas[ref] = m; render();
+};
+A.rmkCsv = el => {
+  if (!puedeAdministrar()) return;
+  const l = S.rmkAud[el.dataset.k] || [], filas = [], vistos = new Set();
+  l.forEach(x => { const t = telWa(x.tel); if (t.length < 11 || vistos.has(t)) return; vistos.add(t); const p = String(x.nombre || '').trim().split(/\s+/); filas.push([t, p[0] || '', p.slice(1).join(' '), 'CO']); });
+  if (!filas.length) return toast('No hay celulares en esta lista', 'err');
+  const csv = 'phone,fn,ln,country\n' + filas.map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `meta-${el.dataset.k}-${diaJornada(now())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  logAct('clientes', `Descargó la lista "${el.dataset.n || el.dataset.k}" para Meta Ads (${filas.length} celulares)`);
+  toast(`Lista descargada: ${filas.length} celulares`, 'ok');
+};
+function rmkHTML(d) {
+  const r = S.rmk;
+  if (!r || (!r.error && r.hoy !== d.hoy)) { cargarRmk(); return '<div class="card pad muted">Buscando a quién escribirle…</div>'; }
+  if (r.error) return '<div class="card pad">No se pudo cargar. <button class="btn sm" data-act="rmkActualizar">Reintentar</button></div>';
+  const hoy = d.hoy, cli = id => gCliente(id) || {}, yo = nom1(S.user.nombre), neg = negocioNom(), t10 = t => String(t || '').replace(/\D/g, '').slice(-10);
+  const ocupa = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(c.estado);
+  const fut = new Set(d.cFut.filter(ocupa).map(c => c.clienteId).filter(Boolean)), futTel = new Set(d.cFut.filter(ocupa).map(c => t10(c.telDigitos || c.telefono)));
+  const fuera = c => !c || c.canje || /modelo|embajad/i.test(c.tipoCliente || '');
+  const marca = ref => { const m = r.marcas[ref]; return m && m.dia >= masDias(hoy, -30) ? m : null; };
+  /* lo que hizo cada clienta en los últimos 150 días */
+  const hist = {}, ult = {};
+  d.vs.forEach(v => { if (!v.clienteId) return; const h = hist[v.clienteId] = hist[v.clienteId] || { n: 0, ult: 0, areas: new Set(), serv: '' }; h.n++;
+    const sv = (v.items || []).filter(i => i.estado !== 'anulado' && i.tipo !== 'producto');
+    if (v.cerradaEn > h.ult) { h.ult = v.cerradaEn; h.serv = (sv[0] || {}).nombre || h.serv; }
+    sv.forEach(i => { const a = areaDeItem(i); h.areas.add(a); const rr = retornoDe(a, i.nombre); if (!rr || fut.has(v.clienteId)) return; const k = v.clienteId + '|' + a, f = diaJornada(v.cerradaEn); if (!ult[k] || ult[k].f < f) ult[k] = { f, r: rr, cid: v.clienteId }; }); });
+  /* las de "Retoques vencidos" (pestaña Hoy) no se repiten aquí */
+  const ret = new Set(Object.values(ult).filter(x => masDias(x.f, x.r) < hoy && masDias(x.f, x.r + 45) >= hoy).map(x => x.cid));
+  const ultV = (c, h) => Math.max(h ? h.ult : 0, Number(c.ultimaVisita) || 0), visitas = (c, h) => Math.max(Number(c.visitas) || 0, h ? h.n : 0), dias = t => Math.round((now() - t) / 864e5);
+  const usados = new Set(), G = {};
+  /* 1) cancelaron o no llegaron (últimos 60 días) y no han vuelto ni tienen cita */
+  const canc = {};
+  r.cit.filter(c => ['cancelada', 'noasistio'].includes(c.estado) && c.clienteId).forEach(c => { if (!canc[c.clienteId] || canc[c.clienteId].fecha < c.fecha) canc[c.clienteId] = c; });
+  G.canc = Object.values(canc).filter(c => { const cl = cli(c.clienteId), h = hist[c.clienteId]; return cl.nombre && !fuera(cl) && !fut.has(c.clienteId) && !(h && diaJornada(h.ult) >= c.fecha); })
+    .map(c => ({ cid: c.clienteId, c: cli(c.clienteId), tel: cli(c.clienteId).telefono || c.telefono, info: `${c.estado === 'noasistio' ? 'No llegó' : 'Canceló'} · ${serviciosTxt(c) || 'su cita'} del ${fCorta(c.fecha)}`, serv: ((c.servicios || [])[0] || {}).nombre || '' }));
+  G.canc.forEach(x => usados.add(x.cid));
+  /* 2) cotizaron por WhatsApp hace más de 2 semanas (las recientes están en Hoy → Cotizando) */
+  G.cot = d.leads.filter(l => { const a = now() - (l.actualizadoEn || 0); return a >= 14 * 864e5 && a < 120 * 864e5 && !futTel.has(t10(l.tel)); })
+    .map(l => { const c = S.clientes.find(x => t10(x.telDigitos || x.telefono) === t10(l.tel)); return { cid: c ? c.id : '', ref: c ? c.id : 'tel' + t10(l.tel), c: c || { nombre: l.nombre || l.tel }, tel: (c && c.telefono) || l.tel, info: `Miró ${l.servicio || 'los servicios'} · ${fCorta(diaJornada(l.actualizadoEn))}${l.origen ? ' · ' + l.origen : ''}`, serv: l.servicio || '' }; })
+    .filter(x => !(x.cid && (usados.has(x.cid) || fut.has(x.cid) || hist[x.cid] || fuera(x.c))));
+  G.cot.forEach(x => x.cid && usados.add(x.cid));
+  /* 3) se registraron y nunca han venido */
+  G.nunca = S.clientes.filter(c => c.nombre && !fuera(c) && !(Number(c.visitas) > 0) && !hist[c.id] && !fut.has(c.id) && !usados.has(c.id) && (c.creado || 0) < now() - 2 * 864e5)
+    .map(c => ({ cid: c.id, c, tel: c.telefono, info: `Se registró el ${fCorta(diaJornada(c.creado || now()))}${c.origen && c.origen.red ? ' · llegó por ' + c.origen.red : ''}`, serv: '' }));
+  /* 4) vinieron una sola vez (hace 14 a 120 días) */
+  G.una = S.clientes.filter(c => { if (!c.nombre || fuera(c) || usados.has(c.id) || fut.has(c.id) || ret.has(c.id)) return false; const h = hist[c.id], u = ultV(c, h); return visitas(c, h) === 1 && u && dias(u) >= 14 && dias(u) <= 120; })
+    .map(c => { const h = hist[c.id], u = ultV(c, h), sv = (h && h.serv) || ''; return { cid: c.id, c, tel: c.telefono, info: `${sv ? sv + ' · ' : ''}hace ${dias(u)} días`, serv: sv }; });
+  /* 5) frecuentes que no vuelven hace más de 2 meses */
+  G.dorm = S.clientes.filter(c => { if (!c.nombre || fuera(c) || usados.has(c.id) || fut.has(c.id) || ret.has(c.id)) return false; const h = hist[c.id], u = ultV(c, h); return visitas(c, h) >= 2 && u && dias(u) > 60; })
+    .map(c => { const u = ultV(c, hist[c.id]); return { cid: c.id, c, tel: c.telefono, info: `${num(visitas(c, hist[c.id]))} visitas · la última hace ${Math.round(dias(u) / 7)} semanas`, sem: Math.round(dias(u) / 7) }; });
+  /* 6) ofrecer otra área: 2 o más visitas y todo de una sola área */
+  const SUG = { 'Uñas': 'nuestros rituales de cejas y pestañas', 'Peluquería': 'nuestros rituales de uñas', 'Cosmetología': 'nuestros rituales de uñas', 'Barbería': 'una limpieza facial', 'Maquillaje': 'nuestros rituales de cejas y pestañas' };
+  G.cruz = Object.entries(hist).filter(([cid, h]) => h.n >= 2 && h.areas.size === 1 && SUG[[...h.areas][0]] && cli(cid).nombre && !fuera(cli(cid)))
+    .map(([cid, h]) => { const a = [...h.areas][0]; return { cid, c: cli(cid), tel: cli(cid).telefono, info: `${h.n} visitas, todas de ${a}`, area: a, sug: SUG[a] }; });
+  /* 7) las más fieles: referidos */
+  const verPlata = perm('ventas') || puedeAdministrar();
+  G.fiel = S.clientes.filter(c => c.nombre && !fuera(c) && (Number(c.visitas) >= 3 || Number(c.gastado) >= 300000)).sort((a, b) => (b.gastado || 0) - (a.gastado || 0)).slice(0, 40)
+    .map(c => ({ cid: c.id, c, tel: c.telefono, info: `${num(c.visitas || 0)} visitas${verPlata ? ' · ' + money(c.gastado || 0) : ''}` }));
+  /* mensajes */
+  const MSG = {
+    canc: x => `Hola, ${nom1(x.c.nombre)} ✨ Te escribe ${yo} de ${neg}. Vimos que no pudiste venir a tu ritual${x.serv ? ' de ' + x.serv : ''} y te queremos guardar un espacio esta semana. ¿Te muestro las horas libres?`,
+    cot: x => `Hola, ${nom1(x.c.nombre)} ✨ Soy ${yo} de ${neg}. Hace unos días miraste ${x.serv ? 'nuestro ritual de ' + x.serv : 'nuestros rituales'}. Esta semana tenemos espacios y un detalle especial para tu primera visita. ¿Te lo aparto?`,
+    nunca: x => `Hola, ${nom1(x.c.nombre)} ✨ Soy ${yo} de ${neg}. Queremos conocerte: esta semana tenemos un detalle especial para tu primera visita. ¿Qué ritual te gustaría? Te muestro las horas libres.`,
+    una: x => `Hola, ${nom1(x.c.nombre)} ✨ Soy ${yo} de ${neg}. Nos encantó atenderte${x.serv ? ' en tu ritual de ' + x.serv : ''} y queremos verte de nuevo: en tu segunda visita tienes un detalle especial. ¿Te agendo?`,
+    dorm: x => `Hola, ${nom1(x.c.nombre)} ✨ ¡Te extrañamos en ${neg}! Hace ${x.sem} semanas no te vemos. Esta semana tenemos un detalle especial para tu regreso. ¿Te agendo tu ritual?`,
+    cruz: x => `Hola, ${nom1(x.c.nombre)} ✨ Ya conoces nuestras manos expertas en ${x.area}. Te invitamos a probar ${x.sug}: en tu próxima visita te lo mostramos con un detalle especial. ¿Te cuento más?`,
+    fiel: x => `Hola, ${nom1(x.c.nombre)} ✨ Gracias por confiar en ${neg} 💖 Si nos recomiendas a una amiga, las dos tienen un detalle especial en su próximo ritual. Solo dile que diga tu nombre al agendar.`,
+  };
+  const filas = k => G[k].map(x => { const ref = x.ref || x.cid, m = marca(ref), tel = x.tel || x.c.telDigitos;
+    return { m, h: segFila(`<b>${esc(x.c.nombre || '')}</b> <span class="muted small">${esc(x.info)}</span>`, m ? `<span class="tag ok" title="${esc(m.por || '')}">✓ Escrito el ${esc(fCorta(m.dia))}</span>` : tel ? `<button class="btn sm ok" data-act="rmkWa" data-ref="${esc(ref)}" data-seg="${k}" data-cli="${esc(x.cid || '')}" data-tel="${esc(tel)}" data-txt="${esc(MSG[k](x))}">Escribirle</button>` : '<span class="muted small">Sin celular</span>') }; })
+    .sort((a, b) => !!a.m - !!b.m).map(x => x.h);
+  const pend = k => G[k].filter(x => !marca(x.ref || x.cid)).length;
+  const ACC = [
+    ['canc', n => `Escríbele a <b>${n}</b> ${n === 1 ? 'clienta que canceló o no llegó' : 'clientas que cancelaron o no llegaron'}: ya querían venir, son las más fáciles de recuperar.`],
+    ['una', n => `Invita a su segunda visita a <b>${n}</b> ${n === 1 ? 'clienta que vino' : 'clientas que vinieron'} una sola vez: la segunda visita es la que vuelve fiel a una clienta.`],
+    ['cot', n => `<b>${n}</b> ${n === 1 ? 'persona cotizó' : 'personas cotizaron'} por WhatsApp hace más de 2 semanas y no agendó: escríbeles y súbelas a Meta para mostrarles anuncios.`],
+    ['nunca', n => `<b>${n}</b> ${n === 1 ? 'persona está registrada' : 'personas están registradas'} y nunca ha venido: invítalas a su primera visita.`],
+    ['dorm', n => `<b>${n}</b> ${n === 1 ? 'clienta frecuente no viene' : 'clientas frecuentes no vienen'} hace más de 2 meses: mensaje de "te extrañamos".`],
+    ['cruz', n => `Ofrece otra área a <b>${n}</b> ${n === 1 ? 'clienta que solo usa' : 'clientas que solo usan'} un servicio (ej: a las de uñas, cejas y pestañas).`],
+    ['fiel', n => `Pide referidos a tus <b>${n}</b> clientas más fieles: una amiga recomendada vale más que cualquier anuncio.`],
+  ].map(([k, f]) => [pend(k), f]).filter(([n]) => n > 0);
+  const total = ['canc', 'cot', 'nunca', 'una', 'dorm'].reduce((a, k) => a + pend(k), 0);
+  const plan = `<section class="card pad rmk-plan"><div class="row between wrap" style="gap:8px"><h3 class="sec-t" style="margin:0">Qué hacer esta semana</h3><span class="tag ${total ? 'warn' : 'ok'}">${total ? total + ' por recuperar' : 'Al día'}</span></div>
+    ${ACC.length ? `<ol class="rmk-acc">${ACC.slice(0, 6).map(([n, f]) => `<li>${f(n)}</li>`).join('')}</ol>` : '<p class="muted" style="margin:8px 0 0">No hay nadie pendiente por ahora. Revisa otra vez la próxima semana.</p>'}
+    <p class="muted small" style="margin:8px 0 0">Los mensajes ofrecen "un detalle especial": definan antes cuál es (ej: una hidratación de manos o un diseño en una uña) para que todas digan lo mismo. A quien ya se le escribió no le sale otra vez en 30 días.</p></section>`;
+  /* listas para Meta Ads */
+  const quitarRep = l => { const v = new Set(); return l.filter(x => { const t = telWa(x.tel); if (!t || v.has(t)) return false; v.add(t); return true; }); };
+  const AUD = [
+    ['interesadas', 'Interesadas que no han venido', 'Cancelaron, cotizaron o se registraron sin venir. Para un anuncio de primera visita.', [...G.canc, ...G.cot, ...G.nunca]],
+    ['volver', 'Clientas para que vuelvan', 'Vinieron una vez o hace rato no vienen. Para un anuncio de "te extrañamos".', [...G.una, ...G.dorm]],
+    ['fieles', 'Tus mejores clientas', 'Base para un público similar: Meta busca personas parecidas a ellas.', G.fiel],
+    ['todas', 'Todas las clientas', 'Para excluirlas de los anuncios de clientas nuevas.', S.clientes.filter(c => c.nombre && !fuera(c)).map(c => ({ c, tel: c.telefono }))],
+  ].map(([k, n, sub, l]) => [k, n, sub, quitarRep(l.map(x => ({ nombre: x.c.nombre, tel: x.tel || x.c.telefono })).filter(x => x.tel))]);
+  S.rmkAud = Object.fromEntries(AUD.map(([k, , , l]) => [k, l]));
+  const meta = `<section class="card pad rmk-meta"><h3 class="sec-t" style="margin:0 0 4px">Anuncios de remarketing en Meta (Facebook e Instagram)</h3>
+    <p class="muted small" style="margin:0 0 10px">Descarga la lista y súbela como público personalizado. Así el anuncio les sale solo a ellas.</p>
+    <div class="rmk-aud">${AUD.map(([k, n, sub, l]) => `<div class="rmk-aud-i"><div><b>${esc(n)}</b><span class="muted small">${esc(sub)}</span></div><span class="tag">${l.length} ${l.length === 1 ? 'celular' : 'celulares'}</span>${puedeAdministrar() ? `<button class="btn sm" data-act="rmkCsv" data-k="${k}" data-n="${esc(n)}" ${l.length ? '' : 'disabled'}>Descargar</button>` : ''}</div>`).join('')}</div>
+    <ol class="rmk-pasos">
+      <li>En el Administrador de anuncios de Meta entra a <b>Públicos → Crear público → Público personalizado → Lista de clientes</b> y sube el archivo.</li>
+      <li>Crea el anuncio con destino a <b>WhatsApp</b> para ese público, con un video real de un ritual o un antes y después.</li>
+      <li>Con <b>Tus mejores clientas</b> crea un <b>público similar del 1 %</b> en Colombia para llegar a personas parecidas.</li>
+      <li>En los anuncios para clientas nuevas, <b>excluye</b> la lista de <b>Todas las clientas</b>.</li>
+      <li>Crea también un público de quienes <b>interactuaron con tu Instagram o Facebook en los últimos 30 días</b> y muéstrales el mismo anuncio.</li>
+    </ol>
+    <p class="muted small" style="margin:6px 0 0">Meta necesita unas 100 personas o más para usar una lista: mientras crecen las listas, usa la de todas las clientas.${puedeAdministrar() ? '' : ' Las listas las descarga la administración.'}</p></section>`;
+  return plan + `<div class="seg-grid" style="margin-top:14px">
+      ${segCard('🔁', 'Cancelaron o no llegaron', `Últimos 60 días · no han vuelto ni tienen cita. ${pend('canc')} por escribir.`, filas('canc'), 'Nadie para recuperar aquí.')}
+      ${segCard('🥈', 'Vinieron una sola vez', `Hace 14 a 120 días · sin cita. ${pend('una')} por escribir.`, filas('una'), 'Nadie por ahora.')}
+      ${segCard('💬', 'Cotizaron y no agendaron', `Hace más de 2 semanas (las recientes están en Hoy). ${pend('cot')} por escribir.`, filas('cot'), 'Nadie por ahora.')}
+      ${segCard('🌱', 'Registradas que nunca han venido', `Están en clientes pero no tienen visitas ni cita. ${pend('nunca')} por escribir.`, filas('nunca'), 'Nadie por ahora.')}
+      ${segCard('😴', 'Frecuentes que no vuelven', `2 o más visitas y la última hace más de 2 meses. ${pend('dorm')} por escribir.`, filas('dorm'), 'Nadie por ahora.')}
+      ${segCard('✨', 'Ofrecerles otra área', `Vienen seguido pero siempre a lo mismo. ${pend('cruz')} por escribir.`, filas('cruz'), 'Nadie por ahora.')}
+      ${segCard('💎', 'Pedir referidos', `Tus clientas más fieles (3 o más visitas). ${pend('fiel')} por escribir.`, filas('fiel'), 'Todavía no hay clientas con 3 visitas.')}
+    </div>` + meta;
+}
+
 function vSeguimiento() {
   syncSeg();
   if (!S.seg) { cargarSeg(); return topHTML('Seguimiento') + '<div class="wrap"><div class="card pad muted">Cargando el seguimiento del día…</div></div>'; }
   const d = S.seg; if (d.error) return topHTML('Seguimiento') + '<div class="wrap"><div class="card pad">No se pudo cargar. <button class="btn sm" data-act="segActualizar">Reintentar</button></div></div>';
+  const tabsSeg = `<div class="seg seg-tabs" role="tablist"><button class="${S.segTab !== 'rmk' ? 'on' : ''}" data-act="segTab" data-t="hoy">Hoy</button><button class="${S.segTab === 'rmk' ? 'on' : ''}" data-act="segTab" data-t="rmk">📣 Remarketing</button></div>`;
+  if (S.segTab === 'rmk') return topHTML('Seguimiento', '<button class="btn sm" data-act="rmkActualizar">Actualizar</button>') + `<div class="wrap">${tabsSeg}${rmkHTML(d)}</div>`;
   const cli = id => gCliente(id) || {}, dir = S.cfg.direccion ? ` en ${S.cfg.direccion}` : '', resena = (S.cfg.googleResenas || '').trim();
   const ocupa = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio'].includes(c.estado);
   /* 1) confirmar las citas de mañana */
@@ -9186,7 +9370,7 @@ function vSeguimiento() {
   const hoyV = porCli(d.vs.filter(v => diaJornada(v.cerradaEn) === d.hoy && v.clienteId));
   const calAuto = !!(S.cfg.waAuto && S.cfg.waAuto.activo && S.cfg.waAuto.cal), calDe = cid => (S.waAuto || []).find(a => a.tipo === 'cal' && a.clienteId === cid && a.dia === d.hoy && a.ok) || null;
   const fGra = hoyV.map(v => { const c = cli(v.clienteId), au = calDe(v.clienteId); return segFila(`<b>${esc(c.nombre || v.clienteNombre || '')}</b> <span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span>`, au ? autoTag(au, 'Calificación') : calAuto && c.telefono && !segHecho('gracias', v.clienteId + '_' + d.hoy) && now() < v.cerradaEn + 2 * 3600e3 + 25 * 60e3 ? `<span class="tag" title="Lo manda el sistema">🤖 Sale solo a las ${esc(hhmm(v.cerradaEn + 2 * 3600e3))}</span>` : segBtn('gracias', v.clienteId + '_' + d.hoy, c.telefono, `Gracias por vivir Imperial hoy, ${nom1(c.nombre)} ✨ ¿Superamos lo que esperabas? Tu opinión nos ayuda mucho${resena ? ': ' + resena : '.'}`, v.clienteId)); });
-  const ayerEst = porCli(d.vs.filter(v => diaJornada(v.cerradaEn) === d.ayer && v.clienteId && (v.items || []).some(i => i.estado !== 'anulado' && areaDeItem(i) === 'Cosmetología')));
+  const ayerEst = porCli(d.vs.filter(v => diaJornada(v.cerradaEn) === d.ayer && v.clienteId && (v.items || []).some(i => i.estado !== 'anulado' && i.tipo !== 'producto' && areaDeItem(i) === 'Cosmetología' && esFacial(i))));
   const fPiel = ayerEst.map(v => { const c = cli(v.clienteId); return segFila(`<b>${esc(c.nombre || '')}</b> <span class="muted small">${esc(resumenItems((v.items || []).filter(i => i.estado !== 'anulado')))}</span>`, segBtn('piel', v.clienteId + '_' + d.ayer, c.telefono, `Hola, ${nom1(c.nombre)} ✨ ¿Cómo siguió tu piel después de tu ritual de ayer? Cualquier cosa que sientas, cuéntanos por aquí.`, v.clienteId)); });
   /* 4) cotizando: escogieron servicio en WhatsApp y no agendaron (más de 1 hora) */
   const fut = new Set(d.cFut.filter(ocupa).map(c => c.clienteId).filter(Boolean)), futTel = new Set(d.cFut.filter(ocupa).map(c => String(c.telDigitos || c.telefono || '').replace(/\D/g, '').slice(-10)));
@@ -9209,13 +9393,13 @@ function vSeguimiento() {
   /* 9) lista de espera */
   const fEsp = (S.listaEspera || []).map(x => segFila(`<b>${esc(x.nombre)}</b> <span class="muted small">${esc(x.servicio || '')}${x.fecha ? ' · ' + esc(capital(diaTxt(x.fecha))) : ''}${x.franja ? ' · ' + esc(x.franja) : ''}${x.nota ? ' · ' + esc(x.nota) : ''}</span>`, `${x.tel ? `<a class="btn sm ok" href="${waLink(x.tel, `Hola, ${nom1(x.nombre)} ✨ Se liberó un espacio${x.fecha ? ' el ' + diaTxt(x.fecha) : ''} para tu ritual de ${x.servicio || ''}. ¿Te lo aparto?`)}" target="_blank" rel="noopener">Avisarle</a>` : ''}<button class="btn sm" data-act="leAgendada" data-id="${x.id}">Ya se agendó</button><button class="btn sm" data-act="leQuitar" data-id="${x.id}">Quitar</button>`));
   const pend = [fConf.filter((f, i) => man[i].estado !== 'confirmada' && !segHecho('conf', man[i].id) && !autoDe(man[i].id + '_r24', true)).length, ...[['gracias', calAuto ? [] : hoyV.map(v => v.clienteId + '_' + d.hoy)], ['piel', ayerEst.map(v => v.clienteId + '_' + d.ayer)]].map(([t, l]) => l.filter(r => !segHecho(t, r)).length), autoPorRevisar().length].reduce((a, b) => a + b, 0);
-  return topHTML('Seguimiento', `<span class="tag ${pend ? 'warn' : 'ok'}">${pend ? pend + ' por hacer hoy' : 'Al día'}</span>`) + `<div class="wrap">
+  return topHTML('Seguimiento', `<span class="tag ${pend ? 'warn' : 'ok'}">${pend ? pend + ' por hacer hoy' : 'Al día'}</span>`) + `<div class="wrap">${tabsSeg}
     <div class="row between wrap" style="gap:8px;margin-bottom:12px"><p class="muted small" style="margin:0">Lo que pide el manual de la anfitriona, cada día. Toca <b>Escribirle</b>: se abre WhatsApp con el mensaje listo y queda marcado.${resena ? '' : ' <b>Falta el link de reseñas de Google</b> en Ajustes → WhatsApp.'}</p><span class="row" style="gap:6px"><button class="btn sm" data-act="leNueva">+ Lista de espera</button><button class="btn sm" data-act="segActualizar">Actualizar</button></span></div>
     ${autoCardHTML(d)}
     <div class="seg-grid">
       ${segCard('📅', 'Confirmar las citas de mañana', `${esc(capital(diaTxt(d.man)))} · meta: 100 % confirmadas 24 horas antes.`, fConf, 'No hay citas mañana.')}
       ${segCard('💌', 'Agradecimiento y reseña', 'Clientas atendidas hoy · se envía el mismo día.', fGra, 'Todavía no hay clientas atendidas hoy.')}
-      ${segCard('🌿', '¿Cómo siguió su piel?', 'Estética de ayer · a las 24 horas.', fPiel, 'Nadie de estética ayer.')}
+      ${segCard('🌿', '¿Cómo siguió su piel?', 'Faciales de ayer · a las 24 horas. No va para depilación, cejas, pestañas ni masajes.', fPiel, 'Nadie se hizo un facial ayer.')}
       ${segCard('💬', 'Cotizando', 'Escogieron un ritual en WhatsApp y no agendaron.', fCot, 'Nadie se quedó cotizando.')}
       ${segCard('⏰', 'Retoques vencidos', 'Ya pasó su fecha de volver y no tienen cita (uñas 21 días, color 6 semanas, corte 7, tratamiento 4).', fRet, 'Nadie con el retoque vencido.')}
       ${segCard('📈', 'Planes con sesión atrasada', 'Faltaron a una sesión de su plan de tratamiento.', fPlan, 'Todos los planes van al día.')}
@@ -9497,6 +9681,7 @@ function invitacionTrasVenta(v, ventaId) {
    ===================================================================== */
 const puedeGastos = () => esPelu() && !!S.user && (puedeAdministrar() || perm('gastos'));
 S.gaMes = null; S.gastos = []; S.gaCaja = true; S.gaF = null; S.gaM = null; let GA_UNSUB = null, GA_MES = null; S.gaVentas = null;
+S.gaMovs = []; S.gaPrev = null; let GA_MUNSUB = null, GA_MMES = null;
 const mesActual = () => diaJornada(now()).slice(0, 7);
 const mesTxt = m => { const [y, k] = m.split('-').map(Number); return `${capital(MESES[k - 1])} ${y}`; };
 const mesMas = (m, d) => { const [y, k] = m.split('-').map(Number); const x = new Date(y, k - 1 + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
@@ -9507,6 +9692,18 @@ function syncGastos() {
     GA_MES = m; S.gastos = []; S.gaVentas = null;
     GA_UNSUB = DB.sub('gastos', [['fecha', '>=', m + '-01'], ['fecha', '<', mesMas(m, 1) + '-01']], l => { S.gastos = l.filter(g => !g.anulado).sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.creadoEn || 0) - (a.creadoEn || 0)); render(); });
     SUBS.push(GA_UNSUB);
+  }
+  /* salidas de la caja del mes: las que no son gasto todavía salen para clasificarlas */
+  if (!(GA_MUNSUB && SUBS.includes(GA_MUNSUB) && GA_MMES === m)) {
+    if (GA_MUNSUB) { GA_MUNSUB(); SUBS = SUBS.filter(x => x !== GA_MUNSUB); }
+    GA_MMES = m; S.gaMovs = [];
+    GA_MUNSUB = DB.sub('movimientos', [['fecha', '>=', inicioDia(m + '-01')], ['fecha', '<', inicioDia(mesMas(m, 1) + '-01')]], l => { S.gaMovs = l; render(); });
+    SUBS.push(GA_MUNSUB);
+  }
+  /* gastos fijos del mes pasado (para avisar cuáles faltan este mes) */
+  if (m === mesActual() && (!S.gaPrev || S.gaPrev.m !== m)) {
+    const pm = mesMas(m, -1); S.gaPrev = { m, l: null };
+    DB.query('gastos', [['fecha', '>=', pm + '-01'], ['fecha', '<', m + '-01']]).then(l => { if (S.gaPrev && S.gaPrev.m === m) { S.gaPrev.l = l.filter(g => !g.anulado); render(); } }).catch(e => { console.warn(e); if (S.gaPrev) S.gaPrev.l = []; });
   }
   /* lo vendido en el mes (solo para quien ve las ventas) */
   if (perm('ventas') && (!S.gaVentas || S.gaVentas.m !== m)) {
@@ -9520,7 +9717,9 @@ function syncGastos() {
 /* ---------- categorías, fijo / variable y área de cada gasto ---------- */
 const GA_CATS_DEF = ['Arriendo y servicios públicos', 'Insumos y productos', 'Cocina y cafetería', 'Marketing digital', 'Pautas y publicidad', 'Aseo y mantenimiento', 'Equipo y honorarios', 'Impuestos y bancos', 'Transporte y domicilios', 'Otros'];
 const gaCats = () => (Array.isArray(S.cfg.gastosCats) && S.cfg.gastosCats.length ? S.cfg.gastosCats : GA_CATS_DEF);
-const GA_AREAS = ['General', 'Uñas', 'Peluquería', 'Cosmetología'];
+const GA_AREAS_DEF = ['General', 'Uñas', 'Peluquería', 'Cosmetología'];
+const gaAreas = () => { const l = Array.isArray(S.cfg.gastosAreas) && S.cfg.gastosAreas.length ? S.cfg.gastosAreas : GA_AREAS_DEF; return l.includes('General') ? l : ['General', ...l]; };
+const gaTipoDe = g => g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable');
 const GA_FIJOS = /arriendo|equipo|honorario|impuesto|banco/i;
 const GA_PISTAS = [[/arriendo|alquiler|\bluz\b|energia|\bagua\b|internet|\bgas\b|telefon|celular|plan /, 'Arriendo y servicios públicos'], [/insumo|esmalte|acril|gel|tinte|keratin|polygel|rubber|lima|algodon|guante|toalla|producto/, 'Insumos y productos'], [/cafe|azucar|galleta|cocina|cafeter|tinto|aromatica|vaso|mekato|botellon/, 'Cocina y cafetería'], [/marketing|community|diseno|fotograf|video|contenido|redes|influenc/, 'Marketing digital'], [/pauta|publicidad|\bads?\b|meta|facebook|instagram|google|tiktok|volante|pendon/, 'Pautas y publicidad'], [/aseo|limpieza|manten|repara|jabon|papel|desinfect|cloro|escoba|fumig/, 'Aseo y mantenimiento'], [/nomina|sueldo|honorario|prestacion|seguridad social|\barl\b|\beps\b|pension|prima|liquidacion/, 'Equipo y honorarios'], [/impuesto|\biva\b|banco|comision|4x1000|dian|camara de comercio|retencion|datafono/, 'Impuestos y bancos'], [/transporte|domicilio|taxi|uber|didi|envio|mensajer|parqueadero|gasolina/, 'Transporte y domicilios']];
 function gaAdivinar(nombre) {
@@ -9553,7 +9752,63 @@ A.gaCatsOk = () => {
   if (!l.length) return toast('Escribe al menos una categoría', 'err');
   DB.update('config', 'general', { gastosCats: l }); logAct('ajustes', 'Cambió las categorías de gastos'); closeModal(); toast('Categorías guardadas', 'ok');
 };
-S.gaVista = 'cat'; S.gaAbiertas = new Set();
+A.gaAreasEditar = () => {
+  if (!puedeAdministrar()) return;
+  MODAL = { type: 'gaAreas' };
+  openModal(`${mHead('Áreas del salón')}<div class="mb"><p class="muted small" style="margin-top:0">Una por línea (ej: Uñas, Peluquería, Cosmetología, Barbería). "General" siempre queda, para lo que es de todo el salón. Los gastos que ya tienen un área la conservan.</p>
+    <textarea class="inp" id="gar_l" rows="8">${esc(gaAreas().join('\n'))}</textarea></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaAreasOk" data-primary>Guardar</button></div>`);
+};
+A.gaAreasOk = () => {
+  const l = [...new Set($('#gar_l').value.split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+  DB.update('config', 'general', { gastosAreas: l.includes('General') ? l : ['General', ...l] }); logAct('ajustes', 'Cambió las áreas de los gastos'); closeModal(); toast('Áreas guardadas', 'ok');
+};
+/* salidas de la caja que todavía no son un gasto clasificado (fijo o de un área).
+   No cuentan: retiros de efectivo, pagos al equipo, lo que ya es gasto, préstamos de socios y lo marcado "no es un gasto" */
+function gaSinClasificar() {
+  const lig = new Set(S.gastos.map(g => g.movId).filter(Boolean)), pe = new Set((S.pagosEq || []).map(p => p.movId).filter(Boolean));
+  return (S.gaMovs || []).filter(x => x.tipo === 'egreso' && !x.retiro && !x.noGasto && !x.prestamo && !x.anulado && !lig.has(x.id) && !pe.has(x.id) && !/^(Gasto: |Pago a .+\()/.test(x.concepto || '')).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+}
+A.gaClasificar = el => {
+  const x = (S.gaMovs || []).find(m => m.id === el.dataset.id); if (!x) return;
+  const nom = capital(String(x.concepto || 'Salida de caja').trim()), g = gaAdivinar(nom) || gaAdivinar(x.detalle || '') || {};
+  MODAL = { type: 'gaClas', id: x.id };
+  openModal(`${mHead('Clasificar la salida de la caja')}<div class="mb"><p class="small" style="margin-top:0">${esc(fLarga(diaJornada(x.fecha)))} · <b>${money(x.monto)}</b> · ${esc(x.medio || '')}${x.usuario ? ' · la anotó ' + esc(x.usuario) : ''}${x.recibe ? ' · se le entregó a ' + esc(x.recibe) : ''}</p>
+    <div class="field"><label>Nombre del gasto</label><input class="inp" id="gk_n" value="${esc(nom)}"></div>
+    <div class="grid2"><div class="field"><label>Categoría</label><select class="inp" id="gk_c"><option value="">Escoge…</option>${gaCats().map(c => `<option ${c === g.categoria ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tipo</label>${gaTipoHTML('gk-tipo', g.tipo || 'variable')}</div></div>
+    <div class="field"><label>Área</label><select class="inp" id="gk_a">${gaAreas().map(a => `<option ${a === (g.area || 'General') ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+    <div class="field"><label>¿De qué fue?</label><input class="inp" id="gk_d" value="${esc(x.detalle || '')}" placeholder="Ej: factura de luz de noviembre"></div>
+    <p class="muted small">Si no es un gasto (por ejemplo un adelanto a alguien del equipo o plata que se pasó a otra cuenta), toca <b>No es un gasto</b>.</p>
+  </div><div class="mf"><button class="btn" data-act="gaNoGasto" style="margin-right:auto">No es un gasto</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaClasificarOk" data-primary>Guardar como gasto</button></div>`);
+};
+A.gaClasificarOk = () => {
+  const x = MODAL && (S.gaMovs || []).find(m => m.id === MODAL.id); if (!x) return closeModal();
+  const n = $('#gk_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre del gasto', 'err');
+  const categoria = $('#gk_c').value; if (!categoria) { $('#gk_c').focus(); return toast('Escoge la categoría', 'err'); }
+  const tipo = gaTipoLeido('#modal .gk-tipo'), area = $('#gk_a').value, nota = $('#gk_d').value.trim().replace(/\s+/g, ' '), nombre = n.charAt(0).toUpperCase() + n.slice(1);
+  DB.add('gastos', { nombre, valor: Number(x.monto) || 0, fecha: diaJornada(x.fecha), medio: x.medio || 'Efectivo', categoria, tipo, area, ...(nota ? { nota } : {}), creadoPor: S.user.nombre, creadoEn: now(), movId: x.id, desdeCaja: true, ...(x.compId ? { comprobanteId: x.compId } : {}) });
+  logAct('gasto', `Clasificó la salida de caja ${x.concepto || ''} (${money(x.monto)}) como gasto ${tipo === 'fijo' ? 'fijo' : 'de ' + area} · ${categoria}`, { monto: x.monto });
+  S.gaAbiertas.add(categoria); S.gaAbiertas.add('a:' + area);
+  closeModal(); toast('Quedó en Gastos', 'ok');
+};
+A.gaNoGasto = () => {
+  const x = MODAL && (S.gaMovs || []).find(m => m.id === MODAL.id); if (!x) return closeModal();
+  DB.update('movimientos', x.id, { noGasto: true, noGastoPor: S.user.nombre, noGastoEn: now() });
+  logAct('gasto', `Marcó que la salida de caja ${x.concepto || ''} (${money(x.monto)}) no es un gasto`);
+  closeModal(); toast('Listo: no cuenta como gasto');
+};
+/* un gasto fijo del mes pasado que falta este mes: llena el formulario para anotarlo */
+A.gaFijoAnotar = el => {
+  const g = S.gaPrev && (S.gaPrev.l || []).find(x => x.id === el.dataset.id); if (!g) return;
+  const set = (id, v) => { const e = $(id); if (e) { e.value = v; e.dataset.tocado = '1'; } };
+  set('#ga_n', g.nombre); set('#ga_v', num(g.valor)); set('#ga_c', g.categoria || ''); set('#ga_a', g.area || 'General'); set('#ga_d', g.nota || '');
+  const w = document.querySelector('.ga-form .ga-tipo'); if (w) { w.dataset.tocado = '1'; $$('button', w).forEach(b => b.classList.toggle('on', b.dataset.t === 'fijo')); }
+  const f = $('.ga-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { const v = $('#ga_v'); if (v) { v.focus(); v.select(); } }, 350);
+  toast('Revisa el valor de este mes y toca Agregar gasto');
+};
+S.gaVista = 'area'; S.gaAbiertas = new Set();
 A.gaVista = el => { S.gaVista = el.dataset.v; render(); };
 A.gaCatAbrir = el => { const k = el.dataset.k; S.gaAbiertas.has(k) ? S.gaAbiertas.delete(k) : S.gaAbiertas.add(k); render(); };
 const nombresGasto = () => { const c = {}; [...(S.cfg.gastosNombres || []), ...S.gastos.map(g => g.nombre)].forEach(n => { const k = (n || '').trim(); if (k) c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'es')).slice(0, 40); };
@@ -9561,7 +9816,9 @@ function vGastos() {
   const m = syncGastos(); if (perm('ventas') || puedeAdministrar()) syncPagos();
   const hoy = diaJornada(now()), esEste = m === mesActual();
   const head = topHTML('Gastos');
-  const total = sum(S.gastos, g => g.valor || 0);
+  const tabs = puedeSocios() ? `<div class="seg ga-tabs" role="tablist"><button class="${S.gaTab !== 'socios' ? 'on' : ''}" data-act="gaTab" data-t="gastos">Gastos</button><button class="${S.gaTab === 'socios' ? 'on' : ''}" data-act="gaTab" data-t="socios">🤝 Préstamos de socios</button></div>` : '';
+  if (S.gaTab === 'socios' && puedeSocios()) return head + `<div class="wrap">${tabs}${sociosHTML()}</div>`;
+  const sc = gaSinClasificar(), totSC = sum(sc, x => Number(x.monto) || 0), totCl = sum(S.gastos, g => g.valor || 0), total = totCl + totSC;
   const pagosEq = (S.pagosEq || []).filter(p => (p.fechaPago || dayInput(p.pagadoEn || 0)).slice(0, 7) === m);
   const totEq = sum(pagosEq, p => p.pagado || 0);
   const ven = perm('ventas') && S.gaVentas ? S.gaVentas.total : null;
@@ -9573,10 +9830,10 @@ function vGastos() {
   const conceptos = Object.values(porNombre).sort((a, b) => b.v - a.v);
   const kpis = perm('ventas') ? `<div class="kpis ga-kpis" style="margin-bottom:14px">
       <div class="card kpi"><div class="l">Vendido en ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${ven == null ? '…' : money(ven)}</div></div>
-      <div class="card kpi"><div class="l">Gastos</div><div class="v" style="color:var(--bad)">− ${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}</div></div>
+      <div class="card kpi"><div class="l">Gastos</div><div class="v" style="color:var(--bad)">− ${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}${sc.length ? ` · ${sc.length} sin clasificar` : ''}</div></div>
       <div class="card kpi"><div class="l">Pagado al equipo</div><div class="v" style="color:var(--bad)">− ${money(totEq)}</div><div class="s muted small">${pagosEq.length} ${pagosEq.length === 1 ? 'pago' : 'pagos'} en Pagos</div></div>
       <div class="card kpi"><div class="l">Queda</div><div class="v" style="color:${ven != null && ven - total - totEq < 0 ? 'var(--bad)' : 'var(--ok)'}">${ven == null ? '…' : money(ven - total - totEq)}</div><div class="s muted small">Vendido − gastos − equipo</div></div></div>`
-    : `<div class="kpis ga-kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l">Gastos de ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}</div></div></div>`;
+    : `<div class="kpis ga-kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l">Gastos de ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}${sc.length ? ` · ${sc.length} sin clasificar` : ''}</div></div></div>`;
   const form = `<div class="card pad ga-form" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Anotar un gasto</h3>
       <div class="ga-row">
         <div class="field ga-n"><label for="ga_n">Nombre del gasto</label><input class="inp" id="ga_n" data-keep data-in="gaNom" list="ga_nl" autocomplete="off" placeholder="Ej: Arriendo, luz, toallas, domicilio" data-enter="gaGuardar"><datalist id="ga_nl">${nombresGasto().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
@@ -9587,7 +9844,7 @@ function vGastos() {
       <div class="ga-row ga-row2">
         <div class="field ga-c"><label for="ga_c">Categoría</label><select class="inp" id="ga_c" data-keep data-ch="gaTocado"><option value="">Escoge…</option>${gaCats().map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
         <div class="field ga-t"><label>Tipo</label>${gaTipoHTML('', 'variable')}</div>
-        <div class="field ga-a"><label for="ga_a">Área</label><select class="inp" id="ga_a" data-keep data-ch="gaTocado">${GA_AREAS.map(a => `<option>${a}</option>`).join('')}</select></div>
+        <div class="field ga-a"><label for="ga_a">Área</label><select class="inp" id="ga_a" data-keep data-ch="gaTocado">${gaAreas().map(a => `<option>${esc(a)}</option>`).join('')}</select></div>
         <div class="field ga-d"><label for="ga_d">¿De qué fue? <span class="muted small">(descripción)</span></label><input class="inp" id="ga_d" data-keep autocomplete="off" placeholder="Ej: pauta de Instagram para promo de uñas, 7 días" data-enter="gaGuardar"></div>
         <button class="btn pri ga-btn" data-act="gaGuardar">Agregar gasto</button>
       </div>
@@ -9596,27 +9853,47 @@ function vGastos() {
   const lista = S.gastos.length ? `<div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Gasto</th><th>Cómo se pagó</th><th>Anotó</th><th class="num">Valor</th><th></th></tr></thead><tbody>
       ${S.gastos.map(g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.categoria ? ` <span class="muted small">· ${esc(g.categoria)}</span>` : ''}${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}</td><td class="small muted">${esc(g.creadoPor || '')}</td><td class="num"><b>${money(g.valor)}</b></td>
         <td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`).join('')}
-      <tr class="ga-tot"><td colspan="4"><b>Total de ${esc(MESES[+m.slice(5) - 1])}</b></td><td class="num"><b>${money(total)}</b></td><td></td></tr>
+      <tr class="ga-tot"><td colspan="4"><b>Total de ${esc(MESES[+m.slice(5) - 1])}</b>${totSC ? ' <span class="muted small">(sin las salidas de la caja por clasificar)</span>' : ''}</td><td class="num"><b>${money(totCl)}</b></td><td></td></tr>
     </tbody></table></div>` : `<div class="card empty">${esEste ? 'Todavía no hay gastos este mes. Escribe el nombre y el valor arriba y toca <b>Agregar gasto</b>.' : 'No hay gastos anotados en este mes.'}</div>`;
   /* por categoría: total, fijos / variables y sus gastos con la descripción */
   const orden = [...gaCats(), ...new Set(S.gastos.map(g => g.categoria).filter(c => c && !gaCats().includes(c)))];
   const grupos = [...orden, ''].map(c => { const l = S.gastos.filter(g => (g.categoria || '') === c); return { c, l, t: sum(l, g => g.valor || 0), fijo: sum(l.filter(g => (g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable')) === 'fijo'), g => g.valor || 0) }; }).filter(x => x.l.length).sort((a, b) => b.t - a.t);
   const tipoDe = g => g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable');
-  const totFijo = sum(S.gastos.filter(g => tipoDe(g) === 'fijo'), g => g.valor || 0), totVar = total - totFijo;
-  const porArea = GA_AREAS.map(a => ({ a, t: sum(S.gastos.filter(g => (g.area || 'General') === a), g => g.valor || 0) })).filter(x => x.t);
+  const totFijo = sum(S.gastos.filter(g => tipoDe(g) === 'fijo'), g => g.valor || 0), totVar = totCl - totFijo;
+  const porArea = gaAreas().map(a => ({ a, t: sum(S.gastos.filter(g => (g.area || 'General') === a), g => g.valor || 0) })).filter(x => x.t);
   const filaG = g => `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(g.fecha))}</td><td><b>${esc(g.nombre)}</b>${g.comprobanteId ? ` <button class="lnk small" data-act="compVer" data-id="${g.comprobanteId}" title="Ver comprobante">📎</button>` : ''}${g.nota ? `<div class="ga-desc">${esc(g.nota)}</div>` : '<div class="muted small">Sin descripción</div>'}</td><td class="small"><span class="tag ${tipoDe(g) === 'fijo' ? 'info' : ''}">${tipoDe(g) === 'fijo' ? 'Fijo' : 'Variable'}</span>${g.area && g.area !== 'General' ? ` <span class="tag">${esc(g.area)}</span>` : ''}</td><td class="small">${esc(g.medio || '')}${g.movId ? ' · <span class="tag">salió de la caja</span>' : ''}<div class="muted">${esc(g.creadoPor || '')}</div></td><td class="num"><b>${money(g.valor)}</b></td><td class="num">${puedeAdministrar() || g.creadoPor === S.user.nombre ? `<button class="btn sm" data-act="gaEditar" data-id="${g.id}">Editar</button>` : ''}</td></tr>`;
   const porCat = S.gastos.length ? `<div class="ga-res card pad"><div class="ga-res-k"><div><span class="muted small">Fijos</span><b>${money(totFijo)}</b></div><div><span class="muted small">Variables</span><b>${money(totVar)}</b></div>${porArea.length > 1 ? porArea.map(x => `<div><span class="muted small">${esc(x.a)}</span><b>${money(x.t)}</b></div>`).join('') : ''}</div></div>
     <div class="ga-cats">${grupos.map(x => { const k = x.c || '—', abierta = S.gaAbiertas.has(k);
-      return `<div class="card ga-cat ${abierta ? 'abierta' : ''}"><button class="ga-cat-h" data-act="gaCatAbrir" data-k="${esc(k)}" aria-expanded="${abierta}"><span class="ga-cat-n"><b>${esc(x.c || 'Sin categoría')}</b><span class="muted small">${x.l.length} ${x.l.length === 1 ? 'gasto' : 'gastos'}${x.fijo && x.fijo < x.t ? ` · fijos ${money(x.fijo)}` : x.fijo ? ' · fijo' : ''}</span></span><span class="ga-cat-b"><i style="width:${Math.round(x.t / (grupos[0].t || 1) * 100)}%"></i></span><span class="ga-cat-v"><b>${money(x.t)}</b><span class="muted small">${Math.round(x.t / (total || 1) * 100)}%</span></span><span class="ga-cat-f">${abierta ? '▴' : '▾'}</span></button>
+      return `<div class="card ga-cat ${abierta ? 'abierta' : ''}"><button class="ga-cat-h" data-act="gaCatAbrir" data-k="${esc(k)}" aria-expanded="${abierta}"><span class="ga-cat-n"><b>${esc(x.c || 'Sin categoría')}</b><span class="muted small">${x.l.length} ${x.l.length === 1 ? 'gasto' : 'gastos'}${x.fijo && x.fijo < x.t ? ` · fijos ${money(x.fijo)}` : x.fijo ? ' · fijo' : ''}</span></span><span class="ga-cat-b"><i style="width:${Math.round(x.t / (grupos[0].t || 1) * 100)}%"></i></span><span class="ga-cat-v"><b>${money(x.t)}</b><span class="muted small">${Math.round(x.t / (totCl || 1) * 100)}%</span></span><span class="ga-cat-f">${abierta ? '▴' : '▾'}</span></button>
         ${abierta ? `<div style="overflow:auto"><table class="tbl"><tbody>${x.l.map(filaG).join('')}</tbody></table></div>` : ''}</div>`; }).join('')}</div>
     ${grupos.some(x => !x.c) ? '<p class="muted small">Los gastos "Sin categoría" son de antes: toca <b>Editar</b> en cada uno para ponerle su categoría.</p>' : ''}` : '';
+  /* fijos aparte y lo variable de cada área: fijos + áreas + sin clasificar = total */
+  const fijos = S.gastos.filter(g => gaTipoDe(g) === 'fijo');
+  const areasL = [...gaAreas(), ...new Set(S.gastos.map(g => g.area).filter(a => a && !gaAreas().includes(a)))];
+  const varA = areasL.map(a => { const l = S.gastos.filter(g => gaTipoDe(g) !== 'fijo' && (g.area || 'General') === a); return { a, l, t: sum(l, g => g.valor || 0) }; });
+  const maxA = Math.max(1, ...varA.map(x => x.t)), yaEste = new Set(S.gastos.map(g => norm(g.nombre).trim()));
+  const pend = esEste && S.gaPrev && S.gaPrev.l ? [...new Map(S.gaPrev.l.filter(g => gaTipoDe(g) === 'fijo' && !yaEste.has(norm(g.nombre).trim())).map(g => [norm(g.nombre).trim(), g])).values()] : [];
+  const tablaG = l => `<div style="overflow:auto"><table class="tbl"><tbody>${l.map(filaG).join('')}</tbody></table></div>`;
+  const sinA = areasL.filter(a => !varA.some(x => x.a === a && x.l.length));
+  const vArea = `<div class="ga-res card pad"><div class="ga-res-k"><div class="ga-k-fijo"><span class="muted small">📌 Fijos</span><b>${money(totFijo)}</b></div>${varA.filter(x => x.t).map(x => `<div><span class="muted small">${esc(x.a)}</span><b>${money(x.t)}</b></div>`).join('')}${totSC ? `<div class="ga-k-sc"><span class="muted small">Sin clasificar</span><b>${money(totSC)}</b></div>` : ''}</div>
+      <p class="muted small" style="margin:8px 0 0">Fijos: lo que se paga todos los meses (arriendo, servicios, honorarios…). Cada área muestra sus gastos variables (insumos, arreglos, pautas…).</p></div>
+    <div class="card ga-sec"><div class="ga-sec-h"><div><h3 class="sec-t" style="margin:0">📌 Gastos fijos</h3><span class="muted small">${fijos.length} ${fijos.length === 1 ? 'gasto' : 'gastos'} este mes</span></div><b class="ga-sec-v">${money(totFijo)}</b></div>
+      ${fijos.length ? tablaG(fijos) : '<p class="muted small" style="margin:0 14px 12px">Todavía no hay gastos fijos este mes. Al anotar un gasto escoge <b>Fijo</b> en Tipo.</p>'}
+      ${pend.length ? `<div class="ga-pend"><b class="small">Fijos del mes pasado que faltan por anotar este mes</b><div class="ga-pend-l">${pend.map(g => `<span class="ga-pend-i">${esc(g.nombre)} <span class="muted">${money(g.valor)}</span><button class="btn sm" data-act="gaFijoAnotar" data-id="${g.id}">Anotar</button></span>`).join('')}</div></div>` : ''}</div>
+    <h3 class="sec-t" style="margin:16px 0 8px">Gastos de cada área <span class="muted small" style="font-weight:500">(variables)</span></h3>
+    <div class="ga-cats">${varA.filter(x => x.l.length).map(x => { const k = 'a:' + x.a, abierta = S.gaAbiertas.has(k);
+      return `<div class="card ga-cat ${abierta ? 'abierta' : ''}"><button class="ga-cat-h" data-act="gaCatAbrir" data-k="${esc(k)}" aria-expanded="${abierta}"><span class="ga-cat-n"><b>${esc(x.a)}</b><span class="muted small">${x.l.length} ${x.l.length === 1 ? 'gasto' : 'gastos'}</span></span><span class="ga-cat-b"><i style="width:${Math.round(x.t / maxA * 100)}%"></i></span><span class="ga-cat-v"><b>${money(x.t)}</b><span class="muted small">${Math.round(x.t / (totCl || 1) * 100)}%</span></span><span class="ga-cat-f">${abierta ? '▴' : '▾'}</span></button>${abierta ? tablaG(x.l) : ''}</div>`; }).join('') || '<div class="card empty">No hay gastos variables este mes.</div>'}</div>
+    <p class="muted small">${sinA.length ? `Sin gastos este mes: ${esc(sinA.join(', '))}.` : ''}${puedeAdministrar() ? ' <button class="lnk" data-act="gaAreasEditar">Cambiar las áreas</button>' : ''}</p>`;
+  const scHTML = sc.length ? `<div class="card pad ga-sc"><div class="ga-sec-h" style="padding:0 0 8px"><div><h3 class="sec-t" style="margin:0">Salidas de la caja sin clasificar</h3><span class="muted small">Salieron de la caja pero todavía no dicen si son un gasto fijo o de qué área. Toca <b>Clasificar</b> en cada una.</span></div><b class="ga-sec-v">${money(totSC)}</b></div>
+    ${sc.map(x => `<div class="ga-sc-i"><span class="small muted" style="white-space:nowrap">${esc(fCorta(diaJornada(x.fecha)))}</span><span class="ga-sc-c"><b>${esc(x.concepto || 'Salida')}</b>${x.detalle ? `<span class="ga-desc">${esc(x.detalle)}</span>` : ''}<span class="muted small">${esc(x.medio || '')}${x.usuario ? ' · ' + esc(x.usuario) : ''}${x.recibe ? ' · a ' + esc(x.recibe) : ''}</span></span><b>${money(x.monto)}</b><button class="btn sm pri" data-act="gaClasificar" data-id="${x.id}">Clasificar</button></div>`).join('')}</div>` : '';
+  const hayVista = S.gastos.length || pend.length;
   const resumen = conceptos.length > 1 ? `<div class="card pad" style="margin-top:14px"><h3 class="sec-t" style="margin:0 0 8px">En qué se fue la plata</h3>
       ${conceptos.slice(0, 8).map(c => `<div class="ga-con"><span>${esc(c.n)}${c.c > 1 ? ` <span class="muted small">× ${c.c}</span>` : ''}</span><div class="eq-bar"><i style="width:${Math.round(c.v / (conceptos[0].v || 1) * 100)}%"></i></div><b>${money(c.v)}</b></div>`).join('')}</div>` : '';
   return head + `<div class="wrap">
-    <div class="row between wrap" style="gap:10px;margin-bottom:14px"><div class="row" style="gap:6px"><button class="btn sm" data-act="gaMes" data-d="-1" aria-label="Mes anterior">‹</button><b style="min-width:150px;text-align:center">${esc(mesTxt(m))}</b><button class="btn sm" data-act="gaMes" data-d="1" ${esEste ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>${esEste ? '' : '<button class="btn sm" data-act="gaMes" data-d="0">Volver a este mes</button>'}</div>
-    ${kpis}${form}
-    ${S.gastos.length ? `<div class="row between wrap" style="gap:8px;margin-bottom:10px"><h3 class="sec-t" style="margin:0">${S.gaVista === 'lista' ? 'Todos los gastos' : 'Gastos por categoría'}</h3><div class="row" style="gap:8px"><div class="seg" role="group"><button class="${S.gaVista !== 'lista' ? 'on' : ''}" data-act="gaVista" data-v="cat">Por categoría</button><button class="${S.gaVista === 'lista' ? 'on' : ''}" data-act="gaVista" data-v="lista">Lista</button></div>${puedeAdministrar() ? '<button class="btn sm" data-act="gaCatsEditar">Categorías</button>' : ''}</div></div>` : ''}
-    ${S.gaVista === 'lista' ? lista + resumen : porCat || lista}</div>`;
+    ${tabs}<div class="row between wrap" style="gap:10px;margin-bottom:14px"><div class="row" style="gap:6px"><button class="btn sm" data-act="gaMes" data-d="-1" aria-label="Mes anterior">‹</button><b style="min-width:150px;text-align:center">${esc(mesTxt(m))}</b><button class="btn sm" data-act="gaMes" data-d="1" ${esEste ? 'disabled' : ''} aria-label="Mes siguiente">›</button></div>${esEste ? '' : '<button class="btn sm" data-act="gaMes" data-d="0">Volver a este mes</button>'}</div>
+    ${kpis}${form}${scHTML}
+    ${hayVista ? `<div class="row between wrap" style="gap:8px;margin-bottom:10px"><h3 class="sec-t" style="margin:0">${S.gaVista === 'lista' ? 'Todos los gastos' : S.gaVista === 'cat' ? 'Gastos por categoría' : 'Gastos fijos y de cada área'}</h3><div class="row wrap" style="gap:8px"><div class="seg" role="group"><button class="${S.gaVista !== 'lista' && S.gaVista !== 'cat' ? 'on' : ''}" data-act="gaVista" data-v="area">Fijos y áreas</button><button class="${S.gaVista === 'cat' ? 'on' : ''}" data-act="gaVista" data-v="cat">Por categoría</button><button class="${S.gaVista === 'lista' ? 'on' : ''}" data-act="gaVista" data-v="lista">Lista</button></div>${puedeAdministrar() ? '<button class="btn sm" data-act="gaCatsEditar">Categorías</button><button class="btn sm" data-act="gaAreasEditar">Áreas</button>' : ''}</div></div>` : ''}
+    ${S.gaVista === 'lista' ? lista + resumen : S.gaVista === 'cat' ? (porCat || lista) : hayVista ? vArea : lista}</div>`;
 }
 A.gaMes = el => { const d = +el.dataset.d; S.gaMes = d === 0 ? null : mesMas(S.gaMes || mesActual(), d); if (S.gaMes === mesActual()) S.gaMes = null; S.gaF = null; render(); };
 CH.gaRef = () => { S.gaF = $('#ga_f').value || null; S.gaM = $('#ga_m').value; render(); };
@@ -9648,15 +9925,15 @@ A.gaEditar = el => {
   MODAL = { type: 'gasto', id: g.id };
   openModal(`${mHead('Editar gasto')}<div class="mb">
     <div class="field"><label>Nombre del gasto</label><input class="inp" id="ge_n" value="${esc(g.nombre)}"></div>
-    <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="ge_v" inputmode="numeric" value="${num(g.valor)}"></div>
-      <div class="field"><label>Fecha</label><input type="date" class="inp" id="ge_f" max="${diaJornada(now())}" value="${esc(g.fecha)}"></div></div>
+    <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="ge_v" inputmode="numeric" value="${num(g.valor)}" ${g.desdeCaja ? 'disabled' : ''}></div>
+      <div class="field"><label>Fecha</label><input type="date" class="inp" id="ge_f" max="${diaJornada(now())}" value="${esc(g.fecha)}" ${g.desdeCaja ? 'disabled' : ''}></div></div>
     <div class="grid2"><div class="field"><label>Categoría</label><select class="inp" id="ge_c"><option value="">Sin categoría</option>${[...new Set([...gaCats(), ...(g.categoria ? [g.categoria] : [])])].map(c => `<option ${c === g.categoria ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
       <div class="field"><label>Tipo</label>${gaTipoHTML('ge-tipo', g.tipo || (GA_FIJOS.test(g.categoria || '') ? 'fijo' : 'variable'))}</div></div>
-    <div class="grid2"><div class="field"><label>Área</label><select class="inp" id="ge_a">${GA_AREAS.map(a => `<option ${a === (g.area || 'General') ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
-      <div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m">${medios().map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <div class="grid2"><div class="field"><label>Área</label><select class="inp" id="ge_a">${[...new Set([...gaAreas(), ...(g.area ? [g.area] : [])])].map(a => `<option ${a === (g.area || 'General') ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+      <div class="field"><label>Cómo se pagó</label><select class="inp" id="ge_m" ${g.desdeCaja ? 'disabled' : ''}>${[...new Set([...medios(), ...(g.medio ? [g.medio] : [])])].map(x => `<option ${x === g.medio ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <div class="field"><label>¿De qué fue? (descripción)</label><input class="inp" id="ge_o" value="${esc(g.nota || '')}" placeholder="Ej: factura 1234, pauta de 7 días"></div>
     ${g.comprobanteId ? `<p class="small"><button class="lnk" data-act="compVer" data-id="${g.comprobanteId}">📎 Ver el comprobante</button></p>` : ''}${compCampoHTML('ge_comp', g.comprobanteId ? 'Cambiar el comprobante' : 'Comprobante (foto de la factura o el recibo)')}
-    ${g.movId ? '<p class="muted small">Este gasto salió de la caja. Si cambias el valor, también cambia la salida de la caja (si la caja de ese día sigue abierta).</p>' : ''}
+    ${g.desdeCaja ? '<p class="muted small">Este gasto es una salida que se anotó en la caja: el valor, la fecha y el medio vienen de allá.</p>' : g.movId ? '<p class="muted small">Este gasto salió de la caja. Si cambias el valor, también cambia la salida de la caja (si la caja de ese día sigue abierta).</p>' : ''}
   </div><div class="mf"><button class="btn bad" data-act="gaBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="gaEditarOk" data-primary>Guardar</button></div>`);
 };
 A.gaEditarOk = async () => {
@@ -9667,17 +9944,142 @@ A.gaEditarOk = async () => {
   const d = { nombre: n.charAt(0).toUpperCase() + n.slice(1), valor: v, fecha: f, medio: $('#ge_m').value, nota: $('#ge_o').value.trim(), categoria: $('#ge_c').value, tipo: gaTipoLeido('#modal .ge-tipo'), area: $('#ge_a').value, editadoPor: S.user.nombre, editadoEn: now() };
   const cid = await guardarComprobante('ge_comp', 'gastos', g.id); if (cid) d.comprobanteId = cid;
   DB.update('gastos', g.id, d);
-  if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId) && v !== g.valor) DB.update('movimientos', g.movId, { monto: v, concepto: `Gasto: ${d.nombre}` });
+  if (g.movId && !g.desdeCaja && S.arqueo && S.movs.some(m => m.id === g.movId) && v !== g.valor) DB.update('movimientos', g.movId, { monto: v, concepto: `Gasto: ${d.nombre}` });
   logAct('gasto', `Editó el gasto ${g.nombre}${v !== g.valor ? `: ${money(g.valor)} → ${money(v)}` : ''}`, { monto: v - g.valor });
   closeModal(); toast('Gasto guardado', 'ok');
 };
 A.gaBorrar = () => {
   const g = MODAL && S.gastos.find(x => x.id === MODAL.id); if (!g) return;
-  confirmBox('Eliminar gasto', `¿Eliminar el gasto <b>${esc(g.nombre)}</b> de ${money(g.valor)}?${g.movId ? ' También se quita la salida de la caja, si la caja de ese día sigue abierta.' : ''}`, 'Eliminar', () => {
+  confirmBox('Eliminar gasto', `¿Eliminar el gasto <b>${esc(g.nombre)}</b> de ${money(g.valor)}?${g.desdeCaja ? ' La salida sigue en la caja y vuelve a quedar sin clasificar.' : g.movId ? ' También se quita la salida de la caja, si la caja de ese día sigue abierta.' : ''}`, 'Eliminar', () => {
     DB.update('gastos', g.id, { anulado: true, anuladoPor: S.user.nombre, anuladoEn: now() });
-    if (g.movId && S.arqueo && S.movs.some(m => m.id === g.movId)) DB.del('movimientos', g.movId);
+    if (g.movId && !g.desdeCaja && S.arqueo && S.movs.some(m => m.id === g.movId)) DB.del('movimientos', g.movId);
     logAct('gasto', `Eliminó el gasto ${g.nombre} · ${money(g.valor)}`, { monto: -g.valor });
     closeModal(); toast('Gasto eliminado');
+  }, true);
+};
+
+/* =====================================================================
+   PRÉSTAMOS DE SOCIOS (en Gastos, solo la administración)
+   Un socio le presta plata al salón (en efectivo o a una cuenta) y después se le devuelve, de una
+   vez o por partes. Cada socio muestra cuánto prestó, cuánto se le ha devuelto y cuánto se le debe.
+   No es venta ni gasto: no cambia lo que queda del mes. Sí cuenta en la plata del salón (Pagos y
+   gastos del Tablero, cuadres y "¿Cuánto tenemos hoy?"). Si entra o sale en efectivo hoy con la
+   caja abierta, también queda como entrada o salida de la caja.
+   ===================================================================== */
+const puedeSocios = () => esPelu() && !!S.user && puedeAdministrar();
+S.gaTab = 'gastos'; S.prestamos = []; S.prTipo = 'prestamo'; S.prCaja = true; S.prF = null; S.prM = null; let PR_UNSUB = null;
+function syncPrestamos() {
+  if (!(PR_UNSUB && SUBS.includes(PR_UNSUB))) { PR_UNSUB = DB.sub('prestamos', null, l => { S.prestamos = l.filter(x => !x.anulado).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creadoEn || 0) - (a.creadoEn || 0)); render(); }); SUBS.push(PR_UNSUB); }
+}
+function socios() {
+  const m = {};
+  S.prestamos.forEach(x => { const k = norm(x.socio).trim(); if (!k) return; const o = m[k] = m[k] || { nombre: x.socio, prestado: 0, devuelto: 0, l: [] }; if (x.tipo === 'devolucion') o.devuelto += Number(x.valor) || 0; else o.prestado += Number(x.valor) || 0; o.l.push(x); });
+  return Object.values(m).map(o => ({ ...o, debe: o.prestado - o.devuelto })).sort((a, b) => b.debe - a.debe || a.nombre.localeCompare(b.nombre, 'es'));
+}
+const nombreSocio = s0 => { const k = norm(s0).trim(), o = S.prestamos.find(x => norm(x.socio).trim() === k); return o ? o.socio : s0.split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' '); };
+function sociosHTML() {
+  syncPrestamos();
+  const sl = socios(), prest = sum(sl, x => x.prestado), dev = sum(sl, x => x.devuelto), debe = prest - dev, hoy = diaJornada(now());
+  const md = medios(), ef = md.find(x => /efectivo/i.test(x)) || md[0], d = S.prTipo === 'devolucion';
+  const medioSel = md.includes(S.prM) ? S.prM : ef, fechaSel = S.prF || hoy, cajaOk = !!S.arqueo && fechaSel === hoy && /efectivo/i.test(medioSel);
+  const kpis = `<div class="kpis ga-kpis" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Han prestado los socios</div><div class="v">${money(prest)}</div><div class="s muted small">${sl.length} ${sl.length === 1 ? 'socio' : 'socios'}</div></div>
+    <div class="card kpi"><div class="l">Ya se les devolvió</div><div class="v" style="color:var(--ok)">${money(dev)}</div></div>
+    <div class="card kpi"><div class="l">Les debemos</div><div class="v" style="color:${debe > 0 ? 'var(--bad)' : 'var(--ok)'}">${money(Math.max(0, debe))}</div><div class="s muted small">${debe > 0 ? 'Falta por devolver' : 'Al día'}</div></div></div>`;
+  const form = `<div class="card pad ga-form pr-form" style="margin-bottom:14px"><div class="row between wrap" style="gap:10px;margin-bottom:10px"><h3 class="sec-t" style="margin:0">${d ? 'Anotar una devolución a un socio' : 'Anotar un préstamo de un socio'}</h3>
+      <div class="seg pr-tipo" role="group"><button class="${!d ? 'on' : ''}" data-act="prTipo" data-t="prestamo">Préstamo (entra plata)</button><button class="${d ? 'on' : ''}" data-act="prTipo" data-t="devolucion">Devolución (se le paga)</button></div></div>
+    <div class="ga-row">
+      <div class="field"><label for="pr_s">Nombre del socio</label><input class="inp" id="pr_s" data-keep list="pr_sl" autocomplete="off" placeholder="Ej: Jorge Bedoya"><datalist id="pr_sl">${sl.map(x => `<option value="${esc(x.nombre)}">`).join('')}</datalist></div>
+      <div class="field"><label for="pr_v">Valor</label><input class="inp money" id="pr_v" data-keep inputmode="numeric" placeholder="$ 0" data-enter="prGuardar"></div>
+      <div class="field"><label for="pr_f">Fecha</label><input type="date" class="inp" id="pr_f" data-ch="prRef" max="${hoy}" value="${esc(fechaSel)}"></div>
+      <div class="field"><label for="pr_m">${d ? 'Cómo se le pagó' : 'Cómo entró la plata'}</label><select class="inp" id="pr_m" data-ch="prRef">${md.map(x => `<option ${x === medioSel ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    </div>
+    <div class="ga-row pr-row2">
+      <div class="field"><label for="pr_o">${d ? 'Nota' : '¿Para qué fue la plata?'} <span class="muted small">(opcional)</span></label><input class="inp" id="pr_o" data-keep autocomplete="off" placeholder="${d ? 'Ej: primera cuota' : 'Ej: para pagar el arriendo de diciembre'}" data-enter="prGuardar"></div>
+      ${d ? '<div></div>' : `<div class="field"><label for="pr_h">Se le devuelve el <span class="muted small">(opcional)</span></label><input type="date" class="inp" id="pr_h" data-keep></div>`}
+      <button class="btn pri ga-btn" data-act="prGuardar">${d ? 'Anotar devolución' : 'Anotar préstamo'}</button>
+    </div>
+    <label class="comp-sube sm" style="margin-top:8px"><input type="file" id="pr_comp" accept="image/*" data-ch="compElegido" hidden><span id="pr_comp_t">📎 Adjuntar comprobante (opcional)</span></label>
+    ${cajaOk ? `<label class="chk" style="margin-top:4px"><input type="checkbox" data-ch="prCaja" ${S.prCaja ? 'checked' : ''}> ${d ? 'Sale de la caja de hoy (queda como salida de dinero)' : 'Entró a la caja de hoy (queda como entrada de dinero)'}</label>` : ''}
+  </div>`;
+  const fila = (x, debe) => { const dv = x.tipo === 'devolucion';
+    return `<tr><td class="small" style="white-space:nowrap">${esc(fCorta(x.fecha))}</td><td><span class="tag ${dv ? 'ok' : 'info'}">${dv ? 'Devolución' : 'Préstamo'}</span>${x.comprobanteId ? ` <button class="lnk small" data-act="compVer" data-id="${x.comprobanteId}" title="Ver comprobante">📎</button>` : ''}${x.nota ? `<div class="ga-desc">${esc(x.nota)}</div>` : ''}${x.devolverEl && !dv ? `<div class="muted small">Se le devuelve el ${esc(fCorta(x.devolverEl))}${debe && x.devolverEl < hoy ? ' · <b style="color:var(--bad)">ya pasó la fecha</b>' : ''}</div>` : ''}</td><td class="small">${esc(x.medio || '')}${x.movId ? ` · <span class="tag">${dv ? 'salió de' : 'entró a'} la caja</span>` : ''}<div class="muted">${esc(x.creadoPor || '')}</div></td><td class="num"><b style="color:${dv ? 'var(--ok)' : 'inherit'}">${dv ? '− ' : '+ '}${money(x.valor)}</b></td><td class="num"><button class="btn sm" data-act="prEditar" data-id="${x.id}">Editar</button></td></tr>`; };
+  const cards = sl.length ? sl.map(x => `<div class="card pr-socio"><div class="pr-socio-h"><div><b class="pr-nom">${esc(x.nombre)}</b><span class="muted small">Prestó ${money(x.prestado)}${x.devuelto ? ` · se le ha devuelto ${money(x.devuelto)}` : ''}</span></div>
+      <div class="pr-debe"><span class="muted small">${x.debe > 0 ? 'Le debemos' : x.debe < 0 ? 'Se le pagó de más' : 'Al día'}</span><b style="color:${x.debe > 0 ? 'var(--bad)' : 'var(--ok)'}">${x.debe ? money(Math.abs(x.debe)) : '✓'}</b></div>
+      ${x.debe > 0 ? `<button class="btn sm" data-act="prDevolver" data-s="${esc(x.nombre)}" data-v="${x.debe}">Devolverle</button>` : ''}</div>
+    <div style="overflow:auto"><table class="tbl"><tbody>${x.l.map(y => fila(y, x.debe > 0)).join('')}</tbody></table></div></div>`).join('')
+    : `<div class="card empty">Todavía no hay préstamos de socios. Escribe arriba el nombre del socio, cuánto prestó y cómo entró la plata, y toca <b>Anotar préstamo</b>.</div>`;
+  return kpis + form + `<h3 class="sec-t" style="margin:4px 0 10px">Por socio</h3><div class="pr-socios">${cards}</div>
+    <p class="muted small">Los préstamos no son ventas ni gastos: no cambian lo que queda del mes. Sí cuentan en la plata del salón (Pagos y gastos del Tablero y los cuadres).</p>`;
+}
+A.gaTab = el => { S.gaTab = el.dataset.t; render(); };
+A.prTipo = el => { S.prTipo = el.dataset.t; render(); };
+CH.prRef = () => { S.prF = $('#pr_f').value || null; S.prM = $('#pr_m').value; render(); };
+CH.prCaja = el => { S.prCaja = el.checked; };
+A.prDevolver = el => {
+  S.prTipo = 'devolucion'; render();
+  setTimeout(() => { const n = $('#pr_s'), v = $('#pr_v'); if (n) n.value = el.dataset.s; const f = $('.pr-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (v) { v.value = num(el.dataset.v); v.focus(); v.select(); } }, 40);
+};
+A.prGuardar = async () => {
+  if (!puedeSocios()) return;
+  const s0 = ($('#pr_s').value || '').trim().replace(/\s+/g, ' ');
+  if (!s0) { $('#pr_s').focus(); return toast('Escribe el nombre del socio', 'err'); }
+  const v = leerValor('#pr_v'); if (!(v > 0)) { $('#pr_v').focus(); return toast('Escribe el valor', 'err'); }
+  const hoy = diaJornada(now()), f = $('#pr_f').value || hoy, medio = $('#pr_m').value, nota = ($('#pr_o').value || '').trim().replace(/\s+/g, ' '), dv = S.prTipo === 'devolucion', hasta = !dv && $('#pr_h') ? $('#pr_h').value : '';
+  if (f > hoy) return toast('La fecha no puede ser después de hoy', 'err');
+  const socio = nombreSocio(s0), so = socios().find(x => norm(x.nombre).trim() === norm(socio).trim());
+  if (dv && !so) { $('#pr_s').focus(); return toast(`${socio} no tiene préstamos anotados`, 'err'); }
+  const guardar = async () => {
+    let movId = null;
+    if (S.prCaja && S.arqueo && f === hoy && /efectivo/i.test(medio)) movId = DB.add('movimientos', { arqueoId: S.arqueo.id, tipo: dv ? 'egreso' : 'ingreso', concepto: dv ? `Devolución a socio: ${socio}` : `Préstamo de socio: ${socio}`, monto: v, medio, usuario: S.user.nombre, fecha: now(), prestamo: true, detalle: nota || (dv ? `Se le devolvió plata del préstamo a ${socio}` : `${socio} le prestó plata al salón`), ...(dv ? { recibe: socio } : {}) });
+    const id = DB.add('prestamos', { tipo: dv ? 'devolucion' : 'prestamo', socio, valor: v, fecha: f, medio, ...(nota ? { nota } : {}), ...(hasta ? { devolverEl: hasta } : {}), creadoPor: S.user.nombre, creadoEn: now(), ...(movId ? { movId } : {}) });
+    logAct('gasto', `${dv ? `Devolución al socio ${socio}` : `Préstamo del socio ${socio}`} · ${money(v)} (${medio})${movId ? (dv ? ' · salió de la caja' : ' · entró a la caja') : ''}${nota ? ' · ' + nota : ''}`, { monto: v });
+    if ($('#pr_comp') && $('#pr_comp').files && $('#pr_comp').files[0]) { const cid = await guardarComprobante('pr_comp', 'prestamos', id); if (cid) DB.update('prestamos', id, { comprobanteId: cid }); $('#pr_comp').value = ''; CH.compElegido($('#pr_comp')); }
+    ['#pr_s', '#pr_v', '#pr_o', '#pr_h'].forEach(k => { const e = $(k); if (e) e.value = ''; });
+    S.plData = null; S.plLData = null; S.balData = null;
+    toast(dv ? `Devolución anotada: ${socio} · ${money(v)}` : `Préstamo anotado: ${socio} · ${money(v)}`, 'ok'); render();
+  };
+  if (dv && v > so.debe) return confirmBox('Es más de lo que se le debe', `A <b>${esc(socio)}</b> se le deben ${money(so.debe)} y vas a anotar ${money(v)}. ¿Anotarlo igual?`, 'Anotar igual', guardar);
+  guardar();
+};
+A.prEditar = el => {
+  const x = S.prestamos.find(p => p.id === el.dataset.id); if (!x || !puedeSocios()) return;
+  const dv = x.tipo === 'devolucion';
+  MODAL = { type: 'prestamo', id: x.id };
+  openModal(`${mHead(dv ? 'Editar devolución' : 'Editar préstamo')}<div class="mb">
+    <div class="field"><label>Socio</label><input class="inp" id="pe_s" value="${esc(x.socio)}"></div>
+    <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="pe_v" inputmode="numeric" value="${num(x.valor)}"></div>
+      <div class="field"><label>Fecha</label><input type="date" class="inp" id="pe_f" max="${diaJornada(now())}" value="${esc(x.fecha)}"></div></div>
+    <div class="grid2"><div class="field"><label>${dv ? 'Cómo se le pagó' : 'Cómo entró la plata'}</label><select class="inp" id="pe_m">${[...new Set([...medios(), ...(x.medio ? [x.medio] : [])])].map(m => `<option ${m === x.medio ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      ${dv ? '<div></div>' : `<div class="field"><label>Se le devuelve el</label><input type="date" class="inp" id="pe_h" value="${esc(x.devolverEl || '')}"></div>`}</div>
+    <div class="field"><label>${dv ? 'Nota' : '¿Para qué fue la plata?'}</label><input class="inp" id="pe_o" value="${esc(x.nota || '')}"></div>
+    ${x.comprobanteId ? `<p class="small"><button class="lnk" data-act="compVer" data-id="${x.comprobanteId}">📎 Ver el comprobante</button></p>` : ''}${compCampoHTML('pe_comp', x.comprobanteId ? 'Cambiar el comprobante' : 'Comprobante (opcional)')}
+    ${x.movId ? `<p class="muted small">Esto ${dv ? 'salió de' : 'entró a'} la caja. Si cambias el valor, también cambia en la caja (si la caja de ese día sigue abierta).</p>` : ''}
+  </div><div class="mf"><button class="btn bad" data-act="prBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="prEditarOk" data-primary>Guardar</button></div>`);
+};
+A.prEditarOk = async () => {
+  const x = MODAL && S.prestamos.find(p => p.id === MODAL.id); if (!x) return closeModal();
+  const s0 = $('#pe_s').value.trim().replace(/\s+/g, ' '); if (!s0) return toast('Escribe el nombre del socio', 'err');
+  const v = leerValor('#pe_v'); if (!(v > 0)) return toast('Escribe el valor', 'err');
+  const f = $('#pe_f').value || x.fecha; if (f > diaJornada(now())) return toast('La fecha no puede ser después de hoy', 'err');
+  const socio = norm(s0).trim() === norm(x.socio).trim() ? s0 : nombreSocio(s0);
+  const d = { socio, valor: v, fecha: f, medio: $('#pe_m').value, nota: $('#pe_o').value.trim(), ...($('#pe_h') ? { devolverEl: $('#pe_h').value || '' } : {}), editadoPor: S.user.nombre, editadoEn: now() };
+  const cid = await guardarComprobante('pe_comp', 'prestamos', x.id); if (cid) d.comprobanteId = cid;
+  DB.update('prestamos', x.id, d);
+  if (x.movId && S.arqueo && S.movs.some(m => m.id === x.movId) && (v !== x.valor || socio !== x.socio)) DB.update('movimientos', x.movId, { monto: v, concepto: x.tipo === 'devolucion' ? `Devolución a socio: ${socio}` : `Préstamo de socio: ${socio}` });
+  logAct('gasto', `Editó ${x.tipo === 'devolucion' ? 'la devolución al socio' : 'el préstamo del socio'} ${x.socio}${v !== x.valor ? `: ${money(x.valor)} → ${money(v)}` : ''}`, { monto: v - x.valor });
+  S.plData = null; S.plLData = null; S.balData = null;
+  closeModal(); toast('Guardado', 'ok');
+};
+A.prBorrar = () => {
+  const x = MODAL && S.prestamos.find(p => p.id === MODAL.id); if (!x) return;
+  const dv = x.tipo === 'devolucion', enCaja = !!(x.movId && S.arqueo && S.movs.some(m => m.id === x.movId));
+  confirmBox(dv ? 'Eliminar devolución' : 'Eliminar préstamo', `¿Eliminar ${dv ? 'la devolución al socio' : 'el préstamo del socio'} <b>${esc(x.socio)}</b> por ${money(x.valor)}?${x.movId ? (enCaja ? ' También se quita de la caja de hoy.' : ' Ojo: quedó en una caja que ya se cerró; allá sigue igual.') : ''}`, 'Eliminar', () => {
+    DB.update('prestamos', x.id, { anulado: true, anuladoPor: S.user.nombre, anuladoEn: now() });
+    if (enCaja) DB.del('movimientos', x.movId);
+    logAct('gasto', `Eliminó ${dv ? 'la devolución al socio' : 'el préstamo del socio'} ${x.socio} · ${money(x.valor)}`, { monto: -x.valor });
+    S.plData = null; S.plLData = null; S.balData = null;
+    toast('Eliminado');
   }, true);
 };
 
@@ -9975,13 +10377,14 @@ function plRango(per) {
 async function plDatos(a, b) {
   const q = (col, f) => DB.query(col, f).catch(e => { console.warn(col, e); return []; });
   const fin = isFinite(b) ? b : now() + 864e5 * 365, dA = dayInput(a), dB = dayInput(fin), enRango = t => t >= a && t < fin;
-  const [vs0, vsC, mv, gs, pe, tr] = await Promise.all([
+  const [vs0, vsC, mv, gs, pe, tr, pr] = await Promise.all([
     q('ventas', [['cerradaEn', '>=', a], ['cerradaEn', '<', fin]]),
     q('ventas', [['cobradaEn', '>=', a], ['cobradaEn', '<', fin]]),
     q('movimientos', [['fecha', '>=', a], ['fecha', '<', fin]]),
     esPelu() ? q('gastos', [['fecha', '>=', dA], ['fecha', '<=', dB]]) : [],
     esPelu() ? q('pagosEquipo', [['pagadoEn', '>=', a], ['pagadoEn', '<', fin]]) : [],
     q('traslados', [['t', '>=', a], ['t', '<', fin]]),
+    esPelu() ? q('prestamos', [['fecha', '>=', dA], ['fecha', '<=', dB]]) : [],
   ]);
   /* la plata cuenta el día en que se cobró (cobradaEn), aunque después se haya corregido la fecha del servicio */
   const vsM = {}; [...vs0, ...vsC].forEach(v => { vsM[v.id] = v; });
@@ -10002,6 +10405,8 @@ async function plDatos(a, b) {
   });
   gs.filter(g => !g.anulado && !g.movId).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0 }); });
   pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
+  /* préstamos de socios y sus devoluciones (los que entraron o salieron de la caja ya están en los movimientos) */
+  pr.filter(x => !x.anulado && !x.movId).forEach(x => { const t = x.creadoEn && dayInput(x.creadoEn) === x.fecha ? x.creadoEn : mediodia(x.fecha); if (!enRango(t)) return; const n = Number(x.valor) || 0, dv = x.tipo === 'devolucion', o = de(x.medio || 'Efectivo'); if (dv) o.salidas += n; else o.entradas += n; lista.push({ t, tipo: dv ? 'out' : 'in', concepto: dv ? `Devolución al socio ${x.socio}` : `Préstamo del socio ${x.socio}`, detalle: x.nota || '', medio: x.medio || 'Efectivo', monto: n }); });
   tr.forEach(x => { const n = Number(x.monto) || 0; de(x.de).mov -= n; de(x.a).mov += n; lista.push({ t: x.t, tipo: 'tras', concepto: `Movió plata: ${x.de} → ${x.a}`, detalle: [x.nota, x.por].filter(Boolean).join(' · '), medio: x.de + ' → ' + x.a, monto: n, de: x.de, a: x.a }); });
   lista.sort((x, y) => (y.t || 0) - (x.t || 0));
   return { m, lista };
@@ -10036,7 +10441,7 @@ function plataHTML(titulo) {
       ${filas.map(x => `<tr><td><b>${esc(x.k)}</b></td><td class="num">${money(x.ventas)}</td><td class="num">${x.entradas ? money(x.entradas) : '<span class="muted">—</span>'}</td><td class="num">${x.salidas ? '− ' + money(x.salidas) : '<span class="muted">—</span>'}</td>${hayMov ? `<td class="num">${x.mov ? (x.mov > 0 ? '+ ' : '− ') + money(Math.abs(x.mov)) : '<span class="muted">—</span>'}</td>` : ''}<td class="num"><b>${money(x.neto)}</b></td></tr>`).join('')}
       <tr class="pl-tot"><td>Total ${per}</td><td class="num">${money(sum(filas, x => x.ventas))}</td><td class="num">${sum(filas, x => x.entradas) ? money(sum(filas, x => x.entradas)) : '—'}</td><td class="num">${sum(filas, x => x.salidas) ? '− ' + money(sum(filas, x => x.salidas)) : '—'}</td>${hayMov ? '<td class="num">—</td>' : ''}<td class="num">${money(E.neto + T.neto)}</td></tr>
     </tbody></table></div>
-    <p class="muted small" style="margin:8px 0 0">Otras entradas: gift cards vendidas y entradas de dinero en la caja. Gastos y pagos: gastos, pagos al equipo y salidas de dinero. Lo que se pagó con gift card no se cuenta aquí: esa plata entró el día que se vendió.</p>`}
+    <p class="muted small" style="margin:8px 0 0">Otras entradas: gift cards vendidas, préstamos de socios y entradas de dinero en la caja. Gastos y pagos: gastos, pagos al equipo, devoluciones a socios y salidas de dinero. Lo que se pagó con gift card no se cuenta aquí: esa plata entró el día que se vendió.</p>`}
   </section>`;
 }
 A.plPer = el => { S.plPer = el.dataset.p; S.plN = 30; render(); };
