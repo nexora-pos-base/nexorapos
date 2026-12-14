@@ -8,6 +8,9 @@
      (plantilla de Meta).
    - "Cotizando": escogió un servicio por WhatsApp y no agendó. Dentro de
      las 24 horas de su último mensaje se le escribe sin plantilla (gratis).
+   - ¿Cómo sigue tu piel?: 2 días después de un facial (limpiezas, dermapen,
+     plasma, peeling), desde las 10 a. m. Nunca por depilación, cejas,
+     pestañas ni masajes (plantilla de Meta).
    Cada envío queda en negocios/{nid}/waAuto para que la anfitriona lo
    revise en Seguimiento (su métrica de atención).
    La lógica no sabe de Firebase ni de WhatsApp: usa un "store" y "enviar".
@@ -17,7 +20,7 @@ import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo } from './bot.
 const H = 3600000, MIN = 60000;
 /* etapas del recordatorio: cuánto antes (L) y lo mínimo que debe faltar para que valga la pena (G) */
 export const ETAPAS = [['r1', 1 * H, 20 * MIN], ['r4', 4 * H, 2 * H], ['r24', 24 * H, 6 * H]];
-export const PLANTILLAS = { rec: 'recordatorio_cita', cal: 'calificacion_visita', na: 'te_esperamos' };
+export const PLANTILLAS = { rec: 'recordatorio_cita', cal: 'calificacion_visita', na: 'te_esperamos', piel: 'seguimiento_piel' };
 /* no se escribe de noche: de 9 p. m. a 7:30 a. m. */
 export const silencio = ms => { const m = ahoraBog(ms).min; return m >= 21 * 60 || m < 7 * 60 + 30; };
 const nom1 = n => String(n || '').trim().split(/\s+/)[0] || '';
@@ -110,6 +113,30 @@ export function planCotizando({ leads, citasFut, sesiones, ahoraMs, enviados }) 
   return out;
 }
 
+/* ---------- 5) ¿cómo sigue tu piel? 2 días después de un facial, desde las 10 a. m. ---------- */
+const normTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const NO_FACIAL = /depil|\bcera\b|ceja|pestan|lifting|laminad|masaj|espalda|cuerpo|corporal|\bunas?\b|\bmanos?\b|\bpies\b|manicur|pedicur|cutic/;
+const SI_FACIAL = /facial|limpieza|derma ?pen|plasma|peeling|microderm|hydra|hidrafac|antiacne|despigment/;
+/* catDe(item) → nombre de la categoría del servicio (ej: "Faciales y masajes", "Depilación · Combos") */
+export const esFacialItem = (i, catDe = () => '') => { const n = normTxt(i.nombre), c = normTxt(catDe(i)).replace(/faciales y masajes/g, 'faciales'); return !NO_FACIAL.test(n + ' ' + c) && (SI_FACIAL.test(n) || /facial/.test(c)); };
+export function planPiel({ ventas, clientes, ahoraMs, enviados, catDe }) {
+  const a = ahoraBog(ahoraMs); if (a.min < 10 * 60) return [];
+  const dia = sumarDias(a.fecha, -2), out = [], vistos = new Set();
+  for (const v of ventas.filter(v => v.estado === 'cerrada' && v.clienteId && v.cerradaEn && ahoraBog(v.cerradaEn).fecha === dia).sort((x, y) => x.cerradaEn - y.cerradaEn)) {
+    const fac = (v.items || []).filter(i => i.estado !== 'anulado' && i.tipo === 'servicio' && !i.garantia && esFacialItem(i, catDe));
+    const id = `piel_${v.clienteId}_${dia}`;   /* uno por clienta y día, aunque tenga varias ventas */
+    if (!fac.length || vistos.has(v.clienteId) || enviados.has(id)) continue;
+    const cli = clientes[v.clienteId]; if (!cli) continue;
+    vistos.add(v.clienteId);
+    const tel = telDe(null, cli); if (tel.length < 10) continue;
+    const ests = [...new Map(fac.filter(i => i.estilistaId).map(i => [i.estilistaId, { id: i.estilistaId, nombre: i.estilistaNombre || '' }])).values()];
+    const nombres = [...new Set(fac.map(i => nomServ(i.nombre)))];
+    out.push({ id, tipo: 'piel', tel: telWa(tel), venta: v, cliente: cli, nombre: nom1(cli.nombre), expertas: ests,
+      servicios: (nombres.length > 1 ? nombres.slice(0, 2).join(' y ') : nombres[0] || 'ritual facial') + (ests.length === 1 && ests[0].nombre ? ' con ' + nom1(ests[0].nombre) : '') });
+  }
+  return out;
+}
+
 /* ---------- el mensaje de cada uno ---------- */
 export function mensajeDe(x, cfg, ahoraMs) {
   const pl = { ...PLANTILLAS, ...((cfg.waAuto && cfg.waAuto.plantillas) || {}) }, idioma = (cfg.waAuto && cfg.waAuto.idioma) || 'es';
@@ -120,6 +147,7 @@ export function mensajeDe(x, cfg, ahoraMs) {
   }
   if (x.tipo === 'cal') return { tipo: 'plantilla', nombre: pl.cal, idioma, params: [x.nombre || 'hola', x.servicios || 'tu ritual'], botones: [`cal:5:${x.venta.id}`, `cal:4:${x.venta.id}`, `cal:2:${x.venta.id}`], resumen: `¿Cómo te pareció tu experiencia con ${x.servicios}?` };
   if (x.tipo === 'na') { const c = x.cita, p = [x.nombre || 'hola', 'ayer', serviciosTxt(c)]; return { tipo: 'plantilla', nombre: pl.na, idioma, params: p, botones: [`sg:reag:${c.id}`, `sg:no:na_${c.id}`], resumen: `No llegó ayer (${p[2]}): ¿reagendamos?` }; }
+  if (x.tipo === 'piel') return { tipo: 'plantilla', nombre: pl.piel, idioma, params: [x.nombre || 'hola', x.servicios || 'ritual facial'], botones: [`piel:bien:${x.id.slice(5)}`, `piel:duda:${x.id.slice(5)}`], resumen: `¿Cómo sigue tu piel? · ${x.servicios || 'facial'} (hace 2 días)` };
   if (x.tipo === 'cot') {
     const l = x.lead, srv = sinImperial(l.servicio || '') || 'tu ritual';
     return { tipo: 'botones', texto: `Hola${x.nombre ? ', ' + x.nombre : ''} 💖 Soy ${cfg.asistenteNombre || 'la asistente'} de ${cfg.nombre || 'nuestro salón'}. Vi que estabas mirando *${srv}* y quería saber si te ayudo a escoger día y hora ✨`,
@@ -137,13 +165,19 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
   const necesitaCitas = au.rec !== false || au.na;
   const citas = necesitaCitas ? await store.citasEntre(sumarDias(hoy, -1), sumarDias(hoy, 2)) : [];
   const idsCli = new Set(citas.map(c => c.clienteId).filter(Boolean));
-  const ventas = au.cal ? await store.ventasDesde(ahoraMs - 27 * H) : [];
+  const desdeV = Math.min(au.cal ? ahoraMs - 27 * H : Infinity, au.piel ? inicioMs(sumarDias(hoy, -2), '00:00') : Infinity);
+  const ventas = isFinite(desdeV) ? await store.ventasDesde(desdeV) : [];
+  /* categoría de cada servicio, para saber cuál es facial */
+  const catN = {};
+  if (au.piel && store.catalogo) { const cat = await store.catalogo().catch(() => null); if (cat) { const cn = Object.fromEntries((cat.categorias || []).map(c => [c.id, c.nombre || ''])); (cat.servicios || []).forEach(x => { catN[x.id] = cn[x.categoriaId] || ''; }); } }
+  const catDe = i => catN[i.productoId] || '';
   ventas.forEach(v => v.clienteId && idsCli.add(v.clienteId));
   const clientes = idsCli.size ? await store.clientesPorIds([...idsCli]) : {};
   if (!quiet) {
     if (au.rec !== false) plan.push(...planRecordatorios({ citas, ahoraMs, enviados, etapas: { r24: au.r24 !== false, r4: au.r4 !== false, r1: au.r1 !== false }, clientes }));
     if (au.cal) plan.push(...planCalificaciones({ ventas, clientes, ahoraMs, enviados, desdeMs: Number(au.desde) || 0 }));
     if (au.na) plan.push(...planNoAsistio({ citas, ahoraMs, enviados, clientes }));
+    if (au.piel) plan.push(...planPiel({ ventas, clientes, ahoraMs, enviados, catDe }));
     if (au.cot) {
       const leads = await store.leadsAbiertos();
       const cand = leads.filter(l => l.convertido === false && ahoraMs - (l.actualizadoEn || 0) <= 22 * H);

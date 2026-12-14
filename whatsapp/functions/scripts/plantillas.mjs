@@ -1,4 +1,4 @@
-/* Plantillas de Meta para los mensajes automáticos (recordatorio, calificación, "te esperamos").
+/* Plantillas de Meta para los mensajes automáticos (recordatorio, calificación, "te esperamos", ¿cómo sigue tu piel?).
    Meta las revisa en 1 o 2 días. Uso en Cloud Shell (la API key de YCloud se lee del secreto, no se imprime):
      export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b)"
      node scripts/plantillas.mjs crear     → las manda a aprobación (las que ya existen las deja)
@@ -17,6 +17,9 @@ export const PLANTILLAS = [
   { name: 'te_esperamos', category: 'MARKETING', components: [
     { type: 'BODY', text: 'Hola {{1}} 💖 Te esperábamos {{2}} para tu cita de {{3}} y nos quedamos con ganas de consentirte. ¿Quieres que te busquemos otro espacio?', example: { body_text: [['Paola', 'ayer', 'Manos']] } },
     { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Sí, reagendar' }, { type: 'QUICK_REPLY', text: 'Ahora no' }] }] },
+  { name: 'seguimiento_piel', category: 'UTILITY', components: [
+    { type: 'BODY', text: 'Hola {{1}} 🌿 Ya pasaron dos días de tu {{2}} en Imperial Studio. ¿Cómo sigue tu piel? Cuéntanos cómo te has sentido: si notas algo, nuestro equipo te responde por aquí.', example: { body_text: [['Paola', 'Limpieza Facial con Lilia']] } },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Muy bien' }, { type: 'QUICK_REPLY', text: 'Tengo una inquietud' }] }] },
 ];
 const [cmd = 'estado', wabaArg] = process.argv.slice(2);
 const nums = await api('/whatsapp/phoneNumbers?limit=20');

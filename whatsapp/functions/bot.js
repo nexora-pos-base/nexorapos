@@ -687,6 +687,12 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
       if (!s.d.servId) { s.d = {}; await empezarReserva(); return guardar(); }
       await avanzar('Busquemos un nuevo espacio para ti ✨'); return guardar();
     }
+    /* ¿cómo sigue tu piel? (2 días después del facial) */
+    if (k === 'piel') {
+      const r = await registrarAuto(store, op, ahoraMs, s, tel10);
+      if (r.accion === 'bien') { s.paso = 'menu'; out.push(txt(`¡Qué alegría${nombre1() ? ', ' + nombre1() : ''}! 💖 Recuerda usar protector solar todos los días y mantener tu piel hidratada 💧\n\nSi notas cualquier cosa, escríbenos por aquí.`)); return guardar(); }
+      await humano('tiene una inquietud sobre su piel después del facial'); return guardar();
+    }
     if (k === 'sg' && v.startsWith('cot:')) { const [id, aid] = v.slice(4).split(':'); if (store.marcarAuto && aid) await store.marcarAuto(aid, { respuesta: 'quiere ver espacios', respuestaEn: ahoraMs }).catch(() => {}); s.d = gServ(id) ? { servId: id } : {}; if (!s.d.servId) { await empezarReserva(); return guardar(); } await avanzar(); return guardar(); }
     if (k === 'gr') { await guardarGrab(v === 'si', 'botón'); return guardar(); }
     if (k === 'or') {
@@ -782,7 +788,7 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
 }
 
 /* ---------------- respuestas a los mensajes automáticos ----------------
-   rec:si|cambiar:<etapa>:<citaId> · cal:<5|4|2>:<ventaId> · sg:reag:<citaId> · sg:no:<id del envío> */
+   rec:si|cambiar:<etapa>:<citaId> · cal:<5|4|2>:<ventaId> · piel:bien|duda:<ventaId> · sg:reag:<citaId> · sg:no:<id del envío> */
 export async function registrarAuto(store, op, ahoraMs, s = {}, tel10 = '') {
   const [k, a, b, ...r] = String(op || '').split(':'), out = {};
   const suya = c => { const t = String((c && (c.telDigitos || c.telefono)) || '').replace(/\D/g, '').slice(-10); return c && (!tel10 || !t || t === tel10) ? c : null; };   /* solo su propia cita */
@@ -801,6 +807,9 @@ export async function registrarAuto(store, op, ahoraMs, s = {}, tel10 = '') {
   } else if (k === 'sg' && a === 'reag') {
     const cid = [b, ...r].join(':'); out.cita = suya(store.citaPorId ? await store.citaPorId(cid) : null);
     if (store.marcarAuto) await store.marcarAuto('na_' + cid, { respuesta: 'quiere reagendar', respuestaEn: ahoraMs }).catch(() => {});
+  } else if (k === 'piel' && (a === 'bien' || a === 'duda')) {
+    out.accion = a; out.ref = [b, ...r].join(':');
+    if (store.marcarAuto) await store.marcarAuto('piel_' + out.ref, { respuesta: a === 'bien' ? 'su piel está bien' : 'tiene una inquietud', respuestaEn: ahoraMs }).catch(() => {});
   } else if (k === 'sg' && a === 'no') {
     if (store.marcarAuto) await store.marcarAuto([b, ...r].join(':'), { respuesta: 'ahora no', respuestaEn: ahoraMs }).catch(() => {});
   }
