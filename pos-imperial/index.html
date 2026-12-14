@@ -7919,7 +7919,7 @@ const pctTxt = v => (Math.round(v * 10) / 10).toString().replace('.', ',') + '%'
 const r100up = v => Math.ceil(v / 100) * 100;
 const porcionDe = p => esInsumo(p) && p.vendePorcion && Number(p.porcion) > 0 ? Number(p.porcion) : 0;
 const ventaUnidad = p => Number(p.contenido) && (Number(p.precioVentaEnvase) || Number(p.costoEnvase)) ? (Number(p.precioVentaEnvase) || Number(p.costoEnvase)) / Number(p.contenido) : 0;
-const precioPorcion = p => porcionDe(p) ? r100up(ventaUnidad(p) * porcionDe(p)) : 0;
+const precioPorcion = p => porcionDe(p) ? (Number(p.precioPorcion) || r100up(ventaUnidad(p) * porcionDe(p))) : 0;
 /* la porción se dice en gramos aunque el envase venga en ml (champú: 1 ml ≈ 1 g) */
 const uPorc = u => u === 'ml' || u === 'g' ? 'g' : uCorta(u);
 const costoPorcion = p => Math.round(costoUnidad(p) * porcionDe(p));
@@ -8064,13 +8064,12 @@ A.ivInsumo = el => {
       <div class="iv-gan" id="in_gan"></div></div>
     <div class="iv-precios"><label class="chk"><input type="checkbox" id="in_vp" data-ch="inVp" ${p && p.vendePorcion ? 'checked' : ''}> Se le vende a la clienta por porción (ej. champú)</label>
       <div class="${p && p.vendePorcion ? '' : 'hidden'}" id="in_vpw"><div class="grid2"><div class="field"><label>Cada porción (<span class="in-up">${uPorc(u) === 'g' ? 'gramos' : uCorta(u)}</span>)</label><input class="inp" id="in_po" type="number" min="0" step="any" data-in="inPorcion" value="${p && p.porcion ? p.porcion : 13}"></div>
-        <div class="field"><label>Precio de la porción a la clienta <span class="muted small">(se calcula solo)</span></label><input class="inp money" id="in_pp" readonly tabindex="-1" style="background:var(--bg2, #f6f1ea);font-weight:650" value="" placeholder="Se calcula solo"></div></div>
-        <p class="muted small" style="margin:-2px 0 6px">Precio de venta del envase ÷ su contenido × la porción, redondeado a $100 hacia arriba. Si cambia el costo o el aumento, la porción cambia sola.</p>
+        <div class="field"><label>Precio de la porción a la clienta</label><input class="inp money" id="in_pp" data-selall inputmode="numeric" data-in="inPorcion" data-k="pp" value="${p && p.precioPorcion ? num(p.precioPorcion) : ''}" placeholder="Se calcula solo"></div></div>
         <div class="iv-gan" id="in_pgan"></div></div></div>`
     : `<div class="field"><label>Valor por <span class="in-u1">${u === 'und' ? 'unidad' : uCorta(u)}</span> que se le descuenta a quien lo aplica</label><input class="inp money" id="in_pu" data-exacto inputmode="numeric" value="${p && p.precioUnidad ? num(p.precioUnidad) : ''}" placeholder="$ 0"></div>`}
   </div><div class="mf">${p ? '<button class="btn bad" data-act="ivInsumoBorrar" style="margin-right:auto">Eliminar</button><button class="btn" data-act="ivInsumoDup" title="Crea otro igual (otra marca o referencia) con los mismos precios">Duplicar</button>' : ''}<button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="ivInsumoGuardar" data-primary>Guardar</button></div>`);
   MODAL.puManual = !!(p && p.precioUnidad && !(p.precioVentaEnvase && p.contenido && p.precioUnidad === c10(p.precioVentaEnvase / p.contenido)));
-  MODAL.ppManual = false;
+  MODAL.ppManual = !!(p && p.precioPorcion);
   if ($('#in_ce')) { if (p && p.costoEnvase && !p.precioVentaEnvase) IN.inPrecio({ dataset: { k: 'au' } }); else ivGanModal(); }
 };
 /* duplicar: el mismo insumo como nuevo (para otra marca o referencia), sin nombre ni existencias */
@@ -8090,14 +8089,14 @@ IN.inPrecio = el => {
   ivGanModal();
 };
 CH.inVp = el => { const w = $('#in_vpw'); if (w) w.classList.toggle('hidden', !el.checked); porcionCalc(); };
-IN.inPorcion = () => porcionCalc();
+IN.inPorcion = el => { if (el && el.dataset && el.dataset.k === 'pp') MODAL.ppManual = !!$('#in_pp').value; porcionCalc(); };
 /* precio de la porción = (precio de venta del envase ÷ contenido) × porción, redondeado a $100 hacia arriba */
 function porcionCalc() {
   const box = $('#in_pgan'); if (!box || !$('#in_po')) return;
   const n = inContenido(), po = parseFloat($('#in_po').value) || 0, ce = parseMoney(($('#in_ce') || {}).value || ''), pv = parseMoney(($('#in_pv') || {}).value || '') || ce, u = uCorta($('#in_u').value);
   const sug = n && po && pv ? r100up(pv / n * po) : 0;
-  if ($('#in_pp')) $('#in_pp').value = sug ? num(sug) : '';
-  const pp = sug, cp = n && ce ? ce / n * po : 0, rinde = n && po ? Math.floor(n / po) : 0;
+  if (!MODAL.ppManual && $('#in_pp')) $('#in_pp').value = sug ? num(sug) : '';
+  const pp = parseMoney($('#in_pp').value) || sug, cp = n && ce ? ce / n * po : 0, rinde = n && po ? Math.floor(n / po) : 0;
   box.innerHTML = !n || !po ? '<span class="muted small">Escribe el contenido del envase y cuánto es cada porción.</span>'
     : `<div class="row between"><span>Cada envase rinde</span><b>${num(rinde)} porciones de ${num(po)} ${uPorc($('#in_u').value)}</b></div>${cp ? `<div class="row between"><span>Costo real de la porción</span><b>${money(Math.round(cp))}</b></div>` : ''}<div class="row between"><span>Se le cobra a la clienta</span><b>${money(pp)}</b></div>${cp && pp ? `<div class="row between iv-gan-t" style="color:${pp < cp ? 'var(--bad)' : 'var(--ok)'}"><span>Ganancia</span><b>${money(Math.round(pp - cp))} por porción · ${money(Math.round((pp - cp) * rinde))} por envase</b></div>` : ''}`;
 }
@@ -8151,7 +8150,7 @@ A.ivInsumoGuardar = () => {
     if (!d.precioUnidad && pv && d.contenido) d.precioUnidad = c10(pv / d.contenido);
     if (!isNaN(au) && au !== aumentoDef()) DB.update('config', 'general', { aumentoInsumos: au });  /* el próximo insumo arranca con este aumento */
   }
-  if ($('#in_vp')) { d.vendePorcion = $('#in_vp').checked; d.porcion = Math.max(0, parseFloat($('#in_po').value) || 0); d.precioPorcion = 0; if (d.vendePorcion && !d.porcion) return toast('Escribe cuánto es cada porción', 'err'); }
+  if ($('#in_vp')) { d.vendePorcion = $('#in_vp').checked; d.porcion = Math.max(0, parseFloat($('#in_po').value) || 0); d.precioPorcion = MODAL.ppManual ? parseMoney($('#in_pp').value) : 0; if (d.vendePorcion && !d.porcion) return toast('Escribe cuánto es cada porción', 'err'); }
   if (!isNaN(st)) d.stock = st;
   let id = MODAL.id;
   if (id) DB.update('productos', id, d); else id = DB.add('productos', { ...d, stock: isNaN(st) ? 0 : st, orden: 900 + S.productos.length });
