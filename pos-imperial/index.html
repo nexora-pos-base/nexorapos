@@ -861,6 +861,8 @@ body.tema-imperial{
 .eq-cartera-k{display:flex;gap:18px}
 .eq-cartera-k div{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:8px 14px;min-width:130px}
 .eq-metas{margin-bottom:14px}
+.prom-t td{vertical-align:top}
+.prom-t .eq-meta-b{min-width:110px}
 .eq-metas.vacio{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .eq-metas-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .eq-meta-b{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0 4px}
@@ -996,6 +998,8 @@ body.tema-imperial{
 .aprob-fila{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(176,28,28,.15)}
 .aprob-fila:first-of-type{border-top:0}
 .aprob-espera{border:1px solid #e6c26b;background:#fffaf0;margin-bottom:14px}
+.aprob-listo{border:1px solid var(--ok2);background:#f3fbf5;margin-bottom:14px}
+.aprob-listo .aprob-fila{border-top-color:rgba(15,122,55,.15)}
 .aprob-nota{background:#fffaf0;border:1px solid #e6c26b;border-radius:10px;padding:8px 10px;margin:6px 0}
 .pg-sellos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
 @media (max-width:640px){.aprob-fila{flex-direction:column;align-items:flex-start}}
@@ -1069,7 +1073,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797280505';
+const APP_VER = '1797282234';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -1162,6 +1166,8 @@ const diaJornada = (t = Date.now()) => dayInput(t - CORTE_MS);
 const inicioDia = dia => new Date(dia + 'T00:00:00').getTime() + CORTE_MS;
 
 function toast(msg, type = '') {
+  /* a un usuario de solo ver no se le muestra "listo, guardado" de algo que no se guardó */
+  if (typeof S !== 'undefined' && S && S.user && S.user.soloVer && typeof bloqueaSoloVer === 'function' && bloqueaSoloVer.t && Date.now() - bloqueaSoloVer.t < 2500 && !/solo para ver/.test(String(msg))) return;
   const t = document.createElement('div');
   t.textContent = msg; if (type) t.className = type;
   $('#toast').appendChild(t);
@@ -1207,6 +1213,16 @@ const DEFAULT_PERMS = {
 };
 
 /* ---------------- capa de datos (Firestore o demo local) ---------------- */
+/* usuarios de solo ver (socios): ven todo como la administración, pero la app no guarda nada de lo que hagan.
+   Solo avisa si acaban de tocar algo (no por lo que la app guarda sola en segundo plano). */
+let ULT_TOQUE = 0;
+['click', 'keydown', 'change', 'submit'].forEach(ev => document.addEventListener(ev, () => { ULT_TOQUE = Date.now(); }, true));
+function bloqueaSoloVer(col) {
+  if (!(typeof S !== 'undefined' && S && S.user && S.user.soloVer)) return false;
+  const t = Date.now();
+  if (t - ULT_TOQUE < 2500 && (!bloqueaSoloVer.t || t - bloqueaSoloVer.t > 2500)) { bloqueaSoloVer.t = t; try { toast('Tu usuario es solo para ver: no se guardó ningún cambio', 'err'); } catch (e) { } }
+  return true;
+}
 const DB = (() => {
   let mode = null, nid = null, F = null, A = null, fdb = null, auth = null, authUser = null, simUid = null;
   const LKEY = 'nexorapos_demo_v1';
@@ -1288,6 +1304,7 @@ const DB = (() => {
       const s = await F.getDocFromServer(ref(col, id)); return s.exists() ? { id: s.id, ...s.data() } : null;
     },
     set(col, id, data, merge = true) {
+      if (bloqueaSoloVer(col)) return;
       if (mode === 'local') {
         store[col] = store[col] || {};
         store[col][id] = merge ? { ...(store[col][id] || {}), ...data } : { ...data };
@@ -1298,18 +1315,22 @@ const DB = (() => {
     add(col, data) { const id = this.newId(col); this.set(col, id, data, false); return id; },
     /* versiones que esperan la respuesta del servidor (para validar contraseñas con las reglas) */
     setAsync(col, id, data, merge = true) {
+      if (bloqueaSoloVer(col)) return Promise.reject(new Error('solo ver'));
       if (mode === 'local') { this.set(col, id, data, merge); return Promise.resolve(); }
       return F.setDoc(ref(col, id), data, { merge });
     },
     delAsync(col, id) {
+      if (bloqueaSoloVer(col)) return Promise.reject(new Error('solo ver'));
       if (mode === 'local') { this.del(col, id); return Promise.resolve(); }
       return F.deleteDoc(ref(col, id));
     },
     unsetAsync(col, id, field) {
+      if (bloqueaSoloVer(col)) return Promise.reject(new Error('solo ver'));
       if (mode === 'local') { const d = (store[col] || {})[id]; if (d) { delete d[field]; saveLocal(); notify(col); } return Promise.resolve(); }
       return F.updateDoc(ref(col, id), { [field]: F.deleteField() });
     },
     update(col, id, patch) {
+      if (bloqueaSoloVer(col)) return;
       if (mode === 'local') {
         if (!(store[col] || {})[id]) return;
         store[col][id] = { ...store[col][id], ...patch }; saveLocal(); notify(col); return;
@@ -1318,6 +1339,7 @@ const DB = (() => {
     },
     /* agrega elementos a un arreglo de forma atómica (funciona sin internet) */
     append(col, id, field, items, patch = {}) {
+      if (bloqueaSoloVer(col)) return;
       if (mode === 'local') {
         const d = (store[col] || {})[id]; if (!d) return;
         store[col][id] = { ...d, ...patch, [field]: [...(d[field] || []), ...items] }; saveLocal(); notify(col); return;
@@ -1326,6 +1348,7 @@ const DB = (() => {
     },
     /* modifica un documento leyendo su versión más reciente (transacción si hay internet) */
     mutate(col, id, fn, cached) {
+      if (bloqueaSoloVer(col)) return Promise.resolve(null);
       if (mode === 'local') {
         const d = (store[col] || {})[id]; if (!d) return;
         const patch = fn({ id, ...d }); if (patch) { store[col][id] = { ...d, ...patch }; saveLocal(); notify(col); } return;
@@ -1340,6 +1363,7 @@ const DB = (() => {
     },
     /* suma o resta a un número de forma atómica (stock) */
     inc(col, id, field, n) {
+      if (bloqueaSoloVer(col)) return;
       if (mode === 'local') {
         const d = (store[col] || {})[id]; if (!d) return;
         store[col][id] = { ...d, [field]: (Number(d[field]) || 0) + n }; saveLocal(); notify(col); return;
@@ -1347,6 +1371,7 @@ const DB = (() => {
       F.updateDoc(ref(col, id), { [field]: F.increment(n) }).catch(fail(col));
     },
     del(col, id) {
+      if (bloqueaSoloVer(col)) return;
       if (mode === 'local') { if (store[col]) { delete store[col][id]; saveLocal(); notify(col); } return; }
       F.deleteDoc(ref(col, id)).catch(fail(col));
     },
@@ -2191,7 +2216,7 @@ function appHTML() {
 function topHTML(title, extra = '', back = '') {
   return `${DB.mode === 'local' ? (window.NEXORA_DEMO_TIPO ? '<div class="demo-bar">Demostración de NEXORA POS · los datos son de ejemplo</div>' : '<div class="demo-bar">Modo demo · los datos quedan solo en este navegador. Configura Firebase para usarlo en varios equipos.</div>') : ''}${licBar()}
   <div class="top">${back ? `<button class="btn sm" data-act="${back}">${IC.back}</button>` : ''}<h1>${title}</h1>${extra}<div class="grow"></div>
-  <div class="uchip">${S.user.mant ? '<span>Soporte NEXORA</span>' : (rolName(S.user.rol)) !== S.user.nombre ? `<span>${esc((S.user.oficio && esPelu() ? S.user.oficio : '') || rolName(S.user.rol))}</span>` : ''}<b>${esc(S.user.nombre)}</b><button data-act="logoutUser">Cambiar</button></div></div>`;
+  <div class="uchip">${S.user.soloVer ? '<span title="Ve todo, pero no puede cambiar nada">👀 Socio · solo ver</span>' : S.user.mant ? '<span>Soporte NEXORA</span>' : (rolName(S.user.rol)) !== S.user.nombre ? `<span>${esc((S.user.oficio && esPelu() ? S.user.oficio : '') || rolName(S.user.rol))}</span>` : ''}<b>${esc(S.user.nombre)}</b><button data-act="logoutUser">Cambiar</button></div></div>`;
 }
 
 function viewHTML() {
@@ -3066,7 +3091,7 @@ function vCaja() {
       </div>
       <div class="card pad"><h3 class="sec-t">Salidas, retiros y entradas</h3>
         ${S.movs.length ? S.movs.map(m => m.retiro ? `<div class="list-row"><span><span class="tag warn">Retiro</span> <b>Se lo llevó ${esc(m.recoge || '')}</b><div class="muted small">${hhmm(m.fecha)} · entregó ${esc(m.usuario)}${m.nota ? ' · ' + esc(m.nota) : ''} · <button class="lnk small" data-act="rtRecibo" data-id="${m.id}">Comprobante</button></div></span><span class="row"><b style="color:var(--bad);white-space:nowrap">− ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`
-          : `<div class="list-row"><span><b>${esc(m.concepto)}</b>${m.recibe ? ` <span class="muted small">· a ${esc(m.recibe)}</span>` : ''}${m.detalle ? `<div class="small mov-det">${esc(m.detalle)}</div>` : ''}${m.aprob ? `<div style="margin-top:2px">${aprobSello(m)}${m.aprob.motivo ? ` <span class="small">${esc(m.aprob.motivo)}</span>` : ''}</div>` : ''}${m.compId ? `<button class="lnk small" data-act="compVer" data-id="${m.compId}">Ver soporte</button>` : ''}<div class="muted small">${hhmm(m.fecha)} · ${esc(m.medio)} · ${esc(m.usuario)}${m.tipo === 'egreso' ? ` · <button class="lnk small" data-act="mvRecibo" data-id="${m.id}">Recibo</button>` : ''}${m.tipo === 'egreso' && !m.retiro && perm('caja') ? ` · <button class="lnk small" data-act="movDet" data-id="${m.id}">${m.detalle ? 'Cambiar detalle' : '⚠️ Agregar para qué fue'}</button>` : ''}</div></span><span class="row"><b style="color:${m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--bad)'}">${m.tipo === 'ingreso' ? '+' : '−'} ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`).join('') : '<p class="muted small">Registra aquí lo que sale de la caja (un retiro de efectivo, un proveedor, un adelanto) o lo que entra que no es venta (más sencillo).</p>'}
+          : `<div class="list-row"><span><b>${esc(m.concepto)}</b>${m.recibe ? ` <span class="muted small">· a ${esc(m.recibe)}</span>` : ''}${m.detalle ? `<div class="small mov-det">${esc(m.detalle)}</div>` : ''}${m.aprob ? `<div style="margin-top:2px">${aprobSello(m)}${m.aprob.motivo ? ` <span class="small">${esc(m.aprob.motivo)}</span>` : ''}</div>` : ''}${m.compId ? `<button class="lnk small" data-act="compVer" data-id="${m.compId}">Ver soporte</button>` : ''}<div class="muted small">${hhmm(m.fecha)} · ${esc(m.medio)} · ${esc(m.usuario)}${m.tipo === 'egreso' ? ` · <button class="lnk small" data-act="mvRecibo" data-id="${m.id}">Recibo</button>` : ''}${grupoBtn(m)}${m.tipo === 'egreso' && !m.retiro && perm('caja') ? ` · <button class="lnk small" data-act="movDet" data-id="${m.id}">${m.detalle ? 'Cambiar detalle' : '⚠️ Agregar para qué fue'}</button>` : ''}</div></span><span class="row"><b style="color:${m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--bad)'}">${m.tipo === 'ingreso' ? '+' : '−'} ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`).join('') : '<p class="muted small">Registra aquí lo que sale de la caja (un retiro de efectivo, un proveedor, un adelanto) o lo que entra que no es venta (más sencillo).</p>'}
         ${salidas.length || entradas.length ? `<div class="list-row" style="font-weight:750"><span>Neto</span><span>${money(sum(entradas, m => m.monto) - sum(salidas, m => m.monto))}</span></div>` : ''}
       </div>
     </div>
@@ -3179,6 +3204,7 @@ function vVentas() {
   if (S.vTab === 'comisiones' && esPelu() && perm('comisiones')) return vComisiones();
   if (S.vTab === 'meseros' && !esPelu()) return vMeseros();
   if (S.vTab === 'equipo' && esPelu() && (puedeAdministrar() || perm('comisiones'))) return vEquipoDash();
+  if (S.vTab === 'prom' && esPelu() && (puedeAdministrar() || perm('comisiones'))) return vPromedios();
   if (S.vTab === 'actividad' && perm('actividad')) return vActividad();
   const hoy = S.ventasDia === diaJornada(now());
   let list;
@@ -4995,7 +5021,7 @@ A.vAMesa = el => {
    ===================================================================== */
 S.vTab = 'dia'; S.mPer = 'hoy'; S.mData = null; S.aData = null; S.aUser = ''; S.aTipo = '';
 function ventasTabs() {
-  const t = esPelu() ? [['dia', 'Ventas del día'], ...(puedeAdministrar() || perm('comisiones') ? [['equipo', 'Equipo']] : [])] : [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
+  const t = esPelu() ? [['dia', 'Ventas del día'], ...(puedeAdministrar() || perm('comisiones') ? [['equipo', 'Equipo'], ['prom', 'Promedios']] : [])] : [['dia', 'Ventas del día'], ['meseros', 'Ranking de meseros']];
   if (perm('actividad')) t.push(['actividad', 'Registro de actividad']);
   return `<div class="tabs" style="margin-bottom:16px">${t.map(([k, l]) => `<button class="${S.vTab === k ? 'on' : ''}" data-act="vTab" data-t="${k}">${l}</button>`).join('')}</div>`;
 }
@@ -6516,6 +6542,10 @@ function estadoPagos() {
       const com = netoDe(r), sp = sueldoPeriodo(u, p);
       return { ...p, r, com, sueldo: sp.sueldo, sueldoDias: sp.dias ? sp : null, total: com + sp.sueldo, pago };
     });
+    /* tope de pago al mes (ej: Katherine, $2.000.000): en cada mes se paga hasta el tope; lo que pase no se paga.
+       Los periodos ya pagados cuentan con lo que se les pagó; los bonos van aparte del tope. */
+    const tope = Number(u.topeMes) || 0;
+    if (tope) { const lleva = {}; per.forEach(p => { const mes = (p.hasta || p.desde || '').slice(0, 7), antes = lleva[mes] || 0; let tot = p.total; if (p.pago) tot = Number(p.pago.pagado != null ? p.pago.pagado : p.pago.total) || 0; else { const cab = Math.min(p.total, Math.max(0, tope - antes)); if (cab < p.total) { p.recorte = p.total - cab; p.total = cab; tot = cab; } } p.tope = { mes, tope, antes }; lleva[mes] = antes + tot; }); }
     const actual = per[per.length - 1];
     if (!actual.pago) { actual.bonos = bonosPendientes(u.id); actual.bono = sum(actual.bonos, b => b.valor); actual.total += actual.bono; }
     const pendientes = per.filter(p => p.k < 0 && !p.pago && p.total > 0);
@@ -6569,7 +6599,7 @@ function vPagos() {
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
-      <p class="pg-det">${det}</p>${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}${e.u.anotacion ? `<p class="pg-det com-nota">📌 ${esc(e.u.anotacion)}</p>` : ''}
+      <p class="pg-det">${det}</p>${a.tope && !a.pago ? `<p class="pg-det pg-tope">🔝 Tope del mes: ${money(a.tope.tope)} · ${a.recorte ? `<b>llegó al tope</b>: lo que pasa (${money(a.recorte)}) no se paga` : `le faltan ${money(Math.max(0, a.tope.tope - a.tope.antes - (a.total - (a.bono || 0))))} para llegar`}${a.tope.antes ? ` · ya se le pagaron ${money(a.tope.antes)} este mes` : ''}</p>` : ''}${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}${e.u.anotacion ? `<p class="pg-det com-nota">📌 ${esc(e.u.anotacion)}</p>` : ''}
       ${a.pago ? `<div class="pg-sellos">${a.pago.porFuera ? '<span class="tag">Pagado por fuera de la app</span>' : ''}${aprobSello(a.pago)}${a.pago.firma && a.pago.firma.img ? '<span class="firma-ok">✓ Firmó de recibido</span>' : '<span class="tag warn">✍️ Falta su firma (la hace en su app)</span>'}${a.pago.compId ? `<button class="lnk small" data-act="compVer" data-id="${a.pago.compId}">Ver soporte</button>` : ''}</div>` : ''}
       <footer>${e.esEst ? `<button class="btn sm" data-act="pgVer" data-u="${e.u.id}" data-d="${a.desde}">Ver servicios</button>` : ''}${a.pago ? `<button class="btn sm" data-act="pgRecibo" data-id="${a.pago.id}">Comprobante</button>` : `<button class="btn sm pri" data-act="pgPagar" data-u="${e.u.id}" data-d="${a.desde}" ${a.total > 0 ? '' : 'disabled'}>Registrar pago</button>`}</footer>
     </article>`;
@@ -7179,6 +7209,7 @@ function editUserPelu(u) {
   const comHTML = `<div class="grid2"><div class="field"><label>Comisión por servicios (%)</label><input class="inp" id="us_cs" type="number" min="0" max="100" step="1" value="${u && u.comServ != null ? u.comServ : nuevo ? 50 : ''}" placeholder="Ej: 50"></div>
     <div class="field"><label>Comisión por productos (%)</label><input class="inp" id="us_cp" type="number" min="0" max="100" step="1" value="${u && u.comProd != null ? u.comProd : nuevo ? 0 : ''}" placeholder="0 = no gana por productos"></div></div>
     ${nuevo ? '<p class="muted small" style="margin:-4px 0 8px">50% de servicios = el valor del servicio se reparte mitad para quien lo hace y mitad para el salón.</p>' : ''}
+    <div class="field"><label>Tope de pago al mes <span class="muted small">(opcional)</span></label><input class="inp money" id="us_tope" inputmode="numeric" value="${u && u.topeMes ? num(u.topeMes) : ''}" placeholder="Sin tope"><p class="muted small" style="margin:4px 0 0">Lo máximo que se le paga en un mes por sus ventas (ej: 2.000.000). Lo que pase del tope no se paga.</p></div>
     ${comHistCampoHTML(u)}
     <div class="field"><label>Forma de pago</label><div class="chips" id="us_pago">${FORMAS_PAGO.map(([k, l]) => `<button type="button" class="${formaPago(u) === k ? 'on' : ''}" data-act="usPago" data-k="${k}">${l}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>
@@ -7200,6 +7231,7 @@ function editUserPelu(u) {
 A.usPago = el => { $$('#us_pago button').forEach(b => b.classList.toggle('on', b === el)); };
 const pagoElegido = () => { const b = $('#us_pago button.on'); return b ? b.dataset.k : 'semanal'; };
 const haceElegido = () => $$('#us_hace button.on').map(b => b.dataset.g);
+const topeLeido = () => { const e = $('#us_tope'); if (!e) return null; let v = parseMoney(e.value); if (v > 0 && v < 1000) v *= 1000; return v > 0 ? v : 0; };
 A.saveUserPelu = async () => {
   const n = $('#us_n').value.trim().replace(/\s+/g, ' ');
   if (!n) return toast('Escribe el nombre', 'err');
@@ -7212,12 +7244,12 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', ...(anotLeida() != null ? { anotacion: anotLeida() } : {}), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', ...(anotLeida() != null ? { anotacion: anotLeida() } : {}), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(topeLeido() != null ? { topeMes: topeLeido() } : {}), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
+    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), topeMes: topeLeido() || 0, comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '' };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
@@ -7500,6 +7532,88 @@ A.metasGuardar = () => {
   const metas = { dia: r('#mt_d'), semana: r('#mt_s'), mes: r('#mt_m') };
   DB.update('config', 'general', { metas }); logAct('ajustes', `Metas de venta: día ${money(metas.dia)}, semana ${money(metas.semana)}, mes ${money(metas.mes)}`);
   closeModal(); toast('Metas guardadas', 'ok');
+};
+
+/* =====================================================================
+   PROMEDIOS (Ventas → Promedios)
+   - Cada especialista: cuánto vende en promedio por semana y por mes desde que entró
+     (o desde que el salón empezó a vender), cómo va esta semana y este mes, y una meta
+     sugerida (el promedio + 10 %) para ajustar las metas de la semana y del mes.
+   - Recaudo: cuánto cobra en promedio cada persona que recibe la plata (Paola, Rapchell…):
+     ventas que cobró y entradas de dinero (abonos, gift cards), sin préstamos de socios.
+   ===================================================================== */
+S.promData = null;
+function datosProm() {
+  if (S.promData && (S.promData.cargando || now() - S.promData.t < 120000)) return S.promData.cargando ? null : S.promData;
+  S.promData = { cargando: true, t: now() };
+  const st = now() - 200 * 864e5;
+  Promise.all([DB.query('ventas', [['cerradaEn', '>=', st]]), DB.query('movimientos', [['fecha', '>=', st]])])
+    .then(([vs, mv]) => { S.promData = { t: now(), vs: vs.filter(v => v.estado === 'cerrada'), mv }; render(); })
+    .catch(e => { console.error(e); S.promData = { t: now(), vs: [], mv: [], error: true }; render(); });
+  return null;
+}
+A.promAct = () => { S.promData = null; render(); };
+const redMeta = v => Math.ceil(v / 50000) * 50000;
+function vPromedios() {
+  const head = topHTML('Ventas', '<button class="btn sm" data-act="promAct">Actualizar</button>'), tabs = ventasTabs(), d = datosProm();
+  if (!d) return head + `<div class="wrap">${tabs}<div class="card empty">Calculando promedios…</div></div>`;
+  const hoy = diaJornada(now()), sem = lunesDe(hoy), mes = hoy.slice(0, 7), admin = puedeAdministrar() && !(S.user && S.user.soloVer);
+  const dDesde = f => Math.max(1, diasEntre(f, hoy) + 1);
+  const ini = d.vs.length ? diaJornada(Math.min(...d.vs.map(v => v.cerradaEn))) : hoy;   /* el salón empezó a vender */
+  const enSem = v => diaJornada(v.cerradaEn) >= sem, enMes = v => diaJornada(v.cerradaEn).slice(0, 7) === mes;
+  const diasSem = Math.min(7, dDesde(sem)), diasMes = dDesde(mes + '-01');
+  /* ---- especialistas ---- */
+  const filas = estilistas().map(u => {
+    const vsU = d.vs.filter(v => (v.items || []).some(i => i.estado !== 'anulado' && i.estilistaId === u.id));
+    const val = l => { const r = comisionesDe(l).find(x => x.id === u.id); return r ? r.sv + r.pv : 0; };
+    const desde = [u.ingreso || '', ini].sort().pop(), dias = dDesde(desde), venta = val(vsU);
+    const pSem = venta / dias * 7, pMes = venta / dias * 30, vSem = val(vsU.filter(enSem)), vMes = val(vsU.filter(enMes));
+    return { u, desde, dias, venta, pSem, pMes, vSem, vMes, mSem: Number(u.metaSem) || 0, mMes: Number(u.metaMes) || 0 };
+  }).filter(f => f.venta || f.mSem || f.mMes).sort((a, b) => b.pSem - a.pSem);
+  const barra = (v, meta) => { if (!meta) return ''; const pc = Math.min(100, Math.round(v / meta * 100)); return `<div class="eq-meta-b ${pc >= 100 ? 'ok' : ''}" style="margin-top:4px"><i style="width:${pc}%"></i></div><span class="muted small">${pc}% de ${money(meta)}</span>`; };
+  const ritmo = (v, dPer, largo, prom) => { if (!prom) return ''; const proy = v / dPer * largo, pc = Math.round(proy / prom * 100); return `<span class="muted small">Va a un ritmo del ${pc}% de su promedio</span>`; };
+  const tablaE = filas.length ? `<div style="overflow:auto"><table class="tbl prom-t"><thead><tr><th>Especialista</th><th class="num">Promedio por semana</th><th class="num">Promedio por mes</th><th class="num">Esta semana</th><th class="num">Este mes</th><th class="num">Meta sugerida</th></tr></thead><tbody>
+    ${filas.map(f => `<tr><td><b>${esc(f.u.nombre)}</b><div class="muted small">Desde el ${esc(fCorta(f.desde))} · ${f.dias} días · vendió ${money(f.venta)}${Number(f.u.topeMes) ? ` · tope de pago ${money(f.u.topeMes)}` : ''}</div></td>
+      <td class="num"><b>${money(Math.round(f.pSem))}</b></td><td class="num"><b>${money(Math.round(f.pMes))}</b></td>
+      <td class="num">${money(f.vSem)}<div>${f.mSem ? barra(f.vSem, f.mSem) : ritmo(f.vSem, diasSem, 7, f.pSem)}</div></td>
+      <td class="num">${money(f.vMes)}<div>${f.mMes ? barra(f.vMes, f.mMes) : ritmo(f.vMes, diasMes, 30, f.pMes)}</div></td>
+      <td class="num small">Semana <b>${money(redMeta(f.pSem * 1.1))}</b><br>Mes <b>${money(redMeta(f.pMes * 1.1))}</b>${f.mSem || f.mMes ? `<div class="muted">Meta actual: ${f.mSem ? money(f.mSem) + ' sem.' : ''}${f.mSem && f.mMes ? ' · ' : ''}${f.mMes ? money(f.mMes) + ' mes' : ''}</div>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Todavía no hay ventas de las especialistas.</div>';
+  /* ---- todo el salón ---- */
+  const totS = sum(d.vs, v => v.total || 0), dS = dDesde(ini), sSem = totS / dS * 7, sMes = totS / dS * 30, m = metasCfg();
+  const salon = `<div class="kpis" style="margin-bottom:14px">
+      <div class="card kpi"><div class="l">Promedio del salón por semana</div><div class="v">${money(Math.round(sSem))}</div><div class="muted small">Desde el ${esc(fCorta(ini))} (${dS} días) · meta actual ${m.semana ? money(m.semana) : 'sin meta'}</div></div>
+      <div class="card kpi"><div class="l">Promedio del salón por mes</div><div class="v">${money(Math.round(sMes))}</div><div class="muted small">Meta actual ${m.mes ? money(m.mes) : 'sin meta'}</div></div>
+      <div class="card kpi"><div class="l">Meta sugerida (+10 %)</div><div class="v" style="font-size:20px">${money(redMeta(sSem * 1.1))} <span class="muted small">semana</span></div><div class="muted small">${money(redMeta(sMes * 1.1))} al mes</div></div></div>
+    ${admin ? `<div class="row wrap" style="gap:8px;margin:-4px 0 14px"><button class="btn sm pri" data-act="promMetasSalon" data-s="${redMeta(sSem * 1.1)}" data-m="${redMeta(sMes * 1.1)}">Usar la meta sugerida para el salón</button>${filas.length ? '<button class="btn sm" data-act="promMetasEq">Poner la meta sugerida a cada especialista</button>' : ''}</div>` : ''}`;
+  /* ---- recaudo por persona ---- */
+  const rec = {};
+  const add = (quien, t, medio, monto, venta) => { if (!quien || !(monto > 0)) return; const o = rec[quien] = rec[quien] || { n: quien, total: 0, ef: 0, tr: 0, mes: 0, dias: new Set(), ventas: new Set(), primera: t }; o.total += monto; if (/efectivo/i.test(medio || '')) o.ef += monto; else o.tr += monto; if (diaJornada(t).slice(0, 7) === mes) o.mes += monto; o.dias.add(diaJornada(t)); if (venta) o.ventas.add(venta); o.primera = Math.min(o.primera, t); };
+  d.vs.forEach(v => (v.pagos || []).forEach(p => { if (p.medio === 'Gift card' || p.medio === 'Abono') return; add(v.cobradaPor || v.cerradaPor, v.cobradaEn || v.cerradaEn, p.medio, Number(p.monto) || 0, v.id); }));
+  d.mv.filter(x => x.tipo === 'ingreso' && !x.prestamo).forEach(x => add(x.usuario, x.fecha, x.medio, Number(x.monto) || 0));
+  const rl = Object.values(rec).sort((a, b) => b.total - a.total);
+  const recaudo = rl.length ? `<div style="overflow:auto"><table class="tbl prom-t"><thead><tr><th>Quién cobra</th><th class="num">Promedio por día que cobró</th><th class="num">Promedio por semana</th><th class="num">Promedio por mes</th><th class="num">Este mes</th><th class="num">Total</th></tr></thead><tbody>
+    ${rl.map(o => { const dd = dDesde(diaJornada(o.primera)); return `<tr><td><b>${esc(o.n)}</b><div class="muted small">${o.ventas.size} ${o.ventas.size === 1 ? 'venta' : 'ventas'} · cobró ${o.dias.size} ${o.dias.size === 1 ? 'día' : 'días'} · 💵 ${money(o.ef)} · 📲 ${money(o.tr)}</div></td><td class="num"><b>${money(Math.round(o.total / Math.max(1, o.dias.size)))}</b></td><td class="num">${money(Math.round(o.total / dd * 7))}</td><td class="num">${money(Math.round(o.total / dd * 30))}</td><td class="num">${money(o.mes)}</td><td class="num">${money(o.total)}</td></tr>`; }).join('')}
+    </tbody></table></div>` : '<div class="empty">Todavía no hay cobros.</div>';
+  return head + `<div class="wrap">${tabs}${salon}
+    <section class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">Promedio de ventas de cada especialista</h3><p class="muted small" style="margin:0 0 10px">Lo que vende en promedio desde que entró (o desde que el salón empezó a vender). La meta sugerida es su promedio + 10 %. Con pocas semanas de datos los promedios todavía se están acomodando.</p>${tablaE}</section>
+    <section class="card pad"><h3 class="sec-t" style="margin:0 0 4px">Promedio de recaudo</h3><p class="muted small" style="margin:0 0 10px">Lo que cobra cada persona que recibe la plata: las ventas que cobró y las entradas de dinero (abonos y gift cards). No cuenta préstamos de socios.</p>${recaudo}</section></div>`;
+}
+A.promMetasSalon = el => {
+  if (!puedeAdministrar()) return;
+  const semana = +el.dataset.s || 0, mesM = +el.dataset.m || 0, m = metasCfg();
+  confirmBox('Metas del salón', `La meta de la semana queda en <b>${money(semana)}</b> y la del mes en <b>${money(mesM)}</b>${m.dia ? ` (la del día sigue en ${money(m.dia)})` : ''}.`, 'Guardar metas', () => {
+    DB.update('config', 'general', { metas: { ...m, semana, mes: mesM } }); logAct('ajustes', `Metas del salón con el promedio + 10 %: semana ${money(semana)}, mes ${money(mesM)}`); toast('Metas guardadas', 'ok');
+  });
+};
+A.promMetasEq = () => {
+  if (!puedeAdministrar() || !S.promData || !S.promData.vs) return;
+  const d = S.promData, hoy = diaJornada(now()), ini = d.vs.length ? diaJornada(Math.min(...d.vs.map(v => v.cerradaEn))) : hoy;
+  const l = estilistas().map(u => { const vsU = d.vs.filter(v => (v.items || []).some(i => i.estado !== 'anulado' && i.estilistaId === u.id)), r = comisionesDe(vsU).find(x => x.id === u.id), venta = r ? r.sv + r.pv : 0, dias = Math.max(1, diasEntre([u.ingreso || '', ini].sort().pop(), hoy) + 1); return { u, sem: redMeta(venta / dias * 7 * 1.1), mes: redMeta(venta / dias * 30 * 1.1) }; }).filter(x => x.sem);
+  if (!l.length) return toast('Todavía no hay ventas para calcularlas', 'err');
+  confirmBox('Meta de cada especialista', l.map(x => `<b>${esc(x.u.nombre)}</b>: ${money(x.sem)} a la semana · ${money(x.mes)} al mes`).join('<br>'), 'Guardar metas', () => {
+    l.forEach(x => DB.update('usuarios', x.u.id, { metaSem: x.sem, metaMes: x.mes })); logAct('ajustes', `Metas de cada especialista con su promedio + 10 %`); toast('Metas guardadas', 'ok');
+  });
 };
 /* ---------- tablero de estilistas (Ventas → Estilistas) ---------- */
 function vEquipoDash(tablero) {
@@ -8545,8 +8659,9 @@ A.ventaEditarOk = () => {
    ===================================================================== */
 const PERM_RECEP = [['todo', 'Acceso total: ve y maneja todo, igual que la administración', 'Todo'], ['cobrar', 'Cobrar y abrir o cerrar la caja', 'Caja'], ['gastos', 'Anotar gastos', 'Gastos'], ['inventario', 'Inventario (contar y pedir)', 'Inventario'], ['ventas', 'Ver las ventas y reportes', 'Ventas'], ['descuentos', 'Hacer descuentos y cambiar precios', 'Descuentos'], ['anular', 'Anular ventas', 'Anular']];
 const PERM_RECEP_DEF = { todo: 1, cobrar: 1, gastos: 1, inventario: 1 };
-const TIPOS_ACC = [['aseo', 'Aseo', 'Solo ve su checklist del día: lo que tiene que hacer y lo que se está acabando.'], ['est', 'Especialista', 'Manicurista, estilista, cosmiatra… Ve sus citas, lo que ha vendido, lo que lleva ganado, sus cuentas de cobro, la firma de sus pagos y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['ver', 'Solo ver agenda', 'Ve la agenda de todas cada día (por ejemplo, para planear el contenido). No agenda ni cambia nada.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.']];
-const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? 'admin' : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : u.rol === 'aseo' ? 'aseo' : u.rol === 'visor' ? 'ver' : '';
+const TIPOS_ACC_SOCIO = ['socio', 'Socio · solo ver', 'Ve todo igual que la administración (ventas, caja, gastos, pagos, reportes), pero no puede cambiar nada.'];
+const TIPOS_ACC = [['aseo', 'Aseo', 'Solo ve su checklist del día: lo que tiene que hacer y lo que se está acabando.'], ['est', 'Especialista', 'Manicurista, estilista, cosmiatra… Ve sus citas, lo que ha vendido, lo que lleva ganado, sus cuentas de cobro, la firma de sus pagos y el checklist.'], ['recep', 'Recepción', 'Maneja la agenda, los clientes y el checklist, y lo que le marques abajo.'], ['ver', 'Solo ver agenda', 'Ve la agenda de todas cada día (por ejemplo, para planear el contenido). No agenda ni cambia nada.'], ['admin', 'Administrador', 'Ve y cambia todo: ventas, pagos, ajustes y el equipo.'], TIPOS_ACC_SOCIO];
+const tipoAcceso = u => !u || u.activo === false ? '' : u.rol === 'admin' ? (u.soloVer ? 'socio' : 'admin') : u.sinAcceso ? '' : u.rol === 'cajero' ? 'recep' : u.rol === 'estilista' ? 'est' : u.rol === 'aseo' ? 'aseo' : u.rol === 'visor' ? 'ver' : '';
 const tipoTxt = t => (TIPOS_ACC.find(x => x[0] === t) || [, 'No entra'])[1];
 const permRecep = u => ({ ...PERM_RECEP_DEF, ...((u && u.permisos) || {}) });
 /* qué puede hacer recepción (lo usa perm() en la peluquería) */
@@ -8558,10 +8673,10 @@ function permPeluRecep(u, k) {
   if (k === 'anularVenta') return !!p.anular;
   return !!p[k];
 }
-const puedeTxt = u => { const t = tipoAcceso(u), vt = u && u.verTodas ? ' · ve la agenda de todas' : ''; if (t === 'admin') return 'Todo'; if (t === 'ver') return 'Ver la agenda de todas (solo mirar)'; if (t === 'aseo') return 'Su checklist del día' + vt; if (t === 'recep' && permRecep(u).todo) return 'Todo (igual que la administración)'; if (t === 'est') return 'Sus citas, sus ventas, sus cuentas de cobro y el checklist' + vt; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
+const puedeTxt = u => { const t = tipoAcceso(u), vt = u && u.verTodas ? ' · ve la agenda de todas' : ''; if (t === 'admin') return 'Todo'; if (t === 'socio') return 'Ve todo como la administración, sin cambiar nada'; if (t === 'ver') return 'Ver la agenda de todas (solo mirar)'; if (t === 'aseo') return 'Su checklist del día' + vt; if (t === 'recep' && permRecep(u).todo) return 'Todo (igual que la administración)'; if (t === 'est') return 'Sus citas, sus ventas, sus cuentas de cobro y el checklist' + vt; if (t === 'recep') { const p = permRecep(u); return ['Agenda y clientes', ...PERM_RECEP.filter(([k]) => p[k]).map(x => x[2])].join(' · '); } return ''; };
 const linkApp = () => { try { return location.origin + location.pathname.replace(/index\.html$/, '') + (LINK_NEG ? '?n=' + LINK_NEG : ''); } catch (e) { return ''; } };
 function accesoHTML() {
-  const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(a)) - ['admin', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
+  const con = S.usuarios.filter(u => tipoAcceso(u)).sort((a, b) => ['admin', 'socio', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(a)) - ['admin', 'socio', 'recep', 'est', 'aseo', 'ver'].indexOf(tipoAcceso(b)) || a.nombre.localeCompare(b.nombre, 'es'));
   const sin = S.usuarios.filter(u => !tipoAcceso(u) && u.activo !== false);
   const tag = (t, u) => `<span class="tag ${t === 'admin' || (t === 'recep' && permRecep(u).todo) ? 'ok' : t === 'recep' ? 'info' : ''}">${t === 'est' && oficioDe(u) ? esc(oficioDe(u)) : tipoTxt(t)}</span>`;
   return `<div class="card acc-card" style="max-width:760px;overflow:auto">
@@ -8616,17 +8731,17 @@ A.accGuardar = async () => {
   const t = MODAL.tipo, tenia = !!tipoAcceso(u), pin = $('#ac_pin').value.trim();
   if (pin && !/^\d{4}$/.test(pin)) return toast('La contraseña debe tener 4 números', 'err');
   if (!tenia && !pin) { $('#ac_pin').focus(); return toast('Ponle una contraseña de 4 números', 'err'); }
-  const rol = t === 'admin' ? 'admin' : t === 'recep' ? 'cajero' : t === 'aseo' ? 'aseo' : t === 'ver' ? 'visor' : 'estilista';
-  const nAdmins = S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length;
-  if (u && u.rol === 'admin' && rol !== 'admin') { if (u.id === S.user.id) return toast('No puedes quitarte a ti mismo el acceso de administrador', 'err'); if (nAdmins < 2) return toast('Debe quedar al menos un administrador', 'err'); }
+  const rol = t === 'admin' || t === 'socio' ? 'admin' : t === 'recep' ? 'cajero' : t === 'aseo' ? 'aseo' : t === 'ver' ? 'visor' : 'estilista';
+  const nAdmins = S.usuarios.filter(x => x.rol === 'admin' && !x.soloVer && x.activo !== false).length;
+  if (u && u.rol === 'admin' && !u.soloVer && (rol !== 'admin' || t === 'socio')) { if (u.id === S.user.id) return toast('No puedes quitarte a ti mismo el acceso de administrador', 'err'); if (nAdmins < 2) return toast('Debe quedar al menos un administrador', 'err'); }
   const permisos = {}; $$('.ac-p').forEach(c => { permisos[c.dataset.k] = c.checked ? 1 : 0; });
-  const d = { rol, sinAcceso: false, verTodas: (t === 'aseo' || t === 'est') && !!($('#ac_vt') && $('#ac_vt').checked), ...(rol === 'cajero' ? { permisos } : {}) };
+  const d = { rol, soloVer: t === 'socio', sinAcceso: false, verTodas: (t === 'aseo' || t === 'est') && !!($('#ac_vt') && $('#ac_vt').checked), ...(rol === 'cajero' ? { permisos } : {}) };
   if (!u) {
     const n = ($('#ac_n').value || '').trim().replace(/\s+/g, ' ');
     if (!n) { $('#ac_n').focus(); return toast('Escribe el nombre', 'err'); }
     if (norm(n).replace(/\s+/g, '') === 'mantenimiento') return toast('"Mantenimiento" es el usuario de soporte de NEXORA. Usa otro nombre.', 'err');
     if (S.usuarios.some(x => norm(x.nombre).trim() === norm(n).trim())) return toast('Ya hay alguien con ese nombre. Escoge a esa persona en la lista o usa el apellido.', 'err');
-    const base = t === 'ver' ? { fijo: false, cargo: 'Contenido', atiende: false, comServ: 0, comProd: 0 } : t === 'aseo' ? { fijo: true, cargo: 'Aseo', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : t === 'est' ? { atiende: true, comServ: 50, comProd: 0, pago: 'semanal' } : t === 'recep' ? { fijo: true, cargo: 'Recepción', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : { atiende: false, comServ: 0, comProd: 0 };
+    const base = t === 'socio' ? { fijo: false, cargo: 'Socio', atiende: false, comServ: 0, comProd: 0 } : t === 'ver' ? { fijo: false, cargo: 'Contenido', atiende: false, comServ: 0, comProd: 0 } : t === 'aseo' ? { fijo: true, cargo: 'Aseo', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : t === 'est' ? { atiende: true, comServ: 50, comProd: 0, pago: 'semanal' } : t === 'recep' ? { fijo: true, cargo: 'Recepción', atiende: false, sueldo: 0, pago: 'mensual', desde: diaJornada(now()), comServ: 0, comProd: 0 } : { atiende: false, comServ: 0, comProd: 0 };
     id = DB.add('usuarios', { nombre: n, activo: true, verVentas: false, ...base, ...d, orden: S.usuarios.length + 1, creadoEn: now() });
     u = { id, nombre: n };
   } else DB.update('usuarios', id, d);
@@ -8636,7 +8751,7 @@ A.accGuardar = async () => {
 };
 A.accQuitar = () => {
   const u = MODAL && gUser(MODAL.id); if (!u || u.id === S.user.id) return;
-  if (u.rol === 'admin' && S.usuarios.filter(x => x.rol === 'admin' && x.activo !== false).length < 2) return toast('Debe quedar al menos un administrador', 'err');
+  if (u.rol === 'admin' && !u.soloVer && S.usuarios.filter(x => x.rol === 'admin' && !x.soloVer && x.activo !== false).length < 2) return toast('Debe quedar al menos un administrador', 'err');
   confirmBox('Quitar acceso', `${esc(u.nombre)} ya no podrá entrar a la app. Sigue igual en la agenda, en las ventas y en Pagos.`, 'Quitar acceso', () => {
     DB.update('usuarios', u.id, { rol: 'mesero', sinAcceso: true }); DB.del('pines', u.id);
     logAct('ajustes', `Le quitó el acceso a la app a ${u.nombre}`);
@@ -9311,6 +9426,7 @@ const segFila = (izq, der) => `<div class="list-row seg-fila"><span>${izq}</span
    También descarga las listas para subirlas a Meta Ads como público personalizado.
    ===================================================================== */
 S.segTab = 'hoy'; S.rmk = null; S.rmkAud = {}; let RMK_CARGANDO = false;
+S.rmkF = ''; S.rmkCanal = ''; S.rmkQ = ''; S.rmkN = 40; S.rmkLista = [];
 async function cargarRmk() {
   if (RMK_CARGANDO) return; RMK_CARGANDO = true;
   try {
@@ -9432,6 +9548,26 @@ function rmkHTML(d) {
       <li>Crea también un público de quienes <b>interactuaron con tu Instagram o Facebook en los últimos 30 días</b> y muéstrales el mismo anuncio.</li>
     </ol>
     <p class="muted small" style="margin:6px 0 0">Meta necesita unas 100 personas o más para usar una lista: mientras crecen las listas, usa la de todas las clientas.${puedeAdministrar() ? '' : ' Las listas las descarga la administración.'}</p></section>`;
+  /* lista de clientes para impactar por WhatsApp, correo y remarketing */
+  const GN = [['canc', 'Canceló o no llegó'], ['cot', 'Cotizó y no agendó'], ['nunca', 'Nunca ha venido'], ['una', 'Vino una vez'], ['dorm', 'No vuelve'], ['cruz', 'Ofrecerle otra área'], ['fiel', 'Fiel']];
+  const gDe = {}; GN.forEach(([k, l]) => G[k].forEach(x => { if (x.cid && !gDe[x.cid]) gDe[x.cid] = [k, l]; }));
+  const conMail = c => /\S+@\S+\.\S+/.test(c.email || ''), conTel = c => String(c.telDigitos || c.telefono || '').replace(/\D/g, '').length >= 10;
+  const todos = S.clientes.filter(c => c.nombre && !fuera(c)).map(c => { const h = hist[c.id], u = ultV(c, h); return { c, g: gDe[c.id] || (fut.has(c.id) ? ['cita', 'Tiene cita'] : ['activa', 'Al día']), u, vis: visitas(c, h) }; });
+  const qn = norm(S.rmkQ || '').trim();
+  const lis = todos.filter(x => (!S.rmkF || x.g[0] === S.rmkF) && (!S.rmkCanal || (S.rmkCanal === 'wa' ? conTel(x.c) : conMail(x.c))) && (!qn || norm(x.c.nombre).includes(qn) || String(x.c.telefono || '').replace(/\D/g, '').includes(qn.replace(/\D/g, '') || '~')))
+    .sort((a, b) => (b.u || 0) - (a.u || 0) || a.c.nombre.localeCompare(b.c.nombre, 'es'));
+  S.rmkLista = lis.map(x => ({ nombre: x.c.nombre, tel: x.c.telefono || x.c.telDigitos || '', email: x.c.email || '', cumple: x.c.cumple || '', visitas: x.vis, ultima: x.u ? diaJornada(x.u) : '', gastado: Number(x.c.gastado) || 0, grupo: x.g[1], origen: (x.c.origen && x.c.origen.red) || '', servicio: x.c.ultimoServicio || '' }));
+  const cnt = k => todos.filter(x => x.g[0] === k).length, nTel = lis.filter(x => conTel(x.c)).length, nMail = lis.filter(x => conMail(x.c)).length, adminL = puedeAdministrar();
+  const lista = `<section class="card pad rmk-lista" style="margin-top:14px"><div class="row between wrap" style="gap:8px"><div><h3 class="sec-t" style="margin:0">Lista de clientes para contactar</h3><span class="muted small">${lis.length} ${lis.length === 1 ? 'cliente' : 'clientes'} · ${nTel} con celular · ${nMail} con correo</span></div>
+      ${adminL ? `<span class="row wrap" style="gap:6px"><button class="btn sm" data-act="rmkExcel" ${lis.length ? '' : 'disabled'}>Descargar para Excel</button><button class="btn sm" data-act="rmkCorreos" ${nMail ? '' : 'disabled'}>Copiar los correos</button></span>` : ''}</div>
+    <div class="row wrap" style="gap:8px;margin:10px 0"><input class="inp" style="max-width:240px" data-in="rmkQ" data-keep id="rmk_q" value="${esc(S.rmkQ)}" placeholder="Buscar por nombre o celular">
+      <div class="chips pl-per">${[['', 'Todas'], ...GN, ['cita', 'Tiene cita'], ['activa', 'Al día']].map(([k, l]) => `<button class="${S.rmkF === k ? 'on' : ''}" data-act="rmkF" data-k="${k}">${esc(l)}${k ? ` (${cnt(k)})` : ''}</button>`).join('')}</div>
+      <div class="chips pl-per">${[['', 'Cualquier medio'], ['wa', '📲 Con celular'], ['mail', '✉️ Con correo']].map(([k, l]) => `<button class="${S.rmkCanal === k ? 'on' : ''}" data-act="rmkCanal" data-k="${k}">${l}</button>`).join('')}</div></div>
+    ${lis.length ? `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Cliente</th><th>Grupo</th><th>Celular</th><th>Correo</th><th>Última visita</th><th></th></tr></thead><tbody>
+      ${lis.slice(0, S.rmkN).map(x => { const t = x.c.telefono || x.c.telDigitos || ''; return `<tr><td><b>${esc(x.c.nombre)}</b><div class="muted small">${x.vis} ${x.vis === 1 ? 'visita' : 'visitas'}${x.c.cumple ? ' · 🎂 ' + esc(x.c.cumple.split('-').reverse().join('/')) : ''}</div></td><td><span class="tag">${esc(x.g[1])}</span></td><td class="small">${esc(t) || '<span class="muted">—</span>'}</td><td class="small">${conMail(x.c) ? esc(x.c.email) : '<span class="muted">—</span>'}</td><td class="small">${x.u ? esc(fCorta(diaJornada(x.u))) : '<span class="muted">nunca</span>'}</td>
+        <td class="num" style="white-space:nowrap">${conTel(x.c) ? `<a class="btn sm ok" href="${waLink(t, `Hola, ${nom1(x.c.nombre)} ✨ `)}" target="_blank" rel="noopener">WhatsApp</a>` : ''} ${conMail(x.c) ? `<a class="btn sm" href="mailto:${esc(x.c.email)}?subject=${encodeURIComponent(neg)}">Correo</a>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>${lis.length > S.rmkN ? `<button class="btn block" data-act="rmkMas" style="margin-top:10px">Ver ${Math.min(40, lis.length - S.rmkN)} más</button>` : ''}` : '<div class="empty">Nadie con ese filtro.</div>'}
+    <p class="muted small" style="margin:8px 0 0">El archivo para Excel trae nombre, celular, correo, cumpleaños, visitas, última visita, grupo y de dónde llegó. Para anuncios en Meta usa las listas de arriba.${nMail < lis.length / 3 ? ' Pocas clientas tienen correo: pídanlo al cobrar y anótenlo en su ficha.' : ''}</p></section>`;
   return plan + `<div class="seg-grid" style="margin-top:14px">
       ${segCard('🔁', 'Cancelaron o no llegaron', `Últimos 60 días · no han vuelto ni tienen cita. ${pend('canc')} por escribir.`, filas('canc'), 'Nadie para recuperar aquí.')}
       ${segCard('🥈', 'Vinieron una sola vez', `Hace 14 a 120 días · sin cita. ${pend('una')} por escribir.`, filas('una'), 'Nadie por ahora.')}
@@ -9440,8 +9576,27 @@ function rmkHTML(d) {
       ${segCard('😴', 'Frecuentes que no vuelven', `2 o más visitas y la última hace más de 2 meses. ${pend('dorm')} por escribir.`, filas('dorm'), 'Nadie por ahora.')}
       ${segCard('✨', 'Ofrecerles otra área', `Vienen seguido pero siempre a lo mismo. ${pend('cruz')} por escribir.`, filas('cruz'), 'Nadie por ahora.')}
       ${segCard('💎', 'Pedir referidos', `Tus clientas más fieles (3 o más visitas). ${pend('fiel')} por escribir.`, filas('fiel'), 'Todavía no hay clientas con 3 visitas.')}
-    </div>` + meta;
+    </div>` + meta + lista;
 }
+A.rmkF = el => { S.rmkF = el.dataset.k; S.rmkN = 40; render(); };
+A.rmkCanal = el => { S.rmkCanal = el.dataset.k; S.rmkN = 40; render(); };
+IN.rmkQ = el => { S.rmkQ = el.value; S.rmkN = 40; render(); const i = $('#rmk_q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+A.rmkMas = () => { S.rmkN += 40; render(); };
+A.rmkExcel = () => {
+  if (!puedeAdministrar()) return;
+  const l = S.rmkLista || []; if (!l.length) return;
+  const cab = ['Nombre', 'Celular', 'Correo', 'Cumpleaños', 'Visitas', 'Última visita', 'Grupo', 'Llegó por', 'Último servicio'];
+  const filas = l.map(x => [x.nombre, x.tel, x.email, x.cumple ? x.cumple.split('-').reverse().join('/') : '', x.visitas, x.ultima, x.grupo, x.origen, x.servicio]);
+  const csv = '\ufeff' + [cab, ...filas].map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-${diaJornada(now())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  logAct('clientes', `Descargó la lista de clientes para contactar (${l.length})`); toast(`Lista descargada: ${l.length} clientes`, 'ok');
+};
+A.rmkCorreos = async () => {
+  if (!puedeAdministrar()) return;
+  const m = [...new Set((S.rmkLista || []).map(x => x.email).filter(e => /\S+@\S+\.\S+/.test(e || '')))];
+  if (!m.length) return toast('Nadie en esta lista tiene correo', 'err');
+  try { await navigator.clipboard.writeText(m.join(', ')); toast(`${m.length} correos copiados: pégalos en "CCO" de tu correo`, 'ok'); } catch (e) { prompt('Copia los correos:', m.join(', ')); }
+};
 
 function vSeguimiento() {
   syncSeg();
@@ -10766,7 +10921,7 @@ IN.balDif = el => {
    ===================================================================== */
 /* quién aprueba: los que se escojan en Ajustes → Permisos; si no hay ninguno, el administrador */
 const aprobadoresCfg = () => (Array.isArray(S.cfg.aprobadores) ? S.cfg.aprobadores : []).filter(id => gUser(id));
-const esAprobador = () => !!S.user && (aprobadoresCfg().length ? aprobadoresCfg().includes(S.user.id) : (S.user.rol === 'admin' || (DB.isOwner && !S.user.mant)));
+const esAprobador = () => !!S.user && !S.user.soloVer && (aprobadoresCfg().length ? aprobadoresCfg().includes(S.user.id) : (S.user.rol === 'admin' || (DB.isOwner && !S.user.mant)));
 const necesitaAprob = () => typeof esPelu === 'function' && esPelu() && !!S.user && !esAprobador();
 const marcaAprob = (que) => ({ porAprobar: true, aprob: { estado: 'pendiente', que, pide: S.user.nombre, pideId: S.user.id, en: now() } });
 
@@ -10813,8 +10968,10 @@ function porAprobarHTML() {
       ${l.length > 12 ? `<p class="muted small" style="margin:6px 0 0">Y ${l.length - 12} más.</p>` : ''}</div>`;
   }
   const mios = l.filter(p => (p.x.aprob || {}).pideId === S.user.id);
-  if (!mios.length) return '';
-  return `<div class="card pad aprob-espera"><b>⏳ ${mios.length === 1 ? 'Una cosa tuya espera' : `${mios.length} cosas tuyas esperan`} la aprobación de la administración</b><div class="small" style="margin-top:4px">${mios.slice(0, 5).map(p => `${esc(p.tipo)}: ${esc(aprobTitulo(p.col, p.x))}`).join('<br>')}</div></div>`;
+  const okMios = (S.movs || []).filter(m => m.tipo === 'egreso' && !m.retiro && m.aprob && m.aprob.estado === 'aprobado' && m.aprob.pideId === S.user.id && !m.grupoEnviado);
+  if (!mios.length && !okMios.length) return '';
+  return (mios.length ? `<div class="card pad aprob-espera"><b>⏳ ${mios.length === 1 ? 'Una cosa tuya espera' : `${mios.length} cosas tuyas esperan`} la aprobación de la administración</b><div class="small" style="margin-top:4px">${mios.slice(0, 5).map(p => `${esc(p.tipo)}: ${esc(aprobTitulo(p.col, p.x))}`).join('<br>')}</div></div>` : '')
+    + (okMios.length ? `<div class="card pad aprob-listo"><b>✅ ${okMios.length === 1 ? 'Te aprobaron una salida: envíala' : `Te aprobaron ${okMios.length} salidas: envíalas`} al grupo de gastos</b>${okMios.map(m => `<div class="aprob-fila"><span class="small">${esc(m.concepto || 'Salida')} · <b>${money(m.monto)}</b>${m.aprob.por ? ' · aprobó ' + esc(m.aprob.por) : ''}</span><button class="btn sm ok" data-act="grupoGasto" data-id="${m.id}">📲 Enviar al grupo</button></div>`).join('')}</div>` : '');
 }
 A.aprobOk = el => {
   if (!esAprobador()) return toast('Solo quien aprueba puede hacerlo', 'err');
@@ -10839,6 +10996,32 @@ A.aprobNoOk = () => {
   logAct('caja', `No aprobó: ${APROB_COLS.find(c => c[0] === MODAL.col)[1]} · ${aprobTitulo(MODAL.col, x)} · ${m}`);
   if (MODAL.col === 'saldos') S.balData = null;
   closeModal(); toast('Quedó como no aprobado');
+};
+/* salida aprobada → mensaje al grupo de WhatsApp donde se mandan los gastos del salón.
+   En el celular se comparte con la foto del soporte (se escoge el grupo en WhatsApp);
+   en el computador se abre WhatsApp con el mensaje listo para escoger el grupo. */
+const grupoListo = m => m && m.tipo === 'egreso' && !m.retiro && (!m.aprob || m.aprob.estado === 'aprobado');
+const grupoBtn = m => !esPelu() || !grupoListo(m) ? '' : m.grupoEnviado ? ` · <span class="tag ok" title="${esc(m.grupoEnviado.por || '')} · ${esc(fechaHora(m.grupoEnviado.en))}">✓ Enviado al grupo</span> <button class="lnk small" data-act="grupoGasto" data-id="${m.id}">Reenviar</button>` : ` · <button class="lnk small" data-act="grupoGasto" data-id="${m.id}" style="font-weight:700">📲 Enviar al grupo de gastos</button>`;
+function grupoTxt(m) {
+  const a = m.aprob || {};
+  return [`💸 *Salida de caja${a.estado === 'aprobado' ? ' aprobada' : ''}* · ${negocioNom()}`, `📅 ${fechaHora(m.fecha)}`, `🧾 ${m.concepto || 'Salida'}`, m.detalle ? `📝 ${m.detalle}` : '', `💵 *${money(m.monto)}* (${m.medio || 'Efectivo'})`, m.recibe ? `👤 Se le entregó a: ${m.recibe}` : '', `✍️ La anotó: ${m.usuario || ''}`, a.estado === 'aprobado' ? `✅ Aprobó: ${a.por || ''}` : ''].filter(Boolean).join('\n');
+}
+A.grupoGasto = async el => {
+  const id = el.dataset.id, m = (S.movs || []).find(x => x.id === id) || (S.gaMovs || []).find(x => x.id === id); if (!m || !grupoListo(m)) return;
+  const txt = grupoTxt(m), movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) { }
+  let listo = false;
+  if (movil && navigator.share) {
+    try {
+      let files = [];
+      if (m.compId) { const c = await DB.get('comprobantes', m.compId).catch(() => null); if (c && c.img) { const b = await (await fetch(c.img)).blob(); files = [new File([b], 'soporte.jpg', { type: b.type || 'image/jpeg' })]; } }
+      await navigator.share(files.length && navigator.canShare && navigator.canShare({ files }) ? { text: txt, files } : { text: txt }); listo = true;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  if (!listo) window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  DB.update('movimientos', id, { grupoEnviado: { por: S.user.nombre, en: now() } }); m.grupoEnviado = { por: S.user.nombre, en: now() };
+  logAct('caja', `Envió al grupo de gastos la salida ${m.concepto || ''} (${money(m.monto)})`);
+  toast(listo ? 'Escoge el grupo de gastos en WhatsApp' : `Escoge el grupo de gastos en WhatsApp${m.compId ? ' y adjunta la foto del soporte' : ''}`, 'ok'); render();
 };
 /* sello que se muestra junto a cada cosa en las listas */
 const aprobSello = x => !x || !x.aprob ? '' : x.aprob.estado === 'pendiente' ? '<span class="tag warn">⏳ Por aprobar</span>' : x.aprob.estado === 'rechazado' ? `<span class="tag bad" title="${esc(x.aprob.motivo || '')}">✕ No aprobado por ${esc(x.aprob.por || '')}</span>` : `<span class="tag ok">✓ Aprobado por ${esc(x.aprob.por || '')}</span>`;
