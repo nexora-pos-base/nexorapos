@@ -263,6 +263,9 @@ textarea.inp{min-height:70px;resize:vertical}
 .bal-fila .inp{max-width:170px;text-align:right}
 .bal-difs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .bal-dif{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;border-radius:12px;background:var(--warn2);font-size:13.5px;line-height:1.45}
+.bal-cta{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.bal-cons{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--warn2);font-size:13.5px}
+.bal-cons .row{gap:8px;margin-top:6px;flex-wrap:wrap}
 .bal-ok{padding:9px 14px;border-radius:12px;background:var(--ok2);color:var(--ok);font-size:13.5px;font-weight:600}
 b.neg,.bal-d.neg{color:var(--bad)}
 b.pos,.bal-d.pos{color:var(--ok)}
@@ -1078,7 +1081,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797358425';
+const APP_VER = '1797358730';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -3020,7 +3023,7 @@ A.retiro = () => {
   if (!S.arqueo) return toast('Primero abre la caja', 'err');
   const ef = efectivoEnCaja(), t = retiroTope();
   const sug = t && ef >= t ? Math.floor(ef / t) * t : 0;
-  const quienes = (S.cfg.retiroPersonas || []).slice(0, 8);
+  const quienes = (S.cfg.retiroPersonas || []).slice(0, 8), cb = cuentasBanco();
   MODAL = { type: 'retiro' };
   openModal(`${mHead('Retiro de efectivo')}<div class="mb">
     <p class="muted small" style="margin-bottom:10px">Anota el efectivo que se llevan de la caja y quién se lo lleva. Se descuenta de lo que debe haber en efectivo.</p>
@@ -3028,23 +3031,62 @@ A.retiro = () => {
     <div class="field" style="margin-top:10px"><label>Valor que se llevan</label><input class="inp money" id="rt_m" inputmode="numeric" value="${sug ? num(sug) : ''}" placeholder="$ 0" autofocus></div>
     <div class="field"><label>¿Quién se lo lleva?</label><input class="inp" id="rt_q" list="rt_ql" autocomplete="off" placeholder="Nombre de la persona"><datalist id="rt_ql">${quienes.map(q => `<option value="${esc(q)}">`).join('')}</datalist>
       ${quienes.length ? `<div class="chips" style="margin-top:6px">${quienes.map(q => `<button type="button" data-act="rtQuien" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}</div>
-    <div class="field"><label>Nota (opcional)</label><input class="inp" id="rt_n" placeholder="Ej: consignación en el banco, bolsa #12"></div>
+    ${cb.length ? `<div class="field"><label>¿Qué se va a hacer con esta plata?</label><select class="inp" id="rt_d">${cb.map(c => `<option value="${esc(c)}">Se consigna en ${esc(c)}</option>`).join('')}<option value="">Otra cosa (se la lleva un socio, un pago…)</option></select><div class="muted small" style="margin-top:4px">Si se consigna, después se sube la foto del comprobante de la consignación.</div></div>` : ''}
+    <div class="field"><label>Nota (opcional)</label><input class="inp" id="rt_n" placeholder="Ej: bolsa #12"></div>
     <label class="chk"><input type="checkbox" id="rt_pr" checked> Imprimir comprobante para que lo firme quien se lo lleva</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveRetiro" data-primary>Registrar retiro</button></div>`);
 };
 A.rtQuien = el => { $('#rt_q').value = el.dataset.q; };
+/* el retiro que se consigna: quien lo lleva sube la foto del comprobante y la plata pasa del efectivo a la cuenta */
+const rtConsHTML = m => m.consignacion ? ` · <span class="firma-ok">✓ Consignado en ${esc(m.consignacion.cuenta)}</span> ${verCompsHTML(m.consignacion.comps || [])}` : m.consignar ? ` · <button class="lnk small" data-act="rtConsig" data-id="${m.id}" style="color:var(--warn);font-weight:650">📎 Subir la consignación</button>` : ` · <button class="lnk small" data-act="rtConsig" data-id="${m.id}">Se consignó</button>`;
+A.rtConsig = async el => {
+  const id = el.dataset.id;
+  const m = (S.movs || []).find(x => x.id === id) || ((S.balData && S.balData.porCons) || []).find(x => x.id === id) || await DB.get('movimientos', id);
+  if (!m) return toast('No encontré ese retiro', 'err');
+  if (m.consignacion) return toast('Ese retiro ya tiene su consignación', 'err');
+  const cb = cuentasBanco(); if (!cb.length) return toast('Primero agrega la cuenta del banco en los medios de pago', 'err');
+  const hoy = diaJornada(now()), dia = dayInput(m.fecha);
+  MODAL = { type: 'rtConsig', id, m };
+  openModal(`${mHead('Comprobante de la consignación')}<div class="mb">
+    <div class="list-row"><span>Retiro del ${esc(fCorta(dia))}${m.recoge ? ' · lo llevó ' + esc(m.recoge) : ''}</span><b>${money(m.monto)}</b></div>
+    <div class="grid2" style="margin-top:10px"><div class="field"><label>¿En qué cuenta se consignó?</label><select class="inp" id="rc_c">${cb.map(c => `<option ${c === m.consignar ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Día de la consignación</label><input class="inp" type="date" id="rc_f" value="${hoy}" min="${dia}" max="${hoy}"></div></div>
+    <div class="field"><label>Valor consignado</label><input class="inp money" id="rc_v" inputmode="numeric" value="${num(m.monto)}"></div>
+    <label class="comp-sube" style="margin-top:2px"><input type="file" id="rc_comp" accept="image/*" multiple data-ch="compElegido" hidden><span id="rc_comp_t" data-t0="📎 Foto del comprobante de la consignación (una o varias)">📎 Foto del comprobante de la consignación (una o varias)</span></label>
+    <div class="field" style="margin-top:10px"><label>Nota <span class="muted small">(opcional)</span></label><input class="inp" id="rc_n" placeholder="Ej: consignado en el corresponsal"></div>
+    <p class="muted small" style="margin:4px 0 0">Al guardar, esa plata pasa del efectivo a la cuenta en "¿Cuánto tenemos hoy?".</p>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="rtConsigOk" data-primary>Guardar consignación</button></div>`);
+};
+A.rtConsigOk = async () => {
+  const M = MODAL; if (!M || M.type !== 'rtConsig') return;
+  const cuenta = $('#rc_c').value, hoy = diaJornada(now()), f = $('#rc_f').value || hoy, nota = $('#rc_n').value.trim();
+  let v = parseMoney($('#rc_v').value); if (v > 0 && v < 1000) v *= 1000;
+  if (!(v > 0)) return toast('Escribe el valor que se consignó', 'err');
+  if (v > (Number(M.m.monto) || 0)) return toast(`No puede ser más que el retiro (${money(M.m.monto)})`, 'err');
+  if (f > hoy || f < dayInput(M.m.fecha)) return toast('Revisa el día de la consignación', 'err');
+  const inp = $('#rc_comp'); if (!inp || !inp.files || !inp.files.length) return toast('Sube la foto del comprobante de la consignación', 'err');
+  const b = $('#modal [data-act="rtConsigOk"]'); if (b) { b.disabled = true; b.textContent = 'Guardando…'; }
+  const comps = await guardarComprobantes('rc_comp', 'movimientos', M.id);
+  if (!comps.length) { if (b) { b.disabled = false; b.textContent = 'Guardar consignación'; } return; }
+  const t = f === hoy ? now() : new Date(f + 'T12:00:00').getTime();
+  const trId = DB.add('traslados', { t, de: 'Efectivo', a: cuenta, monto: v, nota: `Consignación del retiro del ${fCorta(dayInput(M.m.fecha))}${M.m.recoge ? ' (lo llevó ' + M.m.recoge + ')' : ''}${nota ? ' · ' + nota : ''}`, por: S.user.nombre, retiroId: M.id, comps });
+  DB.update('movimientos', M.id, { consignacion: { cuenta, monto: v, fecha: f, trasladoId: trId, comps, por: S.user.nombre, en: now(), ...(nota ? { nota } : {}) } });
+  logAct('caja', `Subió la consignación del retiro de ${money(M.m.monto)}: ${money(v)} en ${cuenta}`, { monto: v });
+  S.balData = null; S.plData = null; S.plLData = null; closeModal(); toast('Consignación guardada', 'ok'); render();
+};
 A.saveRetiro = () => {
   if (!S.arqueo) return closeModal();
   let m = parseMoney($('#rt_m').value); if (m > 0 && m < 1000) m *= 1000;
-  const q = $('#rt_q').value.trim().replace(/\s+/g, ' '), n = $('#rt_n').value.trim();
+  const q = $('#rt_q').value.trim().replace(/\s+/g, ' '), n = $('#rt_n').value.trim(), dest = $('#rt_d') ? $('#rt_d').value : '';
   if (!(m > 0)) return toast('Escribe cuánto se llevan', 'err');
   if (!q) return toast('Escribe quién se lo lleva', 'err');
   const ef = efectivoEnCaja(); if (m > ef) return toast(`En caja solo debe haber ${money(ef)} en efectivo`, 'err');
-  const d = { arqueoId: S.arqueo.id, tipo: 'egreso', retiro: true, concepto: `Retiro de efectivo · se lo lleva ${q}`, recoge: q, nota: n, monto: m, medio: 'Efectivo', usuario: S.user.nombre, fecha: now() };
+  const d = { arqueoId: S.arqueo.id, tipo: 'egreso', retiro: true, concepto: `Retiro de efectivo · se lo lleva ${q}`, recoge: q, nota: n, monto: m, medio: 'Efectivo', usuario: S.user.nombre, fecha: now(), ...(dest ? { consignar: dest } : {}) };
   const id = DB.add('movimientos', d);
   const ps = [q, ...(S.cfg.retiroPersonas || []).filter(x => norm(x) !== norm(q))].slice(0, 8);
   DB.update('config', 'general', { retiroPersonas: ps });
-  logAct('caja', `Retiro de efectivo: ${money(m)} · se lo lleva ${q}${n ? ' · ' + n : ''}`, { monto: m });
+  logAct('caja', `Retiro de efectivo: ${money(m)} · se lo lleva ${q}${dest ? ' · para consignar en ' + dest : ''}${n ? ' · ' + n : ''}`, { monto: m });
+  S.balData = null;
   const pr = $('#rt_pr').checked; closeModal(); toast(`Retiro de ${money(m)} registrado`, 'ok'); RETIRO_AVISO = '';
   if (pr) printRetiro({ id, ...d });
 };
@@ -3102,7 +3144,7 @@ function vCaja() {
         </tbody></table>${vs.length > 40 ? '<p class="muted small pad">Las demás están en Ventas.</p>' : ''}` : `<div class="empty">Todavía no hay ventas ${pv('en este turno', 'hoy')}.</div>`}
       </div>
       <div class="card pad"><h3 class="sec-t">Salidas, retiros y entradas</h3>
-        ${S.movs.length ? S.movs.map(m => m.retiro ? `<div class="list-row"><span><span class="tag warn">Retiro</span> <b>Se lo llevó ${esc(m.recoge || '')}</b><div class="muted small">${hhmm(m.fecha)} · entregó ${esc(m.usuario)}${m.nota ? ' · ' + esc(m.nota) : ''} · <button class="lnk small" data-act="rtRecibo" data-id="${m.id}">Comprobante</button></div></span><span class="row"><b style="color:var(--bad);white-space:nowrap">− ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`
+        ${S.movs.length ? S.movs.map(m => m.retiro ? `<div class="list-row"><span><span class="tag warn">Retiro</span> <b>Se lo llevó ${esc(m.recoge || '')}</b><div class="muted small">${hhmm(m.fecha)} · entregó ${esc(m.usuario)}${m.nota ? ' · ' + esc(m.nota) : ''} · <button class="lnk small" data-act="rtRecibo" data-id="${m.id}">Comprobante</button>${rtConsHTML(m)}</div></span><span class="row"><b style="color:var(--bad);white-space:nowrap">− ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`
           : `<div class="list-row"><span><b>${esc(m.concepto)}</b>${m.recibe ? ` <span class="muted small">· a ${esc(m.recibe)}</span>` : ''}${m.detalle ? `<div class="small mov-det">${esc(m.detalle)}</div>` : ''}${m.aprob ? `<div style="margin-top:2px">${aprobSello(m)}${m.aprob.motivo ? ` <span class="small">${esc(m.aprob.motivo)}</span>` : ''}</div>` : ''}${m.compId ? `<button class="lnk small" data-act="compVer" data-id="${m.compId}">Ver soporte</button>` : ''}<div class="muted small">${hhmm(m.fecha)} · ${esc(m.medio)} · ${esc(m.usuario)}${m.tipo === 'egreso' ? ` · <button class="lnk small" data-act="mvRecibo" data-id="${m.id}">Recibo</button>` : ''}${grupoBtn(m)}${m.tipo === 'egreso' && !m.retiro && perm('caja') ? ` · <button class="lnk small" data-act="movDet" data-id="${m.id}">${m.detalle ? 'Cambiar detalle' : '⚠️ Agregar para qué fue'}</button>` : ''}</div></span><span class="row"><b style="color:${m.tipo === 'ingreso' ? 'var(--ok)' : 'var(--bad)'}">${m.tipo === 'ingreso' ? '+' : '−'} ${money(m.monto)}</b>${perm('caja') ? `<button class="rm" data-act="delMov" data-id="${m.id}">×</button>` : ''}</span></div>`).join('') : '<p class="muted small">Registra aquí lo que sale de la caja (un retiro de efectivo, un proveedor, un adelanto) o lo que entra que no es venta (más sencillo).</p>'}
         ${salidas.length || entradas.length ? `<div class="list-row" style="font-weight:750"><span>Neto</span><span>${money(sum(entradas, m => m.monto) - sum(salidas, m => m.monto))}</span></div>` : ''}
       </div>
@@ -4184,6 +4226,7 @@ function adPrev() {
 const planPago = (l, n) => planesDe(l).find(p => p.meses === n) || { meses: n, nombre: n + ' meses', pct: 0, total: (l.valor || 0) * n };
 CH.planWa = el => { S.planWa = !!el.checked; if (MODAL && MODAL.type === 'licPagar') A.licPagar(); else render(); };
 CH.adPrevF = () => adPrev();
+CH.bbCalc = () => bbSugerir();
 CH.adMeses = el => { const l = adLic(MODAL.id); if (l) $('#ap_m').value = num(planPago(l, +el.value).total); adPrev(); };
 A.adGuardarPago = () => {
   const l = adLic(MODAL.id); if (!l) return;
@@ -10853,13 +10896,13 @@ async function plDatos(a, b) {
   mv.forEach(x => {
     const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
     if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) o.retiros += n; else o.salidas += n;
-    lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, nota: x.detalle || '', detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.recibe ? 'se le entregó a ' + x.recibe : '', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n, ref: 'movimientos', rid: x.id, comps: compsDe(x) });
+    lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, nota: x.retiro ? [x.nota, x.consignacion ? `✓ Consignado en ${x.consignacion.cuenta}` : x.consignar ? `Para consignar en ${x.consignar} · falta el comprobante` : ''].filter(Boolean).join(' · ') : x.detalle || '', consPend: !!(x.retiro && !x.consignacion && x.consignar), detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.recibe ? 'se le entregó a ' + x.recibe : '', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n, ref: 'movimientos', rid: x.id, comps: compsDe(x) });
   });
-  gs.filter(g => !g.anulado && !g.movId).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0, ref: 'gastos', rid: g.id, comps: compsDe(g) }); });
+  gs.filter(g => !g.anulado && !g.movId).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0, ref: 'gastos', rid: g.id, comps: compsDe(g), banco: g.banco || '' }); });
   pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
   /* préstamos de socios y sus devoluciones (los que entraron o salieron de la caja ya están en los movimientos) */
   pr.filter(x => !x.anulado && !x.movId).forEach(x => { const t = x.creadoEn && dayInput(x.creadoEn) === x.fecha ? x.creadoEn : mediodia(x.fecha); if (!enRango(t)) return; const n = Number(x.valor) || 0, dv = x.tipo === 'devolucion', o = de(x.medio || 'Efectivo'); if (dv) o.salidas += n; else o.entradas += n; lista.push({ t, tipo: dv ? 'out' : 'in', concepto: dv ? `Devolución al socio ${x.socio}` : `Préstamo del socio ${x.socio}`, detalle: x.nota || '', medio: x.medio || 'Efectivo', monto: n, ref: 'prestamos', rid: x.id, comps: compsDe(x) }); });
-  tr.forEach(x => { const n = Number(x.monto) || 0; de(x.de).mov -= n; de(x.a).mov += n; lista.push({ t: x.t, tipo: 'tras', concepto: `Movió plata: ${x.de} → ${x.a}`, detalle: [x.nota, x.por].filter(Boolean).join(' · '), medio: x.de + ' → ' + x.a, monto: n, de: x.de, a: x.a }); });
+  tr.forEach(x => { const n = Number(x.monto) || 0; de(x.de).mov -= n; de(x.a).mov += n; lista.push({ t: x.t, tipo: 'tras', concepto: x.retiroId ? `Consignó en ${x.a} el efectivo retirado` : `Movió plata: ${x.de} → ${x.a}`, detalle: [x.nota, x.por].filter(Boolean).join(' · '), medio: x.de + ' → ' + x.a, monto: n, de: x.de, a: x.a, comps: x.comps || [] }); });
   lista.sort((x, y) => (y.t || 0) - (x.t || 0));
   return { m, lista };
 }
@@ -10935,7 +10978,7 @@ function plListaHTML() {
   const okMedio = x => !S.plMedio || (S.plMedio === 'sc' ? sinComp(x) : x.tipo === 'tras' || (S.plMedio === 'ef' ? esEfectivo(x.medio) : !esEfectivo(x.medio)));
   const l = (d.lista || []).filter(x => (S.plVer === 'todo' || (S.plVer === 'in' ? x.tipo === 'in' : x.tipo !== 'in' && x.tipo !== 'tras')) && okMedio(x));
   const nSin = (d.lista || []).filter(sinComp).length;
-  const cpH = x => (x.comps || []).length ? x.comps.map(c => `<button class="pl-cp" data-act="compVer" data-id="${c}" title="Ver comprobante">📎</button>`).join('') : sinComp(x) ? `<button class="pl-cp up" data-act="compPagoSubir" data-col="${x.ref}" data-id="${x.rid}" title="Subir la foto del comprobante">📎 Subir</button>` : '';
+  const cpH = x => x.consPend ? `<button class="pl-cp up" data-act="rtConsig" data-id="${x.rid}" title="Subir el comprobante de la consignación">📎 Consignación</button>` : (x.comps || []).length ? x.comps.map(c => `<button class="pl-cp" data-act="compVer" data-id="${c}" title="Ver comprobante">📎</button>`).join('') : sinComp(x) ? `<button class="pl-cp up" data-act="compPagoSubir" data-col="${x.ref}" data-id="${x.rid}" title="Subir la foto del comprobante">📎 Subir</button>` : '';
   const entro = sum(l.filter(x => x.tipo === 'in'), x => x.monto), salio = sum(l.filter(x => x.tipo === 'out'), x => x.monto), ret = sum(l.filter(x => x.tipo === 'retiro'), x => x.monto);
   let dia = '';
   const filas = l.slice(0, S.plN).map(x => {
@@ -10966,6 +11009,7 @@ A.plMas = () => { S.plN += 30; render(); };
    ===================================================================== */
 S.balData = null;
 const puedeCuadrar = () => !!S.user && (puedeAdministrar() || (typeof esPelu === 'function' && esPelu() && perm('caja')));   /* en el salón cuadra recepción y aprueba la administración */
+const cuentasBanco = () => { const l = mediosBal().filter(m => !esEfectivo(m)), b = m => /davivienda|bancolombia|banco|cuenta|bbva|bogot|occidente|caja social|av villas/i.test(m); return [...l.filter(b), ...l.filter(m => !b(m))]; };
 const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...(extra || [])])].filter(m => m !== 'Gift card' && m !== 'Abono');
 /* lo que debería haber en cada medio a partir de un cuadre: saldos del cuadre + entradas − salidas ± lo movido (los retiros no restan) */
 const saldoDesde = (saldos, m) => { const sal = { ...(saldos || {}) }; Object.entries(m).forEach(([k, o]) => { sal[k] = (Number(sal[k]) || 0) + o.ventas + o.entradas - o.salidas + (o.mov || 0); }); return sal; };
@@ -10982,7 +11026,8 @@ function balCargar() {
     /* cierres de caja después del cuadre: si lo contado no dio con lo del sistema, se avisa la diferencia */
     const cierres = (await DB.query('arqueos', [['cerradoEn', '>=', base.t]]).catch(() => [])).filter(x => x.estado === 'cerrado' && x.contado && x.sistema)
       .map(x => ({ t: x.cerradoEn, por: x.cerradoPor || '', difs: Object.keys(x.contado).map(k => [k, Math.round((Number(x.contado[k]) || 0) - (Number(x.sistema[k]) || 0))]).filter(([, d]) => d) })).filter(x => x.difs.length);
-    S.balData = { t: now(), cargando: false, listo: true, base, cuadres, sal, entro, salio, retiros, cierres };
+    const porCons = (await DB.query('movimientos', [['fecha', '>=', now() - 60 * 864e5]]).catch(() => [])).filter(x => x.retiro && x.consignar && !x.consignacion).sort((a, b) => (a.fecha || 0) - (b.fecha || 0));
+    S.balData = { t: now(), cargando: false, listo: true, base, cuadres, sal, entro, salio, retiros, cierres, porCons };
     render();
   })();
   return S.balData;
@@ -11000,12 +11045,12 @@ function balanceHTML() {
   const E = sum(ef, m => Number(sal[m]) || 0), C = sum(ms.filter(m => !esEfectivo(m)), m => Number(sal[m]) || 0);
   const enCaja = S.arqueo && typeof cajaCalc === 'function' ? cajaCalc().sistema.Efectivo || 0 : null;
   return `<section class="card pad bal-card"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">¿Cuánto tenemos hoy?</h3>
-      <div class="row wrap" style="gap:8px">${d.cuadres && d.cuadres.length > 1 ? '<button class="btn sm" data-act="balHist">Historial de cuadres</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm pri" data-act="balCuadrar">Cuadrar saldos</button>' : ''}</div></div>
+      <div class="row wrap" style="gap:8px">${d.cuadres && d.cuadres.length > 1 ? '<button class="btn sm" data-act="balHist">Historial de cuadres</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm" data-act="balBanco">Cobros del banco</button><button class="btn sm pri" data-act="balCuadrar">Cuadrar saldos</button>' : ''}</div></div>
     <div class="pl-grid">
       <div class="pl-caja ef"><span class="pl-n">💵 Efectivo <span class="muted small">debería haber</span></span><b class="pl-v ${E < 0 ? 'neg' : ''}">${money(E)}</b>${enCaja != null ? (enCaja > E + 1 ? `<span class="small"><b class="neg">La caja dice ${money(enCaja)}: ${money(enCaja - E)} más de lo que debería haber en total.</b> Revisa el último cuadre.</span>` : `<span class="muted small">En la caja ahora ${money(enCaja)}${E - enCaja > 0 ? ` · fuera de la caja ${money(E - enCaja)}` : ''}</span>`) : ''}</div>
-      <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas <span class="muted small">debería haber</span></span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span>${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}</div>
+      <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas <span class="muted small">debería haber</span></span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span class="bal-cta" data-act="balCuenta" data-m="${esc(m)}" title="Ver el desglose de ${esc(m)}">${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}${ms.some(m => !esEfectivo(m)) ? `<button class="lnk small" data-act="balCuenta" data-m="${esc(cuentasBanco()[0] || '')}" style="margin-top:4px">Ver el desglose de las cuentas</button>` : ''}</div>
     </div>
-    ${balDifsHTML(d)}
+    ${balDifsHTML(d)}${balConsHTML(d)}
     <p class="muted small" style="margin:8px 0 0">Último cuadre: ${esc(fechaHora(d.base.t))}${d.base.por ? ' por ' + esc(d.base.por) : ''}${d.base.aprob ? ' ' + aprobSello(d.base) : ''}. Desde entonces entró ${money(d.entro)} y salió ${money(d.salio)}${d.retiros ? ` · se retiraron ${money(d.retiros)} de la caja (siguen contando en efectivo)` : ''}. Para comprobar, cuenten la plata y miren los saldos, y toquen <b>Cuadrar saldos</b>: la app dice si falta o sobra y cuánto.</p>
   </section>`;
 }
@@ -11050,6 +11095,79 @@ A.balMoverOk = () => {
 };
 
 /* diferencias: las del último cuadre (lo que había vs lo que decía la app) y las de los cierres de caja desde entonces */
+function balConsHTML(d) {
+  const l = d.porCons || []; if (!l.length) return '';
+  return `<div class="bal-cons">🏦 <b>Efectivo retirado para consignar: ${money(sum(l, x => Number(x.monto) || 0))}</b> · falta subir ${l.length === 1 ? 'el comprobante' : 'los comprobantes'} de la consignación. Mientras tanto sigue contando como efectivo.
+    ${l.map(x => `<div class="row between"><span class="small">${esc(fCorta(dayInput(x.fecha)))} · <b>${money(x.monto)}</b>${x.recoge ? ' · lo llevó ' + esc(x.recoge) : ''} → ${esc(x.consignar)}</span><button class="btn sm" data-act="rtConsig" data-id="${x.id}">📎 Subir la consignación</button></div>`).join('')}</div>`;
+}
+/* lo que el banco descuenta solo de la cuenta: queda como gasto de esa cuenta */
+const BANCO_COBROS = [['gmf', '4×1000'], ['cuota', 'Cuota de manejo'], ['comision', 'Comisión'], ['otro', 'Otro cobro']];
+const bancoLbl = k => (BANCO_COBROS.find(x => x[0] === k) || [k, 'Cobro del banco'])[1];
+A.balBanco = el => {
+  if (!puedeCuadrar()) return;
+  const cb = cuentasBanco(); if (!cb.length) return toast('Primero agrega la cuenta del banco en los medios de pago', 'err');
+  const hoy = diaJornada(now()), c0 = el && el.dataset && el.dataset.m && cb.includes(el.dataset.m) ? el.dataset.m : cb[0];
+  MODAL = { type: 'balBanco', k: 'gmf' };
+  openModal(`${mHead('Cobros del banco')}<div class="mb">
+    <p class="muted small" style="margin:0 0 12px">Lo que el banco descuenta solo de la cuenta: el 4×1000, la cuota de manejo y las comisiones. Se resta de esa cuenta y queda como gasto en "Impuestos y bancos".</p>
+    <div class="field"><label>Cuenta</label><select class="inp" id="bb_c" data-ch="bbCalc">${cb.map(c => `<option ${c === c0 ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="field"><label>¿Qué cobró?</label><div class="chips" id="bb_k">${BANCO_COBROS.map(([k, l]) => `<button type="button" class="${k === 'gmf' ? 'on' : ''}" data-act="bbTipo" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div id="bb_sug" class="small" style="margin:-2px 0 10px"></div>
+    <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="bb_v" inputmode="numeric" placeholder="$ 0"></div><div class="field"><label>Fecha</label><input class="inp" type="date" id="bb_f" value="${hoy}" max="${hoy}"></div></div>
+    <div class="field"><label>Nota <span class="muted small">(opcional)</span></label><input class="inp" id="bb_n" placeholder="Ej: según el extracto de diciembre"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="balBancoOk" data-primary>Guardar cobro</button></div>`);
+  bbSugerir();
+};
+A.bbTipo = el => { if (!MODAL || MODAL.type !== 'balBanco') return; MODAL.k = el.dataset.k; $$('#bb_k button').forEach(b => b.classList.toggle('on', b === el)); bbSugerir(); };
+A.bbUsar = el => { $('#bb_v').value = num(Number(el.dataset.v) || 0); };
+/* el 4×1000 sale de lo que se pagó o se pasó desde esa cuenta este mes (aproximado: el valor exacto está en el extracto) */
+async function bbSugerir() {
+  const box = $('#bb_sug'); if (!box || !MODAL || MODAL.type !== 'balBanco') return;
+  if (MODAL.k !== 'gmf') { box.innerHTML = ''; return; }
+  const c = $('#bb_c').value; box.innerHTML = '<span class="muted">Calculando el 4×1000 del mes…</span>';
+  const r = plRango('mes'), { lista } = await plDatos(r.a, Infinity);
+  if (!$('#bb_sug') || !MODAL || MODAL.type !== 'balBanco' || MODAL.k !== 'gmf' || $('#bb_c').value !== c) return;
+  const base = sum(lista.filter(x => (x.tipo === 'out' && x.medio === c && !x.banco) || (x.tipo === 'tras' && x.de === c)), x => Number(x.monto) || 0), sug = Math.round(base * 0.004);
+  box.innerHTML = base ? `<span class="muted">Este mes salieron ${money(base)} de ${esc(c)} en pagos y gastos: el 4×1000 da unos</span> <b>${money(sug)}</b> · <button class="lnk small" data-act="bbUsar" data-v="${sug}">Usar este valor</button><div class="muted">El valor exacto sale en el extracto del banco.</div>` : `<span class="muted">Este mes no han salido pagos de ${esc(c)} en la app.</span>`;
+}
+A.balBancoOk = () => {
+  if (!MODAL || MODAL.type !== 'balBanco') return;
+  const c = $('#bb_c').value, k = MODAL.k || 'otro', lbl = bancoLbl(k), v = leerValor('#bb_v');
+  if (!(v > 0)) { $('#bb_v').focus(); return toast('Escribe el valor que cobró el banco', 'err'); }
+  const hoy = diaJornada(now()), f = $('#bb_f').value || hoy; if (f > hoy) return toast('La fecha no puede ser después de hoy', 'err');
+  const nota = $('#bb_n').value.trim(), cat = gaCats().find(x => /banco/i.test(x)) || 'Impuestos y bancos';
+  DB.add('gastos', { nombre: `${lbl} · ${c}`, valor: v, fecha: f, medio: c, categoria: cat, tipo: k === 'cuota' ? 'fijo' : 'variable', area: 'General', banco: k, ...(nota ? { nota } : {}), creadoPor: S.user.nombre, creadoEn: now() });
+  logAct('gasto', `Anotó un cobro del banco: ${lbl} · ${money(v)} en ${c}`, { monto: v });
+  S.balData = null; S.plData = null; S.plLData = null; S.gaData = null; closeModal(); toast('Cobro del banco guardado', 'ok'); render();
+};
+/* desglose de una cuenta: qué entró, qué salió y lo que cobró el banco (para comparar con el extracto) */
+A.balCuenta = el => { MODAL = { type: 'balCuenta', m: el.dataset.m || cuentasBanco()[0], per: 'mes' }; balCuentaPintar(); };
+A.bcPer = el => { if (!MODAL || MODAL.type !== 'balCuenta') return; MODAL.per = el.dataset.p; balCuentaPintar(); };
+A.bcCuenta = el => { if (!MODAL || MODAL.type !== 'balCuenta') return; MODAL.m = el.dataset.m; balCuentaPintar(); };
+async function balCuentaPintar() {
+  const M = MODAL, c = M.m, per = M.per, d = S.balData || {}, cb = cuentasBanco(), r = plRango('mes');
+  let a = r.a, b = Infinity, tit = 'este mes';
+  if (per === 'mesant') { const x = dLocal(r.desde); x.setMonth(x.getMonth() - 1); a = inicioDia(fISO(x)); b = r.a; tit = 'el mes pasado'; }
+  else if (per === 'cuadre' && d.base) { a = d.base.t; tit = 'desde el último cuadre'; }
+  const cab = `${mHead('Desglose de ' + esc(c))}<div class="mb">
+    ${cb.length > 1 ? `<div class="chips" style="margin-bottom:8px">${cb.map(x => `<button class="${x === c ? 'on' : ''}" data-act="bcCuenta" data-m="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+    <div class="chips" style="margin-bottom:12px">${[['mes', 'Este mes'], ['mesant', 'Mes pasado'], ...(d.base ? [['cuadre', 'Desde el último cuadre']] : [])].map(([k, l]) => `<button class="${k === per ? 'on' : ''}" data-act="bcPer" data-p="${k}">${l}</button>`).join('')}</div>`;
+  const pie = `</div><div class="mf"><button class="btn" data-act="balBanco" data-m="${esc(c)}">Anotar cobro del banco</button><button class="btn pri" data-act="closeModal">Listo</button></div>`;
+  openModal(cab + '<p class="muted small">Calculando…</p>' + pie);
+  const { lista } = await plDatos(a, b);
+  if (MODAL !== M || M.m !== c || M.per !== per) return;
+  const l = lista.filter(x => x.tipo === 'tras' ? x.de === c || x.a === c : x.medio === c), tot = f => sum(l.filter(f), x => Number(x.monto) || 0);
+  const ent = [['Ventas cobradas a esta cuenta', tot(x => x.tipo === 'in' && x.ref === 'ventas')], ['Consignaciones y plata que pasaron a la cuenta', tot(x => x.tipo === 'tras' && x.a === c)], ['Otras entradas', tot(x => x.tipo === 'in' && x.ref !== 'ventas')]];
+  const ban = l.filter(x => x.tipo === 'out' && x.banco), porB = BANCO_COBROS.map(([k, lb]) => [lb, sum(ban.filter(x => x.banco === k), x => Number(x.monto) || 0)]).filter(x => x[1]);
+  const sal = [['Gastos', tot(x => x.tipo === 'out' && x.ref === 'gastos' && !x.banco)], ['Pagos al equipo', tot(x => x.tipo === 'out' && /^Pago a /.test(x.concepto || ''))], ['Plata que se pasó a otro lado', tot(x => x.tipo === 'tras' && x.de === c)], ['Otras salidas', tot(x => x.tipo === 'out' && x.ref !== 'gastos' && !/^Pago a /.test(x.concepto || ''))]];
+  const E = sum(ent, x => x[1]), Sl = sum(sal, x => x[1]) + sum(porB, x => x[1]), fila = ([n, v], neg) => v ? `<div class="list-row"><span>${n}</span><b class="${neg ? 'neg' : ''}">${neg ? '− ' : ''}${money(v)}</b></div>` : '';
+  const sinB = !porB.length && per !== 'cuadre' ? `<div class="list-row"><span class="muted small">Cobros del banco (4×1000, cuota de manejo): todavía no se han anotado ${tit}</span><button class="lnk small" data-act="balBanco" data-m="${esc(c)}">Anotar</button></div>` : '';
+  openModal(cab + `<h4 style="margin:0 0 4px">Entró ${tit}</h4>${ent.map(x => fila(x)).join('') || '<p class="muted small">Nada.</p>'}<div class="list-row" style="font-weight:700"><span>Total que entró</span><span>${money(E)}</span></div>
+    <h4 style="margin:14px 0 4px">Salió ${tit}</h4>${sal.map(x => fila(x, true)).join('')}${porB.map(([n, v]) => fila(['🏦 ' + n, v], true)).join('')}${sinB}<div class="list-row" style="font-weight:700"><span>Total que salió</span><span>${money(Sl)}</span></div>
+    <div class="list-row" style="font-weight:750;font-size:15px;margin-top:6px"><span>Diferencia ${tit}</span><span class="${E - Sl < 0 ? 'neg' : ''}">${E - Sl < 0 ? '− ' + money(Sl - E) : money(E - Sl)}</span></div>
+    ${ban.length ? `<details style="margin-top:10px"><summary class="small">Ver los cobros del banco uno por uno</summary>${ban.map(x => `<div class="list-row small"><span>${esc(fCorta(dayInput(x.t)))} · ${esc(x.concepto.replace(/^Gasto: /, ''))}</span><b>${money(x.monto)}</b></div>`).join('')}</details>` : ''}
+    <p class="muted small" style="margin:10px 0 0">El saldo de hoy en ${esc(c)} según la app: <b>${money(Math.round(Number((d.sal || {})[c]) || 0))}</b>. Compáralo con el extracto o la app del banco.</p>` + pie);
+}
 function balDifsHTML(d) {
   const ult = d.base.difRevisada ? [] : difsDe(d.base), cierres = d.cierres || [];
   const rev = d.base.difRevisada && difsDe(d.base).length ? `<div class="bal-ok">✓ La diferencia del último cuadre ya se revisó: ${esc(d.base.difRevisada.nota || '')} <span class="muted small">(${esc(d.base.difRevisada.por || '')})</span></div>` : '';
