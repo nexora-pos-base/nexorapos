@@ -470,11 +470,16 @@ a.btn{text-decoration:none}
 .plan.plan-top{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
 .plan.act{background:var(--bg)}
 .plan-n{font-size:14px}
-.plan-t{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.plan-t{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .plan-ah{font-size:12px;font-weight:650;color:var(--ok);margin-bottom:6px;min-height:16px}
 .plan-tag{position:absolute;top:-9px;right:10px;font-size:11px;font-weight:700;background:var(--ok);color:#fff;border-radius:99px;padding:2px 8px}
 .plan-tag.soft{background:var(--bg);color:var(--ink,#111);border:1px solid var(--line)}
-.plan .btn{margin-top:auto}
+.plan .btn{margin-top:auto;padding-left:6px;padding-right:6px;white-space:normal;line-height:1.15}
+#modal .planes,.login .planes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan-extra{display:flex;gap:12px;align-items:flex-start;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer;background:var(--card,#fff)}
+.plan-extra.on{border-style:solid;border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.plan-extra input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.plan-extra .pe-p{margin-left:auto;font-weight:800;white-space:nowrap}
 @media (max-width:640px){.planes{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-t{font-size:18px}}
 
 .mesa .mc{font-size:12.5px;font-weight:700;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
@@ -1073,7 +1078,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797288596';
+const APP_VER = '1797352679';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -1143,12 +1148,15 @@ const addMonths = (t, n) => { const d = new Date(t); const day = d.getDate(); d.
 /* planes de pago de la licencia: mensual a precio normal, y descuento por pagar varios meses */
 const PLANES_DEF = { 3: 15, 6: 20, 12: 30 };
 const PLAN_NOMBRE = { 1: 'Mensual', 3: 'Trimestral', 6: 'Semestral', 12: 'Anual' };
-function planesDe(l) {
-  const v = Number((l && l.valor) || 0), desc = { ...PLANES_DEF, ...((l && l.descuentos) || {}) };
+/* adicional: conexión con WhatsApp (asistente que responde, agenda y recuerda), se suma a la mensualidad */
+const WA_ADICIONAL = 30000;
+const waValorDe = l => Number(l && l.waValor != null ? l.waValor : WA_ADICIONAL) || 0;
+function planesDe(l, conWa = !!(l && l.waBot)) {
+  const v = Number((l && l.valor) || 0) + (conWa ? waValorDe(l) : 0), desc = { ...PLANES_DEF, ...((l && l.descuentos) || {}) };
   return [1, 3, 6, 12].map(m => {
     const pct = m === 1 ? 0 : Math.max(0, Math.min(90, Number(desc[m]) || 0));
     const lleno = v * m, total = Math.round(lleno * (100 - pct) / 100 / 100) * 100;
-    return { meses: m, nombre: PLAN_NOMBRE[m], pct, total, porMes: Math.round(total / m / 100) * 100, ahorro: lleno - total };
+    return { meses: m, nombre: PLAN_NOMBRE[m], pct, total, porMes: Math.round(total / m / 100) * 100, ahorro: lleno - total, conWa };
   });
 }
 const LIC_LABEL = { aldia: ['ok', 'Al día'], aviso: ['warn', 'Por vencer'], vencida: ['bad', 'Vencida · en gracia'], bloqueada: ['bad', 'Bloqueada'], suspendida: ['', 'Suspendida'], pendiente: ['', 'Sin licencia'] };
@@ -1746,6 +1754,7 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 function payBoxHTML(l) {
   return `<div style="background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:14px">
     <div class="list-row"><span>Mensualidad</span><b>${money(l.valor)}</b></div>
+    ${l.waBot ? `<div class="list-row"><span>Conexión con WhatsApp</span><b>+ ${money(waValorDe(l))}</b></div>` : ''}
     ${l.pagadoHasta ? `<div class="list-row"><span>Pagado hasta</span><b>${fecha(l.pagadoHasta)}</b></div>` : ''}
     ${l.instrucciones ? `<div class="small" style="padding-top:8px;white-space:pre-line">${esc(l.instrucciones)}</div>` : ''}
     ${safeUrl(l.linkPago) ? `<a class="btn pri block" style="margin-top:10px" href="${esc(safeUrl(l.linkPago))}" target="_blank" rel="noopener">Pagar en línea</a>` : ''}</div>`;
@@ -1754,13 +1763,16 @@ function payBoxHTML(l) {
 function planWa(l, p) {
   const wa = String((l && l.whatsapp) || SOPORTE_WHATSAPP).replace(/\D/g, '');
   const neg = (l && l.negocio) || S.cfg.nombre || 'mi negocio';
-  const msg = `Hola, soy de ${neg} (código ${DB.nid}). Quiero pagar el plan ${p.nombre} de NEXORA POS: ${money(p.total)}${p.meses > 1 ? ` por ${p.meses} meses (${p.pct}% de descuento)` : ''}. Te envío el comprobante.`;
+  const msg = `Hola, soy de ${neg} (código ${DB.nid}). Quiero pagar el plan ${p.nombre} de NEXORA POS${p.conWa ? ' con la conexión de WhatsApp' : ''}: ${money(p.total)}${p.meses > 1 ? ` por ${p.meses} meses (${p.pct}% de descuento)` : ''}. Te envío el comprobante.`;
   return `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
 }
 function planesHTML(l) {
   if (!l || !(Number(l.valor) > 0)) return '';
-  const ps = planesDe(l);
-  return `<div class="planes">${ps.map(p => `<div class="plan${p.meses === 12 ? ' plan-top' : ''}${l.plan === p.nombre ? ' act' : ''}">
+  const tiene = !!l.waBot, on = tiene || !!S.planWa, wv = waValorDe(l), ps = planesDe(l, on);
+  const extra = wv > 0 ? `<label class="plan-extra${on ? ' on' : ''}"><input type="checkbox" data-ch="planWa" ${on ? 'checked' : ''} ${tiene ? 'disabled' : ''}>
+      <span><b>💬 Conexión con WhatsApp</b>${tiene ? ' <span class="tag ok">Incluida en tu plan</span>' : ''}<br><span class="muted small">Un asistente atiende a tus clientes por WhatsApp a toda hora: responde, toma citas o reservas y manda recordatorios, todo conectado con tu sistema.</span></span>
+      <span class="pe-p">+ ${money(wv)}<span class="muted small" style="font-weight:600"> al mes</span></span></label>` : '';
+  return extra + `<div class="planes">${ps.map(p => `<div class="plan${p.meses === 12 ? ' plan-top' : ''}${l.plan === p.nombre ? ' act' : ''}">
       ${p.meses === 12 ? '<span class="plan-tag">Más ahorro</span>' : p.pct ? `<span class="plan-tag soft">−${p.pct}%</span>` : ''}
       <b class="plan-n">${p.nombre}${l.plan === p.nombre ? ' <span class="muted small" style="font-weight:600">· tu plan</span>' : ''}</b>
       <div class="plan-t">${money(p.total)}</div>
@@ -4157,6 +4169,7 @@ function adPrev() {
   el.innerHTML = `<span>Queda pagado hasta</span><span>${fecha(nuevoHasta(l, +$('#ap_n').value))}</span>`;
 }
 const planPago = (l, n) => planesDe(l).find(p => p.meses === n) || { meses: n, nombre: n + ' meses', pct: 0, total: (l.valor || 0) * n };
+CH.planWa = el => { S.planWa = !!el.checked; if (MODAL && MODAL.type === 'licPagar') A.licPagar(); else render(); };
 CH.adMeses = el => { const l = adLic(MODAL.id); if (l) $('#ap_m').value = num(planPago(l, +el.value).total); adPrev(); };
 A.adGuardarPago = () => {
   const l = adLic(MODAL.id); if (!l) return;
@@ -4229,6 +4242,7 @@ function adForm(l) {
     <div class="field"><label>Instrucciones de pago (las ve el cliente)</label><textarea class="inp" id="af_ins" placeholder="Ej: Nequi 300 000 0000 a nombre de …">${esc(d.instrucciones || '')}</textarea></div>
     <div class="grid2"><div class="field"><label>Link de pago (opcional)</label><input class="inp" id="af_link" value="${esc(d.linkPago || '')}" placeholder="https://…"></div>
     <div class="field"><label>Tu WhatsApp de cobro</label><input class="inp" id="af_wa" inputmode="tel" value="${esc(d.whatsapp || '')}"></div></div>
+    <label class="chk"><input type="checkbox" id="af_wabot" ${d.waBot ? 'checked' : ''}> Tiene la conexión con WhatsApp <span class="muted small">(+ ${money(waValorDe({ waValor: d.waValor != null ? d.waValor : aj.waValor }))} al mes en sus planes)</span></label>
     ${nuevo ? '' : `<div class="field"><label>Estado</label><select class="inp" id="af_est"><option value="activa">Activa</option><option value="suspendida" ${d.estado === 'suspendida' ? 'selected' : ''}>Suspendida (se bloquea al cambiar de usuario o abrir la app)</option></select></div>`}
     <div class="grid2"><div class="field"><label>Clave de mantenimiento (4 números)</label><input class="inp" id="af_mant" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${d.tieneMant || d.mantHash ? 'Ya tiene · vacío = no cambiar' : aj.mantPin ? 'Vacío = tu clave general' : '4 números'}"></div>
     <div class="field"><label>Notas internas</label><input class="inp" id="af_not" value="${esc(d.notas || '')}"></div></div>
@@ -4247,7 +4261,7 @@ A.adGuardar = async () => {
   const data = {
     negocio: neg, telefono: $('#af_tel').value.trim(), valor: val, pagadoHasta: endOfDay(new Date(hv + 'T12:00:00').getTime()),
     diasGracia: Math.min(30, Math.max(0, parseInt($('#af_g').value, 10) || 0)), instrucciones: $('#af_ins').value.trim(), linkPago: link,
-    whatsapp: $('#af_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, notas: $('#af_not').value.trim(),
+    whatsapp: $('#af_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, notas: $('#af_not').value.trim(), waBot: !!($('#af_wabot') && $('#af_wabot').checked),
   };
   const mp = $('#af_mant').value.trim();
   if (mp && !/^\d{4}$/.test(mp)) return toast('La clave de mantenimiento debe tener 4 números', 'err');
@@ -4284,6 +4298,7 @@ A.adAjustes = () => {
     <div class="field"><label>Instrucciones de pago</label><textarea class="inp" id="aj2_ins" placeholder="Ej: Nequi 300 000 0000 a nombre de …">${esc(aj.instrucciones || '')}</textarea></div>
     <div class="field"><label>Link de pago (opcional)</label><input class="inp" id="aj2_link" value="${esc(aj.linkPago || '')}" placeholder="https://…"></div>
     <div class="field"><label>Tu clave de mantenimiento (4 números)</label><input class="inp" id="aj2_mant" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(aj.mantPin || '')}" placeholder="Ej: 2580"><div class="muted small" style="margin-top:4px">Con el usuario <b>Mantenimiento</b> y esta clave entras a cualquier negocio con acceso total. Al guardar se aplica a todos tus clientes.</div></div>
+    <div class="field"><label>Conexión con WhatsApp (adicional al mes)</label><input class="inp money" id="aj2_wav" inputmode="numeric" value="${num(aj.waValor != null ? aj.waValor : WA_ADICIONAL)}"><div class="muted small" style="margin-top:4px">Les sale a los clientes como opción en los planes. 0 = no ofrecerla.</div></div>
     <div class="field"><label>Descuentos por plan</label><div class="grid3">
       <div><div class="muted small">Trimestral (%)</div><input class="inp" id="aj2_d3" inputmode="numeric" value="${esc(String(((aj.descuentos || {})[3]) ?? PLANES_DEF[3]))}"></div>
       <div><div class="muted small">Semestral (%)</div><input class="inp" id="aj2_d6" inputmode="numeric" value="${esc(String(((aj.descuentos || {})[6]) ?? PLANES_DEF[6]))}"></div>
@@ -4300,10 +4315,11 @@ A.adGuardarAj = async () => {
   const antes = (S.ad.aj || {}).mantPin || '', lics = [...(S.ad.lics || [])];
   const pct = id => Math.max(0, Math.min(90, parseInt($(id).value, 10) || 0));
   const descuentos = { 3: pct('#aj2_d3'), 6: pct('#aj2_d6'), 12: pct('#aj2_d12') };
-  const d = { valor: val || 99000, whatsapp: $('#aj2_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, instrucciones: $('#aj2_ins').value.trim(), linkPago: link, mantPin: mp, descuentos };
+  let wav = parseMoney($('#aj2_wav').value); if (wav > 0 && wav < 1000) wav *= 1000;
+  const d = { waValor: Math.max(0, wav || 0), valor: val || 99000, whatsapp: $('#aj2_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, instrucciones: $('#aj2_ins').value.trim(), linkPago: link, mantPin: mp, descuentos };
   DB.rset('nexora/ajustes', d);
   if (mp && mp !== antes) for (const l of lics) await setMant(l.id, mp);
-  lics.forEach(l => DB.rset('licencias/' + l.id, { descuentos }));
+  lics.forEach(l => DB.rset('licencias/' + l.id, { descuentos, waValor: d.waValor }));
   if ($('#aj2_all').checked) (S.ad.lics || []).forEach(l => DB.rset('licencias/' + l.id, { instrucciones: d.instrucciones, linkPago: d.linkPago, whatsapp: d.whatsapp }));
   closeModal(); toast('Datos de cobro guardados', 'ok');
 };
