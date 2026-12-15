@@ -263,6 +263,11 @@ textarea.inp{min-height:70px;resize:vertical}
 .bal-fila .inp{max-width:170px;text-align:right}
 .bal-difs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .bal-dif{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;border-radius:12px;background:var(--warn2);font-size:13.5px;line-height:1.45}
+.asist-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.asist-fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.asist-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asist-t{width:auto;min-height:32px;padding:4px 8px;display:inline-block}
+.asist-sel{width:auto;min-height:34px;padding:4px 8px}
 .or-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .or-g{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg)}
 .or-g b{font-size:18px}.or-g.cero{opacity:.55}
@@ -1084,7 +1089,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797359332';
+const APP_VER = '1797359642';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -5482,17 +5487,126 @@ function vAgenda() {
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}${ocuDia != null ? ` · <span class="${ocuDia > 80 ? 'ocu-alta' : ocuDia >= 60 ? 'ocu-ok' : ''}" title="Ocupación sana: 60 a 75 %, nunca más de 80 %">ocupación ${ocuDia} %</span>` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
       ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${puedeBloquear() ? '<button class="btn" data-act="agBloquear">🔒 Bloquear espacio</button>' : ''}${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
-    ${lectura ? '' : waAvisosHTML() + quejasHTML()}
+    ${lectura ? '' : waAvisosHTML() + quejasHTML()}${esHoy && vista === 'dia' && puedeAsist() ? asistBarHTML() : ''}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
     ${lectura || vista !== 'dia' ? '' : `<div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>`}
     ${vista === 'semana' ? agSemanaHTML() : vista === 'mes' ? agMesHTML() : `<div class="ag-wrap show-${S.agTab}"><div class="ag-main">${grid}</div>${lectura ? '' : filaHTML}</div>`}</div>`;
 }
 A.agTab = el => { S.agTab = el.dataset.t; render(); };
+/* cuánto se demora de verdad cada servicio: desde "Atender" hasta "Terminó el servicio" (o hasta que se cobró) */
+const finServ = c => c.terminoEn || c.terminadaEn || 0;
+const minServ = c => c.atendiendoEn && finServ(c) > c.atendiendoEn ? Math.round((finServ(c) - c.atendiendoEn) / 60000) : null;
+const minTxt = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+function tiempoServTxt(c) {
+  const m = minServ(c), prog = Number(c.duracion) || 0;
+  if (m == null) return `Empezó ${hhmm(c.atendiendoEn)} · lleva <b>${minTxt(Math.max(0, Math.round((now() - c.atendiendoEn) / 60000)))}</b>${prog ? ` <span class="muted small">(programado ${minTxt(prog)})</span>` : ''}`;
+  return `${hhmm(c.atendiendoEn)} a ${hhmm(finServ(c))} · <b>${minTxt(m)}</b>${prog ? ` <span class="muted small">(programado ${minTxt(prog)}${c.terminoEn ? '' : '; hasta que se cobró'})</span>` : ''}`;
+}
+A.agTermino = el => {
+  const c = S.citas.find(x => x.id === el.dataset.id); if (!c || c.terminoEn) return;
+  const t = now(), m = c.atendiendoEn ? Math.round((t - c.atendiendoEn) / 60000) : null;
+  DB.update('citas', c.id, { terminoEn: t });
+  logAct('agenda', `Terminó el servicio de ${c.clienteNombre || 'la clienta'}${m != null ? ' · ' + minTxt(m) : ''}${c.estilistaNombre ? ' · ' + c.estilistaNombre : ''}`);
+  closeModal(); toast(`Listo${m != null ? ': duró ' + minTxt(m) : ''}. Falta cobrar`, 'ok');
+};
+
+/* ---------- asistencia y puntualidad del equipo (la marca recepción cada día) ---------- */
+const ASIST_EST = [['llego', '✓ Vino'], ['novino', 'No vino'], ['permiso', 'Permiso'], ['descanso', 'Descanso'], ['incapacidad', 'Incapacidad']];
+const ASIST_TOL = 10;   /* minutos de gracia: después de eso es llegada tarde */
+const puedeAsist = () => !!S.user && !S.user.soloVer && (S.user.rol === 'admin' || S.user.rol === 'cajero');
+const equipoAsist = () => { const es = estilistas(); return [...es, ...S.usuarios.filter(u => u.activo !== false && u.nombre && !es.includes(u) && !u.soloVer && (['cajero', 'aseo'].includes(u.rol) || u.fijo))]; };
+const entradaDe = u => (u && u.entrada) || S.cfg.horaApertura || '09:00';
+const horaAhora = () => { const d = new Date(); return min2hm(d.getHours() * 60 + d.getMinutes()); };
+function asistHoy() {
+  const hoy = hoyStr();
+  if (!S.asistHoy || S.asistHoy.dia !== hoy || (!S.asistHoy.cargando && now() - S.asistHoy.t > 120000)) {
+    const prev = S.asistHoy && S.asistHoy.dia === hoy ? S.asistHoy.l : {};
+    S.asistHoy = { dia: hoy, t: now(), cargando: true, l: prev };
+    DB.query('asistencia', [['dia', '==', hoy]]).then(l => { S.asistHoy = { dia: hoy, t: now(), cargando: false, listo: true, l: Object.fromEntries(l.map(x => [x.uid, x])) }; if (MODAL && MODAL.type === 'asist') asistPintar(); else if (S.view === 'agenda') render(); }).catch(e => { console.warn('asistencia', e); if (S.asistHoy) S.asistHoy.cargando = false; });
+  }
+  return S.asistHoy;
+}
+function asistBarHTML() {
+  const d = asistHoy(), eq = equipoAsist(); if (!eq.length) return '';
+  const m = eq.filter(u => d.l[u.id]), tarde = m.filter(u => d.l[u.id].tarde > 0).length, nov = m.filter(u => d.l[u.id].estado === 'novino').length, falta = eq.length - m.length;
+  return `<div class="asist-bar"><span>🕘 <b>Asistencia de hoy:</b> ${falta ? `faltan ${falta} por marcar` : 'todo el equipo marcado'}${tarde ? ` · <b style="color:#9a5b00">${tarde} llegó tarde</b>` : ''}${nov ? ` · ${nov} no vino` : ''}</span><button class="btn sm ${falta ? 'pri' : ''}" data-act="asistAbrir">${falta ? 'Marcar asistencia' : 'Ver o corregir'}</button></div>`;
+}
+A.asistAbrir = () => { if (!puedeAsist()) return; MODAL = { type: 'asist' }; asistPintar(); };
+function asistPintar() {
+  if (!MODAL || MODAL.type !== 'asist') return;
+  const d = asistHoy(), eq = equipoAsist(), admin = puedeAdministrar();
+  openModal(`${mHead('Asistencia de hoy')}<div class="mb"><p class="muted small" style="margin-top:0">Marca a cada persona cuando llegue. Si llega más de ${ASIST_TOL} minutos después de su hora de entrada, queda como llegada tarde.${admin ? ' La hora de entrada de cada persona se cambia aquí mismo.' : ''}</p>
+    ${eq.map(u => { const x = d.l[u.id], e = entradaDe(u), lbl = x ? (ASIST_EST.find(a => a[0] === x.estado) || ['', x.estado])[1] : '';
+      return `<div class="asist-fila"><div style="flex:1;min-width:140px"><b>${esc(u.nombre)}</b><div class="muted small">Entra ${admin ? `<input type="time" class="inp asist-t" data-ch="asistEntrada" data-u="${u.id}" value="${e}" title="Hora de entrada">` : hmTxt(e)}</div></div>
+      <div class="asist-acts">${x && x.estado === 'llego' ? `<span class="tag ${x.tarde > 0 ? 'warn' : 'ok'}">${x.tarde > 0 ? `${x.tarde} min tarde` : 'A tiempo'}</span><input type="time" class="inp asist-t" data-ch="asistHora" data-u="${u.id}" value="${x.hora}" title="Hora en que llegó">` : x ? `<span class="tag">${lbl}</span>` : `<button class="btn sm pri" data-act="asistLlego" data-u="${u.id}">Llegó ahora</button>`}
+        <select class="inp asist-sel" data-ch="asistEstado" data-u="${u.id}" aria-label="Otra opción para ${esc(u.nombre)}"><option value="">${x ? 'Cambiar…' : 'Otra…'}</option>${ASIST_EST.filter(([k]) => !x || k !== x.estado).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}${x ? '<option value="borrar">Quitar la marca</option>' : ''}</select></div></div>`; }).join('')}
+  </div><div class="mf"><button class="btn" data-act="asistMes" style="margin-right:auto">Ver el mes</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+}
+function asistGuardar(uid, estado, hora) {
+  const u = gUser(uid), d = asistHoy(); if (!u || !d) return;
+  const id = d.dia + '_' + uid;
+  if (estado === 'borrar') { DB.del('asistencia', id); delete d.l[uid]; logAct('equipo', `Quitó la marca de asistencia de ${u.nombre}`); }
+  else {
+    const e = entradaDe(u), dif = estado === 'llego' ? hm2min(hora) - hm2min(e) : 0, x = { dia: d.dia, uid, nombre: u.nombre, estado, hora: estado === 'llego' ? hora : '', entrada: e, tarde: dif > ASIST_TOL ? dif : 0, por: S.user.nombre, t: now() };
+    DB.set('asistencia', id, x, false); d.l[uid] = { id, ...x };
+    logAct('equipo', `Asistencia: ${u.nombre} · ${estado === 'llego' ? `llegó ${hmTxt(hora)}${x.tarde ? ' (' + x.tarde + ' min tarde)' : ''}` : (ASIST_EST.find(a => a[0] === estado) || ['', estado])[1]}`);
+  }
+  S.asistMes = null; asistPintar();
+}
+A.asistLlego = el => asistGuardar(el.dataset.u, 'llego', horaAhora());
+A.asistMes = () => { MODAL = { type: 'asistMes', per: 'mes' }; asistMesPintar(); };
+A.asistMesPer = el => { if (!MODAL || MODAL.type !== 'asistMes') return; MODAL.per = el.dataset.p; asistMesPintar(); };
+/* el resumen de un rango de días: cuántos vino, tardes, faltas y permisos por persona */
+function asistRango(desde, hasta) {
+  const key = desde + '|' + hasta;
+  if (S.asistMes && S.asistMes.key === key && (S.asistMes.cargando || now() - S.asistMes.t < 120000)) return S.asistMes;
+  S.asistMes = { key, t: now(), cargando: true, l: [] };
+  DB.query('asistencia', [['dia', '>=', desde], ['dia', '<=', hasta]]).then(l => { if (S.asistMes && S.asistMes.key === key) { S.asistMes = { key, t: now(), cargando: false, listo: true, l }; if (MODAL && MODAL.type === 'asistMes') asistMesPintar(); else render(); } }).catch(e => { console.warn('asistencia', e); if (S.asistMes) S.asistMes.cargando = false; });
+  return S.asistMes;
+}
+function asistTablaHTML(l) {
+  const g = {}; equipoAsist().forEach(u => { g[u.id] = { nombre: u.nombre, vino: 0, tardes: 0, minT: 0, novino: 0, permiso: 0, otros: 0 }; });
+  l.forEach(x => { const o = g[x.uid] = g[x.uid] || { nombre: x.nombre || '', vino: 0, tardes: 0, minT: 0, novino: 0, permiso: 0, otros: 0 }; if (x.estado === 'llego') { o.vino++; if (x.tarde > 0) { o.tardes++; o.minT += x.tarde; } } else if (x.estado === 'novino') o.novino++; else if (x.estado === 'permiso') o.permiso++; else o.otros++; });
+  const rows = Object.values(g); if (!l.length) return '<p class="muted small">Todavía no hay asistencia marcada en este periodo. Recepción la marca cada día en la Agenda (🕘 Asistencia de hoy).</p>';
+  return `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Persona</th><th class="num">Días que vino</th><th class="num">Llegó tarde</th><th class="num">Puntualidad</th><th class="num">No vino</th><th class="num">Permisos</th><th class="num">Descanso o incapacidad</th></tr></thead><tbody>
+    ${rows.map(o => { const p = o.vino ? Math.round((o.vino - o.tardes) / o.vino * 100) : null; return `<tr><td><b>${esc(o.nombre)}</b></td><td class="num">${o.vino}</td><td class="num">${o.tardes ? `${o.tardes} <span class="muted small">(${minTxt(o.minT)} en total)</span>` : '0'}</td><td class="num">${p == null ? '<span class="muted">—</span>' : `<span class="tag ${p >= 90 ? 'ok' : 'bad'}">${p} %</span>`}</td><td class="num">${o.novino ? `<b class="neg">${o.novino}</b>` : 0}</td><td class="num">${o.permiso}</td><td class="num">${o.otros}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function asistMesPintar() {
+  if (!MODAL || MODAL.type !== 'asistMes') return;
+  const per = MODAL.per, r = rangoEq(per === 'mesant' ? 'mesant' : 'mes'), d = asistRango(r.desde, diaJornada(r.en - 1));
+  openModal(`${mHead('Asistencia y puntualidad')}<div class="mb"><div class="chips" style="margin-bottom:12px">${[['mes', 'Este mes'], ['mesant', 'Mes pasado']].map(([k, l]) => `<button class="${k === per ? 'on' : ''}" data-act="asistMesPer" data-p="${k}">${l}</button>`).join('')}</div>
+    ${d.listo ? asistTablaHTML(d.l) : '<p class="muted small">Cargando…</p>'}<p class="muted small" style="margin:10px 0 0">Llegada tarde: más de ${ASIST_TOL} minutos después de su hora de entrada.</p></div>
+    <div class="mf">${puedeAsist() ? '<button class="btn" data-act="asistAbrir" style="margin-right:auto">Marcar hoy</button>' : ''}<button class="btn pri" data-act="closeModal">Listo</button></div>`, true);
+}
+/* en el Tablero: asistencia del periodo y el tiempo real de cada servicio por experta */
+function asistTabHTML() {
+  const r = rangoEq(S.eqPer), d = asistRango(r.desde, diaJornada(r.en - 1)); if (!d.listo) return '';
+  return `<div class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:8px;margin-bottom:8px"><h3 class="sec-t" style="margin:0">Asistencia y puntualidad del equipo · ${perTxt(S.eqPer).toLowerCase()}</h3>${puedeAsist() ? '<button class="btn sm" data-act="asistAbrir">Marcar hoy</button>' : ''}</div>${asistTablaHTML(d.l)}</div>`;
+}
+function tiemposServHTML() {
+  const d = datosStd(); if (!d) return '';
+  const cs = (d.citas || []).filter(c => c.estilistaId && minServ(c) != null && minServ(c) >= 5 && minServ(c) <= 600);
+  if (!cs.length) return '';
+  const g = {}; cs.forEach(c => { const e = g[c.estilistaId] = g[c.estilistaId] || { nombre: c.estilistaNombre || (gUser(c.estilistaId) || {}).nombre || '', n: 0, real: 0, prog: 0, nProg: 0, marc: 0, sv: {} }; const m = minServ(c), p = Number(c.duracion) || 0; e.n++; e.real += m; if (p) { e.prog += p; e.nProg++; } if (c.terminoEn) e.marc++; const k = serviciosTxt(c) || 'Servicio'; const x = e.sv[k] = e.sv[k] || { n: 0, real: 0, prog: 0 }; x.n++; x.real += m; x.prog += p; });
+  const l = Object.values(g).sort((a, b) => b.n - a.n), dif = (r, p) => { const x = Math.round(r - p); return !p ? '' : x > 5 ? `<span class="tag warn">+${minTxt(x)}</span>` : x < -5 ? `<span class="tag">${minTxt(-x)} menos</span>` : '<span class="tag ok">a tiempo</span>'; };
+  return `<div class="card pad" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">Tiempo de cada servicio · ${perTxt(S.eqPer).toLowerCase()}</h3>
+    <p class="muted small" style="margin:0 0 10px">Desde que tocan "Atender" hasta "Terminó el servicio" (si no lo tocan, hasta que se cobra). Se compara con el tiempo programado del servicio.</p>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>Experta</th><th class="num">Servicios medidos</th><th class="num">Promedio real</th><th class="num">Programado</th><th></th></tr></thead><tbody>
+    ${l.map(e => { const pr = e.real / e.n, pp = e.nProg ? e.prog / e.nProg : 0; return `<tr><td><b>${esc(e.nombre)}</b>${e.marc < e.n ? `<div class="muted small">${e.n - e.marc} sin "Terminó": cuentan hasta el cobro</div>` : ''}</td><td class="num">${e.n}</td><td class="num"><b>${minTxt(Math.round(pr))}</b></td><td class="num">${pp ? minTxt(Math.round(pp)) : '—'}</td><td>${dif(pr, pp)}</td></tr>
+      <tr><td colspan="5" style="padding-top:0"><details><summary class="small">Por servicio</summary>${Object.entries(e.sv).sort((a, b) => b[1].n - a[1].n).slice(0, 12).map(([k, x]) => `<div class="list-row small"><span>${esc(k)} <span class="muted">· ${x.n} ${x.n === 1 ? 'vez' : 'veces'}</span></span><span>${minTxt(Math.round(x.real / x.n))}${x.prog ? ` <span class="muted">de ${minTxt(Math.round(x.prog / x.n))}</span>` : ''}</span></div>`).join('')}</details></td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
 A.agDia = el => { const d = +el.dataset.d; if (d === 0) S.agDia = hoyStr(); else if (S.agVista === 'semana') S.agDia = sumarDias(S.agDia, 7 * d); else if (S.agVista === 'mes') { const [y, k] = S.agDia.split('-').map(Number), x = new Date(y, k - 1 + d, 1, 12); S.agDia = dayInput(x.getTime()); } else S.agDia = sumarDias(S.agDia, d); render(); };
 A.agHoy = () => { S.agDia = hoyStr(); S.agVista = 'dia'; render(); };
 A.agVista = el => { S.agVista = el.dataset.v; render(); };
 A.agIrDia = el => { S.agDia = el.dataset.d; S.agVista = 'dia'; render(); };
+CH.asistEstado = el => { const v = el.value; if (v) asistGuardar(el.dataset.u, v, horaAhora()); };
+CH.asistHora = el => { if (el.value) asistGuardar(el.dataset.u, 'llego', el.value); };
+CH.asistEntrada = el => {
+  if (!puedeAdministrar() || !/^\d\d:\d\d$/.test(el.value || '')) return;
+  const u = gUser(el.dataset.u); if (!u) return; DB.update('usuarios', u.id, { entrada: el.value }); u.entrada = el.value;
+  const x = asistHoy().l[u.id]; if (x && x.estado === 'llego') asistGuardar(u.id, 'llego', x.hora); else toast(`${u.nombre} entra a las ${hmTxt(el.value)}`, 'ok');
+};
 CH.agFecha = el => { if (el.value) { S.agDia = el.value; render(); } };
 
 /* ---------- cumpleaños de los clientes ----------
@@ -5870,7 +5984,7 @@ A.agVer = el => {
   let acts = '';
   if (['agendada', 'confirmada'].includes(c.estado)) acts = (c.abonoPendiente ? b('agAbono', '💳 Abono recibido', 'ok') : '') + (c.estado === 'agendada' && !c.abonoPendiente ? b('agEstado" data-e="confirmada', 'Confirmó') : '') + (!c.llegoEn ? b('agLlego', '🙋 Llegó (espera)') : '') + b('agAtender', c.llegoEn ? 'Atender' : 'Llegó · atender', 'pri') + b('agEstado" data-e="noasistio', 'No asistió') + b('agNueva" data-cita="' + c.id, 'Editar') + b('agEstado" data-e="cancelada', 'Cancelar cita', 'bad');
   else if (c.estado === 'espera') acts = b('agAtender', 'Atender', 'pri') + b(llegada ? 'agFilaEliminar' : 'agEstado" data-e="cancelada', llegada ? 'Eliminar de la fila' : 'Se fue / quitar', 'bad');
-  else if (c.estado === 'atendiendo') acts = b('agCobrar', 'Cobrar', 'ok') + (llegada ? b('agFilaEliminar', 'Eliminar de la fila', 'bad') : b('agNueva" data-cita="' + c.id, 'Editar'));
+  else if (c.estado === 'atendiendo') acts = (c.terminoEn ? '' : b('agTermino', '✓ Terminó el servicio')) + b('agCobrar', 'Cobrar', 'ok') + (llegada ? b('agFilaEliminar', 'Eliminar de la fila', 'bad') : b('agNueva" data-cita="' + c.id, 'Editar'));
   else if (['noasistio', 'cancelada'].includes(c.estado)) acts = b('agEstado" data-e="agendada', 'Volver a agendar');
   openModal(`${mHead(esc(c.clienteNombre || 'Cita'))}<div class="mb">
     ${avisoCumple(S.clientes.find(x => x.id === c.clienteId))}${novedadesAvisoHTML(gCliente(c.clienteId))}${experienciaChipsHTML(gCliente(c.clienteId))}${['terminada', 'cancelada', 'noasistio'].includes(c.estado) ? '' : avisosCitaHTML(c, gCliente(c.clienteId))}
@@ -5880,6 +5994,7 @@ A.agVer = el => {
     ${c.abono && c.abono.monto ? `<div class="list-row"><span>Abono</span><b>${money(c.abono.monto)} <span class="muted small">· ${esc(c.abono.medio || '')} · ${hhmm(c.abono.en)} · ${esc(c.abono.por || '')}</span></b></div>` : ''}
     <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
+    ${c.atendiendoEn ? `<div class="list-row"><span>Tiempo del servicio</span><span style="text-align:right">${tiempoServTxt(c)}</span></div>` : ''}
     <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
     ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(c.telefono)}</b></div>` : ''}
     ${c.email ? `<div class="list-row"><span>Correo</span><b>${esc(c.email)}</b></div>` : ''}
@@ -7814,7 +7929,7 @@ function vEquipoDash(tablero) {
       ${admin ? `<button class="btn pri" data-act="bonoNuevo" data-u="${top.id}">Dar bonificación</button>` : ''}</div>` : ''}
     ${barras}
     ${areasVentaHTML(vs)}
-    ${tablero && admin ? origenesHTML() + origenReporteHTML(vs) + origenExpertaHTML(vs) + estandaresHTML(vs) : ''}
+    ${tablero && admin ? origenesHTML() + origenReporteHTML(vs) + origenExpertaHTML(vs) + estandaresHTML(vs) + tiemposServHTML() + asistTabHTML() : ''}
     <h3 class="sec-t" style="margin:18px 0 10px">Ranking del equipo · ${perTxt(S.eqPer).toLowerCase()}</h3>
     <div class="card" style="overflow:auto"><table class="tbl eq-tbl"><thead><tr><th>#</th><th>Persona</th><th class="num">Vendió</th><th style="min-width:120px"></th><th class="num">Servicios</th><th>Lo que más vende</th><th class="num">Clientes</th><th class="num">Ticket prom.</th><th class="num">Recomendó</th><th class="num">Gana ella</th><th class="num">Utilidad Studio</th><th class="num">Por cobrar</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const u = gUser(r.id) || { id: r.id, nombre: r.nombre }; return `<tr><td><b>${r.venta && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b></td><td><div class="row">${avatar(u, 30)}<div><b>${esc(r.nombre)}</b>${oficioDe(u) || (u.especialidades && u.especialidades.length) ? `<div class="muted small">${esc([oficioDe(u), (u.especialidades || []).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}</div></div></td>
