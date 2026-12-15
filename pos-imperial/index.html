@@ -267,6 +267,10 @@ textarea.inp{min-height:70px;resize:vertical}
 .cal-it.baja{background:var(--bad2);border-radius:10px}
 .cal-st{color:var(--oro,#b08a62);letter-spacing:1px;font-size:14px}.cal-st0{opacity:.25}
 .cal-plan{margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--card)}
+.llave-box{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 12px;margin:4px 0 8px;border-radius:12px;background:var(--bg);font-size:14px}
+.llave-box small{display:block;color:var(--muted);font-size:12px}
+.llave-box.pago{background:var(--accent2,var(--bg));margin:0 0 10px}
+.llave-add{margin:0 0 8px;display:inline-block}
 .asist-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
 .asist-fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .asist-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1094,7 +1098,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797377374';
+const APP_VER = '1797377821';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -6983,6 +6987,7 @@ function vPagos() {
       ${e.pendientes.slice(-3).map(p => `<div class="pg-pend"><span>Sin registrar · ${esc(p.txt)}</span><b>${money(p.total)}</b></div>`).join('')}${e.pendientes.length > 3 ? `<div class="pg-pend"><span>y ${e.pendientes.length - 3} más</span><b></b></div>` : ''}
       ${e.pendientes.length ? `<button class="lnk small" style="margin:-2px 0 6px" data-act="pgFuera" data-u="${e.u.id}">Registrar un pago que se hizo por fuera de la app</button>` : ''}
       ${vol ? `<div class="pg-vol">📄 Envió su cuenta de cobro · ${money(vol.total)}</div>` : ''}
+      ${llaveFilaHTML(e.u)}
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
@@ -7134,12 +7139,51 @@ A.pgVentaBorrarOk = () => {
   S.plData = null; S.plLData = null; S.balData = null;
   closeModal(); toast('Venta eliminada', 'ok'); pgVolver(vo);
 };
+/* llave para transferirle a cada persona (Bre-B: celular, cédula, correo o @llave; o Nequi, Daviplata, cuenta) */
+const LLAVE_TIPOS = [['celular', 'Llave celular'], ['cedula', 'Llave cédula'], ['correo', 'Llave correo'], ['alfa', 'Llave alfanumérica (@)'], ['nequi', 'Nequi'], ['daviplata', 'Daviplata'], ['cuenta', 'Cuenta bancaria'], ['otra', 'Otra']];
+const llaveDe = u => u && u.llave && String(u.llave.valor || '').trim() ? u.llave : null;
+const llaveSub = l => { const t = (LLAVE_TIPOS.find(x => x[0] === l.tipo) || ['', ''])[1], d = [t, norm(l.entidad || '') === norm(t) ? '' : l.entidad, l.titular ? 'a nombre de ' + l.titular : ''].filter(Boolean).join(' · '); return d ? `<small>${esc(d)}</small>` : ''; };
+const puedeLlave = () => !!S.user && !S.user.soloVer && (puedeAdministrar() || S.user.rol === 'cajero');
+function llaveFilaHTML(u, enPago) {
+  const l = llaveDe(u), ed = puedeLlave();
+  if (!l) return ed ? `<button class="lnk small llave-add" data-act="pgLlave" data-u="${u.id}">🔑 Agregar su llave para transferirle</button>` : '';
+  return `<div class="llave-box ${enPago ? 'pago' : ''}"><span>🔑 ${enPago ? 'Transferir a: ' : ''}<b>${esc(l.valor)}</b>${llaveSub(l)}</span><span class="row" style="gap:6px"><button class="btn sm" data-act="pgLlaveCopiar" data-u="${u.id}">Copiar</button>${ed && !enPago ? `<button class="lnk small" data-act="pgLlave" data-u="${u.id}">Cambiar</button>` : ''}</span></div>`;
+}
+A.pgLlaveCopiar = async el => {
+  const l = llaveDe(gUser(el.dataset.u)); if (!l) return;
+  try { await navigator.clipboard.writeText(String(l.valor).trim()); toast('Llave copiada: pégala en la app del banco', 'ok'); } catch (e) { window.prompt('Copia la llave:', l.valor); }
+};
+A.pgLlave = el => {
+  const u = gUser(el.dataset.u); if (!u || !puedeLlave()) return;
+  const l = u.llave || {}, volver = MODAL && MODAL.type === 'pgPagar' ? { uid: MODAL.uid, desde: MODAL.desde } : null;
+  MODAL = { type: 'pgLlave', uid: u.id, volver };
+  openModal(`${mHead('Llave de ' + esc(u.nombre))}<div class="mb"><p class="muted small" style="margin-top:0">Para transferirle sin tener que preguntarle cada vez. Al pagarle, la llave sale lista para copiar.</p>
+    <div class="grid2"><div class="field"><label>Tipo</label><select class="inp" id="ll_t">${LLAVE_TIPOS.map(([k, n]) => `<option value="${k}" ${k === (l.tipo || 'celular') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="field"><label>Llave o número</label><input class="inp" id="ll_v" value="${esc(l.valor || '')}" placeholder="Ej: 3001234567 o @lilia" autocomplete="off"></div></div>
+    <div class="grid2"><div class="field"><label>Banco o billetera <span class="muted small">(opcional)</span></label><input class="inp" id="ll_e" list="ll_bancos" value="${esc(l.entidad || '')}" placeholder="Ej: Nequi, Bancolombia"><datalist id="ll_bancos">${['Nequi', 'Daviplata', 'Bancolombia', 'Davivienda', 'Banco de Bogotá', 'BBVA', 'Banco de Occidente', 'Banco Caja Social', 'Nu', 'Lulo Bank', 'Banco Falabella', 'Scotiabank Colpatria', 'AV Villas', 'Banco Popular'].map(b => `<option value="${b}">`).join('')}</datalist></div>
+      <div class="field"><label>A nombre de <span class="muted small">(opcional)</span></label><input class="inp" id="ll_n" value="${esc(l.titular || '')}" placeholder="${esc(u.nombre)}"></div></div>
+  </div><div class="mf">${llaveDe(u) ? '<button class="btn" data-act="pgLlaveQuitar" style="margin-right:auto">Quitar</button>' : ''}<button class="btn" data-act="pgLlaveCerrar">Cancelar</button><button class="btn pri" data-act="pgLlaveOk" data-primary>Guardar</button></div>`);
+  setTimeout(() => { const i = $('#ll_v'); if (i) i.focus(); }, 50);
+};
+const pgLlaveFin = () => { const v = MODAL && MODAL.volver; closeModal(); if (v) A.pgPagar({ dataset: { u: v.uid, d: v.desde } }); else render(); };
+A.pgLlaveCerrar = () => pgLlaveFin();
+A.pgLlaveOk = () => {
+  const M = MODAL; if (!M || M.type !== 'pgLlave') return;
+  const u = gUser(M.uid), valor = $('#ll_v').value.trim(); if (!u) return;
+  if (!valor) { $('#ll_v').focus(); return toast('Escribe la llave o el número', 'err'); }
+  const llave = { tipo: $('#ll_t').value, valor, entidad: $('#ll_e').value.trim(), titular: $('#ll_n').value.trim(), en: now(), por: S.user.nombre };
+  DB.update('usuarios', u.id, { llave }); u.llave = llave;
+  logAct('equipo', `${M.volver || llaveDe(u) ? 'Guardó' : 'Guardó'} la llave para transferirle a ${u.nombre}`);
+  toast('Llave guardada', 'ok'); pgLlaveFin();
+};
+A.pgLlaveQuitar = () => { const M = MODAL, u = M && gUser(M.uid); if (!u) return; DB.update('usuarios', u.id, { llave: null }); u.llave = null; logAct('equipo', `Quitó la llave de ${u.nombre}`); toast('Llave quitada', 'ok'); pgLlaveFin(); };
 A.pgPagar = el => {
   const x = pgBuscar(el.dataset.u, el.dataset.d); if (!x || !(x.p.total > 0)) return toast('No hay nada por pagar en ese periodo', 'err');
   const { e, p } = x, hoy = diaJornada(now()), fDef = p.hasta < hoy ? p.hasta : hoy;
   MODAL = { type: 'pgPagar', uid: e.u.id, desde: p.desde };
   const efectivo = medios().find(m => /efectivo/i.test(m)) || medios()[0];
   openModal(`${mHead('Pagarle a ' + esc(e.u.nombre))}<div class="mb">
+    ${llaveFilaHTML(e.u, true)}
     <div class="list-row"><span>Periodo</span><b>${esc(p.txt)}</b></div>
     ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${pctsTxt(p.r, e.u)})</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
     ${e.u.comNota ? `<p class="small com-nota" style="margin:4px 0">📝 ${esc(e.u.comNota)}</p>` : ''}
@@ -8149,6 +8193,7 @@ function vMio() {
     ${a ? bloquePeriodo(a, 'Periodo actual') : ''}
     ${anteriores.length ? `<h3 class="sec-t" style="margin:22px 0 10px">Periodos anteriores</h3>${anteriores.map(p => bloquePeriodo(p, p.pago ? 'Pagado' : p.total > 0 ? 'Sin pagar todavía' : 'Sin servicios')).join('')}` : ''}
     ${misCuentasHTML(e)}
+    <h3 class="sec-t" style="margin:22px 0 10px">Dónde recibo mis pagos</h3><div class="card pad">${llaveDe(me) ? `<div class="llave-box"><span>🔑 <b>${esc(llaveDe(me).valor)}</b>${llaveSub(llaveDe(me))}</span></div><p class="muted small" style="margin:8px 0 0">Si cambió, avísale a la administración para que la actualice.</p>` : '<p class="muted small" style="margin:0">Todavía no tienes una llave registrada. Pásale a la administración tu llave (celular, cédula, correo o @llave) y el banco o billetera donde la tienes.</p>'}</div>
     <h3 class="sec-t" style="margin:22px 0 10px">Mis funciones</h3><div class="card pad funciones-txt">${esc((me.funciones || '').trim() || 'Todavía no tienes funciones escritas. La administradora las agrega en Ajustes → Equipo.')}</div>
   </div>`;
 }
