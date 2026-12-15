@@ -263,6 +263,10 @@ textarea.inp{min-height:70px;resize:vertical}
 .bal-fila .inp{max-width:170px;text-align:right}
 .bal-difs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .bal-dif{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;border-radius:12px;background:var(--warn2);font-size:13.5px;line-height:1.45}
+.cal-it{padding:9px 10px;margin:0 -10px;border-bottom:1px solid var(--line)}
+.cal-it.baja{background:var(--bad2);border-radius:10px}
+.cal-st{color:var(--oro,#b08a62);letter-spacing:1px;font-size:14px}.cal-st0{opacity:.25}
+.cal-plan{margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--card)}
 .asist-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
 .asist-fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .asist-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1089,7 +1093,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797359642';
+const APP_VER = '1797360001';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -3734,7 +3738,10 @@ function cupAjustesHTML() {
     <div class="field"><label>Mensaje de WhatsApp cuando se llena</label><textarea class="inp" id="cu_msg" rows="3">${esc(k.msg)}</textarea>
       <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {pasaporte} por el nombre, {beneficio} por el beneficio, {pct} por el porcentaje y {negocio} por el nombre del salón.</p></div>
     <p class="small" style="margin:4px 0 12px">${nCon} ${nCon === 1 ? 'cliente tiene' : 'clientes tienen'} sellos · ${nLlenas} ${nLlenas === 1 ? 'tiene' : 'tienen'} el ${esc(k.nombre)} completo.</p>
-    <button class="btn pri" data-act="saveCuponera">Guardar</button></div>
+    <button class="btn pri" data-act="saveCuponera">Guardar</button>
+    <h3 class="sec-t" style="margin:20px 0 6px">Pasaporte digital</h3>
+    <p class="muted small" style="margin:0 0 8px">Es la imagen con los sellos que se le manda a cada clienta por WhatsApp (en su ficha: "Enviar pasaporte"). Si tienen un diseño propio para el encabezado (logo o arte del pasaporte), súbelo aquí y la app pone los sellos debajo.</p>
+    <div class="row wrap" style="gap:8px"><label class="btn sm"><input type="file" id="pf_img" accept="image/*" data-ch="pasFondo" hidden>⬆️ Subir diseño del encabezado</label><button class="btn sm" data-act="pasMuestra">Ver cómo queda</button><button class="btn sm" data-act="pasFondoQuitar">Quitar el diseño</button></div></div>
     ${cumpleAjustesHTML()}`;
 }
 function cumpleAjustesHTML() {
@@ -3750,6 +3757,13 @@ function cumpleAjustesHTML() {
     <p class="small" style="margin:4px 0 12px">${conFecha} ${conFecha === 1 ? 'cliente tiene' : 'clientes tienen'} el cumpleaños registrado · ${hoy} ${hoy === 1 ? 'cumple' : 'cumplen'} hoy.</p>
     <button class="btn pri" data-act="saveCumpleDesc">Guardar</button></div>`;
 }
+A.pasMuestra = async () => {
+  const k = cupCfg(), c = { nombre: 'Valentina Gómez', sellos: Math.max(1, Math.floor(k.meta / 2)) };
+  let blob = null; try { blob = await pasaporteBlob(c); } catch (e) { console.error(e); } if (!blob) return toast('No se pudo crear la muestra', 'err');
+  MODAL = { type: 'pasMuestra' };
+  openModal(`${mHead('Así se ve el pasaporte digital')}<div class="mb"><img src="${URL.createObjectURL(blob)}" alt="Muestra del pasaporte" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:14px;box-shadow:var(--sh)"><p class="muted small" style="text-align:center;margin:10px 0 0">Muestra con una clienta inventada.</p></div><div class="mf"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+};
+A.pasFondoQuitar = async () => { await DB.del('config', 'pasaporteFondo'); logAct('ajustes', 'Quitó el diseño del pasaporte digital'); toast('Listo: queda el diseño de la app', 'ok'); };
 A.saveCumpleDesc = () => {
   let v = parseMoney($('#cd_v').value); if (v > 0 && v < 1000) v *= 1000;
   DB.update('config', 'general', { cumpleDesc: { activa: $('#cd_on').checked, valor: v, msg: $('#cd_msg').value.trim() || CUMPLE_MSG } });
@@ -5607,6 +5621,12 @@ CH.asistEntrada = el => {
   const u = gUser(el.dataset.u); if (!u) return; DB.update('usuarios', u.id, { entrada: el.value }); u.entrada = el.value;
   const x = asistHoy().l[u.id]; if (x && x.estado === 'llego') asistGuardar(u.id, 'llego', x.hora); else toast(`${u.nombre} entra a las ${hmTxt(el.value)}`, 'ok');
 };
+CH.pasFondo = async el => {
+  const f = el.files && el.files[0]; if (!f) return;
+  try { const img = await fotoComprimida(f, 1000, .85); await DB.set('config', 'pasaporteFondo', { img, por: S.user.nombre, t: now() }, false); logAct('ajustes', 'Subió el diseño del pasaporte digital'); toast('Diseño guardado', 'ok'); A.pasMuestra(); }
+  catch (e) { console.error(e); toast('No se pudo leer la imagen', 'err'); }
+  el.value = '';
+};
 CH.agFecha = el => { if (el.value) { S.agDia = el.value; render(); } };
 
 /* ---------- cumpleaños de los clientes ----------
@@ -6328,11 +6348,72 @@ function cuponerasCardHTML() {
   return `<div class="card pad cup-card" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">🎁 ${esc(k.nombre)} completo · por avisar</h3><p class="muted small" style="margin:0 0 8px">Ya tienen su beneficio exclusivo (${esc(k.beneficio)}) en su próxima visita. Escríbeles para que vuelvan.</p>
     ${l.map(c => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> ${sellosHTML(c)}</span><span class="row" style="gap:8px">${waCupon(c) ? `<button class="btn sm pri" data-act="cupAvisar" data-id="${c.id}">Avisar por WhatsApp</button>` : '<span class="muted small">Sin celular</span>'}<button class="btn sm" data-act="cupYaAvisado" data-id="${c.id}">Ya le avisé</button></span></div>`).join('')}</div>`;
 }
+/* Pasaporte digital: una imagen con los sellos de la clienta, para mandársela por WhatsApp (desde la primera visita) */
+const cargarImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+async function pasaporteBlob(c) {
+  const k = cupCfg(), n = Math.min(k.meta, sellosDe(c)), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), oro = '#b08a62', oro2 = '#e3cdb4', serif = '"Playfair Display", Georgia, serif', sans = '"Jost", system-ui, sans-serif';
+  try { await Promise.all([document.fonts.load(`600 80px ${serif}`), document.fonts.load(`400 40px ${sans}`)]); } catch (e) { }
+  let enc = null; try { const d = await DB.get('config', 'pasaporteFondo'); if (d && d.img) enc = await cargarImg(d.img); } catch (e) { }
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f2a26'); g.addColorStop(1, '#1d1916'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  x.strokeStyle = oro; x.lineWidth = 3; rr(40, 40, W - 80, H - 80, 36); x.stroke(); x.lineWidth = 1; x.globalAlpha = .5; rr(56, 56, W - 112, H - 112, 28); x.stroke(); x.globalAlpha = 1;
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  let y = 170;
+  if (enc) { const bw = W - 240, bh = 300, kk = Math.min(bw / enc.width, bh / enc.height); x.drawImage(enc, (W - enc.width * kk) / 2, 100 + (bh - enc.height * kk) / 2, enc.width * kk, enc.height * kk); y = 470; }
+  else {
+    x.fillStyle = oro; x.font = `500 30px ${sans}`; const neg = String(S.cfg.nombre || '').toUpperCase().split('').join(String.fromCharCode(8202)); x.fillText(neg, W / 2, y);
+    x.fillStyle = '#fff'; x.font = `600 96px ${serif}`; const tt = k.nombre, ws = tt.split(' ');
+    if (x.measureText(tt).width > W - 200 && ws.length > 1) { const m = Math.ceil(ws.length / 2); x.fillText(ws.slice(0, m).join(' '), W / 2, y + 125); x.fillText(ws.slice(m).join(' '), W / 2, y + 235); y += 235; } else { x.fillText(tt, W / 2, y + 130); y += 130; }
+    y += 70;
+  }
+  x.fillStyle = oro2; x.font = `italic 400 52px ${serif}`; const nom = String(c.nombre || '').trim(); x.fillText(nom.length > 26 ? nom.split(' ').slice(0, 2).join(' ') : nom, W / 2, y + 30);
+  /* los sellos */
+  const por = k.meta <= 10 ? 5 : Math.ceil(k.meta / 3), filas = Math.ceil(k.meta / por), R = Math.min(68, (W - 220) / por / 2 - 14), gx = (W - 200) / por, top = y + 110;
+  for (let i = 0; i < k.meta; i++) {
+    const fi = Math.floor(i / por), co = i % por, enFila = Math.min(por, k.meta - fi * por), cx = W / 2 + (co - (enFila - 1) / 2) * gx, cy = top + R + fi * (R * 2 + 46);
+    x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2);
+    if (i < n) { x.fillStyle = oro; x.fill(); x.fillStyle = '#1d1916'; x.font = `600 ${Math.round(R * .9)}px ${serif}`; x.textBaseline = 'middle'; x.fillText('✓', cx, cy + 2); }
+    else { x.strokeStyle = oro; x.lineWidth = 3; x.setLineDash(i === k.meta - 1 ? [] : [6, 8]); x.stroke(); x.setLineDash([]); x.fillStyle = i === k.meta - 1 ? oro2 : 'rgba(227,205,180,.55)'; x.font = i === k.meta - 1 ? `${Math.round(R * .8)}px ${sans}` : `400 ${Math.round(R * .6)}px ${sans}`; x.textBaseline = 'middle'; x.fillText(i === k.meta - 1 ? '🎁' : String(i + 1), cx, cy + 2); }
+    x.textBaseline = 'alphabetic';
+  }
+  y = top + filas * (R * 2 + 46) + 50;
+  x.fillStyle = '#fff'; x.font = `500 50px ${sans}`; x.fillText(n >= k.meta ? '¡Completaste tu pasaporte!' : `${n} de ${k.meta} visitas`, W / 2, y);
+  x.fillStyle = oro2; x.font = `400 36px ${sans}`;
+  const ben = n >= k.meta ? `Tu beneficio te espera: ${k.beneficio}` : `Al completar recibes: ${k.beneficio}`, lw = W - 220, pal = ben.split(' '); let lin = '', yy = y + 66;
+  pal.forEach(w => { const t = lin ? lin + ' ' + w : w; if (x.measureText(t).width > lw && lin) { x.fillText(lin, W / 2, yy); yy += 48; lin = w; } else lin = t; }); if (lin) x.fillText(lin, W / 2, yy);
+  x.fillStyle = 'rgba(227,205,180,.7)'; x.font = `400 28px ${sans}`; x.fillText(`Muéstralo en tu próxima visita · ${fCorta(diaJornada(now()))}`, W / 2, H - 100);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const pasTexto = c => { const k = cupCfg(), n = Math.min(k.meta, sellosDe(c)), nom = String(c.nombre || '').split(' ')[0]; return n >= k.meta ? `Hola ${nom} 💗 ¡Completaste tu ${k.nombre} en ${S.cfg.nombre || 'el salón'}! En tu próxima visita te espera tu beneficio: ${k.beneficio}. ¡Te esperamos!` : `Hola ${nom} 💗 Este es tu ${k.nombre} de ${S.cfg.nombre || 'el salón'}. Ya tienes ${n} de ${k.meta} sellos: con cada visita sumas uno y al completar recibes ${k.beneficio}. ¡Gracias por elegirnos!`; };
+A.pasEnviar = async el => {
+  const c = gCliente(el.dataset.id); if (!c || !cupCfg().activa) return;
+  const b = el; b.disabled = true; const t0 = b.textContent; b.textContent = 'Preparando…';
+  let blob = null; try { blob = await pasaporteBlob(c); } catch (e) { console.error(e); }
+  b.disabled = false; b.textContent = t0; if (!blob) return toast('No se pudo crear la imagen del pasaporte', 'err');
+  const nomA = 'pasaporte-' + norm(c.nombre || 'clienta').replace(/[^a-z0-9]+/g, '-') + '.png', file = new File([blob], nomA, { type: 'image/png' }), txt = pasTexto(c), url = URL.createObjectURL(blob);
+  const marcar = () => { DB.update('clientes', c.id, { pasaporteEnviado: now(), pasaporteEnviadoN: sellosDe(c), pasaporteEnviadoPor: S.user.nombre }); logAct('cliente', `Le envió su pasaporte digital a ${c.nombre} (${sellosDe(c)} sellos)`); };
+  if (navigator.canShare && navigator.canShare({ files: [file] }) && /android|iphone|ipad|mobile/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], text: txt }); marcar(); toast('Pasaporte enviado', 'ok'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  MODAL = { type: 'pasEnviar', id: c.id, url };
+  const wa = String(c.telefono || '').replace(/\D/g, '') ? `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(txt)}` : '';
+  openModal(`${mHead('Pasaporte digital de ' + esc(String(c.nombre || '').split(' ')[0]))}<div class="mb"><img src="${url}" alt="Pasaporte de ${esc(c.nombre || '')}" style="width:100%;max-width:300px;display:block;margin:0 auto 12px;border-radius:14px;box-shadow:var(--sh)">
+    <p class="small" style="margin:0 0 6px">1. Descarga la imagen. 2. Abre el chat de ${esc(String(c.nombre || '').split(' ')[0])} y adjúntala; el mensaje ya va escrito.</p></div>
+    <div class="mf"><a class="btn" href="${url}" download="${esc(nomA)}" data-act="pasMarcar" data-id="${c.id}">⬇️ Descargar imagen</a>${wa ? `<a class="btn pri" href="${wa}" target="_blank" rel="noopener" data-act="pasMarcar" data-id="${c.id}">Abrir WhatsApp</a>` : '<span class="muted small">No tiene celular registrado</span>'}</div>`);
+};
+A.pasMarcar = el => { const c = gCliente(el.dataset.id); if (!c || (MODAL && MODAL.marcado)) return; if (MODAL) MODAL.marcado = true; DB.update('clientes', c.id, { pasaporteEnviado: now(), pasaporteEnviadoN: sellosDe(c), pasaporteEnviadoPor: S.user.nombre }); logAct('cliente', `Le envió su pasaporte digital a ${c.nombre} (${sellosDe(c)} sellos)`); };
+/* clientas que ya tienen sellos y todavía no han recibido su pasaporte (o tienen sellos nuevos desde que se les mandó) */
+const pasPorEnviar = () => { const k = cupCfg(); if (!k.activa) return []; const lim = now() - 30 * 864e5; return S.clientes.filter(c => sellosDe(c) >= 1 && (c.ultimaVisita || 0) >= lim && (!c.pasaporteEnviado || (Number(c.pasaporteEnviadoN) || 0) < Math.min(k.meta, sellosDe(c)) && sellosDe(c) === 1)).sort((a, b) => (b.ultimaVisita || 0) - (a.ultimaVisita || 0)); };
+function pasaporteCardHTML() {
+  const l = pasPorEnviar(); if (!l.length) return '';
+  const k = cupCfg();
+  return `<div class="card pad cup-card" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 4px">📲 ${esc(k.nombre)} digital · por enviar</h3><p class="muted small" style="margin:0 0 8px">Clientas que ya tienen su primer sello y todavía no han recibido su pasaporte. Se les manda la imagen por WhatsApp.</p>
+    ${l.slice(0, 15).map(c => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> ${sellosHTML(c)} <span class="muted small">· vino el ${esc(fCorta(dayInput(c.ultimaVisita)))}</span></span><button class="btn sm pri" data-act="pasEnviar" data-id="${c.id}">Enviar pasaporte</button></div>`).join('')}${l.length > 15 ? `<p class="muted small" style="margin:6px 0 0">Y ${l.length - 15} más.</p>` : ''}</div>`;
+}
 function cuponFichaHTML(c) {
   const k = cupCfg(); if (!k.activa) return '';
   const n = sellosDe(c), lleno = n >= k.meta;
   return `<div class="cup-ficha ${lleno ? 'lleno' : ''}"><div><b>${esc(k.nombre)}</b> ${sellosHTML(c, 'lg')}<div class="small muted">${lleno ? `🎁 Tiene su <b>beneficio exclusivo</b> (${esc(k.beneficio)}) en su próxima visita${c.cuponAvisado ? ' · ya se le avisó' : ''}` : `${n} de ${k.meta} sellos · ${k.meta - n === 1 ? 'con la próxima visita gana' : `le faltan ${k.meta - n} para`} ${k.pct}% de descuento`}${c.cuponesUsados ? ` · ha usado ${c.cuponesUsados} ${c.cuponesUsados === 1 ? 'descuento' : 'descuentos'}` : ''}${c.referidos ? ` · ha referido a ${c.referidos}` : ''}</div></div>
-    ${lleno && waCupon(c) ? `<button class="btn sm ${c.cuponAvisado ? '' : 'pri'}" data-act="cupAvisar" data-id="${c.id}">${c.cuponAvisado ? 'Avisar otra vez' : 'Avisar por WhatsApp'}</button>` : ''}</div>`;
+    <div class="row wrap" style="gap:6px">${lleno && waCupon(c) ? `<button class="btn sm ${c.cuponAvisado ? '' : 'pri'}" data-act="cupAvisar" data-id="${c.id}">${c.cuponAvisado ? 'Avisar otra vez' : 'Avisar por WhatsApp'}</button>` : ''}<button class="btn sm" data-act="pasEnviar" data-id="${c.id}" title="${c.pasaporteEnviado ? 'Se le envió el ' + esc(fCorta(dayInput(c.pasaporteEnviado))) : 'Todavía no se le ha enviado'}">📲 ${c.pasaporteEnviado ? 'Enviar pasaporte otra vez' : 'Enviar pasaporte'}</button></div></div>`;
 }
 /* referido: un cliente que trae a otro */
 const refListHTML = () => `<datalist id="cl_refs">${S.clientes.map(c => `<option value="${esc(c.nombre)}">${esc(c.telefono || '')}</option>`).join('')}</datalist>`;
@@ -6381,7 +6462,7 @@ function vClientes() {
   const verPlata = perm('ventas');
   return topHTML('Clientes', `<span class="tag">${S.clientes.length}</span>`) + `<div class="wrap">
     <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div>${puedeAdministrar() && S.clientes.length ? (S.clSel ? `<span class="muted small">${S.clSel.size} ${S.clSel.size === 1 ? 'escogido' : 'escogidos'}</span><button class="btn" data-act="clSelSalir">Cancelar</button><button class="btn bad" data-act="clEliminarVarios" ${S.clSel.size ? '' : 'disabled'}>Eliminar${S.clSel.size ? ` (${S.clSel.size})` : ''}</button>` : `<button class="btn" data-act="clSelModo">Eliminar clientes</button>`) : ''}${S.clSel ? '' : '<button class="btn pri" data-act="clNuevo">+ Cliente</button>'}</div>
-    ${S.clSel ? '<p class="muted small" style="margin:-4px 0 12px">Toca los clientes que quieres eliminar y después "Eliminar".</p>' : cuponerasCardHTML() + cumplesCardHTML()}
+    ${S.clSel ? '<p class="muted small" style="margin:-4px 0 12px">Toca los clientes que quieres eliminar y después "Eliminar".</p>' : cuponerasCardHTML() + pasaporteCardHTML() + cumplesCardHTML()}
     <div class="card" style="overflow:auto">${list.length ? `<table class="tbl cl-tbl"><thead><tr>${S.clSel ? '<th style="width:36px"></th>' : ''}<th>Cliente</th><th>Próxima cita</th><th>Última visita</th><th class="num">Visitas</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
       ${list.slice(0, 300).map(c => { const px = proxCitaDe(c), uv = c.ultimoServicio; return `<tr class="click${S.clSel && S.clSel.has(c.id) ? ' sel' : ''}" data-act="${S.clSel ? 'clSelToggle' : 'clVer'}" data-id="${c.id}">${S.clSel ? `<td><input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.clSel.has(c.id) ? 'checked' : ''}></td>` : ''}
         <td><b>${esc(c.nombre)}</b>${cumpleHoy(c) ? ' <span class="tag cumple">Cumple hoy 🎂</span>' : ''}${cuponLleno(c) ? ` <span class="tag ok">Cuponera ${cupCfg().pct}%</span>` : ''}
@@ -10004,6 +10085,7 @@ function vSeguimiento() {
   /* 8) Pasaporte cerca de completar */
   const cup = typeof cupCfg === 'function' ? cupCfg() : { meta: 10 }, meta = Number(cup.meta) || 10;
   const fPas = S.clientes.filter(c => (Number(c.sellos) || 0) >= meta - 2).sort((a, b) => (b.sellos || 0) - (a.sellos || 0)).slice(0, 20).map(c => segFila(`<b>${esc(c.nombre)}</b> <span class="muted small">${num(c.sellos || 0)} de ${meta} visitas</span>`, (Number(c.sellos) || 0) >= meta ? '<span class="tag ok">Le toca su beneficio</span>' : `<span class="tag">Le falta${meta - c.sellos === 1 ? '' : 'n'} ${meta - c.sellos}</span>`));
+  const fPasE = (typeof pasPorEnviar === 'function' ? pasPorEnviar() : []).slice(0, 20).map(c => segFila(`<b>${esc(c.nombre)}</b> <span class="muted small">${num(sellosDe(c))} ${sellosDe(c) === 1 ? 'sello' : 'sellos'} · vino el ${esc(fCorta(dayInput(c.ultimaVisita)))}</span>`, `<button class="btn sm ok" data-act="pasEnviar" data-id="${c.id}">Enviar pasaporte</button>`));
   /* 9) lista de espera */
   const fEsp = (S.listaEspera || []).map(x => segFila(`<b>${esc(x.nombre)}</b> <span class="muted small">${esc(x.servicio || '')}${x.fecha ? ' · ' + esc(capital(diaTxt(x.fecha))) : ''}${x.franja ? ' · ' + esc(x.franja) : ''}${x.nota ? ' · ' + esc(x.nota) : ''}</span>`, `${x.tel ? `<a class="btn sm ok" href="${waLink(x.tel, `Hola, ${nom1(x.nombre)} ✨ Se liberó un espacio${x.fecha ? ' el ' + diaTxt(x.fecha) : ''} para tu ritual de ${x.servicio || ''}. ¿Te lo aparto?`)}" target="_blank" rel="noopener">Avisarle</a>` : ''}<button class="btn sm" data-act="leAgendada" data-id="${x.id}">Ya se agendó</button><button class="btn sm" data-act="leQuitar" data-id="${x.id}">Quitar</button>`));
   const pend = [fConf.filter((f, i) => man[i].estado !== 'confirmada' && !segHecho('conf', man[i].id) && !autoDe(man[i].id + '_r24', true)).length, ...[['gracias', calAuto ? [] : hoyV.map(v => v.clienteId + '_' + d.hoy)], ['piel', ayerEst.filter(v => !pielDe(v.clienteId) && !(pielAuto && ahM < 10 * 60 + 30)).map(v => v.clienteId + '_' + hace2)]].map(([t, l]) => l.filter(r => !segHecho(t, r)).length), autoPorRevisar().length].reduce((a, b) => a + b, 0);
@@ -10019,6 +10101,7 @@ function vSeguimiento() {
       ${segCard('📈', 'Planes con sesión atrasada', 'Faltaron a una sesión de su plan de tratamiento.', fPlan, 'Todos los planes van al día.')}
       ${segCard('🎂', 'Cumpleaños', 'Próximos 30 días · el mensaje se envía el día del cumpleaños.', fCum, 'Nadie cumple años en los próximos 30 días.')}
       ${segCard('🎟️', 'Pasaporte Imperial', `Clientas a 2 visitas o menos de completar ${meta}.`, fPas, 'Nadie está cerca todavía.')}
+      ${cup.activa ? segCard('📲', 'Pasaporte digital por enviar', 'Clientas con su primer sello que todavía no han recibido su pasaporte (la imagen con sus sellos).', fPasE, 'A todas ya se les envió.') : ''}
       ${segCard('⏳', 'Lista de espera', 'Para llenar las cancelaciones.', fEsp, 'Nadie en lista de espera.')}
     </div>${califCardHTML(d)}</div>`;
 }
@@ -10125,14 +10208,37 @@ function autoCardHTML(d) {
 }
 /* ---------- calificaciones de las clientas (últimos 30 días) ---------- */
 function califCardHTML(d) {
-  const l = (d.calif || []).filter(c => c.estrellas).sort((a, b) => (b.en || 0) - (a.en || 0)); if (!l.length) return '';
+  const l0 = (d.calif || []).filter(c => c.estrellas).sort((a, b) => (b.en || 0) - (a.en || 0)); if (!l0.length) return '';
   const pr = l => Math.round(sum(l, c => c.estrellas) / l.length * 10) / 10, fx = n => String(n).replace('.', ',');
-  const porE = {}; l.forEach(c => (c.expertas || []).forEach(e => { (porE[e.id] = porE[e.id] || { n: e.nombre, l: [] }).l.push(c); }));
-  const coms = l.filter(c => c.comentario).slice(0, 15);
-  return `<section class="card pad" style="margin-top:12px"><div class="row between wrap" style="gap:6px"><h3 class="sec-t" style="margin:0">⭐ Calificaciones · últimos 30 días</h3><span class="tag ${pr(l) >= 4.5 ? 'ok' : 'warn'}">${fx(pr(l))} ★ · ${l.length}</span></div>
-    <div class="row wrap" style="gap:6px;margin:8px 0">${Object.values(porE).sort((a, b) => pr(b.l) - pr(a.l)).map(e => `<span class="tag">${esc(nom1(e.n))}: ${fx(pr(e.l))} ★ (${e.l.length})</span>`).join('')}</div>
-    ${coms.length ? coms.map(c => `<div class="list-row"><span><b>${esc(c.clienteNombre || '')}</b> <span class="muted small">${'★'.repeat(c.estrellas)} · ${esc(c.servicios || '')} · ${esc(fCorta(c.dia))}</span><div class="small">“${esc(c.comentario)}”</div></span></div>`).join('') : '<p class="muted small" style="margin:0">Todavía no hay comentarios.</p>'}</section>`;
+  const porE = {}; l0.forEach(c => (c.expertas || []).forEach(e => { (porE[e.id] = porE[e.id] || { id: e.id, n: e.nombre, l: [] }).l.push(c); }));
+  const f = S.calFil && (S.calFil === 'bajas' || porE[S.calFil]) ? S.calFil : '', bajas = l0.filter(c => c.estrellas <= 3), l = f === 'bajas' ? bajas : f ? porE[f].l : l0, admin = puedeAdministrar();
+  const chip = (k, t) => `<button class="${f === k ? 'on' : ''}" data-act="calFil" data-f="${k}">${t}</button>`;
+  return `<section class="card pad" style="margin-top:12px"><div class="row between wrap" style="gap:6px"><h3 class="sec-t" style="margin:0">⭐ Calificaciones · últimos 30 días</h3><span class="tag ${pr(l0) >= 4.5 ? 'ok' : 'warn'}">${fx(pr(l0))} ★ · ${l0.length}</span></div>
+    <p class="muted small" style="margin:4px 0 8px">Cada calificación con la clienta, el servicio y quién la atendió. Las de 3 estrellas o menos son "por mejorar": ahí se anota el plan de mejora.</p>
+    <div class="chips" style="margin-bottom:8px">${chip('', `Todas (${l0.length})`)}${bajas.length ? chip('bajas', `⚠️ Por mejorar (${bajas.length})`) : ''}${Object.values(porE).sort((a, b) => pr(b.l) - pr(a.l)).map(e => chip(e.id, `${esc(nom1(e.n))} ${fx(pr(e.l))} ★ (${e.l.length})`)).join('')}</div>
+    ${l.slice(0, 40).map(c => `<div class="cal-it ${c.estrellas <= 3 ? 'baja' : ''}"><div class="row between wrap" style="gap:6px"><span><b>${esc(c.clienteNombre || 'Clienta')}</b> <span class="cal-st" aria-label="${c.estrellas} de 5 estrellas">${'★'.repeat(c.estrellas)}<span class="cal-st0">${'★'.repeat(Math.max(0, 5 - c.estrellas))}</span></span></span><span class="muted small">${esc(fCorta(c.dia))}</span></div>
+      <div class="small muted">${esc(c.servicios || 'Servicio')}${(c.expertas || []).length ? ' · la atendió ' + c.expertas.map(e => esc(e.nombre)).join(' y ') : ''}</div>
+      ${c.comentario ? `<div class="small" style="margin-top:2px">“${esc(c.comentario)}”</div>` : ''}
+      ${c.plan ? `<div class="small cal-plan">📝 <b>Plan de mejora:</b> ${esc(c.plan.texto)} <span class="muted">· ${esc(c.plan.por || '')}, ${esc(fCorta(dayInput(c.plan.en)))}</span>${admin ? ` <button class="lnk small" data-act="calPlan" data-id="${c.id}">Cambiar</button>` : ''}</div>` : c.estrellas <= 3 && admin ? `<button class="lnk small" data-act="calPlan" data-id="${c.id}" style="margin-top:2px">📝 Anotar plan de mejora</button>` : ''}</div>`).join('')}
+    ${l.length > 40 ? `<p class="muted small" style="margin:6px 0 0">Y ${l.length - 40} más.</p>` : ''}</section>`;
 }
+A.calFil = el => { S.calFil = el.dataset.f; render(); };
+A.calPlan = el => {
+  if (!puedeAdministrar()) return;
+  const c = ((S.seg && S.seg.calif) || []).find(x => x.id === el.dataset.id); if (!c) return;
+  MODAL = { type: 'calPlan', id: c.id };
+  openModal(`${mHead('Plan de mejora')}<div class="mb"><p class="small" style="margin-top:0"><b>${esc(c.clienteNombre || 'Clienta')}</b> calificó ${c.estrellas} ★ · ${esc(c.servicios || '')}${(c.expertas || []).length ? ' · la atendió ' + c.expertas.map(e => esc(e.nombre)).join(' y ') : ''} · ${esc(fCorta(c.dia))}</p>${c.comentario ? `<p class="small">“${esc(c.comentario)}”</p>` : ''}
+    <div class="field"><label>¿Qué se va a hacer?</label><textarea class="inp" id="cp_t" rows="4" placeholder="Ej: hablar con la experta sobre el tiempo de espera; llamar a la clienta y ofrecerle un retoque sin costo">${esc((c.plan && c.plan.texto) || '')}</textarea></div></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="calPlanOk" data-primary>Guardar</button></div>`);
+};
+A.calPlanOk = () => {
+  if (!MODAL || MODAL.type !== 'calPlan') return;
+  const t = ($('#cp_t').value || '').trim(); if (!t) return toast('Escribe el plan de mejora', 'err');
+  const c = ((S.seg && S.seg.calif) || []).find(x => x.id === MODAL.id), plan = { texto: t, por: S.user.nombre, en: now() };
+  DB.update('calificaciones', MODAL.id, { plan }); if (c) c.plan = plan;
+  logAct('cliente', `Plan de mejora para la calificación de ${(c && c.clienteNombre) || 'una clienta'}: ${t}`);
+  closeModal(); toast('Plan de mejora guardado', 'ok'); render();
+};
 
 /* =====================================================================
    ESTÁNDARES DEL PUESTO Y REPORTES POR ORIGEN (lo que piden los manuales)
