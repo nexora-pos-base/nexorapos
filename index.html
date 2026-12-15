@@ -3647,13 +3647,14 @@ function vAjustes() {
     ${S.kiosk ? '<p class="muted small" style="margin-top:8px">Este equipo entra con el link del negocio. Para reiniciar el negocio hay que hacerlo desde el equipo principal.</p>' : ''}</div>`;
   return topHTML('Ajustes') + `<div class="wrap"><div class="tabs" style="margin-bottom:16px">${AJT.filter(([k]) => !(esPelu() && (k === 'salas' || k === 'permisos')) && !(!esPelu() && (k === 'whatsapp' || k === 'cuponera'))).map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ajTab" data-t="${k}">${esPelu() && k === 'usuarios' ? 'Equipo' : l}</button>`).join('')}</div>${body}</div>`;
 }
+const pagoVisto = (l, p) => { const a = ((l && l.pagosAnulados) || {})[p.id], aj = ((l && l.pagosAjuste) || {})[p.id]; return { ...p, ...(aj || {}), anulado: !!a, anuladoMotivo: a ? a.motivo || '' : '' }; };
 function licCardHTML() {
   const st = licState(); const l = st.l;
   if (S.licPagos === null || S.licPagos === undefined) {
     S.licPagos = 'loading';
     DB.rquery('licencias/' + DB.nid + '/pagos').then(p => { S.licPagos = p.sort((a, b) => (b.fecha || 0) - (a.fecha || 0)); render(); }).catch(() => { S.licPagos = []; render(); });
   }
-  const pagos = Array.isArray(S.licPagos) ? S.licPagos : [];
+  const pagos = (Array.isArray(S.licPagos) ? S.licPagos : []).map(p => pagoVisto(l, p)).filter(p => !p.anulado);
   const lb = LIC_LABEL[st.k] || ['', 'Sin información'];
   return `<div class="card pad" style="max-width:640px;margin-bottom:16px"><h3 class="sec-t">Suscripción</h3>
     ${l ? `<div class="list-row"><span>Estado</span><span class="tag ${lb[0]}">${lb[1]}</span></div>
@@ -4247,13 +4248,38 @@ A.adDetalle = async el => {
     <div class="list-row"><span>Link del cliente${l.alias ? '' : ' <span class="muted small">(ponle un nombre en Editar)</span>'}</span><span class="row"><b class="small" style="word-break:break-all">${esc(linkCliente(l))}</b><button class="btn sm" data-act="adCopiarLink" data-id="${l.id}">Copiar</button></span></div>
     ${l.notas ? `<p class="small muted" style="margin-top:8px">${esc(l.notas)}</p>` : ''}
     <h4 style="margin:16px 0 4px;font-size:14px">Pagos</h4>
-    ${pagos === null ? '<p class="muted small">Cargando…</p>' : pagos.length ? pagos.map((p, i) => `<div class="list-row"><span>${fecha(p.fecha)} <span class="muted small">· ${esc(p.medio || '')} · ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'} · hasta ${fecha(p.hasta)}</span></span><span class="row"><b>${money(p.monto)}</b><button class="btn sm" data-act="adRecibo" data-i="${i}">Recibo</button></span></div>`).join('') : '<p class="muted small">Sin pagos registrados.</p>'}
+    ${pagos === null ? '<p class="muted small">Cargando…</p>' : pagos.length ? pagos.map((p, i) => p.anulado ? `<div class="list-row" style="opacity:.6"><span><s>${fecha(p.fecha)} · ${esc(p.medio || '')} · ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}</s> <span class="tag bad">Anulado</span>${p.anuladoMotivo ? `<div class="muted small">${esc(p.anuladoMotivo)}</div>` : ''}</span><b><s>${money(p.monto)}</s></b></div>` : `<div class="list-row"><span>${fecha(p.fecha)} <span class="muted small">· ${esc(p.medio || '')} · ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'} · hasta ${fecha(p.hasta)}</span></span><span class="row"><b>${money(p.monto)}</b><button class="btn sm" data-act="adRecibo" data-i="${i}">Recibo</button><button class="btn sm ghost" data-act="adAnularPago" data-i="${i}" title="Anular este pago">Anular</button></span></div>`).join('') : '<p class="muted small">Sin pagos registrados.</p>'}
   </div><div class="mf"><button class="btn" data-act="adEditar" data-id="${l.id}" style="margin-right:auto">Editar</button><a class="btn" href="${waCobro(l)}" target="_blank" rel="noopener">Cobrar por WhatsApp</a><button class="btn ok" data-act="adPago" data-id="${l.id}">Registrar pago</button></div>`, true);
   draw(null);
   try {
     const pagos = (await DB.rquery('licencias/' + l.id + '/pagos')).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
-    if (MODAL && MODAL.type === 'adDetalle' && MODAL.id === l.id) { MODAL.pagos = pagos; draw(pagos); }
+    const vistos = pagos.map(p => pagoVisto(l, p));
+    if (MODAL && MODAL.type === 'adDetalle' && MODAL.id === l.id) { MODAL.pagos = vistos; MODAL.crudos = pagos; draw(vistos); }
   } catch (e) { toast('No se pudo cargar el historial', 'err'); }
+};
+/* anular un pago registrado por error: el pago queda guardado (no se puede borrar) pero tachado y sin contar */
+A.adAnularPago = el => {
+  const l = adLic(MODAL.id), p = MODAL.pagos[+el.dataset.i]; if (!l || !p) return;
+  const sug = addMonths(l.pagadoHasta || Date.now(), -(p.meses || 1));
+  MODAL = { ...MODAL, type: 'adAnular', pago: p, volver: l.id };
+  openModal(`${mHead('Anular pago')}<div class="mb">
+    <p style="margin-top:0">Vas a anular el pago de <b>${money(p.monto)}</b> del ${fecha(p.fecha)} (${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}, ${esc(p.medio || '')}). Queda en el historial tachado y deja de contar.</p>
+    <div class="field"><label>Motivo</label><input class="inp" id="an_mot" value="Registrado por error"></div>
+    <div class="field"><label>${esc(l.negocio)} queda pagado hasta</label><input class="inp" type="date" id="an_hasta" value="${dayInput(sug)}"><div class="muted small" style="margin-top:4px">Sugerido: la fecha de hoy menos ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}. Cámbiala si el pago que queda cubre otras fechas.</div></div>
+  </div><div class="mf"><button class="btn" data-act="adDetalle" data-id="${l.id}">Volver</button><button class="btn bad" data-act="adAnularOk" data-primary>Anular pago</button></div>`);
+};
+A.adAnularOk = async () => {
+  const l = adLic(MODAL.volver), p = MODAL.pago; if (!l || !p) return;
+  const hv = $('#an_hasta').value; if (!hv) return toast('Elige hasta qué fecha queda pagado', 'err');
+  const hasta = endOfDay(new Date(hv + 'T12:00:00').getTime()), motivo = $('#an_mot').value.trim();
+  /* el último pago que sigue vigente queda cubriendo hasta la nueva fecha */
+  const vivos = (MODAL.crudos || []).filter(x => x.id !== p.id && !((l.pagosAnulados || {})[x.id])).sort((a, b) => (b.registradoEn || b.fecha || 0) - (a.registradoEn || a.fecha || 0));
+  const ult = vivos[0];
+  const d = { pagadoHasta: hasta, pagosAnulados: { [p.id]: { en: now(), motivo } } };
+  if (ult) Object.assign(d, { pagosAjuste: { [ult.id]: { hasta, desde: addMonths(hasta, -(ult.meses || 1)) } }, plan: ult.plan || l.plan, ultimoPago: ult.fecha, ultimoMonto: ult.monto });
+  await DB.rset('licencias/' + l.id, d);
+  toast(`Pago anulado · ${l.negocio} queda pagado hasta el ${fecha(hasta)}`, 'ok');
+  setTimeout(() => A.adDetalle({ dataset: { id: l.id } }), 400);
 };
 A.adRecibo = el => { const l = adLic(MODAL.id); const p = MODAL.pagos[+el.dataset.i]; if (l && p) printRecibo(l, p); };
 
