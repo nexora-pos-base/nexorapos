@@ -8,13 +8,14 @@
    ===================================================================== */
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import crypto from 'node:crypto';
 import { atender, hm2min, tramos, ahoraBog } from './bot.js';
-import { correrAutomaticos } from './automaticos.js';
+import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 
 initializeApp();
 const db = getFirestore();
@@ -83,6 +84,7 @@ function storeFirestore(nid) {
     urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
     /* Pasaporte Imperial: la app guarda la imagen al cobrar; WhatsApp la baja de este link */
     urlPasaporte: vid => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?pas=${nid}&v=${vid}`,
+    pasaporte: async vid => { if (!ID_OK(vid)) return null; const d = await ref('pasaportes').doc(vid).get(); if (!d.exists) return null; const { img, ...x } = d.data(); return { id: d.id, ...x }; },
     pasaportesDesde: async ms => lista(await ref('pasaportes').where('t', '>=', ms).select('ventaId', 'clienteId', 'sellos', 'meta', 'beneficio', 't').get()),
     registrarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
     /* ---- mensajes automáticos (recordatorios, calificación, seguimiento) ---- */
@@ -288,4 +290,20 @@ export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone
       if (r.plan) logger.info('Automáticos ' + nid, r);
     } catch (e) { logger.error('Automáticos ' + nid, e); }
   }
+});
+
+/* =====================================================================
+   Pasaporte Imperial al instante: cuando la app guarda la imagen del
+   pasaporte al cobrar, se le manda a la clienta por el WhatsApp del salón.
+   ===================================================================== */
+export const wapasaporte = onDocumentCreated({ document: 'negocios/{nid}/pasaportes/{vid}', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 5 }, async ev => {
+  if (!YC_ON) return;
+  const { nid, vid } = ev.params;
+  try {
+    const q = await db.collection('waNumeros').where('nid', '==', nid).where('canal', '==', 'yc').limit(1).get();
+    if (q.empty) return;
+    const num = q.docs[0].id;
+    const r = await enviarPasaporteAhora({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(num, to, m)), vid });
+    logger.info('Pasaporte ' + nid + '/' + vid, r);
+  } catch (e) { logger.error('Pasaporte ' + nid + '/' + vid, e); }
 });

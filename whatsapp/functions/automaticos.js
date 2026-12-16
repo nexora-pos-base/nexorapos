@@ -11,9 +11,11 @@
    - ¿Cómo sigue tu piel?: 2 días después de un facial (limpiezas, dermapen,
      plasma, peeling), desde las 10 a. m. Nunca por depilación, cejas,
      pestañas ni masajes (plantilla de Meta).
-   - Pasaporte Imperial: 15 minutos después de cobrar, la imagen de su
-     pasaporte con el sello nuevo (la app la guarda en negocios/{nid}/pasaportes
-     al cobrar) y cuántos sellos lleva (plantilla de Meta con imagen).
+   - Pasaporte Imperial: apenas se cobra, la imagen de su pasaporte con el
+     sello nuevo (la app la guarda en negocios/{nid}/pasaportes al cobrar y eso
+     dispara el envío) y cuántos sellos lleva (plantilla de Meta con imagen).
+     Si en ese momento no se pudo (de noche, o falló el aviso), sale en la
+     pasada de cada 10 minutos.
    Cada envío queda en negocios/{nid}/waAuto para que la anfitriona lo
    revise en Seguimiento (su métrica de atención).
    La lógica no sabe de Firebase ni de WhatsApp: usa un "store" y "enviar".
@@ -141,7 +143,7 @@ export function planPiel({ ventas, clientes, ahoraMs, enviados, catDe }) {
 }
 
 /* ---------- 6) Pasaporte Imperial: la imagen con el sello nuevo, 15 minutos después de cobrar ---------- */
-export function planPasaporte({ pasaportes, clientes, ahoraMs, enviados }) {
+export function planPasaporte({ pasaportes, clientes, ahoraMs, enviados, espera = 15 * MIN }) {
   const porCli = new Map();
   for (const p of pasaportes) {
     const t = Number(p.t) || 0;
@@ -150,7 +152,7 @@ export function planPasaporte({ pasaportes, clientes, ahoraMs, enviados }) {
   }
   const out = [];
   for (const p of porCli.values()) {
-    if (ahoraMs - p.t < 15 * MIN || enviados.has('pas_' + p.ventaId)) continue;
+    if (ahoraMs - p.t < espera || enviados.has('pas_' + p.ventaId)) continue;
     const cli = clientes[p.clienteId]; if (!cli) continue;
     if (Number(cli.pasaporteEnviadoN) >= Number(p.sellos) && Number(cli.pasaporteEnviado) >= p.t) continue;   /* ya se lo mandaron a mano */
     const tel = telDe(null, cli); if (tel.length < 10) continue;
@@ -218,22 +220,40 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
     }
   }
   let n = 0;
-  for (const x of plan.slice(0, 60)) {
-    const m = mensajeDe(x, cfg, ahoraMs); if (!m) continue;
+  for (const x of plan.slice(0, 60)) if (await enviarUno(x, { store, enviar, cfg, ahoraMs, hoy })) n++;
+  return { enviados: n, plan: plan.length };
+}
+
+/* ---------- Pasaporte Imperial apenas se cobra (lo dispara la imagen que guarda la app) ---------- */
+export async function enviarPasaporteAhora({ store, enviar, vid, ahoraMs = Date.now() }) {
+  const cfg = await store.cfg(), au = cfg.waAuto || {};
+  if (cfg.waActivo === false || !au.activo || !au.pas) return { ok: false, motivo: 'apagado' };
+  if (silencio(ahoraMs)) return { ok: false, motivo: 'de noche: sale en la mañana' };
+  const p = await store.pasaporte(vid); if (!p || !p.clienteId) return { ok: false, motivo: 'sin pasaporte' };
+  const clientes = await store.clientesPorIds([p.clienteId]);
+  const [x] = planPasaporte({ pasaportes: [{ ...p, ventaId: p.ventaId || vid }], clientes, ahoraMs, enviados: new Set(), espera: 0 });
+  if (!x) return { ok: false, motivo: 'sin celular o ya se le mandó' };
+  const ok = await enviarUno({ ...x, url: store.urlPasaporte(x.pas.ventaId) }, { store, enviar, cfg, ahoraMs, hoy: ahoraBog(ahoraMs).fecha });
+  return { ok };
+}
+
+/* ---------- enviar uno: aparta (sin duplicar), envía y anota el resultado ---------- */
+async function enviarUno(x, { store, enviar, cfg, ahoraMs, hoy }) {
+  {
+    const m = mensajeDe(x, cfg, ahoraMs); if (!m) return false;
     const doc = { tipo: x.tipo, dia: hoy, enviadoEn: ahoraMs, tel: x.tel, nombre: x.nombre || '', resumen: m.resumen, estado: 'enviando',
       ...(x.etapa ? { etapa: x.etapa } : {}),
       ...(x.cita ? { citaId: x.cita.id, clienteId: x.cita.clienteId || null, clienteNombre: x.cita.clienteNombre || '', fecha: x.cita.fecha, hora: x.cita.hora, estilistaId: x.cita.estilistaId || null, estilistaNombre: x.cita.estilistaNombre || '', servicios: serviciosTxt(x.cita) } : {}),
       ...(x.venta ? { ventaId: x.venta.id, clienteId: x.venta.clienteId, clienteNombre: x.cliente.nombre || '', expertas: x.expertas, servicios: x.servicios, ventaEn: x.venta.cerradaEn } : {}),
       ...(x.lead ? { servicio: x.lead.servicio || '', servicioId: x.lead.servicioId || '', origen: x.lead.origen || '' } : {}),
       ...(x.pas ? { ventaId: x.pas.ventaId, clienteId: x.pas.clienteId, clienteNombre: x.cliente.nombre || '', sellos: Number(x.pas.sellos) || 0, meta: Number(x.pas.meta) || 10 } : {}) };
-    if (!(await store.autoApartar(x.id, doc))) continue;     /* otra pasada ya lo tomó */
+    if (!(await store.autoApartar(x.id, doc))) return false;     /* otra pasada ya lo tomó */
     if (x.clave) await store.autoApartar('calc_' + x.clave, { tipo: 'marca', dia: hoy, enviadoEn: ahoraMs });
     let r;
     try { r = await enviar(x.tel, m); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
     await store.autoActualizar(x.id, r && r.ok ? { estado: 'enviado', ok: true, ...(r.wamid ? { wamid: r.wamid } : {}) } : { estado: 'falló', ok: false, error: String((r && r.error) || 'no salió').slice(0, 300) });
     if (x.tipo === 'pas' && r && r.ok && store.actualizarCliente) await store.actualizarCliente(x.pas.clienteId, { pasaporteEnviado: ahoraMs, pasaporteEnviadoN: Number(x.pas.sellos) || 0, pasaporteEnviadoPor: 'WhatsApp automático' }).catch(() => {});
     if (x.tipo === 'cot' && store.marcarLead) await store.marcarLead(x.lead.tel || x.tel.slice(-10), { seguimientoEn: ahoraMs });
-    if (r && r.ok) n++;
+    return !!(r && r.ok);
   }
-  return { enviados: n, plan: plan.length };
 }
