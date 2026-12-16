@@ -1098,7 +1098,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797436171';
+const APP_VER = '1797436425';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -6432,61 +6432,72 @@ const cargarImg = src => new Promise((res, rej) => { const i = new Image(); i.on
 async function pasFechas(c) {
   try { const l = await DB.query('ventas', [['clienteId', '==', c.id]]); return l.filter(v => v.estado === 'cerrada' && !(v.cupon && v.cupon.usado)).map(v => v.cerradaEn).sort((a, b) => a - b); } catch (e) { return []; }
 }
+/* fuentes y logo del manual de marca de Imperial (Cormorant Garamond + Montserrat; logo y símbolo IS en /marca) */
+let PAS_FUENTES = null;
+function pasFuentes() {
+  if (PAS_FUENTES) return PAS_FUENTES;
+  if (!document.querySelector('link[data-pas-fuentes]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.pasFuentes = '1'; l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600&display=swap'; document.head.appendChild(l); }
+  PAS_FUENTES = new Promise(r => setTimeout(r, 400)).then(() => Promise.all(['600 80px "Cormorant Garamond"', 'italic 600 60px "Cormorant Garamond"', '500 30px "Cormorant Garamond"', '400 26px Montserrat', '500 22px Montserrat'].map(f => document.fonts.load(f)))).catch(() => { });
+  return PAS_FUENTES;
+}
 async function pasaporteBlob(c, opt = {}) {
   const k = cupCfg(), n = Math.min(k.meta, sellosDe(c)), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const x = cv.getContext('2d'), oro = '#c4a074', oroD = '#9c774f', nude = '#ecdccd', serif = '"Playfair Display", Georgia, serif', sans = '"Jost", system-ui, sans-serif';
-  try { await Promise.all([document.fonts.load(`600 80px ${serif}`), document.fonts.load(`italic 400 50px ${serif}`), document.fonts.load(`400 40px ${sans}`), document.fonts.load(`500 40px ${sans}`)]); } catch (e) { }
+  const x = cv.getContext('2d'), C = { crema: '#F8F0EB', nude: '#E6D0C5', rosa: '#C49B8B', cobre: '#A87964', cafe: '#59423B' }, serif = '"Cormorant Garamond", Georgia, serif', sans = 'Montserrat, "Jost", system-ui, sans-serif';
+  await pasFuentes();
   let enc = null; try { const d = await DB.get('config', 'pasaporteFondo'); if (d && d.img) enc = await cargarImg(d.img); } catch (e) { }
+  let logo = null, sim = null; if (!enc) try { logo = await cargarImg('marca/logo.png'); } catch (e) { } try { sim = await cargarImg('marca/simbolo-is.png'); } catch (e) { }
   const fechas = opt.fechas || (c.id ? await pasFechas(c) : []), fSello = fechas.slice(-n);
   const MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const espaciado = (t, sep = 3) => String(t).toUpperCase().split('').join(String.fromCharCode(8202).repeat(sep));
+  const esp = (t, sep = 3) => String(t).toUpperCase().split('').join(String.fromCharCode(8202).repeat(sep));
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  const corona = (cx, cy, w, col) => { const h = w * .62, b = cy + h / 2, t = cy - h / 2; x.save(); x.fillStyle = col; x.beginPath(); x.moveTo(cx - w / 2, b); x.lineTo(cx - w / 2, t + h * .25); x.lineTo(cx - w / 4, t + h * .55); x.lineTo(cx, t); x.lineTo(cx + w / 4, t + h * .55); x.lineTo(cx + w / 2, t + h * .25); x.lineTo(cx + w / 2, b); x.closePath(); x.fill(); [[-w / 2, t + h * .25], [0, t], [w / 2, t + h * .25]].forEach(([dx, dy]) => { x.beginPath(); x.arc(cx + dx, dy, w * .07, 0, 7); x.fill(); }); x.fillRect(cx - w / 2, b + h * .1, w, h * .14); x.restore(); };
   const regalo = (cx, cy, s, col) => { x.save(); x.strokeStyle = col; x.lineWidth = 3; x.strokeRect(cx - s / 2, cy - s * .15, s, s * .62); x.strokeRect(cx - s * .58, cy - s * .38, s * 1.16, s * .23); x.beginPath(); x.moveTo(cx, cy - s * .38); x.lineTo(cx, cy + s * .47); x.stroke(); x.beginPath(); x.ellipse(cx - s * .2, cy - s * .5, s * .2, s * .12, -.4, 0, 7); x.stroke(); x.beginPath(); x.ellipse(cx + s * .2, cy - s * .5, s * .2, s * .12, .4, 0, 7); x.stroke(); x.restore(); };
-  /* fondo y marco */
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#302925'); g.addColorStop(1, '#171311'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const gl = x.createRadialGradient(W / 2, 260, 40, W / 2, 260, 700); gl.addColorStop(0, 'rgba(196,160,116,.16)'); gl.addColorStop(1, 'rgba(196,160,116,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
-  x.strokeStyle = oro; x.lineWidth = 3; rr(36, 36, W - 72, H - 72, 30); x.stroke(); x.globalAlpha = .45; x.lineWidth = 1.2; rr(52, 52, W - 104, H - 104, 22); x.stroke(); x.globalAlpha = 1;
-  [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]].forEach(([a, b]) => { x.save(); x.translate(a, b); x.rotate(Math.PI / 4); x.fillStyle = oro; x.fillRect(-7, -7, 14, 14); x.restore(); });
+  const linea = (y, txt, col, ancho = 170) => { x.font = `500 22px ${sans}`; const t = esp(txt), w = x.measureText(t).width; x.fillStyle = col; x.fillText(t, W / 2, y); x.strokeStyle = col; x.lineWidth = 1.4; x.beginPath(); x.moveTo(W / 2 - w / 2 - 24 - ancho, y - 8); x.lineTo(W / 2 - w / 2 - 24, y - 8); x.moveTo(W / 2 + w / 2 + 24, y - 8); x.lineTo(W / 2 + w / 2 + 24 + ancho, y - 8); x.stroke(); };
+  /* fondo crema con las ondas suaves del logo */
+  x.fillStyle = C.crema; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(230,208,197,.55)'; x.beginPath(); x.moveTo(0, H * .78); x.bezierCurveTo(W * .3, H * .7, W * .55, H * .9, W, H * .8); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(196,155,139,.18)'; x.beginPath(); x.moveTo(0, H * .86); x.bezierCurveTo(W * .35, H * .8, W * .6, H * .97, W, H * .9); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(230,208,197,.5)'; x.beginPath(); x.moveTo(W * .62, 0); x.bezierCurveTo(W * .78, H * .08, W * .9, H * .02, W, H * .12); x.lineTo(W, 0); x.closePath(); x.fill();
+  x.strokeStyle = C.rosa; x.lineWidth = 2; rr(40, 40, W - 80, H - 80, 28); x.stroke(); x.globalAlpha = .5; x.lineWidth = 1; rr(54, 54, W - 108, H - 108, 20); x.stroke(); x.globalAlpha = 1;
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  /* encabezado: el logo (o el diseño que suban en Ajustes) */
   let y;
-  if (enc) { const bw = W - 260, bh = 300, kk = Math.min(bw / enc.width, bh / enc.height); x.drawImage(enc, (W - enc.width * kk) / 2, 90 + (bh - enc.height * kk) / 2, enc.width * kk, enc.height * kk); y = 420; }
-  else {
-    corona(W / 2, 128, 104, oro);
-    x.fillStyle = oro; x.font = `500 26px ${sans}`; x.fillText(espaciado(S.cfg.nombre || 'Imperial Studio'), W / 2, 238);
-    x.fillStyle = '#fff'; x.font = `600 92px ${serif}`; const tt = k.nombre, ws = tt.split(' ');
-    if (x.measureText(tt).width > W - 200 && ws.length > 1) { const m = Math.ceil(ws.length / 2); x.fillText(ws.slice(0, m).join(' '), W / 2, 330); x.fillText(ws.slice(m).join(' '), W / 2, 430); y = 470; } else { x.fillText(tt, W / 2, 345); y = 392; }
-  }
-  /* divisor */
-  x.strokeStyle = oro; x.lineWidth = 1.5; x.beginPath(); x.moveTo(W / 2 - 200, y); x.lineTo(W / 2 - 18, y); x.moveTo(W / 2 + 18, y); x.lineTo(W / 2 + 200, y); x.stroke(); x.save(); x.translate(W / 2, y); x.rotate(Math.PI / 4); x.fillStyle = oro; x.fillRect(-6, -6, 12, 12); x.restore();
+  if (enc) { const bw = W - 260, bh = 250, kk = Math.min(bw / enc.width, bh / enc.height); x.drawImage(enc, (W - enc.width * kk) / 2, 72 + (bh - enc.height * kk) / 2, enc.width * kk, enc.height * kk); y = 350; }
+  else if (logo) { const d = 250; x.save(); x.shadowColor = 'rgba(89,66,59,.18)'; x.shadowBlur = 22; x.shadowOffsetY = 6; x.drawImage(logo, (W - d) / 2, 70, d, d); x.restore(); y = 350; }
+  else { x.fillStyle = C.cafe; x.font = `600 40px ${serif}`; x.fillText(esp(S.cfg.nombre || 'Imperial Studio', 2), W / 2, 200); y = 250; }
+  x.fillStyle = C.cafe; x.font = `600 92px ${serif}`; x.fillText(k.nombre, W / 2, y + 70);
+  linea(y + 112, 'Club Imperial', C.cobre, 120);
   /* titular */
-  x.fillStyle = oro; x.font = `500 22px ${sans}`; x.fillText(espaciado('Titular'), W / 2, y + 62);
-  const nom = String(c.nombre || '').trim().split(/\s+/).slice(0, 3).join(' '); x.fillStyle = nude; x.font = `italic 400 58px ${serif}`; let fs = 58; while (x.measureText(nom).width > W - 220 && fs > 36) { fs -= 2; x.font = `italic 400 ${fs}px ${serif}`; } x.fillText(nom, W / 2, y + 128);
+  y += 165;
+  x.fillStyle = C.cobre; x.font = `500 20px ${sans}`; x.fillText(esp('Titular'), W / 2, y);
+  const nom = String(c.nombre || '').trim().split(/\s+/).slice(0, 3).join(' '); let fs = 64; x.font = `italic 600 ${fs}px ${serif}`; while (x.measureText(nom).width > W - 220 && fs > 40) { fs -= 2; x.font = `italic 600 ${fs}px ${serif}`; } x.fillStyle = C.cafe; x.fillText(nom, W / 2, y + 58);
   const desde = fechas.length ? new Date(fechas[0]) : c.creado ? new Date(c.creado) : null;
-  if (desde) { x.fillStyle = 'rgba(236,220,205,.62)'; x.font = `400 26px ${sans}`; x.fillText(`Miembro desde ${MESL[desde.getMonth()]} de ${desde.getFullYear()}`, W / 2, y + 172); }
+  if (desde) { x.fillStyle = C.cobre; x.font = `400 23px ${sans}`; x.fillText(`Miembro desde ${MESL[desde.getMonth()]} de ${desde.getFullYear()}`, W / 2, y + 94); }
   /* sellos */
-  const por = k.meta <= 10 ? 5 : Math.ceil(k.meta / 3), filas = Math.ceil(k.meta / por), R = Math.min(64, (W - 240) / por / 2 - 16), gx = (W - 210) / por, top = y + 228, paso = R * 2 + 74;
+  const por = k.meta <= 10 ? 5 : Math.ceil(k.meta / 3), filas = Math.ceil(k.meta / por), R = Math.min(58, (W - 240) / por / 2 - 16), gx = (W - 210) / por, top = y + 132, paso = R * 2 + 64;
   for (let i = 0; i < k.meta; i++) {
     const fi = Math.floor(i / por), co = i % por, enFila = Math.min(por, k.meta - fi * por), cx = W / 2 + (co - (enFila - 1) / 2) * gx, cy = top + R + fi * paso, ult = i === k.meta - 1;
     if (i < n) {
       x.save(); x.translate(cx, cy); x.rotate(((i * 37) % 17 - 8) * Math.PI / 180);
-      const gs = x.createLinearGradient(-R, -R, R, R); gs.addColorStop(0, '#d8b88c'); gs.addColorStop(1, oroD); x.fillStyle = gs; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
-      x.strokeStyle = 'rgba(29,25,22,.45)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, R - 9, 0, 7); x.stroke();
-      corona(0, -2, R * .82, '#2a231f'); x.restore();
-      const f = fSello[i]; if (f) { const d = new Date(f); x.fillStyle = 'rgba(236,220,205,.8)'; x.font = `500 22px ${sans}`; x.fillText(`${d.getDate()} ${MES[d.getMonth()]}`, cx, cy + R + 34); }
+      x.shadowColor = 'rgba(89,66,59,.25)'; x.shadowBlur = 10; x.shadowOffsetY = 3;
+      const gs = x.createLinearGradient(-R, -R, R, R); gs.addColorStop(0, '#D9B38E'); gs.addColorStop(.5, '#A87964'); gs.addColorStop(1, '#7E5640'); x.fillStyle = gs; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+      x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(248,240,235,.55)'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, 0, R - 8, 0, 7); x.stroke();
+      if (sim) { const sw = R * 1.08, sh = sw * sim.height / sim.width; x.drawImage(sim, -sw / 2, -sh / 2 + 1, sw, sh); }
+      else { x.fillStyle = C.crema; x.font = `600 ${Math.round(R * .9)}px ${serif}`; x.textBaseline = 'middle'; x.fillText('IS', 0, 2); x.textBaseline = 'alphabetic'; }
+      x.restore();
+      const f = fSello[i]; if (f) { const d = new Date(f); x.fillStyle = C.cobre; x.font = `500 20px ${sans}`; x.fillText(`${d.getDate()} ${MES[d.getMonth()]}`, cx, cy + R + 30); }
     } else {
-      x.strokeStyle = oro; x.lineWidth = ult ? 3 : 2.5; x.setLineDash(ult ? [] : [7, 9]); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); x.setLineDash([]);
-      if (ult) { regalo(cx, cy + 6, R * .78, oro); x.fillStyle = oro; x.font = `500 20px ${sans}`; x.fillText(espaciado('Beneficio', 1), cx, cy + R + 34); }
-      else { x.fillStyle = 'rgba(236,220,205,.42)'; x.font = `400 ${Math.round(R * .62)}px ${sans}`; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 2); x.textBaseline = 'alphabetic'; }
+      x.strokeStyle = ult ? C.cobre : C.rosa; x.lineWidth = ult ? 2.6 : 2; x.setLineDash(ult ? [] : [6, 8]); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); x.setLineDash([]);
+      if (ult) { x.fillStyle = 'rgba(230,208,197,.6)'; x.beginPath(); x.arc(cx, cy, R - 6, 0, 7); x.fill(); regalo(cx, cy + 6, R * .76, C.cobre); x.fillStyle = C.cobre; x.font = `600 17px ${sans}`; x.fillText(esp('Beneficio', 1), cx, cy + R + 30); }
+      else { x.fillStyle = C.rosa; x.font = `500 ${Math.round(R * .7)}px ${serif}`; x.textBaseline = 'middle'; x.fillText(String(i + 1), cx, cy + 2); x.textBaseline = 'alphabetic'; }
     }
   }
-  y = top + (filas - 1) * paso + 2 * R + 112;
+  y = top + (filas - 1) * paso + 2 * R + 96;
   const falta = k.meta - n;
-  x.fillStyle = '#fff'; x.font = `500 48px ${sans}`; x.fillText(n >= k.meta ? '¡Completaste tu pasaporte!' : `${n} de ${k.meta} visitas`, W / 2, y);
-  x.fillStyle = nude; x.font = `400 32px ${sans}`;
+  x.fillStyle = C.cafe; x.font = `600 58px ${serif}`; x.fillText(n >= k.meta ? '¡Completaste tu pasaporte!' : `${n} de ${k.meta} visitas`, W / 2, y);
+  x.font = `400 27px ${sans}`;
   const lin = n >= k.meta ? `Tu beneficio te espera: ${k.beneficio}` : `${falta === 1 ? 'Te falta 1 visita' : `Te faltan ${falta} visitas`} para tu beneficio exclusivo: ${k.beneficio}`;
-  const lw = W - 240, pal = lin.split(' '); let l = '', yy = y + 56; pal.forEach(w => { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > lw && l) { x.fillText(l, W / 2, yy); yy += 44; l = w; } else l = t; }); if (l) x.fillText(l, W / 2, yy);
-  x.fillStyle = 'rgba(236,220,205,.55)'; x.font = `400 24px ${sans}`; x.fillText(`Un sello por cada visita · Actualizado el ${fCorta(diaJornada(now()))}`, W / 2, H - 92);
+  const lw = W - 260, pal = lin.split(' '); let l = '', yy = y + 50; pal.forEach(w => { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > lw && l) { x.fillText(l, W / 2, yy); yy += 38; l = w; } else l = t; }); if (l) x.fillText(l, W / 2, yy);
+  x.fillStyle = C.cobre; x.font = `500 19px ${sans}`; x.fillText(esp(`Un sello por cada visita · ${fCorta(diaJornada(now()))}`, 1), W / 2, H - 84);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 const pasTexto = c => { const k = cupCfg(), n = Math.min(k.meta, sellosDe(c)), nom = String(c.nombre || '').split(' ')[0]; return n >= k.meta ? `Hola ${nom} 💗 ¡Completaste tu ${k.nombre} en ${S.cfg.nombre || 'el salón'}! En tu próxima visita te espera tu beneficio: ${k.beneficio}. ¡Te esperamos!` : `Hola ${nom} 💗 Este es tu ${k.nombre} de ${S.cfg.nombre || 'el salón'}. Ya tienes ${n} de ${k.meta} sellos: con cada visita sumas uno y al completar recibes ${k.beneficio}. ¡Gracias por elegirnos!`; };
