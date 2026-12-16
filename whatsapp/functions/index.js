@@ -270,6 +270,23 @@ export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [Y
    24 h / 4 h / 1 h, calificación, no asistió y "cotizando".
    Solo para los negocios con el número en YCloud y waAuto.activo.
    ===================================================================== */
+/* plantillas aprobadas por Meta en cada cuenta (se pregunta a YCloud cada 10 min) */
+const PL_OK = new Map();
+async function plantillasAprobadas(wabaId) {
+  const k = wabaId || '*', c = PL_OK.get(k); if (c && Date.now() - c.t < 10 * 60 * 1000) return c.ok;
+  try {
+    const r = await fetch(`${YC}/whatsapp/templates?${wabaId ? 'filter.wabaId=' + encodeURIComponent(wabaId) + '&' : ''}limit=100`, { headers: { 'X-API-Key': YC_API_KEY.value().trim() } });
+    if (!r.ok) return null;
+    const j = await r.json(), ok = new Set((j.items || []).filter(t => t.status === 'APPROVED').map(t => `${t.name}|${t.language || ''}`));
+    PL_OK.set(k, { t: Date.now(), ok }); return ok;
+  } catch (e) { return null; }
+}
+/* ¿ya se puede mandar esta plantilla? Si YCloud no responde, se intenta como siempre */
+const listoDe = wabaId => async (nombre, idioma = 'es') => {
+  if (!nombre) return true;
+  const ok = await plantillasAprobadas(wabaId); if (!ok) return true;
+  return ok.has(`${nombre}|${idioma}`) || [...ok].some(k => k.startsWith(nombre + '|'));
+};
 async function enviarYC(body) {
   try {
     const r = await fetch(YC + '/whatsapp/messages/sendDirectly', { method: 'POST', headers: { 'X-API-Key': YC_API_KEY.value().trim(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -286,7 +303,7 @@ export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone
     const nid = d.get('nid') || await negocioDe(d.id);
     if (!nid || hechos.has(nid)) continue; hechos.add(nid);
     try {
-      const r = await correrAutomaticos({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(d.id, to, m)) });
+      const r = await correrAutomaticos({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(d.id, to, m)), listo: listoDe(d.get('wabaId')) });
       if (r.plan) logger.info('Automáticos ' + nid, r);
     } catch (e) { logger.error('Automáticos ' + nid, e); }
   }
@@ -303,7 +320,7 @@ export const wapasaporte = onDocumentCreated({ document: 'negocios/{nid}/pasapor
     const q = await db.collection('waNumeros').where('nid', '==', nid).where('canal', '==', 'yc').limit(1).get();
     if (q.empty) return;
     const num = q.docs[0].id;
-    const r = await enviarPasaporteAhora({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(num, to, m)), vid });
+    const r = await enviarPasaporteAhora({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(num, to, m)), vid, listo: listoDe(q.docs[0].get('wabaId')) });
     logger.info('Pasaporte ' + nid + '/' + vid, r);
   } catch (e) { logger.error('Pasaporte ' + nid + '/' + vid, e); }
 });

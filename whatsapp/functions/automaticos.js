@@ -186,7 +186,7 @@ export function mensajeDe(x, cfg, ahoraMs) {
 }
 
 /* ---------- una pasada: decide, aparta (sin duplicar) y envía ---------- */
-export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() }) {
+export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now(), listo = null }) {
   const cfg = await store.cfg(), au = cfg.waAuto || {};
   if (cfg.waActivo === false || !au.activo) return { enviados: 0, motivo: 'apagado' };
   const hoy = ahoraBog(ahoraMs).fecha, enviados = await store.autoIds(sumarDias(hoy, -3));
@@ -220,12 +220,12 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
     }
   }
   let n = 0;
-  for (const x of plan.slice(0, 60)) if (await enviarUno(x, { store, enviar, cfg, ahoraMs, hoy })) n++;
+  for (const x of plan.slice(0, 60)) if (await enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo })) n++;
   return { enviados: n, plan: plan.length };
 }
 
 /* ---------- Pasaporte Imperial apenas se cobra (lo dispara la imagen que guarda la app) ---------- */
-export async function enviarPasaporteAhora({ store, enviar, vid, ahoraMs = Date.now() }) {
+export async function enviarPasaporteAhora({ store, enviar, vid, ahoraMs = Date.now(), listo = null }) {
   const cfg = await store.cfg(), au = cfg.waAuto || {};
   if (cfg.waActivo === false || !au.activo || !au.pas) return { ok: false, motivo: 'apagado' };
   if (silencio(ahoraMs)) return { ok: false, motivo: 'de noche: sale en la mañana' };
@@ -233,14 +233,18 @@ export async function enviarPasaporteAhora({ store, enviar, vid, ahoraMs = Date.
   const clientes = await store.clientesPorIds([p.clienteId]);
   const [x] = planPasaporte({ pasaportes: [{ ...p, ventaId: p.ventaId || vid }], clientes, ahoraMs, enviados: new Set(), espera: 0 });
   if (!x) return { ok: false, motivo: 'sin celular o ya se le mandó' };
-  const ok = await enviarUno({ ...x, url: store.urlPasaporte(x.pas.ventaId) }, { store, enviar, cfg, ahoraMs, hoy: ahoraBog(ahoraMs).fecha });
+  const y = { ...x, url: store.urlPasaporte(x.pas.ventaId) }, m = mensajeDe(y, cfg, ahoraMs);
+  if (m && m.tipo === 'plantilla' && listo && !(await listo(m.nombre, m.idioma))) return { ok: false, motivo: 'la plantilla sigue en revisión de Meta: sale apenas la aprueben' };
+  const ok = await enviarUno(y, { store, enviar, cfg, ahoraMs, hoy: ahoraBog(ahoraMs).fecha });
   return { ok };
 }
 
 /* ---------- enviar uno: aparta (sin duplicar), envía y anota el resultado ---------- */
-async function enviarUno(x, { store, enviar, cfg, ahoraMs, hoy }) {
+async function enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo = null }) {
   {
     const m = mensajeDe(x, cfg, ahoraMs); if (!m) return false;
+    /* plantilla que Meta todavía no aprueba: no se intenta ni se anota; sale en una pasada siguiente */
+    if (m.tipo === 'plantilla' && listo && !(await listo(m.nombre, m.idioma))) return false;
     const doc = { tipo: x.tipo, dia: hoy, enviadoEn: ahoraMs, tel: x.tel, nombre: x.nombre || '', resumen: m.resumen, estado: 'enviando',
       ...(x.etapa ? { etapa: x.etapa } : {}),
       ...(x.cita ? { citaId: x.cita.id, clienteId: x.cita.clienteId || null, clienteNombre: x.cita.clienteNombre || '', fecha: x.cita.fecha, hora: x.cita.hora, estilistaId: x.cita.estilistaId || null, estilistaNombre: x.cita.estilistaNombre || '', servicios: serviciosTxt(x.cita) } : {}),
