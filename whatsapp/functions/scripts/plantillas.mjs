@@ -1,4 +1,4 @@
-/* Plantillas de Meta para los mensajes automáticos (recordatorio, calificación, "te esperamos", ¿cómo sigue tu piel?).
+/* Plantillas de Meta para los mensajes automáticos (recordatorio, calificación, "te esperamos", ¿cómo sigue tu piel?, Pasaporte Imperial).
    Meta las revisa en 1 o 2 días. Uso en Cloud Shell (la API key de YCloud se lee del secreto, no se imprime):
      export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b)"
      node scripts/plantillas.mjs crear     → las manda a aprobación (las que ya existen las deja)
@@ -20,6 +20,10 @@ export const PLANTILLAS = [
   { name: 'seguimiento_piel', category: 'UTILITY', components: [
     { type: 'BODY', text: 'Hola {{1}} 🌿 Ya pasaron dos días de tu {{2}} en Imperial Studio. ¿Cómo sigue tu piel? Cuéntanos cómo te has sentido: si notas algo, nuestro equipo te responde por aquí.', example: { body_text: [['Paola', 'Limpieza Facial con Lilia']] } },
     { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Muy bien' }, { type: 'QUICK_REPLY', text: 'Tengo una inquietud' }] }] },
+  { name: 'pasaporte_imperial', category: 'UTILITY', components: [
+    { type: 'HEADER', format: 'IMAGE', example: { header_url: ['https://nexora-pos-base.github.io/nexorapos/pos-imperial/marca/pasaporte-ejemplo.png'] } },
+    { type: 'BODY', text: 'Hola {{1}} ✨ Tu visita quedó sellada en tu Pasaporte Imperial: ya llevas {{2}} sellos. Al completarlo recibes {{3}}. ¡Gracias por elegirnos!', example: { body_text: [['Valentina', '3 de 10', 'un ritual de cortesía']] } },
+    { type: 'FOOTER', text: 'Imperial Studio by KTC' }] },
 ];
 const [cmd = 'estado', wabaArg] = process.argv.slice(2);
 const nums = await api('/whatsapp/phoneNumbers?limit=20');

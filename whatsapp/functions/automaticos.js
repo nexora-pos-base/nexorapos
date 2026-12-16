@@ -11,6 +11,9 @@
    - ¿Cómo sigue tu piel?: 2 días después de un facial (limpiezas, dermapen,
      plasma, peeling), desde las 10 a. m. Nunca por depilación, cejas,
      pestañas ni masajes (plantilla de Meta).
+   - Pasaporte Imperial: 15 minutos después de cobrar, la imagen de su
+     pasaporte con el sello nuevo (la app la guarda en negocios/{nid}/pasaportes
+     al cobrar) y cuántos sellos lleva (plantilla de Meta con imagen).
    Cada envío queda en negocios/{nid}/waAuto para que la anfitriona lo
    revise en Seguimiento (su métrica de atención).
    La lógica no sabe de Firebase ni de WhatsApp: usa un "store" y "enviar".
@@ -20,7 +23,7 @@ import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo } from './bot.
 const H = 3600000, MIN = 60000;
 /* etapas del recordatorio: cuánto antes (L) y lo mínimo que debe faltar para que valga la pena (G) */
 export const ETAPAS = [['r1', 1 * H, 20 * MIN], ['r4', 4 * H, 2 * H], ['r24', 24 * H, 6 * H]];
-export const PLANTILLAS = { rec: 'recordatorio_cita', cal: 'calificacion_visita', na: 'te_esperamos', piel: 'seguimiento_piel' };
+export const PLANTILLAS = { rec: 'recordatorio_cita', cal: 'calificacion_visita', na: 'te_esperamos', piel: 'seguimiento_piel', pas: 'pasaporte_imperial' };
 /* no se escribe de noche: de 9 p. m. a 7:30 a. m. */
 export const silencio = ms => { const m = ahoraBog(ms).min; return m >= 21 * 60 || m < 7 * 60 + 30; };
 const nom1 = n => String(n || '').trim().split(/\s+/)[0] || '';
@@ -137,6 +140,25 @@ export function planPiel({ ventas, clientes, ahoraMs, enviados, catDe }) {
   return out;
 }
 
+/* ---------- 6) Pasaporte Imperial: la imagen con el sello nuevo, 15 minutos después de cobrar ---------- */
+export function planPasaporte({ pasaportes, clientes, ahoraMs, enviados }) {
+  const porCli = new Map();
+  for (const p of pasaportes) {
+    const t = Number(p.t) || 0;
+    if (!p.clienteId || !p.ventaId || ahoraMs - t > 20 * H) continue;
+    const ya = porCli.get(p.clienteId); if (!ya || t > ya.t) porCli.set(p.clienteId, { ...p, t });   /* dos ventas el mismo día: solo la última */
+  }
+  const out = [];
+  for (const p of porCli.values()) {
+    if (ahoraMs - p.t < 15 * MIN || enviados.has('pas_' + p.ventaId)) continue;
+    const cli = clientes[p.clienteId]; if (!cli) continue;
+    if (Number(cli.pasaporteEnviadoN) >= Number(p.sellos) && Number(cli.pasaporteEnviado) >= p.t) continue;   /* ya se lo mandaron a mano */
+    const tel = telDe(null, cli); if (tel.length < 10) continue;
+    out.push({ id: 'pas_' + p.ventaId, tipo: 'pas', tel: telWa(tel), pas: p, cliente: cli, nombre: nom1(cli.nombre) });
+  }
+  return out;
+}
+
 /* ---------- el mensaje de cada uno ---------- */
 export function mensajeDe(x, cfg, ahoraMs) {
   const pl = { ...PLANTILLAS, ...((cfg.waAuto && cfg.waAuto.plantillas) || {}) }, idioma = (cfg.waAuto && cfg.waAuto.idioma) || 'es';
@@ -148,6 +170,11 @@ export function mensajeDe(x, cfg, ahoraMs) {
   if (x.tipo === 'cal') return { tipo: 'plantilla', nombre: pl.cal, idioma, params: [x.nombre || 'hola', x.servicios || 'tu ritual'], botones: [`cal:5:${x.venta.id}`, `cal:4:${x.venta.id}`, `cal:2:${x.venta.id}`], resumen: `¿Cómo te pareció tu experiencia con ${x.servicios}?` };
   if (x.tipo === 'na') { const c = x.cita, p = [x.nombre || 'hola', 'ayer', serviciosTxt(c)]; return { tipo: 'plantilla', nombre: pl.na, idioma, params: p, botones: [`sg:reag:${c.id}`, `sg:no:na_${c.id}`], resumen: `No llegó ayer (${p[2]}): ¿reagendamos?` }; }
   if (x.tipo === 'piel') return { tipo: 'plantilla', nombre: pl.piel, idioma, params: [x.nombre || 'hola', x.servicios || 'ritual facial'], botones: [`piel:bien:${x.id.slice(5)}`, `piel:duda:${x.id.slice(5)}`], resumen: `¿Cómo sigue tu piel? · ${x.servicios || 'facial'} (hace 2 días)` };
+  if (x.tipo === 'pas') {
+    const p = x.pas, s = Math.min(Number(p.sellos) || 0, Number(p.meta) || 10), meta = Number(p.meta) || 10;
+    return { tipo: 'plantilla', nombre: pl.pas, idioma, imagen: x.url, params: [x.nombre || 'hola', `${s} de ${meta}`, p.beneficio || 'un beneficio exclusivo'],
+      resumen: `Pasaporte Imperial: ${s} de ${meta} sellos${s >= meta ? ' (¡lo completó!)' : ''}` };
+  }
   if (x.tipo === 'cot') {
     const l = x.lead, srv = sinImperial(l.servicio || '') || 'tu ritual';
     return { tipo: 'botones', texto: `Hola${x.nombre ? ', ' + x.nombre : ''} 💖 Soy ${cfg.asistenteNombre || 'la asistente'} de ${cfg.nombre || 'nuestro salón'}. Vi que estabas mirando *${srv}* y quería saber si te ayudo a escoger día y hora ✨`,
@@ -166,6 +193,8 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
   const citas = necesitaCitas ? await store.citasEntre(sumarDias(hoy, -1), sumarDias(hoy, 2)) : [];
   const idsCli = new Set(citas.map(c => c.clienteId).filter(Boolean));
   const desdeV = Math.min(au.cal ? ahoraMs - 27 * H : Infinity, au.piel ? inicioMs(sumarDias(hoy, -2), '00:00') : Infinity);
+  const pasaportes = au.pas && store.pasaportesDesde ? await store.pasaportesDesde(ahoraMs - 21 * H).catch(() => []) : [];
+  pasaportes.forEach(p => p.clienteId && idsCli.add(p.clienteId));
   const ventas = isFinite(desdeV) ? await store.ventasDesde(desdeV) : [];
   /* categoría de cada servicio, para saber cuál es facial */
   const catN = {};
@@ -178,6 +207,7 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
     if (au.cal) plan.push(...planCalificaciones({ ventas, clientes, ahoraMs, enviados, desdeMs: Number(au.desde) || 0 }));
     if (au.na) plan.push(...planNoAsistio({ citas, ahoraMs, enviados, clientes }));
     if (au.piel) plan.push(...planPiel({ ventas, clientes, ahoraMs, enviados, catDe }));
+    if (au.pas && store.urlPasaporte) plan.push(...planPasaporte({ pasaportes, clientes, ahoraMs, enviados }).map(x => ({ ...x, url: store.urlPasaporte(x.pas.ventaId) })));
     if (au.cot) {
       const leads = await store.leadsAbiertos();
       const cand = leads.filter(l => l.convertido === false && ahoraMs - (l.actualizadoEn || 0) <= 22 * H);
@@ -194,12 +224,14 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now() })
       ...(x.etapa ? { etapa: x.etapa } : {}),
       ...(x.cita ? { citaId: x.cita.id, clienteId: x.cita.clienteId || null, clienteNombre: x.cita.clienteNombre || '', fecha: x.cita.fecha, hora: x.cita.hora, estilistaId: x.cita.estilistaId || null, estilistaNombre: x.cita.estilistaNombre || '', servicios: serviciosTxt(x.cita) } : {}),
       ...(x.venta ? { ventaId: x.venta.id, clienteId: x.venta.clienteId, clienteNombre: x.cliente.nombre || '', expertas: x.expertas, servicios: x.servicios, ventaEn: x.venta.cerradaEn } : {}),
-      ...(x.lead ? { servicio: x.lead.servicio || '', servicioId: x.lead.servicioId || '', origen: x.lead.origen || '' } : {}) };
+      ...(x.lead ? { servicio: x.lead.servicio || '', servicioId: x.lead.servicioId || '', origen: x.lead.origen || '' } : {}),
+      ...(x.pas ? { ventaId: x.pas.ventaId, clienteId: x.pas.clienteId, clienteNombre: x.cliente.nombre || '', sellos: Number(x.pas.sellos) || 0, meta: Number(x.pas.meta) || 10 } : {}) };
     if (!(await store.autoApartar(x.id, doc))) continue;     /* otra pasada ya lo tomó */
     if (x.clave) await store.autoApartar('calc_' + x.clave, { tipo: 'marca', dia: hoy, enviadoEn: ahoraMs });
     let r;
     try { r = await enviar(x.tel, m); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
     await store.autoActualizar(x.id, r && r.ok ? { estado: 'enviado', ok: true, ...(r.wamid ? { wamid: r.wamid } : {}) } : { estado: 'falló', ok: false, error: String((r && r.error) || 'no salió').slice(0, 300) });
+    if (x.tipo === 'pas' && r && r.ok && store.actualizarCliente) await store.actualizarCliente(x.pas.clienteId, { pasaporteEnviado: ahoraMs, pasaporteEnviadoN: Number(x.pas.sellos) || 0, pasaporteEnviadoPor: 'WhatsApp automático' }).catch(() => {});
     if (x.tipo === 'cot' && store.marcarLead) await store.marcarLead(x.lead.tel || x.tel.slice(-10), { seguimientoEn: ahoraMs });
     if (r && r.ok) n++;
   }

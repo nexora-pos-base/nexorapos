@@ -81,6 +81,9 @@ function storeFirestore(nid) {
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
     urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
+    /* Pasaporte Imperial: la app guarda la imagen al cobrar; WhatsApp la baja de este link */
+    urlPasaporte: vid => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?pas=${nid}&v=${vid}`,
+    pasaportesDesde: async ms => lista(await ref('pasaportes').where('t', '>=', ms).select('ventaId', 'clienteId', 'sellos', 'meta', 'beneficio', 't').get()),
     registrarLead: async (tel, x) => { await ref('waLeads').doc(String(tel)).set(x, { merge: true }); },
     /* ---- mensajes automáticos (recordatorios, calificación, seguimiento) ---- */
     citaPorId: async id => { if (!ID_OK(id)) return null; const d = await ref('citas').doc(id).get(); return d.exists ? { id: d.id, ...d.data() } : null; },
@@ -122,6 +125,7 @@ export function aMeta(to, m) {
   if (m.tipo === 'botones') return { ...base, type: 'interactive', interactive: { type: 'button', body: { text: m.texto.slice(0, 1024) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { buttons: m.botones.map(b => ({ type: 'reply', reply: { id: b.id, title: b.titulo } })) } } };
   if (m.tipo === 'lista') return { ...base, type: 'interactive', interactive: { type: 'list', body: { text: m.texto.slice(0, 4096) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { button: m.boton, sections: m.secciones.map(s => ({ title: s.titulo, rows: s.filas.map(f => ({ id: f.id, title: f.titulo, ...(f.desc ? { description: f.desc } : {}) })) })) } } };
   if (m.tipo === 'plantilla') return { ...base, type: 'template', template: { name: m.nombre, language: { code: m.idioma || 'es' }, components: [
+    ...(m.imagen ? [{ type: 'header', parameters: [{ type: 'image', image: { link: m.imagen } }] }] : []),
     ...((m.params || []).length ? [{ type: 'body', parameters: m.params.map(t => ({ type: 'text', text: String(t).replace(/\s+/g, ' ').trim().slice(0, 900) || '-' })) }] : []),
     ...(m.botones || []).map((p, i) => ({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: p }] }))] } };
   if (m.tipo === 'imagen') return { ...base, type: 'image', image: { link: m.url, ...(m.texto ? { caption: m.texto.slice(0, 1024) } : {}) } };
@@ -239,6 +243,16 @@ export const whatsappyc = onRequest({ region: 'us-central1', secrets: YC_ON ? [Y
         const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(String(d.img || ''));
         if (!m) return res.sendStatus(404);
         res.set('Content-Type', m[1]); res.set('Cache-Control', 'public, max-age=3600'); return res.status(200).send(Buffer.from(m[2], 'base64'));
+      } catch (e) { logger.error(e); return res.sendStatus(500); }
+    }
+    /* la imagen del Pasaporte Imperial de una visita (la plantilla la manda como encabezado) */
+    const pn = String(req.query.pas || ''), pv = String(req.query.v || '');
+    if (/^[A-Za-z0-9]{10,40}$/.test(pn) && /^[A-Za-z0-9]{10,40}$/.test(pv)) {
+      try {
+        const d = (await getFirestore().collection('negocios').doc(pn).collection('pasaportes').doc(pv).get()).data() || {};
+        const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(String(d.img || ''));
+        if (!m) return res.sendStatus(404);
+        res.set('Content-Type', m[1]); res.set('Cache-Control', 'public, max-age=86400'); return res.status(200).send(Buffer.from(m[2], 'base64'));
       } catch (e) { logger.error(e); return res.sendStatus(500); }
     }
     return res.status(200).send('NEXORA Citas · YCloud');
