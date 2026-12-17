@@ -1,0 +1,50 @@
+/* =====================================================================
+   NEXORA POS · La IA del WhatsApp (Gemini de Google)
+   Lee lo que escribió la clienta con sus propias palabras y devuelve qué quiere
+   y los ids del catálogo que pide. No escribe respuestas: el asistente (bot.js)
+   le contesta con los datos reales de la agenda.
+   ===================================================================== */
+export const IA_MODELO = 'gemini-3.5-flash-lite';
+export const IA_INTENCIONES = ['servicio', 'precio', 'ubicacion', 'horario', 'mis_citas', 'pago', 'gift_card', 'humano', 'saludo', 'otra'];
+
+export function iaPrompt({ servicios, categorias, cfg }) {
+  const cat = id => categorias.find(c => c.id === id);
+  const grupos = [...new Set(categorias.map(c => String(c.nombre || '').split(' · ')[0].trim()))];
+  const lineas = servicios.map(x => { const c = cat(x.categoriaId); return `${x.id} | ${c ? c.nombre : ''} | ${x.nombre} | $${Math.round(Number(x.precio) || 0)}`; }).join('\n');
+  return `Lees los mensajes de WhatsApp que les escriben las clientas a ${(cfg && cfg.nombre) || 'un salón de belleza'} (Barranquilla, Colombia) y decides qué quieren. Respondes solo con el JSON pedido.
+
+intencion:
+- "servicio": quiere hacerse algo, pregunta por un servicio o su precio, o quiere agendar.
+- "ubicacion": pregunta dónde quedamos o cómo llegar. "horario": a qué hora abrimos o cerramos.
+- "mis_citas": ya tiene una cita y la quiere ver, cambiar o cancelar. "pago": pide los datos para pagar o consignar. "gift_card": quiere una gift card o bono de regalo.
+- "humano": SOLO si pide hablar con una persona, una asesora o atención personalizada, o que la llamen. Si nombra a una experta para su servicio NO es "humano".
+- "saludo": solo saluda o pide información sin decir de qué. "otra": cualquier otra cosa.
+
+servicios: los ids del catálogo que corresponden a lo que pide, el más probable primero, máximo 8. Solo ids que estén en el catálogo.
+Entiende como habla la gente, con errores de ortografía y palabras de Colombia: "arreglarme las uñas", "hacerme los pies", "mani y pedi", "semi", "quitarme el bigote", "los vellos de la cara", "alisado", "cepillado", "pintarme el pelo", "las canas", "las cejas con henna", "el facial", etc.
+En este salón: "Lumière" es semipermanente; "Seda" es esmaltado tradicional; "Pedispa" y "Pies" son pedicure; "Manos" es manicure; "Blower y peinados" es cepillado; "Keratinas y aminoácidos" son los alisados.
+Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúyelos solo si dice que es para un hombre.
+Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
+seguro: true solo si es exactamente un servicio sin duda.
+
+CATÁLOGO (id | categoría | servicio | precio):
+${lineas}`;
+}
+
+/* llama a Gemini con la clave de AI Studio; devuelve { out } o { error, pausar } */
+export async function iaPedir({ texto, ctx, clave, modelo = IA_MODELO, ms = 8000 }) {
+  if (!clave) return { error: 'sin clave', pausar: true };
+  const body = {
+    systemInstruction: { parts: [{ text: iaPrompt(ctx) }] },
+    contents: [{ role: 'user', parts: [{ text: String(texto).slice(0, 600) }] }],
+    generationConfig: { maxOutputTokens: 400, responseMimeType: 'application/json',
+      responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' } }, required: ['intencion', 'servicios'] } },
+  };
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo || IA_MODELO}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': clave, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal });
+    if (!r.ok) { const e = await r.text(); return { error: `${r.status}: ${e.slice(0, 300)}`, pausar: [400, 401, 403, 404].includes(r.status) }; }
+    const j = await r.json(), t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+    return { out: JSON.parse(t) };
+  } catch (e) { return { error: String(e && e.message || e) }; } finally { clearTimeout(to); }
+}

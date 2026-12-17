@@ -12,6 +12,17 @@ if [ "$1" = "estado" ]; then
   node scripts/plantillas.mjs estado
   exit 0
 fi
+if [ "$1" = "clave-ia" ]; then   # guarda la clave de Gemini (la pega quien la sacó; no se ve en pantalla)
+  echo; echo ">> Pega la clave de Gemini y presiona Enter (no se ve mientras la pegas):"
+  npx -y firebase-tools@latest functions:secrets:set GEMINI_API_KEY --project nexora-pos-4bc3b
+  exit 0
+fi
+if [ "$1" = "probar-ia" ]; then  # prueba la clave con unas frases
+  cd functions
+  export GEMINI_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access GEMINI_API_KEY --project nexora-pos-4bc3b 2>/dev/null)"
+  node scripts/probar-ia.mjs
+  exit 0
+fi
 (cd functions && npm ci --silent >/dev/null 2>&1 || true)
 npx -y firebase-tools@latest deploy --only functions --project nexora-pos-4bc3b --non-interactive 2>&1 | tail -14
 if [ "$1" = "plantillas" ]; then
