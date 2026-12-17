@@ -35,6 +35,60 @@ const digitos = s => String(s || '').replace(/\D/g, '');
 
 /* ---------- datos del negocio en Firestore ---------- */
 const ID_OK = id => /^[A-Za-z0-9_-]{1,80}$/.test(String(id || ''));
+/* ---------- la IA: Gemini en Vertex AI, en el mismo proyecto de Google (sin claves: usa la cuenta de servicio de la función) ----------
+   Lee lo que escribió la clienta con sus propias palabras y devuelve qué quiere y los ids del catálogo que pide.
+   Nunca escribe la respuesta a la clienta: eso lo hace el asistente con los datos reales. */
+const IA_MODELO = process.env.IA_MODELO || 'gemini-3.5-flash-lite';
+const IA_INTENCIONES = ['servicio', 'precio', 'ubicacion', 'horario', 'mis_citas', 'pago', 'gift_card', 'humano', 'saludo', 'otra'];
+let iaApagadaHasta = 0, iaTok = { t: 0, v: '' };
+async function iaToken() {
+  if (iaTok.v && Date.now() - iaTok.t < 40 * 60000) return iaTok.v;
+  const r = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', { headers: { 'Metadata-Flavor': 'Google' } });
+  if (!r.ok) throw new Error('sin token ' + r.status);
+  iaTok = { t: Date.now(), v: (await r.json()).access_token }; return iaTok.v;
+}
+export function iaPrompt({ servicios, categorias, cfg }) {
+  const cat = id => categorias.find(c => c.id === id);
+  const grupos = [...new Set(categorias.map(c => String(c.nombre || '').split(' · ')[0].trim()))];
+  const lineas = servicios.map(x => { const c = cat(x.categoriaId); return `${x.id} | ${c ? c.nombre : ''} | ${x.nombre} | $${Math.round(Number(x.precio) || 0)}`; }).join('\n');
+  return `Lees los mensajes de WhatsApp que les escriben las clientas a ${cfg.nombre || 'un salón de belleza'} (Barranquilla, Colombia) y decides qué quieren. Respondes solo con el JSON pedido.
+
+intencion:
+- "servicio": quiere hacerse algo, pregunta por un servicio o su precio, o quiere agendar.
+- "ubicacion": pregunta dónde quedamos o cómo llegar. "horario": a qué hora abrimos o cerramos.
+- "mis_citas": ya tiene una cita y la quiere ver, cambiar o cancelar. "pago": pide los datos para pagar o consignar. "gift_card": quiere una gift card o bono de regalo.
+- "humano": SOLO si pide hablar con una persona, una asesora o atención personalizada, o que la llamen. Si nombra a una experta para su servicio NO es "humano".
+- "saludo": solo saluda o pide información sin decir de qué. "otra": cualquier otra cosa.
+
+servicios: los ids del catálogo que corresponden a lo que pide, el más probable primero, máximo 8. Solo ids que estén en el catálogo.
+Entiende como habla la gente, con errores de ortografía y palabras de Colombia: "arreglarme las uñas", "hacerme los pies", "mani y pedi", "semi", "quitarme el bigote", "los vellos de la cara", "alisado", "cepillado", "pintarme el pelo", "las canas", "las cejas con henna", "el facial", etc.
+En este salón: "Lumière" es semipermanente; "Seda" es esmaltado tradicional; "Pedispa" y "Pies" son pedicure; "Manos" es manicure; "Blower y peinados" es cepillado; "Keratinas y aminoácidos" son los alisados.
+Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúyelos solo si dice que es para un hombre.
+Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
+seguro: true solo si es exactamente un servicio sin duda.
+
+CATÁLOGO (id | categoría | servicio | precio):
+${lineas}`;
+}
+async function iaInterpretar(texto, ctx) {
+  if (Date.now() < iaApagadaHasta) return null;
+  const proyecto = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || (JSON.parse(process.env.FIREBASE_CONFIG || '{}').projectId);
+  const body = {
+    systemInstruction: { parts: [{ text: iaPrompt(ctx) }] },
+    contents: [{ role: 'user', parts: [{ text: String(texto).slice(0, 600) }] }],
+    generationConfig: { maxOutputTokens: 400, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' } }, required: ['intencion', 'servicios'] } },
+  };
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  try {
+    const r = await fetch(`https://aiplatform.googleapis.com/v1/projects/${proyecto}/locations/global/publishers/google/models/${IA_MODELO}:generateContent`, { method: 'POST', headers: { Authorization: 'Bearer ' + (await iaToken()), 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal });
+    if (!r.ok) { const e = await r.text(); logger.warn(`IA ${r.status}: ${e.slice(0, 300)}`); if (r.status === 401) iaTok = { t: 0, v: '' }; else if ([400, 403, 404].includes(r.status)) iaApagadaHasta = Date.now() + 10 * 60000; return null; }
+    const j = await r.json(), t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+    const out = JSON.parse(t);
+    logger.info('IA', { texto: String(texto).slice(0, 80), intencion: out.intencion, servicios: (out.servicios || []).length, grupo: out.grupo || '' });
+    return out;
+  } catch (e) { logger.warn('IA error: ' + (e && e.message)); return null; } finally { clearTimeout(to); }
+}
+
 function storeFirestore(nid) {
   const ref = c => db.collection('negocios').doc(nid).collection(c);
   const lista = q => q.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -80,6 +134,7 @@ function storeFirestore(nid) {
     actualizarCliente: async (id, x) => { await ref('clientes').doc(id).update(x); },
     sesion: async t => (await ref('waSesiones').doc(t).get()).data() || null,
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
+    ia: (texto, ctx) => iaInterpretar(texto, ctx),
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
     urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
     /* Pasaporte Imperial: la app guarda la imagen al cobrar; WhatsApp la baja de este link */

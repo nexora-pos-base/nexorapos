@@ -58,7 +58,7 @@ export function planRecordatorios({ citas, ahoraMs, enviados, etapas = { r24: tr
     if (!et) continue;
     const [k, L, G] = et;
     if (!etapas[k] || enviados.has(`${c.id}_${k}`) || falta <= G) continue;
-    if (k !== 'r24' && c.estado === 'confirmada') continue;   /* ya confirmó: no se le insiste el mismo día */
+    if (k !== 'r24' && etapas.r24 && c.estado === 'confirmada') continue;   /* ya confirmó con el de 24 h: no se le insiste el mismo día */
     const creado = Number(c.creadaEn || c.creadoEn || c.creado || 0);
     if (creado && creado > ini - L) continue;              /* la agendó después de ese momento: ya sabe */
     const cli = clientes[c.clienteId] || null, tel = telDe(c, cli);

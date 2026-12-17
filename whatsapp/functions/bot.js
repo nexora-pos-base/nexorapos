@@ -299,7 +299,8 @@ export function horarioAsesor(cfg, ahoraMs) {
   const cuando = f === a.fecha ? 'hoy' : f === sumarDias(a.fecha, 1) ? 'mañana' : 'el ' + DIAS[dowDe(f)];
   return { abierto, desde, hasta, cuando, txtHorario: `de ${horaTxt(desde)} a ${horaTxt(hasta)}` };
 }
-const HUMANO_MIN = 120;          /* minutos que el asistente se calla cuando piden a una persona (vuelve si escriben "menú" o "cita") */
+const HUMANO_MIN = 120;          /* minutos que el asistente se calla cuando no entendió y le pasó la conversación al equipo */
+const HUMANO_H = 24;             /* horas que se calla cuando la clienta pide atención personal (cfg.waHumanoHoras); vuelve si escribe "menú" */
 const PAUSA_H = 24;              /* horas que se calla en un chat cuando alguien del salón contesta desde el celular (cfg.waPausaHoras) */
 export const pausaMs = cfg => (Number(cfg && cfg.waPausaHoras) > 0 ? Number(cfg.waPausaHoras) : PAUSA_H) * 3600000;
 /* "gracias", "ok", "listo", un emoji…: no piden nada, así que el asistente no contesta (salvo en medio de una reserva) */
@@ -369,12 +370,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (entrada.tipo && SIN_RESPUESTA.has(entrada.tipo)) { await store.guardarSesion(tel, s); return []; }   /* reacciones, stickers… */
   if (s.humanoHasta && ahoraMs < s.humanoHasta) {
     const it = entrada.texto ? interpretar(entrada.texto, {}) : {};
-    if (!entrada.opcion && !['menu', 'agendar', 'mis'].includes(it.intencion)) {   /* tocar un botón o pedir el menú lo despierta */
-      if (s.humanoRecordado || ahoraMs - (s.humanoDesde || 0) < 10 * 60000) { await store.guardarSesion(tel, s); return []; }   /* recién pasada a una persona: deja que termine de contar */
-      s.humanoRecordado = true; s.ts = ahoraMs; await store.guardarSesion(tel, s);
-      const n1 = (s.nombre || entrada.perfil || '').split(' ')[0];
-      return [botones(`Hola${n1 ? ' ' + n1 : ''} 💬 Ya le avisé a nuestro equipo y en un momento te escriben por aquí.\n\nSi prefieres, puedes agendar tú misma ahora 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])];
-    }
+    /* pidió una persona: el asistente no manda nada más en este chat (lo atiende el equipo); solo "menú" o tocar un botón lo despierta */
+    if (!entrada.opcion && it.intencion !== 'menu') { await store.guardarSesion(tel, s); return []; }
     s.humanoHasta = 0; s.humanoRecordado = false;
   }
   const nueva = !s.ts || ahoraMs - s.ts > SESION_MIN * 60000;
@@ -650,20 +647,24 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   };
   const humano = async (porque) => {
     const ha = horarioAsesor(cfg, ahoraMs);
-    if (!ha.abierto) {   /* fuera de horario: se excusa, deja el aviso para el equipo y el asistente sigue disponible */
-      s.paso = 'menu'; s.d = {}; s.fallos = 0;
+    /* desde aquí el asistente se calla en este chat: 24 h si la clienta pidió una persona, 2 h si fue porque no la entendió */
+    const pidio = porque !== 'no entendí';
+    s.humanoHasta = ahoraMs + (pidio ? (Number(cfg.waHumanoHoras) > 0 ? Number(cfg.waHumanoHoras) : HUMANO_H) * 3600000 : HUMANO_MIN * 60000);
+    s.humanoDesde = ahoraMs; s.humanoRecordado = false; s.fallos = 0;
+    if (!ha.abierto) {   /* fuera de horario: deja el aviso para el equipo y dice cuándo le escriben */
+      s.paso = null; s.d = {};
       await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: (porque ? porque + ' · ' : '') + 'fuera de horario' });
       const ini = porque === 'no entendí' ? `Esa pregunta te la responde mejor alguien de nuestro equipo 💬 Ya se la dejé` : porque === 'gift card' ? `🎁 Con gusto te preparamos la *Gift Card*. Ya le avisé a nuestra anfitriona` : `Listo${nombre1() ? ', ' + nombre1() : ''} 💬 Ya le dejé tu mensaje a nuestro equipo`;
-      out.push(botones(`${ini} y te escriben ${ha.cuando} desde las ${horaTxt(ha.desde)} 💖\n\nYo sigo aquí: si quieres, agenda tu cita ahora mismo 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']]));
+      out.push(txt(`${ini} y te escriben por aquí ${ha.cuando} desde las ${horaTxt(ha.desde)} 💖`));
       return;
     }
-    s.humanoHasta = ahoraMs + HUMANO_MIN * 60000; s.humanoDesde = ahoraMs; s.humanoRecordado = false; s.paso = null; s.d = {}; s.fallos = 0;
+    s.paso = null; s.d = {};
     await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, ...(porque ? { motivo: porque } : {}) });
     out.push(txt(porque === 'no entendí'
-      ? `Le paso tu mensaje al equipo de ${negocio} 💬 Te responden por aquí mismo en cuanto puedan.\n\nSi quieres agendar tú mismo, escribe *cita*.`
+      ? `Le paso tu mensaje al equipo de ${negocio} 💬 Te responden por aquí mismo en cuanto puedan.`
       : porque === 'gift card'
       ? `🎁 *Gift Card ${negocio}*\n\nRegala un ritual a alguien especial: tú escoges el valor y la persona lo usa en el servicio que quiera, dentro del mes.\n\nYa le avisé a nuestra anfitriona y te escribe por aquí para prepararla 💖`
-      : `Listo${nombre1() ? ', ' + nombre1() : ''} 💬 Ya le avisé al equipo de ${negocio}. Te responden por aquí mismo en cuanto puedan.\n\nSi quieres volver al asistente, escribe *menú*.`));
+      : `Listo${nombre1() ? ', ' + nombre1() : ''} 💬 Ya le avisé al equipo de ${negocio}. Te responden por aquí mismo en cuanto puedan.`));
   };
 
   /* ---- 1) botones y listas ---- */
@@ -812,7 +813,26 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     pedirConfirmacion(); return guardar();
   }
   const it = interpretar(texto, { hoy: ahora.fecha, servicios: servs, categorias: cats, estilistas: ests });
-  const faq = preguntaFrecuente(texto);
+  /* la IA lee lo que escribió con sus propias palabras ("arreglarme los pies", "quitarme el bigote", "alisado"...) y escoge
+     del catálogo solo los servicios que pide; las fechas y horas las sigue leyendo el asistente. Si la IA no responde, sigue sin ella. */
+  const pasoIA = nueva || !s.paso || ['menu', 'pregunta', 'cat', 'sub', 'srv'].includes(s.paso);
+  if (store.ia && cfg.waIA !== false && pasoIA && !it.servicioSeguro && !['mis', 'pago', 'cancelar', 'menu'].includes(it.intencion) && !(it.intencion === 'saludo' && norm(texto).split(' ').length <= 3)) {
+    const ia = await store.ia(texto, { servicios: servs, categorias: cats, cfg }).catch(() => null);
+    if (ia && typeof ia === 'object') {
+      const ids = [...new Set((Array.isArray(ia.servicios) ? ia.servicios : []).map(String))].filter(id => gServ(id)).slice(0, 9);
+      const k = String(ia.intencion || '');
+      if (k === 'humano') it.intencion = 'humano';
+      else if (k === 'mis_citas') it.intencion = 'mis';
+      else if (k === 'pago') it.intencion = 'pago';
+      else if (k === 'gift_card') it.intencion = 'gift';
+      else if (k === 'ubicacion' || k === 'horario') it.faq = k;
+      else if ((k === 'servicio' || k === 'precio') && ids.length) { it.servicios = ids; it.servicioSeguro = ids.length === 1 && ia.seguro === true; delete it.categoriaId; delete it.grupo; delete it.grupos; }
+      else if ((k === 'servicio' || k === 'precio') && ia.grupo && cats.some(c => grupoDe(c) === ia.grupo)) { delete it.servicios; delete it.categoriaId; delete it.grupos; it.grupo = ia.grupo; }
+      else if (k === 'saludo' && !it.intencion) it.intencion = 'saludo';
+    }
+  }
+  if (it.intencion === 'gift') { await humano('gift card'); return guardar(); }
+  const faq = it.faq || preguntaFrecuente(texto);
   if (faq && ((it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos)) out.push(txt(respuestaFrecuente(faq, cfg)));   /* pregunta y pide servicio a la vez: contesta y sigue con la reserva */
   else if (faq) {   /* dónde quedamos / horario: se contesta y se sigue */
     const enRes = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida;
