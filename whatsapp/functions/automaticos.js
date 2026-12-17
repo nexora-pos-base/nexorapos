@@ -162,7 +162,9 @@ export function planPasaporte({ pasaportes, clientes, ahoraMs, enviados, espera 
     const cli = clientes[p.clienteId]; if (!cli) continue;
     if (Number(cli.pasaporteEnviadoN) >= Number(p.sellos) && Number(cli.pasaporteEnviado) >= p.t) continue;   /* ya se lo mandaron a mano */
     const tel = telDe(null, cli); if (tel.length < 10) continue;
-    out.push({ id: 'pas_' + p.ventaId, tipo: 'pas', tel: telWa(tel), pas: p, cliente: cli, nombre: nom1(cli.nombre) });
+    const unico = `pasd_${p.clienteId}_${ahoraBog(p.t).fecha}`;   /* un pasaporte por visita (día), aunque se cobre en dos ventas */
+    if (enviados.has(unico)) continue;
+    out.push({ id: 'pas_' + p.ventaId, tipo: 'pas', tel: telWa(tel), pas: p, cliente: cli, nombre: nom1(cli.nombre), unico });
   }
   return out;
 }
@@ -258,6 +260,7 @@ async function enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo = null }) 
     const m = mensajeDe(x, cfg, ahoraMs); if (!m) return false;
     /* plantilla que Meta todavía no aprueba: no se intenta ni se anota; sale en una pasada siguiente */
     if (m.tipo === 'plantilla' && listo && !(await listo(m.nombre, m.idioma))) return false;
+    if (x.unico && !(await store.autoApartar(x.unico, { tipo: 'marca', dia: hoy, enviadoEn: ahoraMs }))) return false;   /* ese día ya se le mandó */
     const doc = { tipo: x.tipo, dia: hoy, enviadoEn: ahoraMs, tel: x.tel, nombre: x.nombre || '', resumen: m.resumen, estado: 'enviando',
       ...(x.etapa ? { etapa: x.etapa } : {}),
       ...(x.cita ? { citaId: x.cita.id, clienteId: x.cita.clienteId || null, clienteNombre: x.cita.clienteNombre || '', fecha: x.cita.fecha, hora: x.cita.hora, estilistaId: x.cita.estilistaId || null, estilistaNombre: x.cita.estilistaNombre || '', servicios: serviciosTxt(x.cita) } : {}),
