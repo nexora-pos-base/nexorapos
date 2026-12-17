@@ -5,6 +5,7 @@
    le contesta con los datos reales de la agenda.
    ===================================================================== */
 export const IA_MODELO = 'gemini-3.5-flash-lite';
+export const IA_RESPALDO = 'gemini-3.1-flash-lite';   /* si el principal está saturado (503/429), se intenta una vez con este */
 export const IA_INTENCIONES = ['servicio', 'precio', 'ubicacion', 'horario', 'mis_citas', 'pago', 'gift_card', 'humano', 'saludo', 'otra'];
 
 export function iaPrompt({ servicios, categorias, cfg }) {
@@ -32,8 +33,13 @@ CATÁLOGO (id | categoría | servicio | precio):
 ${lineas}`;
 }
 
-/* llama a Gemini con la clave de AI Studio; devuelve { out } o { error, pausar } */
-export async function iaPedir({ texto, ctx, clave, modelo = IA_MODELO, ms = 8000 }) {
+/* llama a Gemini con la clave de AI Studio; devuelve { out } o { error, pausar }. Si está saturado, prueba el modelo de respaldo */
+export async function iaPedir(o) {
+  const r = await iaPedir1(o);
+  if (r.error && /^(429|500|503)\b/.test(r.error) && (o.modelo || IA_MODELO) !== IA_RESPALDO) { const r2 = await iaPedir1({ ...o, modelo: IA_RESPALDO, ms: 6000 }); if (!r2.error) return r2; }
+  return r;
+}
+async function iaPedir1({ texto, ctx, clave, modelo = IA_MODELO, ms = 8000 }) {
   if (!clave) return { error: 'sin clave', pausar: true };
   const body = {
     systemInstruction: { parts: [{ text: iaPrompt(ctx) }] },
