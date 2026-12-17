@@ -38,7 +38,7 @@ export const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const raiz = w => (w.length >= 5 ? w.replace(/(as|os|es|a|o|s)$/, '') : w);
 const VACIAS = new Set('imperial en de del la las el los y o con para por mi mis me un una uno unos que quiero quisiera queria necesito hacer hacerme cita citas agendar agenda reservar a al se si no hola buenas buenos dias tardes noches porfa favor gracias tu su sus le lo es esta este ese esa hay tengo tiene puede puedo podria pueden mas muy bien media cuarto'.split(' '));
-const SINONIMOS = { manicure: 'manicur', mani: 'manicur', pedicure: 'pedicur', pedi: 'pedicur', semi: 'semipermanent', acrilica: 'acrilic', acrilicas: 'acrilic', depilar: 'depilacion', depilarme: 'depilacion', depilen: 'depilacion', cera: 'depilacion', encerar: 'depilacion', depilaciones: 'depilacion', pestanas: 'pestana', pestana: 'pestana', ceja: 'ceja', cejas: 'ceja', unas: 'unas', una: '', sets: 'set', set: 'set', spa: 'spa', masaje: 'masaj', masajes: 'masaj', mano: 'mano', manos: 'mano', pie: 'pies', pies: 'pies', hombre: 'hombr', hombres: 'hombr', caballero: 'hombr', caballeros: 'hombr', mujer: 'mujer', mujeres: 'mujer', dama: 'mujer', damas: 'mujer', cara: 'rostr', facial: 'rostr', intimo: 'intim', intima: 'intim', bikini: 'bikini' };
+const SINONIMOS = { manicure: 'mano', manicura: 'mano', mani: 'mano', pedicure: 'pies', pedicura: 'pies', pedi: 'pies', pedispa: 'pies', semipermanente: 'lumiere', semipermanentes: 'lumiere', tradicional: 'seda', convencional: 'seda',   /* en Imperial: Lumière = semipermanente, Seda = tradicional */ semi: 'lumiere', acrilica: 'acrilic', acrilicas: 'acrilic', depilar: 'depilacion', depilarme: 'depilacion', depilen: 'depilacion', cera: 'depilacion', encerar: 'depilacion', depilaciones: 'depilacion', pestanas: 'pestana', pestana: 'pestana', ceja: 'ceja', cejas: 'ceja', unas: 'unas', una: '', sets: 'set', set: 'set', spa: 'spa', masaje: 'masaj', masajes: 'masaj', mano: 'mano', manos: 'mano', pie: 'pies', pies: 'pies', hombre: 'hombr', hombres: 'hombr', caballero: 'hombr', caballeros: 'hombr', mujer: 'mujer', mujeres: 'mujer', dama: 'mujer', damas: 'mujer', cara: 'rostr', facial: 'facial', faciales: 'facial', intimo: 'intim', intima: 'intim', bikini: 'bikini' };
 const tokens = s => norm(s).replace(/\bmedia piernas?\b/g, 'mediapierna').split(' ').filter(w => !VACIAS.has(w)).map(w => (w in SINONIMOS ? SINONIMOS[w] : raiz(w))).filter(w => w && !VACIAS.has(w));
 
 /* ---------------- categorías "Grupo · Subgrupo" ---------------- */
@@ -70,12 +70,15 @@ export function interpretar(texto, ctx) {
   if (ctx && ctx.servicios) {
     const mt = new Set(tokens(texto));
     if (mt.size) {
-      let best = 0, cands = [];
+      let best = 0, cands = [], hits = new Set();
       for (const s of ctx.servicios) {
         const st = [...new Set(tokens(s.nombre))].filter(w => w.length >= 4 || w === 'set' || w === 'spa');
-        const sc = st.filter(w => mt.has(w)).length;
-        if (sc > best) { best = sc; cands = [[s.id, sc / st.length]]; } else if (sc && sc === best) cands.push([s.id, sc / st.length]);
+        const hit = st.filter(w => mt.has(w)), sc = hit.length;
+        if (sc > best) { best = sc; cands = [[s.id, sc / st.length]]; hits = new Set(hit); } else if (sc && sc === best) { cands.push([s.id, sc / st.length]); hit.forEach(w => hits.add(w)); }
       }
+      /* palabras de las categorías ("uñas", "depilación") son generales; "axilas", "bozo", "pies" dicen exactamente qué quiere */
+      const catTok = new Set((ctx.categorias || []).flatMap(c => tokens(c.nombre)));
+      const especifico = [...hits].some(w => !catTok.has(w));
       const nt = ' ' + t.trim() + ' ';
       const literal = ctx.servicios.filter(x => { const n = norm(x.nombre).replace(/ imperial /g, ' ').trim(); return n.length >= 4 && (nt.includes(' ' + norm(x.nombre) + ' ') || nt.replace(/ imperial /g, ' ').includes(' ' + n + ' ')); }).sort((a, b) => norm(b.nombre).length - norm(a.nombre).length);
       const exactos = cands.filter(c => c[1] === 1);
@@ -89,18 +92,35 @@ export function interpretar(texto, ctx) {
       }
       let cat = null;
       if (top.length === 1) cat = top[0].id;
-      else if (top.length > 1) { const gs = [...new Set(top.map(grupoDe))]; if (gs.length === 1) r.grupo = gs[0]; else r.grupos = gs; }
+      else if (top.length > 1) {
+        /* empate: gana la que lo dice en su subcategoría ("cejas" → Cejas y pestañas · Cejas) */
+        const subSc = c => [...new Set(tokens(subDe(c)))].filter(w => mt.has(w)).length, ms = Math.max(...top.map(subSc));
+        let t2 = top.filter(c => subSc(c) === ms);
+        if (t2.length > 1 && !mt.has('hombr')) { const m2 = t2.filter(c => !/hombre/i.test(c.nombre)); if (m2.length === 1) t2 = m2; }   /* mujer y hombre empatados: la de mujer */
+        const gt = new Set(tokens(grupoDe(top[0]))), grupoEntero = [...new Set(top.map(grupoDe))].length === 1 && [...gt].every(w => mt.has(w)) && [...mt].filter(w => catTok.has(w)).every(w => gt.has(w));   /* dijo "uñas": todo el grupo, no una subcategoría */
+        if (ms > 0 && t2.length === 1 && !grupoEntero) cat = t2[0].id;
+        else { const gs = [...new Set(top.map(grupoDe))]; if (gs.length === 1) r.grupo = gs[0]; else r.grupos = gs; }
+      }
       if (cat) r.categoriaId = cat;
-      if (cat && r.servicios && !r.servicioSeguro && best === 1) r.servicios = [...new Set([...ctx.servicios.filter(x => x.categoriaId === cat).map(x => x.id), ...r.servicios])];
+      if (cat && r.servicios && !r.servicioSeguro && best === 1) { const enC = ctx.servicios.filter(x => x.categoriaId === cat).map(x => x.id); if (enC.length <= 5) r.servicios = [...new Set([...enC, ...r.servicios])]; }   /* categoría grande ("bikini"): solo los que lo dicen */
+      else if (cat && r.servicios && !r.servicioSeguro) r.servicios = [...new Set([...r.servicios, ...ctx.servicios.filter(x => x.categoriaId === cat && tokens(x.nombre).some(w => mt.has(w))).map(x => x.id)])];   /* "limpieza facial": todas las limpiezas */
       /* "uñas", "depilación": mejor mostrar el grupo que un servicio suelto que tenga esa palabra */
-      if ((r.grupo || r.grupos) && !r.servicioSeguro && best <= 1) delete r.servicios;
+      if ((r.grupo || r.grupos) && !r.servicioSeguro && best <= 1 && !especifico) delete r.servicios;
+      else if (r.grupo && r.servicios && !r.servicioSeguro) {   /* "depilación de axilas": solo los de axilas de ese grupo */
+        const gc = id => { const x = ctx.servicios.find(z => z.id === id), c = x && (ctx.categorias || []).find(k => k.id === x.categoriaId); return grupoDe(c); };
+        const f = r.servicios.filter(id => gc(id) === r.grupo); if (f.length) { r.servicios = f; delete r.grupo; }
+      }
+      /* si no dijo "hombre", primero los de mujer */
+      if (r.servicios && r.servicios.length > 1 && !mt.has('hombr')) { const esH = id => /hombre/.test(norm((ctx.servicios.find(z => z.id === id) || {}).nombre) + ' ' + norm(((ctx.categorias || []).find(k => k.id === (ctx.servicios.find(z => z.id === id) || {}).categoriaId) || {}).nombre)); r.servicios = [...r.servicios.filter(id => !esH(id)), ...r.servicios.filter(esH)]; }
       if (cat && bc >= 2 && !r.servicioSeguro) delete r.servicios;
       /* el mismo servicio para mujer y para hombre: si no dijo cuál, se le muestran los dos */
       if (r.servicioSeguro && r.servicios.length === 1) {
         const base = x => norm(x.nombre).replace(/ imperial /g, ' ').replace(/ ?hombre$/, '').trim();
         const elegido = ctx.servicios.find(x => x.id === r.servicios[0]);
         const gemelos = elegido ? ctx.servicios.filter(x => base(x) === base(elegido)) : [];
-        if (gemelos.length > 1) {
+        const enCat = cat ? gemelos.filter(x => x.categoriaId === cat) : [];
+        if (enCat.length === 1) r.servicios = [enCat[0].id];   /* "keratina cabello largo": el de la categoría que nombró */
+        else if (gemelos.length > 1) {
           const h = mt.has('hombr'), m = mt.has('mujer');
           const pref = gemelos.filter(x => (/hombre/.test(norm(x.nombre)) ? h : m));
           if ((h || m) && pref.length === 1) r.servicios = [pref[0].id];
@@ -245,6 +265,8 @@ const ORDEN_VIT = ['peluqueria', 'spa', 'barberia', 'unas', 'maquillaje'];   /* 
 /* emoji de cada grupo para la línea de servicios del saludo */
 const EMOJI_GRUPO = [[/uñ|unas|mani|pedi/i, '💅'], [/facial|rostro|piel|cara/i, '🌿'], [/corporal|cuerpo|masaj|reduct/i, '🌸'], [/spa|relaj/i, '✨'], [/barber|hombre|caballer/i, '💈'], [/cabell|pelo|peluq|corte|color|tinte|keratin/i, '💇'], [/pesta|ceja|mirada/i, '👁️'], [/depil|cera|laser/i, '🪒'], [/maquill/i, '💄']];
 const emojiGrupo = n => (EMOJI_GRUPO.find(([re]) => re.test(n)) || [, '✨'])[1];
+/* primero se le pregunta qué se quiere hacer y solo se le muestran esos servicios (cfg.waPreguntar = false vuelve a la lista de siempre) */
+export const PREGUNTA_SERV = '¿Qué servicio te quieres hacer? Escríbemelo y te muestro las opciones y los horarios libres 🗓️\n_Por ejemplo: uñas, keratina, limpieza facial, depilación de axilas o pestañas._';
 export const BIENVENIDA_IMPERIAL = '¡Hola! Te saluda *{asistente}*, asistente virtual 💁🏻‍♀️\nTe damos la bienvenida a *{negocio}*, estamos ubicados en Barranquilla - Sector Prado ✨\nGracias por escribirnos 💖\n\nPara agendar tu cita confírmanos qué servicio deseas realizarte y te ayudamos a elegir el día y la hora 🗓️\n\n¿Qué desearías reservar? 👇';
 export const BIENVENIDA = '¡Hola! 👋\nTe damos la bienvenida a *{negocio}* ✨\n\nGracias por escribirnos 💖\n\nTe ayudamos a agendar tu cita y a elegir el día y la hora 🗓️\n\nNuestros servicios: {servicios}\n\n¿Qué deseas reservar? 👇';
 /* el texto de cfg.waBienvenida (o el de siempre) con {negocio}, {servicios} y {asistente}; si ya sabemos el nombre: "¡Hola, Ana!" */
@@ -359,6 +381,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (nueva) { s.paso = null; s.d = {}; s.fallos = 0; s.avisoMedia = false; }
   s.ts = ahoraMs; s.d = s.d || {};
   const negocio = cfg.nombre || 'nuestro salón';
+  const preguntar = cfg.waPreguntar !== false;
   const servs = cat.servicios, cats = cat.categorias.filter(c => servs.some(x => x.categoriaId === c.id));
   const gServ = id => servs.find(x => x.id === id), gEst = id => ests.find(e => e.id === id), gCat = id => cats.find(c => c.id === id);
   /* quién hace el servicio escogido: cada especialista puede tener marcados los grupos que hace (vacío = todo) */
@@ -390,6 +413,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     s.d = {};
     if (!saludo) { s.paso = 'menu'; out.push(botones('¿Te ayudo con algo más?', MENU_BTNS)); return; }
     s.paso = 'cat'; s.d.grupo = null; s.d.bienvenida = true;
+    if (preguntar) {
+      s.paso = 'pregunta';
+      const corto = s.saludoAutoEn && ahoraMs - s.saludoAutoEn < 10 * 60000;   /* el celular ya mandó su saludo largo */
+      const b = bienvenida({ cfg, negocio, nombre: nombre1(), grupos: (vitrina() || grupos()).map(v => v.n) });
+      out.push(txt(corto ? `Soy *${String(cfg.asistenteNombre || '').trim() || 'la asistente virtual'}*, la asistente virtual 💁🏻‍♀️ ${PREGUNTA_SERV}` : /\?\s*\S*\s*$/.test(b) || /qu[ée] servicio/i.test(b) ? b : b + '\n\n' + PREGUNTA_SERV));
+      return;
+    }
     const vt = vitrina();
     if (vt) {
       const corto = s.saludoAutoEn && ahoraMs - s.saludoAutoEn < 10 * 60000;   /* el celular ya mandó su saludo largo: no se repite otro */
@@ -403,6 +433,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const texto = bienvenida({ cfg, negocio, nombre: nombre1(), grupos: gs.map(g => g.n) });
     if (!filas.length) { s.paso = 'menu'; out.push(botones(texto, MENU_BTNS)); return; }
     out.push(lista(texto, 'Ver servicios', [...filas, ...extra], 'Servicios'));
+  };
+  /* "¿qué servicio te quieres hacer?": se escribe y solo se muestra lo que pidió */
+  const preguntarServicio = aviso => {
+    if (!preguntar) return pedirCategoria(false, aviso);
+    s.paso = 'pregunta'; s.d.grupo = null; s.d.vit = null; s.d.atras = null;
+    out.push(txt(`${aviso ? aviso + '\n\n' : ''}${PREGUNTA_SERV}`));
   };
   /* grupos en el orden de las categorías; si un grupo tiene una sola categoría se entra directo */
   const grupos = () => { const g = []; cats.forEach(c => { const n = grupoDe(c); let x = g.find(z => z.n === n); if (!x) g.push(x = { n, cats: [] }); x.cats.push(c); }); return g; };
@@ -445,7 +481,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const pedirServicio = (ids, encabezado) => {
     s.paso = 'srv'; s.d.cand = ids; const pag = s.d.pag || 0;
     const xs = ids.map(gServ).filter(Boolean), mezcla = new Set(xs.map(x => grupoDe(gCat(x.categoriaId)))).size > 1;
-    const items = xs.map(x => { const f = filaServ(x); if (mezcla) { const g = grupoDe(gCat(x.categoriaId)); f.desc = `Desde ${money(x.precio)} · ${g}${f.titulo.length > 24 ? ' · ' + f.titulo : ''}`; if (/hombre/i.test(g) && !/hombre/i.test(f.titulo)) f.titulo = f.titulo + ' (hombre)'; } return f; });
+    const items = xs.map(x => { const f = filaServ(x); if (!mezcla && xs.filter(y => y.nombre === x.nombre).length > 1) f.desc = `Desde ${money(x.precio)} · ${subDe(gCat(x.categoriaId)) || gCat(x.categoriaId).nombre}`; if (mezcla) { const g = grupoDe(gCat(x.categoriaId)); f.desc = `Desde ${money(x.precio)} · ${g}${f.titulo.length > 24 ? ' · ' + f.titulo : ''}`; if (/hombre/i.test(g) && !/hombre/i.test(f.titulo)) f.titulo = f.titulo + ' (hombre)'; } return f; });
     out.push(lista(encabezado || 'Escoge el servicio 👇', 'Ver servicios', paginar(items, pag, 'srvpag:', 'Ver más servicios ›', [VOLVER('srv', s.d.atras ? 'A las opciones' : 'A las categorías')]), 'Servicios'));
   };
   const pedirEstilista = () => {
@@ -516,7 +552,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* decide qué falta y lo pide */
   const avanzar = async (aviso) => {
     if (aviso && (!s.d.servId || !s.d.estId)) { out.push(txt(aviso)); aviso = null; }
-    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); if (s.d.grupo) return pedirSub(s.d.grupo); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, '¿Cuál de estos? 👇'); } return pedirCategoria(); }
+    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); if (s.d.grupo) return pedirSub(s.d.grupo); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, '¿Cuál de estos? 👇'); } return preguntarServicio(); }
     if (s.d.estId && s.d.estId !== '*' && !estsServ().some(e => e.id === s.d.estId)) {
       const e = gEst(s.d.estId), x = gServ(s.d.servId), l = estsServ(); s.d.estId = null; s.d.asignado = null;
       out.push(txt(`${e ? e.nombre : 'Esa persona'} no hace ${grupoDe(gCat(x.categoriaId)).toLowerCase()}${l.length === 1 ? `; eso lo hace ${l[0].nombre}` : '; te muestro quién sí'}.`));
@@ -782,7 +818,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const enRes = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida;
     s.fallos = 0;
     if (enRes) { out.push(txt(respuestaFrecuente(faq, cfg))); await avanzar(); return guardar(); }
-    s.paso = 'menu'; s.d = {}; out.push(botones(`${respuestaFrecuente(faq, cfg)}\n\n¿Te ayudo a agendar tu cita? 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])); return guardar();
+    s.d = {};
+    if (preguntar) { preguntarServicio(respuestaFrecuente(faq, cfg)); return guardar(); }
+    s.paso = 'menu'; out.push(botones(`${respuestaFrecuente(faq, cfg)}\n\n¿Te ayudo a agendar tu cita? 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])); return guardar();
   }
   if (s.paso === 'ok' && it.si) { await reservar(); return guardar(); }
   if (s.paso === 'ok' && it.no) { noSuelta(); return guardar(); }
@@ -802,12 +840,15 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!enReserva && (nueva || !s.paso || s.paso === 'menu')) aviso = `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Con gusto te agendo.` + (aviso ? ' ' + aviso : '');
     await avanzar(aviso); return guardar();
   }
+  if (it.intencion === 'saludo' && s.paso === 'pregunta' && !nueva) { preguntarServicio(); return guardar(); }
   if (it.intencion === 'saludo' || nueva || !s.paso) { menu(); return guardar(); }
   /* no entendió: la primera vez la orienta hacia los servicios; si vuelve a no entender, le pasa la pregunta a una persona */
   if ((s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
   s.fallos = (s.fallos || 0) + 1;
   if (enReserva && !s.d.bienvenida) { out.push(txt('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.')); await avanzar(); return guardar(); }
-  pedirCategoria(false, `${nombre1() ? nombre1() + ', c' : 'C'}uéntame qué te quieres hacer y te muestro los servicios y los horarios libres 💖\n\nPuedes escribirme algo como _uñas_, _keratina_, _limpieza facial_ o _depilación_, o tocar *Ver servicios* 👇`);
+  pedirCategoria(false, s.paso === 'pregunta'
+    ? `No encontré ese servicio 🙈 Escríbemelo de otra forma (por ejemplo: _uñas_, _keratina_, _limpieza facial_ o _depilación_) o escoge aquí 👇`
+    : `${nombre1() ? nombre1() + ', c' : 'C'}uéntame qué te quieres hacer y te muestro los servicios y los horarios libres 💖\n\nPuedes escribirme algo como _uñas_, _keratina_, _limpieza facial_ o _depilación_, o tocar *Ver servicios* 👇`);
   return guardar();
 }
 
