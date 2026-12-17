@@ -306,6 +306,16 @@ const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', '
 /* textos de los mensajes automáticos del celular del salón (anuncios, bienvenida, ausencia) */
 const ECO_SEG = 20;
 const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)/;
+/* preguntas que el asistente contesta solo, a cualquier hora: dónde quedamos y el horario */
+const UBIC_RE = /\b(ubicad[oa]s?|ubicacion|direccion|como (llego|llegar|llegamos)|que ciudad|ciudad|sede|barrio|parqueadero|parqueo|mapa|maps|google maps)\b|\b(donde|de donde) (estan|esta|queda|quedan|es|son|los encuentro|las encuentro|se encuentran|atienden|se ubican|ubicados)\b/;
+const HORA_RE = /\b(horario|horarios)\b|\b(a )?que hora (abren|cierran|atienden|abre|cierra|trabajan)\b|\bhasta que hora\b|\b(abren|atienden|trabajan|abre) (hoy|manana|los domingos|el domingo|domingos?|festivos?|los festivos|sabados?|el sabado|los sabados)\b/;
+export function preguntaFrecuente(texto) { const t = norm(texto); if (UBIC_RE.test(t)) return 'ubicacion'; if (HORA_RE.test(t)) return 'horario'; return null; }
+const DIAS_TXT = d => { const s = [...new Set(d.map(Number))].sort(); if (s.length === 7) return 'todos los días'; if (s.join() === '1,2,3,4,5,6') return 'de lunes a sábado'; if (s.join() === '1,2,3,4,5') return 'de lunes a viernes'; return s.map(x => DIAS[x]).join(', '); };
+export function respuestaFrecuente(k, cfg) {
+  const R = reglas(cfg), dir = String((cfg && cfg.direccion) || '').trim();
+  if (k === 'ubicacion') return `📍 Estamos en ${dir || 'Barranquilla'}${cfg && cfg.waMapa ? '\n🗺️ ' + cfg.waMapa : ''}`;
+  return `🕘 Atendemos ${DIAS_TXT(R.dias)} de ${horaTxt(R.ap)} a ${horaTxt(R.ci)}\n\nPor aquí puedes agendar a cualquier hora, también de noche 🌙`;
+}
 export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); if (!t) return false; if (ECO_AUTO.test(t)) return true; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
 export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const ahora = ahoraBog(ahoraMs);
@@ -323,7 +333,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
      NO son una persona: llegan con el texto conocido, segundos después del mensaje del cliente, o justo antes
      de su primer mensaje (el saludo del anuncio). Esos no callan al asistente. */
   if (entrada.eco) {
-    if (ecoAutomatico(entrada.texto, cfg) || (s.ultEntrada && ahoraMs - s.ultEntrada < ECO_SEG * 1000)) { await store.guardarSesion(tel, s); return []; }
+    if (ecoAutomatico(entrada.texto, cfg) || (s.ultEntrada && ahoraMs - s.ultEntrada < ECO_SEG * 1000)) { if (String(entrada.texto || '').length > 80) s.saludoAutoEn = ahoraMs; await store.guardarSesion(tel, s); return []; }
     const quieto = !s.ultEntrada || ahoraMs - s.ultEntrada > 30 * 60000;
     s.manualHasta = ahoraMs + pausaMs(cfg); s.ecoSolo = quieto ? ahoraMs : 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
   }
@@ -382,7 +392,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     s.paso = 'cat'; s.d.grupo = null; s.d.bienvenida = true;
     const vt = vitrina();
     if (vt) {
-      out.push(listaSec(bienvenida({ cfg, negocio, nombre: nombre1(), grupos: vt.map(v => v.n) }), 'Ver servicios', [
+      const corto = s.saludoAutoEn && ahoraMs - s.saludoAutoEn < 10 * 60000;   /* el celular ya mandó su saludo largo: no se repite otro */
+      out.push(listaSec(corto ? `Soy *${String(cfg.asistenteNombre || '').trim() || 'la asistente virtual'}*, la asistente virtual 💁🏻‍♀️ Aquí mismo puedes ver los servicios y agendar tu cita, a cualquier hora 👇` : bienvenida({ cfg, negocio, nombre: nombre1(), grupos: vt.map(v => v.n) }), 'Ver servicios', [
         ['Servicios', [...vt.slice(0, 6).map(filaVit), ...(cfg.giftcardsWa !== false ? [{ id: 'm:gift', titulo: '🎁 Gift Card', desc: 'Regala un ritual a alguien especial' }] : [])]],
         ['Más opciones', [{ id: 'm:agendar', titulo: '📅 Agendar cita', desc: 'Escoge servicio, día y hora' }, { id: 'm:mis', titulo: '🗓️ Mis citas', desc: 'Ver, cambiar o cancelar' }, { id: 'm:humano', titulo: '💬 Atención personal', desc: 'Te escribe una persona del equipo' }, ...(hayPago(cfg) ? [{ id: 'm:pago', titulo: '💳 Datos de pago', desc: 'Cuenta, llave y QR' }] : [])]]]));
       return;
@@ -606,11 +617,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!ha.abierto) {   /* fuera de horario: se excusa, deja el aviso para el equipo y el asistente sigue disponible */
       s.paso = 'menu'; s.d = {}; s.fallos = 0;
       await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: (porque ? porque + ' · ' : '') + 'fuera de horario' });
-      out.push(botones(`Qué pena contigo${nombre1() ? ', ' + nombre1() : ''} 🙏 En este momento nuestro equipo no está disponible: te atendemos por aquí ${ha.txtHorario} 💬
-
-Ya dejé tu mensaje y te respondemos ${ha.cuando} desde las ${horaTxt(ha.desde)} 💖
-
-Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']]));
+      const ini = porque === 'no entendí' ? `Esa pregunta te la responde mejor alguien de nuestro equipo 💬 Ya se la dejé` : porque === 'gift card' ? `🎁 Con gusto te preparamos la *Gift Card*. Ya le avisé a nuestra anfitriona` : `Listo${nombre1() ? ', ' + nombre1() : ''} 💬 Ya le dejé tu mensaje a nuestro equipo`;
+      out.push(botones(`${ini} y te escriben ${ha.cuando} desde las ${horaTxt(ha.desde)} 💖\n\nYo sigo aquí: si quieres, agenda tu cita ahora mismo 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']]));
       return;
     }
     s.humanoHasta = ahoraMs + HUMANO_MIN * 60000; s.humanoDesde = ahoraMs; s.humanoRecordado = false; s.paso = null; s.d = {}; s.fallos = 0;
@@ -726,6 +734,10 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
 
   /* ---- 2) texto libre ---- */
   const texto = String(entrada.texto || '').trim();
+  if (entrada.tipo === 'button' && !op) {   /* tocó un botón de un mensaje automático que llegó sin datos: se le contesta a eso, nunca con la bienvenida */
+    if (/^(muy bien|bien|excelente|buena|todo bien|super)\b/.test(norm(texto))) { s.paso = 'menu'; s.d = {}; out.push(txt(`¡Qué alegría${nombre1() ? ', ' + nombre1() : ''}! 💖 Gracias por contarnos.`)); return guardar(); }
+    await humano(`respondió "${texto.slice(0, 40)}" a un mensaje automático`); return guardar();
+  }
   if (s.esperaGrab && texto) { const t = norm(texto); if (/^(si|claro|dale|ok|okay|acepto|autorizo|de una|listo)\b/.test(t)) { await guardarGrab(true, 'texto: ' + texto.slice(0, 60)); return guardar(); } if (/^no\b/.test(t)) { await guardarGrab(false, 'texto: ' + texto.slice(0, 60)); return guardar(); } }
   const enFlujo = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok', 'nombre', 'cita', 'cc'].includes(s.paso) && !s.d.bienvenida;   /* recién saludado no cuenta */
   if (s.esperaComent && texto && !enFlujo && ahoraMs - (s.esperaComent.ts || 0) < 24 * 3600000 && !esCortesia(texto)) {
@@ -744,6 +756,10 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
   }
   if (!texto) {   /* audio, foto, video, documento, ubicación… */
     if (enFlujo) { out.push(txt('No puedo abrir audios ni fotos 🙈. Escoge una opción de la lista o escríbeme.')); return guardar(); }
+    if (nueva || !s.paso) {   /* primer mensaje sin texto (el anuncio, una foto): el saludo con los servicios, una sola vez; si es foto o audio lo ve el equipo */
+      if (['image', 'audio', 'voice', 'video', 'document'].includes(entrada.tipo)) await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'mandó ' + (entrada.tipo === 'image' ? 'una foto' : entrada.tipo === 'audio' || entrada.tipo === 'voice' ? 'un audio' : entrada.tipo) });
+      s.avisoMedia = true; menu(); return guardar();
+    }
     if (s.avisoMedia) return guardar();   /* ya avisamos: que lo vea una persona */
     s.avisoMedia = true; s.paso = 'menu'; s.d = {};
     await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: 'mandó ' + (entrada.tipo || 'un archivo') });
@@ -760,6 +776,14 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
     pedirConfirmacion(); return guardar();
   }
   const it = interpretar(texto, { hoy: ahora.fecha, servicios: servs, categorias: cats, estilistas: ests });
+  const faq = preguntaFrecuente(texto);
+  if (faq && ((it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos)) out.push(txt(respuestaFrecuente(faq, cfg)));   /* pregunta y pide servicio a la vez: contesta y sigue con la reserva */
+  else if (faq) {   /* dónde quedamos / horario: se contesta y se sigue */
+    const enRes = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida;
+    s.fallos = 0;
+    if (enRes) { out.push(txt(respuestaFrecuente(faq, cfg))); await avanzar(); return guardar(); }
+    s.paso = 'menu'; s.d = {}; out.push(botones(`${respuestaFrecuente(faq, cfg)}\n\n¿Te ayudo a agendar tu cita? 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])); return guardar();
+  }
   if (s.paso === 'ok' && it.si) { await reservar(); return guardar(); }
   if (s.paso === 'ok' && it.no) { noSuelta(); return guardar(); }
   if (it.intencion === 'humano') { await humano(); return guardar(); }
@@ -779,11 +803,11 @@ Mientras tanto, puedes agendar tu cita aquí mismo 👇`, [['m:agendar', '📅 A
     await avanzar(aviso); return guardar();
   }
   if (it.intencion === 'saludo' || nueva || !s.paso) { menu(); return guardar(); }
-  /* ya vio el menú y escribió otra cosa (una pregunta, un comentario): mejor que le conteste una persona */
-  if (s.paso === 'menu' || s.d.bienvenida || (s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
+  /* no entendió: la primera vez la orienta hacia los servicios; si vuelve a no entender, le pasa la pregunta a una persona */
+  if ((s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
   s.fallos = (s.fallos || 0) + 1;
-  out.push(txt('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.'));
-  if (enReserva) await avanzar(); else menu(false);
+  if (enReserva && !s.d.bienvenida) { out.push(txt('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.')); await avanzar(); return guardar(); }
+  pedirCategoria(false, `${nombre1() ? nombre1() + ', c' : 'C'}uéntame qué te quieres hacer y te muestro los servicios y los horarios libres 💖\n\nPuedes escribirme algo como _uñas_, _keratina_, _limpieza facial_ o _depilación_, o tocar *Ver servicios* 👇`);
   return guardar();
 }
 

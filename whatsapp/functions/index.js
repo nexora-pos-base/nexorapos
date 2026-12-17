@@ -98,6 +98,7 @@ function storeFirestore(nid) {
       await a.ref.update({ respuesta: 'calificó ' + x.estrellas, estrellas: x.estrellas, respuestaEn: x.en });
     },
     comentar: async (vid, x) => { if (!ID_OK(vid)) return; const c = await ref('calificaciones').doc(vid).get(); if (!c.exists) return; await c.ref.update(x); await ref('waAuto').doc('cal_' + vid).update(x).catch(() => {}); },
+    autoTelsDia: async dia => new Set((await ref('waAuto').where('dia', '==', dia).get()).docs.map(d => d.data()).filter(x => x.tipo && x.tipo !== 'marca' && x.estado !== 'falló').map(x => String(x.tel || '').slice(-10)).filter(Boolean)),
     autoIds: async desdeDia => new Set((await ref('waAuto').where('dia', '>=', desdeDia).select().get()).docs.map(d => d.id)),
     autoApartar: async (id, doc) => { try { await ref('waAuto').doc(id).create(doc); return true; } catch (e) { if (e.code === 6 || /already exists/i.test(String(e.message))) return false; throw e; } },
     autoActualizar: async (id, x) => { await ref('waAuto').doc(id).update(x); },
@@ -209,7 +210,7 @@ export function firmaYCloudOk(raw, cabecera, secreto, ahora = Date.now()) {
   const esperada = crypto.createHmac('sha256', secreto).update(t + '.').update(raw).digest();
   return firmas.some(f => /^[a-f0-9]{64}$/i.test(f || '') && crypto.timingSafeEqual(esperada, Buffer.from(f, 'hex')));
 }
-const PAYLOAD_OK = p => /^(rec|cal|sg):[A-Za-z0-9_:-]{1,200}$/.test(String(p || ''));
+const PAYLOAD_OK = p => /^(rec|cal|sg|piel):[A-Za-z0-9_:-]{1,200}$/.test(String(p || ''));
 export function entradaYCloud(m) {
   const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '', tipo: m.type || '' };
   if (m.referral) e.referral = m.referral;   /* llegó desde un anuncio o una publicación de Facebook o Instagram */

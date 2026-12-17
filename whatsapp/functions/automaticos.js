@@ -23,6 +23,7 @@
 import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo } from './bot.js';
 
 const H = 3600000, MIN = 60000;
+const UNO_AL_DIA = new Set(['cal', 'piel', 'na', 'cot']);
 /* etapas del recordatorio: cuánto antes (L) y lo mínimo que debe faltar para que valga la pena (G) */
 export const ETAPAS = [['r1', 1 * H, 20 * MIN], ['r4', 4 * H, 2 * H], ['r24', 24 * H, 6 * H]];
 export const PLANTILLAS = { rec: 'recordatorio_cita', cal: 'calificacion_visita', na: 'te_esperamos', piel: 'seguimiento_piel', pas: 'pasaporte_imperial' };
@@ -48,8 +49,8 @@ export function cuandoTxt(fecha, ahoraMs) {
 
 /* ---------- 1) recordatorios ---------- */
 export function planRecordatorios({ citas, ahoraMs, enviados, etapas = { r24: true, r4: true, r1: true }, clientes = {} }) {
-  const out = [];
-  for (const c of citas) {
+  const out = [], vistos = new Set();
+  for (const c of [...citas].sort((a, b) => String(a.fecha + a.hora).localeCompare(String(b.fecha + b.hora)))) {
     if (!ocupa(c) || !['agendada', 'confirmada'].includes(c.estado || 'agendada') || c.ventaId || !c.fecha || !c.hora) continue;
     const ini = inicioMs(c.fecha, c.hora), falta = ini - ahoraMs;
     if (falta <= 0) continue;
@@ -57,17 +58,22 @@ export function planRecordatorios({ citas, ahoraMs, enviados, etapas = { r24: tr
     if (!et) continue;
     const [k, L, G] = et;
     if (!etapas[k] || enviados.has(`${c.id}_${k}`) || falta <= G) continue;
+    if (k !== 'r24' && c.estado === 'confirmada') continue;   /* ya confirmó: no se le insiste el mismo día */
     const creado = Number(c.creadaEn || c.creadoEn || c.creado || 0);
     if (creado && creado > ini - L) continue;              /* la agendó después de ese momento: ya sabe */
     const cli = clientes[c.clienteId] || null, tel = telDe(c, cli);
     if (tel.length < 10) continue;
-    out.push({ id: `${c.id}_${k}`, tipo: 'rec', etapa: k, tel: telWa(tel), cita: c, nombre: nom1(c.clienteNombre || (cli && cli.nombre)) });
+    const marca = `recm_${tel.slice(-10)}_${c.fecha}_${k}`;   /* dos citas el mismo día: un solo recordatorio (el de la primera) */
+    if (vistos.has(marca) || enviados.has(marca)) continue;
+    vistos.add(marca);
+    out.push({ id: `${c.id}_${k}`, tipo: 'rec', etapa: k, tel: telWa(tel), cita: c, nombre: nom1(c.clienteNombre || (cli && cli.nombre)), marca });
   }
   return out;
 }
 
 /* ---------- 2) calificación después de la visita (2 horas después de cobrar) ---------- */
 export function planCalificaciones({ ventas, clientes, ahoraMs, enviados, desdeMs = 0 }) {
+  if (ahoraBog(ahoraMs).min < 9 * 60) return [];   /* la calificación no sale antes de las 9 a. m. */
   const out = [], vistos = new Set();
   const l = ventas.filter(v => v.estado === 'cerrada' && v.clienteId && v.cerradaEn && v.cerradaEn >= desdeMs && ahoraMs - v.cerradaEn >= 2 * H && ahoraMs - v.cerradaEn <= 26 * H)
     .sort((a, b) => a.cerradaEn - b.cerradaEn);
@@ -219,8 +225,15 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now(), l
       }
     }
   }
+  /* máximo un mensaje al día por cliente: calificación, seguimiento de piel, "te esperamos" y cotizando esperan al día
+     siguiente si ese día ya le escribimos (los recordatorios de la cita y el pasaporte sí salen) */
+  const yaHoy = store.autoTelsDia ? await store.autoTelsDia(hoy).catch(() => new Set()) : new Set();
   let n = 0;
-  for (const x of plan.slice(0, 60)) if (await enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo })) n++;
+  for (const x of plan.slice(0, 60)) {
+    const t10 = String(x.tel || '').slice(-10);
+    if (UNO_AL_DIA.has(x.tipo) && yaHoy.has(t10)) continue;
+    if (await enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo })) { n++; yaHoy.add(t10); }
+  }
   return { enviados: n, plan: plan.length };
 }
 
@@ -253,6 +266,7 @@ async function enviarUno(x, { store, enviar, cfg, ahoraMs, hoy, listo = null }) 
       ...(x.pas ? { ventaId: x.pas.ventaId, clienteId: x.pas.clienteId, clienteNombre: x.cliente.nombre || '', sellos: Number(x.pas.sellos) || 0, meta: Number(x.pas.meta) || 10 } : {}) };
     if (!(await store.autoApartar(x.id, doc))) return false;     /* otra pasada ya lo tomó */
     if (x.clave) await store.autoApartar('calc_' + x.clave, { tipo: 'marca', dia: hoy, enviadoEn: ahoraMs });
+    if (x.marca) await store.autoApartar(x.marca, { tipo: 'marca', dia: hoy, enviadoEn: ahoraMs });
     let r;
     try { r = await enviar(x.tel, m); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
     await store.autoActualizar(x.id, r && r.ok ? { estado: 'enviado', ok: true, ...(r.wamid ? { wamid: r.wamid } : {}) } : { estado: 'falló', ok: false, error: String((r && r.error) || 'no salió').slice(0, 300) });
