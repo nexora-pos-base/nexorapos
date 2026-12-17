@@ -25,6 +25,7 @@ Entiende como habla la gente, con errores de ortografía y palabras de Colombia:
 En este salón: "Lumière" es semipermanente; "Seda" es esmaltado tradicional; "Pedispa" y "Pies" son pedicure; "Manos" es manicure; "Blower y peinados" es cepillado; "Keratinas y aminoácidos" son los alisados.
 Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúyelos solo si dice que es para un hombre.
 Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
+Si el servicio tiene variantes (corto, medio, largo, extra largo, abundante, 1 o 2 tubos, mujer u hombre) y la clienta no dijo cuál, devuelve todas las variantes y seguro false.
 seguro: true solo si es exactamente un servicio sin duda.
 
 CATÁLOGO (id | categoría | servicio | precio):
