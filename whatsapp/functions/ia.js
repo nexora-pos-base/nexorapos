@@ -6,12 +6,12 @@
    ===================================================================== */
 export const IA_MODELO = 'gemini-3.5-flash-lite';
 export const IA_RESPALDO = 'gemini-3.1-flash-lite';   /* si el principal está saturado (503/429), se intenta una vez con este */
-export const IA_INTENCIONES = ['servicio', 'precio', 'ubicacion', 'horario', 'mis_citas', 'pago', 'gift_card', 'humano', 'saludo', 'otra'];
+export const IA_INTENCIONES = ['servicio', 'precio', 'ubicacion', 'horario', 'mis_citas', 'pago', 'gift_card', 'humano', 'confundido', 'saludo', 'otra'];
 
 export function iaPrompt({ servicios, categorias, cfg }) {
   const cat = id => categorias.find(c => c.id === id);
   const grupos = [...new Set(categorias.map(c => String(c.nombre || '').split(' · ')[0].trim()))];
-  const lineas = servicios.map(x => { const c = cat(x.categoriaId); return `${x.id} | ${c ? c.nombre : ''} | ${x.nombre} | $${Math.round(Number(x.precio) || 0)}`; }).join('\n');
+  const lineas = servicios.map(x => { const c = cat(x.categoriaId), d = String(x.descripcion || '').trim(); return `${x.id} | ${c ? c.nombre : ''} | ${x.nombre}${d ? ' (' + d + ')' : ''} | $${Math.round(Number(x.precio) || 0)}`; }).join('\n');
   return `Lees los mensajes de WhatsApp que les escriben las clientas a ${(cfg && cfg.nombre) || 'un salón de belleza'} (Barranquilla, Colombia) y decides qué quieren. Respondes solo con el JSON pedido.
 
 intencion:
@@ -19,15 +19,18 @@ intencion:
 - "ubicacion": pregunta dónde quedamos o cómo llegar. "horario": a qué hora abrimos o cerramos.
 - "mis_citas": ya tiene una cita y la quiere ver, cambiar o cancelar. "pago": pide los datos para pagar o consignar. "gift_card": quiere una gift card o bono de regalo.
 - "humano": SOLO si pide hablar con una persona, una asesora o atención personalizada, o que la llamen. Si nombra a una experta para su servicio NO es "humano".
+- "confundido": no entiende lo que le contestamos o pide que le expliquen ("no entiendo", "no entendí", "cómo así", "qué es eso", "explícame", "?").
 - "saludo": solo saluda o pide información sin decir de qué. "otra": cualquier otra cosa.
 
 servicios: los ids del catálogo que corresponden a lo que pide, el más probable primero, máximo 8. Solo ids que estén en el catálogo.
 Entiende como habla la gente, con errores de ortografía y palabras de Colombia: "arreglarme las uñas", "hacerme los pies", "mani y pedi", "semi", "quitarme el bigote", "los vellos de la cara", "alisado", "cepillado", "pintarme el pelo", "las canas", "las cejas con henna", "el facial", etc.
 En este salón: "Lumière" es semipermanente; "Seda" es esmaltado tradicional; "Pedispa" y "Pies" son pedicure; "Manos" es manicure; "Blower y peinados" es cepillado; "Keratinas y aminoácidos" son los alisados.
+En uñas: "lo normal", "normalito", "sencillo", "básico", "común", "esmalte normal", "convencional" o "tradicional" es Seda (tradicional), NUNCA Lumière. "Semi", "semipermanente", "que me dure", "en gel" es Lumière. "Manos y pies" o "mani y pedi" son los combos (Dúo). Si solo dice "uñas" con un tipo (normal o semi) y no dice si manos o pies, devuelve los de manos, los de pies y el combo de ese tipo, y seguro false.
 Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúyelos solo si dice que es para un hombre.
 Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
 Si el servicio tiene variantes (corto, medio, largo, extra largo, abundante, 1 o 2 tubos, mujer u hombre) y la clienta no dijo cuál, devuelve todas las variantes y seguro false.
 seguro: true solo si es exactamente un servicio sin duda.
+Si pide cosas de dos o más grupos distintos (por ejemplo "uñas y algo en el pelo", "cejas y depilación de axilas"), pon en servicios o en grupo solo lo del primer grupo que nombró, y en otros_grupos los nombres exactos de los demás grupos (de la misma lista de grupos).
 
 CATÁLOGO (id | categoría | servicio | precio):
 ${lineas}`;
@@ -45,7 +48,7 @@ async function iaPedir1({ texto, ctx, clave, modelo = IA_MODELO, ms = 8000 }) {
     systemInstruction: { parts: [{ text: iaPrompt(ctx) }] },
     contents: [{ role: 'user', parts: [{ text: String(texto).slice(0, 600) }] }],
     generationConfig: { maxOutputTokens: 400, responseMimeType: 'application/json',
-      responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' } }, required: ['intencion', 'servicios'] } },
+      responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' }, otros_grupos: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['intencion', 'servicios'] } },
   };
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
   try {

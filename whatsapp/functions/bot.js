@@ -306,6 +306,8 @@ const HUMANO_H = 24;             /* horas que se calla cuando la clienta pide at
 const PAUSA_H = 24;              /* horas que se calla en un chat cuando alguien del salón contesta desde el celular (cfg.waPausaHoras) */
 export const pausaMs = cfg => (Number(cfg && cfg.waPausaHoras) > 0 ? Number(cfg.waPausaHoras) : PAUSA_H) * 3600000;
 /* "gracias", "ok", "listo", un emoji…: no piden nada, así que el asistente no contesta (salvo en medio de una reserva) */
+/* "no entiendo", "cómo así": la clienta se perdió; se le explica en vez de mandarle otra vez la bienvenida */
+const CONFUSO_RE = /^(no (te |le |les )?(entiendo|entendi|comprendo)( nada)?|como asi|como es eso|que es eso|explicame( mejor)?|no se como|no se que hacer|que hago|y entonces|que)$/;
 export function esCortesia(texto) {
   const t = norm(texto);
   if (!t) return true;                                         /* solo emojis o signos */
@@ -635,7 +637,10 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const fechaR = s.d.fecha, iniR = s.d.hora, finR = s.d.hora + dur(), eraReprog = !!s.d.reprog;
     s.paso = 'menu'; s.d = {}; s.ultimaCita = { id: r.id || null, ts: ahoraMs, fecha: fechaR, ini: iniR, fin: finR };
     /* ¿algo más ese mismo día? (uñas + blower = dos citas seguidas) */
-    if (!eraReprog && cfg.waOtroServicio !== false) out.push(botones(`¿Te quieres hacer algo más ese mismo día? 💅💇 Te busco espacio justo después de las *${horaTxt(finR)}*.`, [['m:otro', '➕ Agregar servicio'], ['m:nada', 'No, gracias']]));
+    const pg = !eraReprog && s.pend && Array.isArray(s.pend.grupos) && s.pend.grupos.length && ahoraMs - (s.pend.ts || 0) < 3 * 3600e3 ? s.pend.grupos.shift() : null;
+    if (!s.pend || !s.pend.grupos || !s.pend.grupos.length) delete s.pend;
+    if (pg) { s.d = { junto: { fecha: fechaR, ini: iniR, fin: finR, citaId: r.id || null } }; aplicar({ grupo: pg }); await avanzar(`Ahora sigamos con *${pg}* 💗 Te busco espacio el mismo día, después de las *${horaTxt(finR)}*.`); }
+    else if (!eraReprog && cfg.waOtroServicio !== false) out.push(botones(`¿Te quieres hacer algo más ese mismo día? 💅💇 Te busco espacio justo después de las *${horaTxt(finR)}*.`, [['m:otro', '➕ Agregar servicio'], ['m:nada', 'No, gracias']]));
     if (cfg.tipo === 'peluqueria') {
       const pol = cfg.politicas || {};
       if (pol.activa !== false && !(s.polEn && ahoraMs - s.polEn < 12 * 3600000)) { out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio))); s.polEn = ahoraMs; }
@@ -824,6 +829,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     pedirConfirmacion(); return guardar();
   }
   const it = interpretar(texto, { hoy: ahora.fecha, servicios: servs, categorias: cats, estilistas: ests });
+  if (CONFUSO_RE.test(norm(texto)) || /^\?+$/.test(String(texto).trim())) it.intencion = 'confundido';
   /* la IA lee lo que escribió con sus propias palabras ("arreglarme los pies", "quitarme el bigote", "alisado"...) y escoge
      del catálogo solo los servicios que pide; las fechas y horas las sigue leyendo el asistente. Si la IA no responde, sigue sin ella. */
   const pasoIA = nueva || !s.paso || ['menu', 'pregunta', 'cat', 'sub', 'srv'].includes(s.paso);
@@ -836,8 +842,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
       else if (k === 'mis_citas') it.intencion = 'mis';
       else if (k === 'pago') it.intencion = 'pago';
       else if (k === 'gift_card') it.intencion = 'gift';
+      else if (k === 'confundido') it.intencion = 'confundido';
       else if (k === 'ubicacion' || k === 'horario') it.faq = k;
-      else if ((k === 'servicio' || k === 'precio') && ids.length) { it.servicios = ids; it.servicioSeguro = ids.length === 1 && ia.seguro === true; delete it.categoriaId; delete it.grupo; delete it.grupos; }
+      /* pidió cosas de dos grupos (uñas y algo en el pelo): se agenda la primera y luego se sigue con las demás */
+      const actual = ids.length ? grupoDe(gCat(gServ(ids[0]).categoriaId)) : String(ia.grupo || '');
+      const otros = [...new Set((Array.isArray(ia.otros_grupos) ? ia.otros_grupos : []).map(String))].filter(g => g !== actual && cats.some(c => grupoDe(c) === g)).slice(0, 2);
+      if ((k === 'servicio' || k === 'precio') && otros.length && (ids.length || ia.grupo)) s.pend = { grupos: otros, ts: ahoraMs, actual, nuevo: true };
+      if ((k === 'servicio' || k === 'precio') && ids.length) { it.servicios = ids; it.servicioSeguro = ids.length === 1 && ia.seguro === true; delete it.categoriaId; delete it.grupo; delete it.grupos; }
       else if ((k === 'servicio' || k === 'precio') && ia.grupo && cats.some(c => grupoDe(c) === ia.grupo)) { delete it.servicios; delete it.categoriaId; delete it.grupos; it.grupo = ia.grupo; }
       else if (k === 'saludo' && !it.intencion) it.intencion = 'saludo';
     }
@@ -856,6 +867,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (s.paso === 'ok' && it.si) { await reservar(); return guardar(); }
   if (s.paso === 'ok' && it.no) { noSuelta(); return guardar(); }
   if (it.intencion === 'humano') { await humano(); return guardar(); }
+  if (it.intencion === 'confundido') {   /* "no entiendo", "cómo así": se le explica sencillo, sin volver a mandar la bienvenida */
+    s.fallos = 0;
+    if (['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida) { out.push(txt('Te explico 😊 Estoy ayudándote a pedir tu cita. Toca el botón de abajo y escoge una opción de la lista. Si prefieres que te atienda una persona del equipo, escríbeme *asesora*.')); await avanzar(); return guardar(); }
+    s.paso = 'pregunta'; s.d = {};
+    out.push(botones(`Te explico 😊 Soy ${cfg.asistenteNombre ? '*' + cfg.asistenteNombre + '*, ' : ''}la asistente virtual de *${negocio}*. Te ayudo a pedir tu cita por aquí: escríbeme qué te quieres hacer (por ejemplo _uñas tradicional_, _cepillado_ o _cejas_) y te muestro los horarios libres.\n\nSi prefieres hablar con una persona del equipo, toca el botón 👇`, [['m:humano', '💬 Atención personal']]));
+    return guardar();
+  }
   if (it.intencion === 'pago') { await mandarPago(); return guardar(); }
   if (it.intencion === 'menu') { menu(); return guardar(); }
   if (it.intencion === 'cancelar') { if (s.d.servId && ['est', 'dia', 'hora', 'ok'].includes(s.paso)) { noSuelta(); return guardar(); } if (s.paso && !['menu'].includes(s.paso)) out.push(txt('Listo, dejemos así. Cuando quieras, escríbeme 🙂')); menu(false); return guardar(); }
@@ -869,6 +887,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     let aviso;
     if (s.d.cerrado) { aviso = `El ${diaLargo(s.d.cerrado)} no abrimos.`; s.d.cerrado = null; }
     if (!enReserva && (nueva || !s.paso || s.paso === 'menu')) aviso = `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Con gusto te agendo.` + (aviso ? ' ' + aviso : '');
+    if (s.pend && s.pend.nuevo) { delete s.pend.nuevo; aviso = (aviso ? aviso + '\n\n' : '') + `Te ayudo con las dos cosas 💗 Empecemos por *${s.pend.actual || 'la primera'}* y después seguimos con *${s.pend.grupos.join('* y *')}*.`; }
     await avanzar(aviso); return guardar();
   }
   if (it.intencion === 'saludo' && s.paso === 'pregunta' && !nueva) { preguntarServicio(); return guardar(); }
