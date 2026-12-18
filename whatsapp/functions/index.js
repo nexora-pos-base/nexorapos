@@ -13,10 +13,12 @@ import { defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
 import crypto from 'node:crypto';
 import { atender, hm2min, tramos, ahoraBog } from './bot.js';
 import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
+import { avisarCitaPush } from './avisos.js';
 
 initializeApp();
 const db = getFirestore();
@@ -341,4 +343,18 @@ export const wapasaporte = onDocumentCreated({ document: 'negocios/{nid}/pasapor
     const r = await enviarPasaporteAhora({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(num, to, m)), vid, listo: listoDe(q.docs[0].get('wabaId')) });
     logger.info('Pasaporte ' + nid + '/' + vid, r);
   } catch (e) { logger.error('Pasaporte ' + nid + '/' + vid, e); }
+});
+
+/* =====================================================================
+   Aviso en el celular cuando una clienta agenda por WhatsApp: a recepción,
+   a la administración y a la experta de la cita (avisos.js). Gratis.
+   ===================================================================== */
+export const waavisocita = onDocumentCreated({ document: 'negocios/{nid}/citas/{cid}', region: 'us-central1', memory: '256MiB', timeoutSeconds: 60, maxInstances: 5 }, async ev => {
+  const c = ev.data ? ev.data.data() : null;
+  if (!c || c.canal !== 'whatsapp') return;
+  const { nid, cid } = ev.params;
+  try {
+    const t = Date.now(), r = await avisarCitaPush({ db, messaging: getMessaging(), nid, cid, c, hoy: ahoraBog(t).fecha, manana: ahoraBog(t + 864e5).fecha });
+    logger.info('Aviso de cita ' + nid + '/' + cid, r);
+  } catch (e) { logger.error('Aviso de cita ' + nid + '/' + cid, e); }
 });

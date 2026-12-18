@@ -1134,6 +1134,7 @@ const FIREBASE_CONFIG = {
 */
 
 const FB_VERSION = '10.12.2';
+let FB_APP = null;   /* la app de Firebase (la usan los avisos del celular) */
 const APP_NAME = 'NEXORA POS';
 /* WhatsApp de soporte/cobro de NEXORA (con 57 adelante). Cada licencia puede tener otro. */
 const SOPORTE_WHATSAPP = '573023366099';
@@ -1290,7 +1291,7 @@ const DB = (() => {
       mode = 'firebase';
       const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
       const [appM, authM, fsM] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
-      const app = appM.initializeApp(FIREBASE_CONFIG);
+      const app = appM.initializeApp(FIREBASE_CONFIG); FB_APP = app;
       A = authM; F = fsM; auth = A.getAuth(app);
       try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
       catch (e) { fdb = F.getFirestore(app); }
@@ -1905,7 +1906,7 @@ async function enterAfterLoad() {
   // equipo principal (cuenta del negocio): retoma a la última persona que entró en este equipo
   let u = null;
   if (!licState().bloqueado && sess && sess.nid === DB.nid) u = sess.userId === MANT_ID ? mantUser() : S.usuarios.find(x => x.id === sess.userId && x.activo);
-  if (u) { S.user = u; S.screen = 'app'; if (!canView(S.view)) S.view = defaultView(); }
+  if (u) { S.user = u; S.screen = 'app'; if (!canView(S.view)) S.view = defaultView(); trasEntrar(); }
   else { S.screen = 'pin'; PINST = { userId: null, digits: '' }; }
   render();
 }
@@ -2145,6 +2146,7 @@ A.pinLogin = async () => {
   if (S.kiosk) { kioskEntrar(); logAct('sesion', 'Inició sesión'); return; }
   S.screen = 'app'; S.view = defaultView();
   logAct('sesion', 'Inició sesión');
+  trasEntrar();
   render();
 };
 
@@ -2203,6 +2205,7 @@ function salirUsuario() {
   localStorage.removeItem(SESS_KEY());
   closeModal();
   if (S.kiosk) { stopSubs(); if (LICUNSUB) { LICUNSUB(); LICUNSUB = null; } }
+  pushAlSalir();
   if (DB.authUid) DB.delAsync('sesiones', DB.authUid).catch(e => console.warn('sesión', e));
   S.screen = 'pin'; PINST = { userId: null, digits: '' };
   render();
@@ -5396,7 +5399,7 @@ function syncPelu() {
   if (!(AG_UNSUB && SUBS.includes(AG_UNSUB) && AG_DIA === S.agDia)) {
     if (AG_UNSUB) { AG_UNSUB(); SUBS = SUBS.filter(x => x !== AG_UNSUB); }
     AG_DIA = S.agDia;
-    AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = l; render(); });
+    AG_UNSUB = DB.sub('citas', [['fecha', '==', S.agDia]], l => { S.citas = l; render(); abrirCitaPendiente(); });
     SUBS.push(AG_UNSUB);
   }
   /* semana o mes: todas las citas de ese rango */
@@ -5484,6 +5487,9 @@ A.agAbonoOk = el => {
 };
 /* ---------- quién ve qué en la agenda ---------- */
 const yoUser = () => (S.user && gUser(S.user.id)) || S.user || {};
+/* corregir tiempos (hora y duración de las citas, tiempo real del servicio y minutos de cada servicio):
+   recepción y administración. Las expertas no: ellas ven su cita y hablan con recepción. */
+const puedeTiempos = () => !!S.user && !S.user.soloVer && (S.user.rol === 'admin' || S.user.rol === 'cajero');
 const agSoloVer = () => !!S.user && (S.user.rol === 'visor' || S.user.rol === 'aseo' || (esEstilistaUser() && !!yoUser().verTodas));
 const agSoloYo = () => esEstilistaUser() && !yoUser().verTodas;
 const citasVisibles = l => (l || []).filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && c.estado !== 'bloqueo' && (!agSoloYo() || c.estilistaId === S.user.id))
@@ -5577,8 +5583,8 @@ function vAgenda() {
     <input type="date" class="inp ag-date" style="width:auto;min-height:38px" data-ch="agFecha" value="${dia}"></div>`);
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}${ocuDia != null ? ` · <span class="${ocuDia > 80 ? 'ocu-alta' : ocuDia >= 60 ? 'ocu-ok' : ''}" title="Ocupación sana: 60 a 75 %, nunca más de 80 %">ocupación ${ocuDia} %</span>` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
-      ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${puedeBloquear() ? '<button class="btn" data-act="agBloquear">🔒 Bloquear espacio</button>' : ''}${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
-    ${lectura ? '' : waAvisosHTML() + quejasHTML()}${esHoy && vista === 'dia' && puedeAsist() ? asistBarHTML() : ''}
+      ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${puedeBloquear() ? '<button class="btn" data-act="agBloquear">🔒 Bloquear espacio</button>' : ''}${puedeTiempos() ? '<button class="btn" data-act="tiemposServ">⏱ Tiempos de servicios</button>' : ''}${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
+    ${avisosCardHTML()}${lectura ? '' : waAvisosHTML() + quejasHTML()}${esHoy && vista === 'dia' && puedeAsist() ? asistBarHTML() : ''}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
     ${lectura || vista !== 'dia' ? '' : `<div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>`}
@@ -5882,10 +5888,18 @@ function svGenSync() {
   if (f) f.dataset.eraVarios = varios ? '1' : '';
 }
 CH.svQuien = el => { const x = MODAL && (MODAL.servicios || [])[+el.dataset.i]; if (!x) return; const u = gUser(el.value); if (u) { x.estilistaId = u.id; x.estilistaNombre = u.nombre; } svGenSync(); };
+/* la duración de la cita sigue a los servicios hasta que recepción la cambie a mano */
+function svDurSync() {
+  const d = $('#ag_d'); if (!d || !MODAL || MODAL.type !== 'cita') return;
+  const sug = sum(MODAL.servicios || [], x => Number(x.duracion) || 0) || Number(S.cfg.intervaloAgenda) || 30, h = $('#ag_dsug');
+  if (!MODAL.durMan) d.value = sug;
+  if (h) h.textContent = Number(d.value) !== sug ? `Los servicios suman ${sug} min` : 'Lo que suman los servicios';
+}
+IN.agDurMan = () => { if (MODAL && MODAL.type === 'cita') { MODAL.durMan = true; svDurSync(); } };
 function svTotal() {
   const s = (MODAL && MODAL.servicios) || [], el = $('#sv_tot'); if (!el) return;
   const hs = huecosDe(s), libre = sum(hs, h => h[1] - h[0]);
-  setTimeout(svGenSync, 0);
+  setTimeout(svGenSync, 0); setTimeout(svDurSync, 0);
   el.innerHTML = (s.length ? `<b>${s.length} ${s.length === 1 ? 'servicio' : 'servicios'}</b> · ${money(sum(s, x => x.precio))} · ${sum(s, x => x.duracion)} min aprox.${libre ? ` <span class="tag info">${libre} min de espera: la estilista queda libre</span>` : ''}` : '<span class="muted">Escoge uno o varios servicios</span>') + svQuienHTML(s);
 }
 A.svToggle = el => {
@@ -5926,6 +5940,8 @@ A.agNueva = el => {
   const c = el && el.dataset && el.dataset.cita ? gCita(el.dataset.cita) : null;
   const pre = el && el.dataset && el.dataset.cliente ? S.clientes.find(x => x.id === el.dataset.cliente) : null;
   MODAL = { type: 'cita', id: c ? c.id : null, clienteId: c ? c.clienteId : pre ? pre.id : null, servicios: c ? [...(c.servicios || [])] : [] };
+  const durSv = sum(MODAL.servicios, s => Number(s.duracion) || 0) || Number(S.cfg.intervaloAgenda) || 30;
+  MODAL.durMan = !!(c && Number(c.duracion) && Number(c.duracion) !== durSv);   /* ya tenía una duración puesta a mano */
   const est = c ? c.estilistaId : (el && el.dataset && el.dataset.est) || '';
   const hora = c ? c.hora : (el && el.dataset && el.dataset.h) || proximaHora();
   openModal(`${mHead(c ? 'Editar cita' : 'Nueva cita')}<div class="mb">
@@ -5934,6 +5950,7 @@ A.agNueva = el => {
     <div class="grid3"><div class="field"><label>${esc(rolName('mesero'))}</label>${estSelectHTML('ag_e', est)}</div>
       <div class="field"><label>Día</label><input type="date" class="inp" id="ag_f" value="${c ? c.fecha : S.agDia}"></div>
       <div class="field"><label>Hora</label>${horasHTML(hora)}</div></div>
+    ${puedeTiempos() ? `<div class="field"><label>Duración de la cita (minutos)</label><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><input class="inp" type="number" id="ag_d" min="5" max="720" step="5" style="max-width:110px" value="${c && Number(c.duracion) ? Number(c.duracion) : durSv}" data-in="agDurMan"><span class="muted small" id="ag_dsug"></span></div></div>` : ''}
     <div class="field"><label>Nota (opcional)</label><input class="inp" id="ag_n" value="${esc(c ? c.nota || '' : '')}" placeholder="Ej: trae foto del corte, tinte 6.1"></div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="agGuardar" data-primary>${c ? 'Guardar cambios' : 'Agendar'}</button></div>`, true);
   svTotal();
@@ -5945,7 +5962,8 @@ A.agGuardar = (el, ev, forzar) => {
   const fecha = $('#ag_f').value, hora = $('#ag_h').value, estId = $('#ag_e').value;
   if (!fecha || !hora) return toast('Escoge el día y la hora', 'err');
   const servs = MODAL.servicios || [];
-  const dur = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30;
+  const durSv = sum(servs, s => s.duracion) || Number(S.cfg.intervaloAgenda) || 30, dIn = $('#ag_d');
+  const dur = dIn && puedeTiempos() ? Math.min(720, Math.max(5, parseInt(dIn.value, 10) || durSv)) : durSv;
   if (estId && forzar !== true) {
     const noHace = forzar ? [] : servs.filter(z => !haceProd(gUser(estId), z.productoId));
     if (noHace.length) { return confirmEnForm('Esa persona no hace ese servicio', `En <b>Equipo</b>, ${esc((gUser(estId) || {}).nombre || '')} no tiene marcado ${esc([...new Set(noHace.map(z => grupoDeProd(z.productoId) || z.nombre))].join(', '))}. ¿Agendar igual con ella?`, 'Agendar igual', () => A.agGuardar(null, null, 'hace')); }
@@ -5984,7 +6002,7 @@ A.agGuardar = (el, ev, forzar) => {
   const cl = clienteDelModal(); if (!cl) return;
   const u = gUser(estId), editando = !!MODAL.id;
   const d = { origen: 'cita', fecha, hora, inicio: new Date(fecha + 'T' + hora + ':00').getTime(), duracion: dur, huecos: huecosDe(servs), estilistaId: estId || null, estilistaNombre: u ? u.nombre : '', clienteId: cl.id, clienteNombre: cl.nombre, telefono: cl.telefono, email: cl.email || '', servicios: servs, total: sum(servs, s => s.precio), nota: ($('#ag_n').value || '').trim() };
-  if (MODAL.id) { DB.update('citas', MODAL.id, d); logAct('agenda', `Editó la cita de ${cl.nombre} (${diaTxt(fecha)} ${hmTxt(hora)})`); }
+  if (MODAL.id) { const prevD = Number((gCita(MODAL.id) || {}).duracion) || 0; DB.update('citas', MODAL.id, prevD !== dur && dur !== durSv ? { ...d, editadaTiemposPor: S.user.nombre, editadaTiemposEn: now() } : d); logAct('agenda', `Editó la cita de ${cl.nombre} (${diaTxt(fecha)} ${hmTxt(hora)})${prevD && prevD !== dur ? ` · duración ${prevD} → ${dur} min` : ''}`); }
   else { const nid = DB.add('citas', { ...d, estado: 'agendada', creadaPor: S.user.nombre, creadaEn: now() }); if (S.proxDeVenta) { DB.update('ventas', S.proxDeVenta, { proximaCita: nid }); S.proxDeVenta = null; } logAct('agenda', `Agendó a ${cl.nombre} el ${diaTxt(fecha)} a las ${hmTxt(hora)}${u ? ' con ' + u.nombre : ''}`); }
   if (fecha !== S.agDia) S.agDia = fecha;
   closeModal(); toast(editando ? 'Cita actualizada' : 'Cita agendada', 'ok'); render();
@@ -6091,7 +6109,9 @@ A.agVer = el => {
     ${c.abono && c.abono.monto ? `<div class="list-row"><span>Abono</span><b>${money(c.abono.monto)} <span class="muted small">· ${esc(c.abono.medio || '')} · ${hhmm(c.abono.en)} · ${esc(c.abono.por || '')}</span></b></div>` : ''}
     <div class="list-row"><span>${llegada ? 'Llegó' : 'Cita'}</span><b>${llegada ? hhmm(c.llegadaEn) : `${diaTxt(c.fecha)} · ${hmTxt(c.hora)}`}</b></div>
     <div class="list-row"><span>${esc(rolName('mesero'))}</span><b>${esc(c.estilistaNombre || 'Cualquiera')}</b></div>
-    ${c.atendiendoEn ? `<div class="list-row"><span>Tiempo del servicio</span><span style="text-align:right">${tiempoServTxt(c)}</span></div>` : ''}
+    ${llegada ? '' : `<div class="list-row"><span>Duración</span><span>${Number(c.duracion) || 30} min${c.editadaTiemposPor ? ` <span class="muted small">· ajustada por ${esc(c.editadaTiemposPor)}</span>` : ''}</span></div>`}
+    ${c.atendiendoEn ? `<div class="list-row"><span>Tiempo del servicio</span><span style="text-align:right">${tiempoServTxt(c)}</span></div>` : c.estado === 'terminada' && puedeTiempos() ? `<div class="list-row"><span>Tiempo del servicio</span><span class="muted small" style="text-align:right">No se marcó cuándo empezó</span></div>` : ''}
+    ${puedeTiempos() && !['cancelada', 'noasistio'].includes(c.estado) ? `<button class="btn block" style="margin-top:8px" data-act="agTiempos" data-id="${c.id}">⏱ Corregir tiempos${llegada ? ' del servicio' : ': hora, duración y tiempo real'}</button>` : ''}
     <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
     ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(c.telefono)}</b></div>` : ''}
     ${c.email ? `<div class="list-row"><span>Correo</span><b>${esc(c.email)}</b></div>` : ''}
@@ -6101,6 +6121,95 @@ A.agVer = el => {
     ${wa && !['terminada', 'cancelada'].includes(c.estado) ? `<a class="btn block" style="margin-top:12px" href="${wa}" target="_blank" rel="noopener">Enviar recordatorio por WhatsApp</a>` : ''}
     ${c.clienteId && !['cancelada', 'noasistio'].includes(c.estado) ? `<button class="btn block" style="margin-top:8px" data-act="fcRegistro" data-id="${c.clienteId}" data-cita="${c.id}">📋 Registro del servicio (fórmula, productos, fotos)</button>` : ''}
   </div><div class="mf" style="flex-wrap:wrap;gap:8px">${acts}${c.estado === 'terminada' ? '<span class="muted small" style="margin-right:auto">Esta cita ya se cobró.</span>' : ''}<button class="btn" data-act="closeModal">Cerrar</button></div>`);
+};
+/* ---------- corregir los tiempos de una cita (recepción y administración) ----------
+   La hora y la duración en la agenda, y cuándo empezó y terminó de verdad el servicio
+   (si se les olvidó tocar "Atender" o "Terminó"). Así quedan bien la agenda, los horarios
+   que ofrece el WhatsApp y la puntualidad y los tiempos de cada experta. */
+const hmDe = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+A.agTiempos = el => {
+  const c = gCita((el && el.dataset && el.dataset.id) || (MODAL && MODAL.id)); if (!c || !puedeTiempos()) return;
+  const llegada = c.origen === 'llegada', real = !!c.atendiendoEn || ['atendiendo', 'terminada'].includes(c.estado), fin = finServ(c);
+  const svMin = sum(c.servicios || [], s => Number(s.duracion) || 0);
+  openModal(`${mHead('⏱ Corregir tiempos')}<div class="mb">
+    <p class="muted small" style="margin-top:0">${esc(c.clienteNombre || 'Cliente')}${serviciosTxt(c) ? ' · ' + esc(serviciosTxt(c)) : ''}${c.estilistaNombre ? ' · con ' + esc(c.estilistaNombre) : ''}</p>
+    ${llegada ? '' : `<div class="grid2"><div class="field"><label>Hora de la cita</label><input class="inp" type="time" id="tq_h" step="300" value="${esc(c.hora || '')}"></div>
+      <div class="field"><label>Duración (minutos)</label><input class="inp" type="number" id="tq_d" min="5" max="720" step="5" value="${Number(c.duracion) || 30}"></div></div>
+      ${svMin ? `<p class="muted small" style="margin-top:-4px">Los servicios suman ${svMin} min.</p>` : ''}`}
+    ${real ? `<div class="small" style="font-weight:650;margin:12px 0 6px">Tiempo real del servicio</div><div class="grid2"><div class="field"><label>Empezó a atenderla</label><input class="inp" type="time" id="tq_a" value="${c.atendiendoEn ? hmDe(c.atendiendoEn) : ''}"></div>
+      <div class="field"><label>Terminó</label><input class="inp" type="time" id="tq_t" value="${fin ? hmDe(fin) : ''}"></div></div>
+      <p class="muted small" style="margin-top:-4px">${c.estado === 'atendiendo' ? 'Si todavía la están atendiendo, deja «Terminó» vacío.' : 'Con esto quedan bien la puntualidad y los tiempos de la experta.'}</p>` : ''}
+  </div><div class="mf"><button class="btn" data-act="agVer" data-id="${c.id}">Volver</button><button class="btn pri" data-act="agTiemposOk" data-id="${c.id}" data-primary>Guardar</button></div>`);
+  MODAL = { type: 'tiempos', id: c.id };
+};
+A.agTiemposOk = (el, ev, forzar) => {
+  const c = gCita((el && el.dataset && el.dataset.id) || (MODAL && MODAL.id)); if (!c || !puedeTiempos()) return;
+  const d = {}, cambios = [], hI = $('#tq_h'), dI = $('#tq_d'), aI = $('#tq_a'), tI = $('#tq_t');
+  if (hI) {
+    const h = hI.value, dur = parseInt(dI.value, 10);
+    if (!/^\d\d:\d\d$/.test(h)) return toast('Escribe la hora de la cita', 'err');
+    if (!(dur >= 5 && dur <= 720)) return toast('La duración va de 5 a 720 minutos', 'err');
+    if (h !== c.hora) { d.hora = h; d.inicio = new Date(c.fecha + 'T' + h + ':00').getTime(); cambios.push(`hora ${hmTxt(c.hora)} → ${hmTxt(h)}`); }
+    if (dur !== (Number(c.duracion) || 30)) { d.duracion = dur; cambios.push(`duración ${Number(c.duracion) || 30} → ${dur} min`); }
+    if ((d.hora || d.duracion) && c.estilistaId && forzar !== true && ['agendada', 'confirmada', 'atendiendo'].includes(c.estado)) {
+      const delDia = [...S.citas, ...(S.citasHoy || []), ...(S.citasProx || [])].filter((x, i, l) => x.fecha === c.fecha && l.findIndex(y => y.id === x.id) === i);
+      const LM = Number(S.cfg.limpiezaMin) || 0, conL = t => t.map(([a, b]) => [a, b + LM]);
+      const mios = tramosOcupados(hm2min(d.hora || c.hora), d.duracion || Number(c.duracion) || 30, c.huecos);
+      const cruce = delDia.find(x => x.id !== c.id && x.estilistaId === c.estilistaId && x.origen !== 'llegada' && !['cancelada', 'noasistio', 'terminada'].includes(x.estado) && seCruzan(conL(mios), conL(tramosCita(x))));
+      if (cruce) return confirmEnForm('Se cruza con otra cita', `${esc(c.estilistaNombre || '')} tiene ${cruce.estado === 'bloqueo' ? 'un espacio bloqueado' : `a <b>${esc(cruce.clienteNombre || '')}</b>`} a las ${hmTxt(cruce.hora)}. ¿Guardar igual?`, 'Guardar igual', () => A.agTiemposOk(null, null, true));
+    }
+  }
+  if (aI) {
+    const base = c.fecha || dayInput(c.atendiendoEn || c.llegadaEn || now()), ts = v => v ? new Date(base + 'T' + v + ':00').getTime() : 0;
+    const a = ts(aI.value), t = ts(tI.value), aAntes = c.atendiendoEn ? hmDe(c.atendiendoEn) : '', fin = finServ(c), tAntes = fin ? hmDe(fin) : '';
+    if (!a && t) return toast('Escribe también a qué hora empezó', 'err');
+    if (!a && aAntes) return toast('Escribe a qué hora empezó a atenderla', 'err');
+    if (a && t && t <= a) return toast('La hora en que terminó tiene que ser después de la que empezó', 'err');
+    if (a > now() + 5 * 60e3 || t > now() + 5 * 60e3) return toast('Esa hora todavía no ha llegado', 'err');
+    if (aI.value !== aAntes) { d.atendiendoEn = a; if (!c.llegoEn || c.llegoEn > a) d.llegoEn = a; cambios.push(`empezó ${aAntes ? hmTxt(aAntes) + ' → ' : 'a las '}${hmTxt(aI.value)}`); }
+    if (tI.value !== tAntes) {
+      if (t) { d.terminoEn = t; cambios.push(`terminó ${tAntes ? hmTxt(tAntes) + ' → ' : 'a las '}${hmTxt(tI.value)}`); }
+      else if (c.estado === 'atendiendo' && c.terminoEn) { d.terminoEn = null; cambios.push('sigue en servicio'); }
+    }
+  }
+  if (!cambios.length) { toast('No cambiaste nada'); return A.agVer({ dataset: { id: c.id } }); }
+  DB.update('citas', c.id, { ...d, editadaTiemposPor: S.user.nombre, editadaTiemposEn: now() });
+  logAct('agenda', `Corrigió los tiempos de ${c.clienteNombre || 'una cita'}${c.estilistaNombre ? ' (' + c.estilistaNombre + ')' : ''}: ${cambios.join(' · ')}`);
+  closeModal(); toast('Tiempos guardados', 'ok'); render();
+};
+/* ---------- minutos de cada servicio (con ellos se arma la agenda y el WhatsApp ofrece horarios) ---------- */
+A.tiemposServ = () => {
+  if (!puedeTiempos()) return;
+  const cats = S.categorias.slice().sort(byOrden), servs = S.productos.filter(p => p.tipo === 'servicio' && p.activo !== false);
+  const grupos = cats.map(c => [c, servs.filter(p => p.categoriaId === c.id).sort(byOrden)]).filter(([, l]) => l.length);
+  const sinCat = servs.filter(p => !cats.some(c => c.id === p.categoriaId)); if (sinCat.length) grupos.push([{ nombre: 'Otros' }, sinCat.sort(byOrden)]);
+  openModal(`${mHead('⏱ Tiempos de los servicios')}<div class="mb">
+    <p class="muted small" style="margin-top:0">Los minutos que dura cada servicio. Con esto se arma la agenda y el WhatsApp ofrece los horarios libres. Las citas que ya están agendadas no cambian.</p>
+    <input class="inp" id="ts_q" type="search" data-in="tsBuscar" placeholder="Buscar servicio…" autocomplete="off" style="margin-bottom:6px">
+    <div id="ts_l">${grupos.map(([c, l]) => `<div class="ts-g"><div class="small" style="font-weight:700;margin:12px 0 2px">${esc(c.nombre || '')}</div>${l.map(p => `<div class="list-row ts-f" data-q="${esc(norm(nomServ(p) + ' ' + descServ(p) + ' ' + (c.nombre || '')))}"><span style="min-width:0">${nomDescHTML(p)}</span><span class="row" style="gap:6px;align-items:center;flex:none"><input class="inp" type="number" min="5" max="720" step="5" style="width:84px" data-tsid="${p.id}" value="${Number(p.duracion) || 30}" aria-label="Minutos de ${esc(nomServ(p))}"><span class="muted small">min</span></span></div>`).join('')}</div>`).join('') || '<p class="muted">No hay servicios en el catálogo.</p>'}</div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="tiemposServOk" data-primary>Guardar</button></div>`, true);
+  MODAL = { type: 'tiemposServ' };
+};
+IN.tsBuscar = el => {
+  const t = norm(el.value || '').trim().split(/\s+/).filter(Boolean);
+  $$('#ts_l .ts-g').forEach(g => { let vis = 0; g.querySelectorAll('.ts-f').forEach(f => { const ok = !t.length || t.every(w => (f.dataset.q || '').includes(w)); f.classList.toggle('hidden', !ok); if (ok) vis++; }); g.classList.toggle('hidden', !vis); });
+};
+A.tiemposServOk = () => {
+  if (!puedeTiempos()) return;
+  const ch = [], err = [];
+  $$('[data-tsid]').forEach(i => {
+    const p = gProd(i.dataset.tsid); if (!p) return;
+    const v = parseInt(i.value, 10); if (!(v >= 5 && v <= 720)) { err.push(nomServ(p)); return; }
+    if (v === (Number(p.duracion) || 30)) return;
+    const e = p.espera, fe = e && Number(e.dura) > 0 ? (Number(e.desde) || 0) + Number(e.dura) : 0;
+    if (fe > v) { err.push(`${nomServ(p)} (su tiempo de espera termina a los ${fe} min)`); return; }
+    ch.push([p, v]);
+  });
+  if (err.length) return toast('Revisa: ' + err.slice(0, 3).join(', '), 'err');
+  if (!ch.length) { closeModal(); return toast('No cambiaste ningún tiempo'); }
+  ch.forEach(([p, v]) => DB.update('productos', p.id, { duracion: v }));
+  logAct('productos', `Cambió el tiempo de ${ch.length === 1 ? 'un servicio' : ch.length + ' servicios'}: ${ch.map(([p, v]) => `${nomServ(p)} ${Number(p.duracion) || 30} → ${v} min`).join(' · ')}`);
+  closeModal(); toast(ch.length === 1 ? 'Tiempo guardado' : `${ch.length} tiempos guardados`, 'ok'); render();
 };
 A.agEstado = el => {
   const c = gCita(el.dataset.id), e = el.dataset.e; if (!c) return;
@@ -8304,7 +8413,7 @@ function vMio() {
         ${p.r.det.length ? `<button class="btn sm" data-act="pgVer" data-u="${me.id}" data-d="${p.desde}">Ver mis servicios</button>` : ''}</div></div>`;
   };
   const anteriores = e ? e.per.filter(p => p.k < 0).slice(-4).reverse() : [];
-  return head + `<div class="wrap mio">
+  return head + `<div class="wrap mio">${avisosCardHTML()}
     <div class="mio-hola"><h2>Hola, ${esc(me.nombre.split(' ')[0])}</h2>${oficioDe(me) ? `<span class="tag">${esc(oficioDe(me))}</span>` : ''}<p class="muted">${esEstMio ? 'Aquí ves lo que has vendido, lo que llevas ganado y tus pagos.' : 'Aquí ves tus pagos, tus cuentas de cobro y firmas de recibido cada pago.'}</p></div>
     ${(() => { const n = (S.pagosEq || []).filter(p => p.estilistaId === me.id && !p.anulado && !(p.firma && p.firma.img)).length; return n ? `<div class="card pad aprob-espera"><b>✍️ ${n === 1 ? 'Tienes un pago por firmar' : `Tienes ${n} pagos por firmar`}</b><div class="small">Míralo abajo en "Histórico de pagos" y toca <b>Firmar</b>: así queda el soporte de que lo recibiste.</div></div>` : ''; })()}
     ${kpis ? `<div class="kpis">${kpis}</div>` : ''}
@@ -11903,14 +12012,95 @@ A.aprobGuardarQuien = () => {
 /* aviso del sistema (notificación del celular o computador) + sonido; se pide permiso una vez */
 function avisarLocal(titulo, cuerpo) {
   try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(a.currentTime + 0.25); } catch (e) { }
-  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(titulo, { body: cuerpo, tag: 'nexora-' + titulo, renotify: true }); } catch (e) { }
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const o = { body: cuerpo, tag: 'nexora-' + titulo, renotify: true, icon: ICONO_AVISO() };
+    if (PUSH_REG && PUSH_REG.showNotification) PUSH_REG.showNotification(titulo, o).catch(() => { }); else new Notification(titulo, o);
+  } catch (e) { }
 }
+/* ===================== AVISOS EN EL CELULAR, AUNQUE LA APP ESTÉ CERRADA =====================
+   Con Firebase Cloud Messaging (gratis). Cada equipo que activa los avisos guarda su "token" en
+   pushTokens junto con la persona que tiene la sesión abierta en ese equipo. Cuando una clienta
+   agenda por WhatsApp, el servidor (función waavisocita) le avisa a recepción, a la administración
+   y a la experta de la cita. En iPhone solo sirve con la app agregada a la pantalla de inicio. */
+let PUSH_M = null, PUSH_REG = null, PUSH_OYE = false;
+const ICONO_AVISO = () => { try { return new URL(APP_COPIA === 'imperial' ? 'marca/logo.png' : '../icon-192.png', location.href).href; } catch (e) { return ''; } };
+const pushSoporta = () => DB.mode === 'firebase' && 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
+const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const esAppInstalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushIdLocal = () => { try { return localStorage.getItem('nexorapos_push') || ''; } catch (e) { return ''; } };
+/* a quién le llegan: recepción y administración (todas las citas del WhatsApp) y cada experta (las suyas) */
+const recibeAvisosCita = () => !!S.user && (puedeTiempos() || esEstilistaUser());
+async function hashCorto(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function pushRegistrar(pedir) {
+  if (!pushSoporta() || !S.user) return 'nosoporta';
+  if (Notification.permission !== 'granted') { if (!pedir) return 'nopermiso'; const r = await Notification.requestPermission().catch(() => 'denied'); if (r !== 'granted') return 'nopermiso'; }
+  if (!PUSH_M) { const M = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-messaging.js`); if (!(await M.isSupported().catch(() => false))) return 'nosoporta'; PUSH_M = M; }
+  if (!PUSH_REG) PUSH_REG = await navigator.serviceWorker.register('sw-avisos.js', { scope: './' });
+  if (!PUSH_REG.active) await new Promise(ok => { const w = PUSH_REG.installing || PUSH_REG.waiting; if (!w) return ok(); w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); }); setTimeout(ok, 10000); });
+  const m = PUSH_M.getMessaging(FB_APP);
+  const token = await PUSH_M.getToken(m, { serviceWorkerRegistration: PUSH_REG });
+  if (!token) return 'sintoken';
+  const id = await hashCorto(token), u = S.user; if (!u) return 'nosesion';
+  await DB.setAsync('pushTokens', id, { token, userId: u.id, nombre: u.nombre || '', rol: u.rol || '', link: linkApp(), icono: ICONO_AVISO(), en: now(), ua: navigator.userAgent.slice(0, 160) }, false);
+  try { localStorage.setItem('nexorapos_push', id); } catch (e) { }
+  if (!PUSH_OYE) {
+    PUSH_OYE = true;
+    /* con la app abierta y a la vista, el aviso llega aquí: sonido y notificación */
+    PUSH_M.onMessage(m, p => { const n = (p && p.notification) || {}; if (n.title) avisarLocal(n.title, n.body || ''); });
+    /* tocaron un aviso con la app ya abierta: se abre esa cita */
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tipo === 'abrirLink') abrirDesdeLink(e.data.link); });
+  }
+  return 'ok';
+}
+/* cada vez que alguien entra en este equipo, el aviso pasa a ser para esa persona */
+function pushAlEntrar() { if (pushSoporta() && Notification.permission === 'granted') pushRegistrar(false).then(r => { if (r === 'ok') render(); }).catch(e => console.warn('avisos', e)); }
+/* al cerrar la sesión, este equipo deja de recibir los avisos de esa persona */
+function pushAlSalir() { const id = pushIdLocal(); if (id && DB.mode === 'firebase') DB.setAsync('pushTokens', id, { userId: null, nombre: '', rol: '', salioEn: now() }, true).catch(e => console.warn('avisos', e)); }
 A.avisosActivar = async () => {
-  if (!('Notification' in window)) return toast('Este navegador no deja mostrar avisos. En iPhone, agrega la app a la pantalla de inicio.', 'warn');
+  if (pushSoporta()) {
+    const r = await pushRegistrar(true).catch(e => { console.warn('avisos', e); return 'error'; });
+    toast(r === 'ok' ? 'Listo: te van a llegar los avisos en este equipo, aunque la app esté cerrada' : r === 'nopermiso' ? 'No se dio el permiso de avisos' : 'No se pudieron activar los avisos en este equipo. Intenta otra vez.', r === 'ok' ? 'ok' : 'err');
+    return render();
+  }
+  if (!('Notification' in window)) return toast(esIOS() ? 'En iPhone: agrega la app a la pantalla de inicio (Compartir → Agregar a inicio) y ábrela desde ese ícono.' : 'Este navegador no deja mostrar avisos.', 'warn');
   const r = await Notification.requestPermission().catch(() => 'denied');
   toast(r === 'granted' ? 'Listo: te van a llegar los avisos en este equipo' : 'No se dio el permiso de avisos', r === 'granted' ? 'ok' : 'err'); render();
 };
-const avisosBotonHTML = () => 'Notification' in window && Notification.permission === 'default' ? '<button class="btn sm" data-act="avisosActivar">🔔 Activar avisos en este equipo</button>' : '';
+const avisosBotonHTML = () => {
+  if (pushSoporta()) return Notification.permission === 'default' || (Notification.permission === 'granted' && !pushIdLocal()) ? '<button class="btn sm" data-act="avisosActivar">🔔 Activar avisos en este equipo</button>' : '';
+  return 'Notification' in window && Notification.permission === 'default' ? '<button class="btn sm" data-act="avisosActivar">🔔 Activar avisos en este equipo</button>' : '';
+};
+/* tarjeta para quien recibe los avisos de las citas del WhatsApp y todavía no los tiene en este equipo */
+function avisosCardHTML() {
+  if (DB.mode !== 'firebase' || !recibeAvisosCita()) return '';
+  const para = esEstilistaUser() ? 'cuando una clienta agende contigo por WhatsApp' : 'cuando una clienta agende por WhatsApp';
+  if (pushSoporta()) {
+    if (Notification.permission === 'granted' && pushIdLocal()) return '';
+    if (Notification.permission === 'denied') return `<div class="card pad" style="margin-bottom:12px"><b>🔕 Los avisos están bloqueados en este equipo</b><div class="small muted" style="margin-top:4px">Para saber ${para}, permite las notificaciones de esta página en los ajustes del navegador y vuelve a entrar.</div></div>`;
+    return `<div class="card pad" style="margin-bottom:12px"><b>🔔 Activa los avisos en este ${esIOS() || /Android/i.test(navigator.userAgent) ? 'celular' : 'equipo'}</b><div class="small muted" style="margin:4px 0 8px">Te llega una notificación ${para}, aunque tengas la app cerrada.</div><button class="btn pri sm" data-act="avisosActivar">Activar avisos</button></div>`;
+  }
+  if (esIOS() && !esAppInstalada()) return `<div class="card pad" style="margin-bottom:12px"><b>🔔 Para recibir avisos en tu iPhone</b><div class="small muted" style="margin-top:4px">Abre este link en Safari, toca <b>Compartir</b> (el cuadro con la flecha) → <b>Agregar a pantalla de inicio</b>, y entra a la app desde ese ícono. Ahí te sale el botón para activar los avisos ${para}.</div></div>`;
+  return '';
+}
+/* el aviso abre la app en esa cita: …&cita=<id>&dia=<fecha> */
+let ABRIR_CITA = (() => {
+  try {
+    const p = new URLSearchParams(location.search), id = p.get('cita'), dia = p.get('dia');
+    if (!id) return null;
+    p.delete('cita'); p.delete('dia'); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+    return { id, dia: /^\d{4}-\d\d-\d\d$/.test(dia || '') ? dia : '' };
+  } catch (e) { return null; }
+})();
+function irACita(x) {
+  if (!x || !S.user || !canView('agenda')) return;
+  S.view = 'agenda'; S.agVista = 'dia'; if (x.dia) S.agDia = x.dia; S.abrirCita = x.id;
+}
+function trasEntrar() { pushAlEntrar(); if (ABRIR_CITA) { irACita(ABRIR_CITA); ABRIR_CITA = null; } }
+function abrirCitaPendiente() { if (!S.abrirCita || modalOpen()) return; const x = gCita(S.abrirCita); if (!x) return; S.abrirCita = null; A.agVer({ dataset: { id: x.id } }); }
+function abrirDesdeLink(link) {
+  try { const u = new URL(link), id = u.searchParams.get('cita'), dia = u.searchParams.get('dia'); if (!id) return; closeModal(); irACita({ id, dia: /^\d{4}-\d\d-\d\d$/.test(dia || '') ? dia : '' }); render(); abrirCitaPendiente(); } catch (e) { }
+}
 
 /* ===================== inicio ===================== */
 { let c = ''; try { c = location.hash === '#nexora' ? '' : (localStorage.getItem('nexorapos_copia') || ''); } catch (e) { }
