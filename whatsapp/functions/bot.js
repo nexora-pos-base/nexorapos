@@ -921,7 +921,7 @@ export function storeMemoria(data) {
     D,
     cfg: async () => D.cfg,
     catalogo: async () => ({ categorias: [...D.categorias].sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)), servicios: D.servicios.filter(x => x.activo !== false && x.tipo === 'servicio').sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999)) }),
-    estilistas: async () => D.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero')).sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)),
+    estilistas: async () => D.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero') && !u.waNo).sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99)),
     citasEntre: async (a, b) => D.citas.filter(c => c.fecha >= a && c.fecha <= b),
     clientePorTel: async t => D.clientes.find(c => String(c.telDigitos || c.telefono || '').replace(/\D/g, '').slice(-10) === t) || null,
     crearCliente: async c => { const i = id('cl'); D.clientes.push({ id: i, ...c, visitas: 0, gastado: 0, notas: '', creado: Date.now(), creadoPor: 'WhatsApp' }); return i; },
