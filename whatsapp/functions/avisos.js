@@ -13,6 +13,7 @@ const horaTxt = h => {
   if (!Number.isFinite(H)) return '';
   return `${((H + 11) % 12) + 1}:${String(M || 0).padStart(2, '0')} ${H < 12 ? 'am' : 'pm'}`;
 };
+const durTxt = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), r = m % 60; return !h ? `${r} min` : !r ? `${h} h` : `${h} h ${r} min`; };
 const diaTxt = (f, hoy, manana) => {
   if (f === hoy) return 'hoy';
   if (f === manana) return 'mañana';
@@ -27,17 +28,20 @@ export function destinatariosCita(usuarios, c) {
     if (!u || !u.id || u.activo === false) return;
     if ((u.rol === 'admin' && !u.soloVer) || (u.rol === 'cajero' && !u.sinAcceso)) ids.add(u.id);
   });
-  if (c && c.estilistaId) ids.add(c.estilistaId);
+  /* la que está por confirmar solo le llega a recepción y administración; a la experta le llega cuando se confirma */
+  if (c && c.estilistaId && !c.porConfirmar) ids.add(c.estilistaId);
   return ids;
 }
 
 export function textoAvisoCita(c, paraExperta, hoy, manana) {
   const serv = (c.servicios || []).map(s => s && s.nombre).filter(Boolean).join(', ');
-  const title = c.reprogDe
-    ? (paraExperta ? '🔁 Te cambiaron una cita por WhatsApp' : '🔁 Cita cambiada por WhatsApp')
-    : (paraExperta ? '📲 Nueva cita contigo por WhatsApp' : '📲 Nueva cita por WhatsApp');
+  const title = c.porConfirmar
+    ? (c.reprogDe ? '🕓 Cambio de cita por confirmar · WhatsApp' : '🕓 Cita por confirmar · WhatsApp')
+    : c.reprogDe
+      ? (paraExperta ? '🔁 Te cambiaron una cita por WhatsApp' : '🔁 Cita cambiada por WhatsApp')
+      : (paraExperta ? '📲 Nueva cita contigo por WhatsApp' : '📲 Nueva cita por WhatsApp');
   const quien = paraExperta ? '' : c.estilistaId ? ` · con ${c.estilistaNombre || 'la experta'}` : ' · quien esté disponible';
-  const body = `${c.clienteNombre || 'Cliente'} · ${diaTxt(c.fecha, hoy, manana)}, ${horaTxt(c.hora)}${serv ? ' · ' + serv : ''}${quien}${c.abonoPendiente ? ' · falta el abono' : ''}`;
+  const body = `${c.clienteNombre || 'Cliente'} · ${diaTxt(c.fecha, hoy, manana)}, ${horaTxt(c.hora)}${serv ? ' · ' + serv : ''}${c.duracion ? ` (${durTxt(c.duracion)})` : ''}${quien}${c.abonoPendiente ? ' · falta el abono' : ''}${c.porConfirmar ? ' · revisa que el tiempo alcance y confírmale' : ''}`;
   return { title, body };
 }
 
@@ -66,10 +70,12 @@ export function mensajesCita({ c, cid, tokens, hoy, manana }) {
 
 const TOKEN_MALO = /registration-token-not-registered|invalid-registration-token|invalid-argument/;
 
-export async function avisarCitaPush({ db, messaging, nid, cid, c, hoy, manana }) {
+/* soloExperta: cuando recepción confirma una cita pedida por WhatsApp, el aviso es para la experta */
+export async function avisarCitaPush({ db, messaging, nid, cid, c, hoy, manana, soloExperta = false }) {
   const neg = db.collection('negocios').doc(nid);
-  const [us, ts] = await Promise.all([neg.collection('usuarios').get(), neg.collection('pushTokens').get()]);
-  const dest = destinatariosCita(us.docs.map(d => ({ id: d.id, ...d.data() })), c);
+  const [us, ts] = await Promise.all([soloExperta ? null : neg.collection('usuarios').get(), neg.collection('pushTokens').get()]);
+  const dest = soloExperta ? new Set(c.estilistaId ? [c.estilistaId] : []) : destinatariosCita(us.docs.map(d => ({ id: d.id, ...d.data() })), c);
+  if (!dest.size) return { enviados: 0, equipos: 0, personas: 0 };
   const vistos = new Set();
   const tokens = ts.docs.map(d => ({ id: d.id, ...d.data() }))
     .filter(t => t.token && t.userId && dest.has(t.userId) && !vistos.has(t.token) && vistos.add(t.token));

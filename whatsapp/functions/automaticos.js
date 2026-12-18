@@ -51,7 +51,7 @@ export function cuandoTxt(fecha, ahoraMs) {
 export function planRecordatorios({ citas, ahoraMs, enviados, etapas = { r24: true, r4: true, r1: true }, clientes = {} }) {
   const out = [], vistos = new Set();
   for (const c of [...citas].sort((a, b) => String(a.fecha + a.hora).localeCompare(String(b.fecha + b.hora)))) {
-    if (!ocupa(c) || !['agendada', 'confirmada'].includes(c.estado || 'agendada') || c.ventaId || !c.fecha || !c.hora) continue;
+    if (!ocupa(c) || !['agendada', 'confirmada'].includes(c.estado || 'agendada') || c.ventaId || !c.fecha || !c.hora || c.porConfirmar) continue;   /* la que no se ha confirmado no lleva recordatorio */
     const ini = inicioMs(c.fecha, c.hora), falta = ini - ahoraMs;
     if (falta <= 0) continue;
     const et = ETAPAS.find(([, L]) => falta <= L);        /* la ventana más cercana en la que estamos */

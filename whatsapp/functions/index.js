@@ -19,6 +19,7 @@ import { atender, hm2min, tramos, ahoraBog } from './bot.js';
 import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
 import { avisarCitaPush } from './avisos.js';
+import { textoSalida } from './salida.js';
 
 initializeApp();
 const db = getFirestore();
@@ -357,4 +358,43 @@ export const waavisocita = onDocumentCreated({ document: 'negocios/{nid}/citas/{
     const t = Date.now(), r = await avisarCitaPush({ db, messaging: getMessaging(), nid, cid, c, hoy: ahoraBog(t).fecha, manana: ahoraBog(t + 864e5).fecha });
     logger.info('Aviso de cita ' + nid + '/' + cid, r);
   } catch (e) { logger.error('Aviso de cita ' + nid + '/' + cid, e); }
+});
+
+/* =====================================================================
+   Recepción confirma (o dice que no alcanza) una cita que la clienta pidió
+   por WhatsApp: la app deja la orden en waSalida y aquí se le manda el
+   mensaje por el WhatsApp del salón. Al confirmar, le llega el aviso a la experta.
+   ===================================================================== */
+export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{sid}', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 5 }, async ev => {
+  const x = ev.data ? ev.data.data() : null;
+  if (!x || x.estado || !['confirmar', 'rechazar'].includes(x.tipo)) return;
+  const { nid, sid } = ev.params, neg = db.collection('negocios').doc(nid), refS = neg.collection('waSalida').doc(sid);
+  try {
+    const ids = (Array.isArray(x.citaIds) ? x.citaIds : []).filter(ID_OK).slice(0, 10);
+    const citas = (await Promise.all(ids.map(id => neg.collection('citas').doc(id).get()))).filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
+    if (!citas.length) { await refS.update({ estado: 'error', error: 'No se encontró la cita' }); return; }
+    const cfg = (await neg.collection('config').doc('general').get()).data() || {};
+    const texto = textoSalida({ tipo: x.tipo, citas, cfg, nota: x.nota });
+    const tel = digitos(citas[0].telDigitos || citas[0].telefono).slice(-10);
+    let r = { ok: false, error: 'El WhatsApp del salón no está conectado' };
+    if (tel.length !== 10) r = { ok: false, error: 'La clienta no tiene un celular válido' };
+    else if (YC_ON) {
+      const q = await db.collection('waNumeros').where('nid', '==', nid).where('canal', '==', 'yc').limit(1).get();
+      if (!q.empty) r = await enviarYC(aYCloud(q.docs[0].id, '57' + tel, { tipo: 'texto', texto }));
+    }
+    const res = r.ok ? { estado: 'enviado', en: Date.now() } : { estado: 'error', en: Date.now(), error: String(r.error || 'no se pudo').slice(0, 200) };
+    await refS.update({ ...res, texto, tel });
+    await Promise.all(citas.map(c => neg.collection('citas').doc(c.id).update({ confirmacionWa: { ...res, tipo: x.tipo, texto } })));
+    logger.info('Mensaje de recepción ' + nid + '/' + sid, { tipo: x.tipo, ...res });
+    if (x.tipo === 'confirmar') {
+      const t = Date.now(), hoy = ahoraBog(t).fecha, manana = ahoraBog(t + 864e5).fecha;
+      for (const c of citas) {
+        const p = await avisarCitaPush({ db, messaging: getMessaging(), nid, cid: c.id, c: { ...c, porConfirmar: false }, hoy, manana, soloExperta: true }).catch(e => ({ error: String(e && e.message || e) }));
+        logger.info('Aviso a la experta ' + nid + '/' + c.id, p);
+      }
+    }
+  } catch (e) {
+    logger.error('Mensaje de recepción ' + nid + '/' + sid, e);
+    await refS.update({ estado: 'error', error: String(e && e.message || e).slice(0, 200) }).catch(() => { });
+  }
 });
