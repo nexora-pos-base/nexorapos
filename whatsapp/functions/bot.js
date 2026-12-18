@@ -237,7 +237,7 @@ export const POLITICA_BASE = '📋 *Políticas de {negocio}*\n• Si no puedes v
 export const GRABACION_VIEJA = '🎥 A veces grabamos los servicios para mostrar nuestro trabajo en redes. *Nunca mostramos tu cara.* ¿Nos autorizas a grabar el tuyo?';
 export const GRABACION_ANTES = '🎥 A veces grabamos o tomamos fotos de los servicios para mostrar nuestro trabajo en redes. En uñas y pies solo salen tus manos o tus pies; en cabello, cejas o maquillaje puede salir tu rostro. ¿Nos autorizas a grabar tu servicio?';
 export const GRABACION_BASE = '🎥 A veces grabamos o tomamos fotos de los servicios para mostrar nuestro trabajo en redes. En uñas y pies solo salen tus manos o tus pies; en cabello, cejas o maquillaje puede salir el perfil de tu rostro. ¿Nos autorizas a grabar tu servicio?';
-const textoGrab = cfg => { const t = String(((cfg && cfg.grabacion) || {}).texto || '').trim(); return !t || t === GRABACION_VIEJA || t === GRABACION_ANTES ? GRABACION_BASE : t; };
+export const textoGrab = cfg => { const t = String(((cfg && cfg.grabacion) || {}).texto || '').trim(); return !t || t === GRABACION_VIEJA || t === GRABACION_ANTES ? GRABACION_BASE : t; };
 /* de qué red llega cada cliente: anuncio de Meta (referral), link con código o la respuesta a "¿cómo nos conociste?" */
 export const ORIGENES = [['instagram', 'Instagram', /\binstagram\b|\binsta\b|[(\[]ig[)\]]/i], ['tiktok', 'TikTok', /tik ?tok|[(\[]tt[)\]]/i], ['facebook', 'Facebook', /\bfacebook\b|[(\[]fb[)\]]/i], ['google', 'Google / Maps', /\bgoogle\b|\bmaps\b|[(\[]gm[)\]]/i], ['web', 'Página web', /p[aá]gina web|[(\[]web[)\]]/i], ['qr', 'Volante o QR', /[(\[]qr[)\]]|\bvolante\b/i]];
 export function origenDe(entrada) {
@@ -335,14 +335,22 @@ const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', '
 const ECO_SEG = 20;
 const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)/;
 /* preguntas que el asistente contesta solo, a cualquier hora: dónde quedamos y el horario */
-const UBIC_RE = /\b(ubicad[oa]s?|ubicacion|direccion|como (llego|llegar|llegamos)|que ciudad|ciudad|sede|barrio|parqueadero|parqueo|mapa|maps|google maps)\b|\b(donde|de donde) (estan|esta|queda|quedan|es|son|los encuentro|las encuentro|se encuentran|atienden|se ubican|ubicados)\b/;
+const UBIC_RE = /\b(ubicad[oa]s?|ubicacion|ubicaci|direccion|direcion|dire|en que parte (estan|esta|queda|quedan)|como (llego|llegar|llegamos)|que ciudad|ciudad|sede|barrio|parqueadero|parqueo|mapa|maps|google maps)\b|\b(donde|de donde) (estan|esta|queda|quedan|es|son|los encuentro|las encuentro|se encuentran|atienden|se ubican|ubicados)\b/;
 const HORA_RE = /\b(horario|horarios)\b|\b(a )?que hora (abren|cierran|atienden|abre|cierra|trabajan)\b|\bhasta que hora\b|\b(abren|atienden|trabajan|abre) (hoy|manana|los domingos|el domingo|domingos?|festivos?|los festivos|sabados?|el sabado|los sabados)\b/;
 export function preguntaFrecuente(texto) { const t = norm(texto); if (UBIC_RE.test(t) && HORA_RE.test(t)) return 'ambos'; if (UBIC_RE.test(t)) return 'ubicacion'; if (HORA_RE.test(t)) return 'horario'; return null; }
 const DIAS_TXT = d => { const s = [...new Set(d.map(Number))].sort(); if (s.length === 7) return 'todos los días'; if (s.join() === '1,2,3,4,5,6') return 'de lunes a sábado'; if (s.join() === '1,2,3,4,5') return 'de lunes a viernes'; return s.map(x => DIAS[x]).join(', '); };
+/* link de Google Maps: el que puso el salón (cfg.waMapa) o uno armado con la dirección ("Carrera 52 #75-149, Barranquilla") */
+export const mapaDe = cfg => {
+  const m = String((cfg && cfg.waMapa) || '').trim(); if (m) return m;
+  const dir = String((cfg && cfg.direccion) || '').trim(); if (!dir) return '';
+  const calle = dir.split(' · ')[0].replace(/,?\s*(frente|al lado|diagonal|cerca|junto|entrada)\b.*$/i, '').replace(/\(.*?\)/g, '').trim();
+  const ciudad = (dir.match(/\b(Barranquilla|Bogot[aá]|Medell[ií]n|Cali|Cartagena|Santa Marta|Soledad|Puerto Colombia|Bucaramanga|Pereira|Manizales|C[uú]cuta|Monter[ií]a|Sincelejo|Valledupar|Riohacha)\b/i) || [])[0] || String((cfg && cfg.ciudad) || 'Barranquilla');
+  return calle ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(calle + ', ' + ciudad + ', Colombia') : '';
+};
 export function respuestaFrecuente(k, cfg) {
   const R = reglas(cfg), dir = String((cfg && cfg.direccion) || '').trim();
   if (k === 'ambos') return respuestaFrecuente('ubicacion', cfg) + '\n' + respuestaFrecuente('horario', cfg);
-  if (k === 'ubicacion') return `📍 Estamos en ${dir || 'Barranquilla'}${cfg && cfg.waMapa ? '\n🗺️ ' + cfg.waMapa : ''}`;
+  if (k === 'ubicacion') { const m = mapaDe(cfg); return `📍 Estamos en *${dir || 'Barranquilla'}*${m ? '\n🗺️ Cómo llegar: ' + m : ''}`; }
   return `🕘 Atendemos ${DIAS_TXT(R.dias)} de ${horaTxt(R.ap)} a ${horaTxt(R.ci)}\n\nPor aquí puedes agendar a cualquier hora, también de noche 🌙`;
 }
 export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); if (!t) return false; if (ECO_AUTO.test(t)) return true; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
@@ -369,6 +377,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* el cliente escribió segundos después de un mensaje del salón en un chat quieto: era el saludo del anuncio, no una persona */
   if (s.manualHasta && s.ecoSolo && ahoraMs - s.ecoSolo < ECO_SEG * 1000) { s.manualHasta = 0; s.ecoSolo = 0; }
   s.ultEntrada = ahoraMs;
+  /* "¿dónde quedan?" / "¿a qué hora abren?": eso se contesta siempre, aunque una persona del salón esté atendiendo el chat */
+  const faqSiempre = !entrada.opcion && entrada.texto ? preguntaFrecuente(entrada.texto) : null;
+  if (faqSiempre && ((s.manualHasta && ahoraMs < s.manualHasta) || (s.humanoHasta && ahoraMs < s.humanoHasta))) { await store.guardarSesion(tel, s); return [txt(respuestaFrecuente(faqSiempre, cfg))]; }
   if (s.manualHasta && ahoraMs < s.manualHasta) {   /* mientras tanto no contesta nada, ni botones viejos */
     await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* pero si confirmó la cita o calificó con los botones del recordatorio, queda guardado */
     await store.guardarSesion(tel, s); return [];
@@ -410,6 +421,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const citasRango = async () => store.citasEntre(ahora.fecha, sumarDias(ahora.fecha, R.diasMax));
   const preguntarOrigen = () => { s.esperaOrigen = true; out.push(lista('Una última pregunta para mejorar 🙏 ¿Por dónde nos conociste?', 'Escoger', ORIGEN_OPC.map(([id, t]) => ({ id: 'or:' + id, titulo: t })), 'Nos conociste por')); };
 
+  const unir = (a, b) => [a, b].filter(Boolean).join('\n\n');
   /* ---- pasos ---- */
   /* saludo: el mensaje de bienvenida del salón y, en el mismo mensaje, la lista de servicios para escoger */
   const menu = (saludo = true) => {
@@ -471,23 +483,32 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const gs = grupos().filter(g => !solo || solo.includes(g.n));
     out.push(lista(aviso || '¿Qué te quieres hacer? Escoge 👇', 'Ver servicios', gs.map(g => { const l = servs.filter(x => g.cats.some(c => c.id === x.categoriaId)); return { id: g.cats.length === 1 ? 'cat:' + g.cats[0].id : 'grp:' + g.n, titulo: g.n, desc: resumenServ(l) }; }), 'Servicios'));
   };
-  const pedirSub = nombre => {
-    const g = grupos().find(z => z.n === nombre); if (!g) return pedirCategoria(); s.d.atras = null;
-    if (g.cats.length === 1) { s.d.catId = g.cats[0].id; s.d.grupo = null; return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${g.n}* — escoge el servicio 👇`); }
+  const pedirSub = (nombre, aviso) => {
+    const g = grupos().find(z => z.n === nombre); if (!g) return pedirCategoria(false, aviso); s.d.atras = null;
+    if (g.cats.length === 1) { s.d.catId = g.cats[0].id; s.d.grupo = null; return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), unir(aviso, `*${g.n}* — escoge el servicio 👇`)); }
     s.paso = 'sub'; s.d.grupo = g.n; s.d.atras = 'grp:' + g.n;
-    out.push(lista(`*${g.n}* — ¿qué te quieres hacer? 👇`, 'Ver opciones', [...g.cats.slice(0, 9).map(c => ({ id: 'cat:' + c.id, titulo: subDe(c) || c.nombre, desc: resumenServ(servs.filter(x => x.categoriaId === c.id)) })), VOLVER('cat', 'Ver todas las categorías')], g.n));
+    out.push(lista(unir(aviso, `*${g.n}* — ¿qué te quieres hacer? 👇`), 'Ver opciones', [...g.cats.slice(0, 9).map(c => ({ id: 'cat:' + c.id, titulo: subDe(c) || c.nombre, desc: resumenServ(servs.filter(x => x.categoriaId === c.id)) })), VOLVER('cat', 'Ver todas las categorías')], g.n));
   };
   const nomServ = x => nomCliente(x.nombre, gCat(x.categoriaId));
+  /* de los servicios que encontró, deja solo los que llevan las palabras que ella escribió ("pestañas pelo a pelo",
+     "laminado de cejas"): si unos coinciden con más palabras que otros, se muestran solo esos */
+  const soloLoPedido = (texto, ids) => {
+    const tt = [...new Set(tokens(texto))].filter(w => w.length >= 3); if (!tt.length || ids.length < 2) return ids;
+    const igual = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+    const pts = ids.map(id => { const x = gServ(id), ws = tokens(`${x.nombre} ${x.descripcion || ''} ${subDe(gCat(x.categoriaId))}`); return tt.filter(t => ws.some(w => igual(t, w))).length; });
+    const max = Math.max(...pts); if (max < 1) return ids;
+    return ids.filter((_, i) => pts[i] === max);
+  };
   const nomZ = z => { const x = gServ(z.productoId); return x ? nomServ(x) : nomCliente(z.nombre); };
   /* "Ritual Total Diamante - Axila + Pierna…": el nombre arriba y lo que incluye abajo (WhatsApp corta los títulos en 24 letras) */
   const filaServ = x => { const t = nomServ(x), i = t.indexOf(' - '), cab = i > 0 ? t.slice(0, i).trim() : t, inc = String(x.descripcion || '').trim() || (i > 0 ? t.slice(i + 3).trim() : ''); return { id: 'srv:' + x.id, titulo: cab, desc: `Desde ${money(x.precio)} · ${x.duracion || R.paso} min${inc ? ' · ' + inc : cab.length > 24 ? ' · ' + cab : ''}` }; };
-  const pedirServicio = (ids, encabezado) => {
+  const pedirServicio = (ids, encabezado, aviso) => {
     s.paso = 'srv'; s.d.cand = ids; const pag = s.d.pag || 0;
     const xs = ids.map(gServ).filter(Boolean), mezcla = new Set(xs.map(x => grupoDe(gCat(x.categoriaId)))).size > 1;
     const items = xs.map(x => { const f = filaServ(x); if (!mezcla && xs.filter(y => y.nombre === x.nombre).length > 1) f.desc = `Desde ${money(x.precio)} · ${subDe(gCat(x.categoriaId)) || gCat(x.categoriaId).nombre}`; if (mezcla) { const g = grupoDe(gCat(x.categoriaId)); f.desc = `Desde ${money(x.precio)} · ${g}${f.titulo.length > 24 ? ' · ' + f.titulo : ''}`; if (/hombre/i.test(g) && !/hombre/i.test(f.titulo)) f.titulo = f.titulo + ' (hombre)'; } return f; });
     const unaCat = [...new Set(xs.map(x => x.categoriaId))];
     if (!encabezado && unaCat.length === 1 && gCat(unaCat[0]) && xs.length > 1) encabezado = `*${subDe(gCat(unaCat[0])) || gCat(unaCat[0]).nombre}* — escoge el servicio 👇`;
-    out.push(lista(encabezado || 'Escoge el servicio 👇', 'Ver servicios', paginar(items, pag, 'srvpag:', 'Ver más servicios ›', [VOLVER('srv', s.d.atras ? 'A las opciones' : 'A las categorías')]), 'Servicios'));
+    out.push(lista(unir(aviso, encabezado || 'Escoge el servicio 👇'), 'Ver servicios', paginar(items, pag, 'srvpag:', 'Ver más servicios ›', [VOLVER('srv', s.d.atras ? 'A las opciones' : 'A las categorías')]), 'Servicios'));
   };
   const pedirEstilista = (pre) => {
     s.paso = 'est';
@@ -527,11 +548,11 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const resumen = () => { const x = gServ(s.d.servId), e = gEst(s.d.asignado); return `✨ *${nomServ(x)}*\n👤 ${e ? 'Con ' + e.nombre : 'Con la primera experta disponible'}\n📅 ${cap(diaLargo(s.d.fecha))}\n🕒 ${horaTxt(s.d.hora)}\n⏱ Tiempo estimado: ${durTxt(dur())}\n💰 Desde ${money(x.precio)}`; };
   /* las citas del WhatsApp quedan por confirmar: recepción revisa que el tiempo alcance y le confirma (cfg.waPorConfirmar) */
   const porConfirmarOn = () => cfg.waPorConfirmar !== false && !abonoDe(cfg, ahora.fecha).activo;
-  const pedirConfirmacion = () => {
+  const pedirConfirmacion = (aviso) => {
     s.paso = 'ok';
     const ab = abonoDe(cfg, ahora.fecha).activo;
     const pc = !ab && porConfirmarOn();
-    out.push(botones(`Este es tu ritual:\n\n${resumen()}\n\n${ab ? '¿Te lo aparto?' : pc ? '¿Te lo pedimos? Nuestra anfitriona revisa que el tiempo alcance y te confirma por aquí 💗' : '¿Te lo agendo?'}`, [['ok:si', ab ? '✅ Sí, apartarlo' : pc ? '✅ Sí, pedirlo' : '✅ Sí, agendarlo'], ['ok:hora', '🔄 Cambiar hora'], ['ok:no', '❌ Cancelar']]));
+    out.push(botones(`${aviso ? aviso + '\n\n' : ''}Este es tu ritual:\n\n${resumen()}\n\n${ab ? '¿Te lo aparto?' : pc ? '¿Te lo pedimos? Nuestra anfitriona revisa que el tiempo alcance y te confirma por aquí 💗' : '¿Te lo agendo?'}`, [['ok:si', ab ? '✅ Sí, apartarlo' : pc ? '✅ Sí, pedirlo' : '✅ Sí, agendarlo'], ['ok:hora', '🔄 Cambiar hora'], ['ok:no', '❌ Cancelar']]));
   };
   /* datos para pagar: texto + la foto del QR; luego el comprobante que mande le avisa al salón */
   const mandarPago = async () => {
@@ -560,13 +581,11 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* decide qué falta y lo pide */
   /* la primera vez que se pide experta, día u hora para un servicio, se le muestra cuál entendió, cuánto dura y desde cuánto vale */
   const lineaServ = () => { if (!s.d.servId || s.d.servVisto === s.d.servId) return ''; const x = gServ(s.d.servId); if (!x) return ''; s.d.servVisto = s.d.servId; return `✨ *${nomServ(x)}* · ⏱ ${durTxt(dur())} · desde ${money(x.precio)}`; };
-  const unir = (a, b) => [a, b].filter(Boolean).join('\n\n');
   const avanzar = async (aviso) => {
-    if (aviso && !s.d.servId) { out.push(txt(aviso)); aviso = null; }
-    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`); if (s.d.grupo) return pedirSub(s.d.grupo); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, '¿Cuál de estos? 👇'); } return preguntarServicio(); }
+    if (!s.d.servId) { if (s.d.cand && s.d.cand.length) return pedirServicio(s.d.cand, null, aviso); if (s.d.catId && gCat(s.d.catId)) return pedirServicio(servs.filter(x => x.categoriaId === s.d.catId).map(x => x.id), `*${gCat(s.d.catId).nombre}* — escoge el servicio 👇`, aviso); if (s.d.grupo) return pedirSub(s.d.grupo, aviso); if (s.d.grupos) { const gs = s.d.grupos; s.d.grupos = null; return pedirCategoria(gs, unir(aviso, '¿Cuál de estos? 👇')); } return preguntarServicio(aviso); }
     if (s.d.estId && s.d.estId !== '*' && !estsServ().some(e => e.id === s.d.estId)) {
       const e = gEst(s.d.estId), x = gServ(s.d.servId), l = estsServ(); s.d.estId = null; s.d.asignado = null;
-      out.push(txt(`${e ? e.nombre : 'Esa persona'} no hace ${grupoDe(gCat(x.categoriaId)).toLowerCase()}${l.length === 1 ? `; eso lo hace ${l[0].nombre}` : '; te muestro quién sí'}.`));
+      aviso = unir(aviso, `${e ? e.nombre : 'Esa persona'} no hace ${grupoDe(gCat(x.categoriaId)).toLowerCase()}${l.length === 1 ? `; eso lo hace ${l[0].nombre}` : '; te muestro quién sí'}.`);
     }
     if (!s.d.estId) { const l = estsServ(); if (l.length <= 1) s.d.estId = l[0] ? l[0].id : '*'; else return pedirEstilista(unir(aviso, lineaServ())); }
     if (!s.d.fecha && s.d.junto && !s.d.juntoVisto) { s.d.juntoVisto = true; if (abre(R, s.d.junto.fecha) && s.d.junto.fecha >= ahora.fecha) s.d.fecha = s.d.junto.fecha; }   /* otro servicio: el mismo día de la cita que acaba de apartar */
@@ -575,13 +594,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!s.d.asignado) {
       const citas = await citasRango(); const hs = horasLibres({ fecha: s.d.fecha, dur: dur(), estId: s.d.estId, R, ests: estsServ(), citas, ahora, huecos: hue() });
       const h = hs.find(x => x.min === s.d.hora);
-      if (h && chocaConMias(await misDelDia(s.d.fecha), h.min)) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya tienes otra cita con nosotros ese día.`); }
-      if (!h) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(`A las ${horaTxt(pedida)} ya no tengo espacio${s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''}.`); }
+      if (h && chocaConMias(await misDelDia(s.d.fecha), h.min)) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(unir(aviso, `A las ${horaTxt(pedida)} ya tienes otra cita con nosotros ese día.`)); }
+      if (!h) { const pedida = s.d.hora; s.d.hora = null; return pedirHora(unir(aviso, `A las ${horaTxt(pedida)} ya no tengo espacio${s.d.estId !== '*' ? ' con ' + (gEst(s.d.estId) || {}).nombre : ''}.`)); }
       s.d.asignado = h.estId;
     }
-    if (aviso) out.push(txt(aviso));
-    if (!cliente && !s.nombre) { s.paso = 'nombre'; out.push(txt('¡Perfecto, sí tengo espacio! ¿A nombre de quién agendo tu ritual? Escríbeme tu nombre y apellido 🙂')); return; }
-    return pedirConfirmacion();
+    if (!cliente && !s.nombre) { s.paso = 'nombre'; out.push(txt(unir(aviso, '¡Perfecto, sí tengo espacio! ¿A nombre de quién agendo tu ritual? Escríbeme tu nombre y apellido 🙂'))); return; }
+    return pedirConfirmacion(aviso);
   };
   const empezarReserva = async (it) => {
     s.d = { reprog: s.d.reprog || null };
@@ -621,42 +639,46 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     if (!r || !r.ok) { s.d.hora = null; s.d.asignado = null; return pedirHora('Uy, esa hora se acaba de ocupar 😕.'); }
     s.leadHecho = false; await lead({ convertido: true, convertidoEn: ahoraMs, citaId: r.id || null });
     if (vAb > 0) await store.avisarHumano({ tel: tel10, nombre: cita.clienteNombre, creadoEn: ahoraMs, motivo: 'abono', citaId: r.id || null, detalle: `${nomServ(x)} · ${cap(diaLargo(s.d.fecha))} ${horaTxt(s.d.hora)}${e ? ' con ' + e.nombre : ''} · abono ${money(vAb)}` });
-    let extra = '';
-    const cup = cfg.cuponera || {}, cdc = cfg.cumpleDesc || {};
-    const cd = cfg.tipo === 'peluqueria' ? (await store.clientePorTel(tel10)) || {} : {};
-    if (cfg.tipo === 'peluqueria' && cdc.activa !== false && esCumple(cd.cumple, s.d.fecha)) {
-      const val = Number(cdc.valor ?? 50000) || 0;
-      if (val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes un regalo de *${money(val)}* en tu ritual.`;
-    }
-    if (cup.activa !== false && cfg.tipo === 'peluqueria') {
-      const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || `${pct} % en tu ritual`;
-      const sel = Number(cd.sellos) || 0;
-      extra += sel >= meta ? `\n\n🎁 En esta visita recibes tu beneficio exclusivo por completar tu *${pas}*: ${ben}.`
-        : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* visitas en tu *${pas}*: ${meta - sel === 1 ? 'con la próxima recibes' : `te faltan ${meta - sel} para`} un beneficio exclusivo.`
-        : `\n\n💗 Cada visita suma un sello en tu *${pas}*: al completar ${meta} recibes un beneficio exclusivo.`;
-    }
-    if (s.d.reprog && porConf) extra = '\n\nTu cita anterior sigue apartada hasta que te confirmemos el cambio.';   /* se cancela cuando recepción confirma la nueva */
-    else if (s.d.reprog) { await store.actualizarCita(s.d.reprog, { estado: 'cancelada', canceladaEn: ahoraMs, canceladaPor: 'Cliente (WhatsApp, la cambió)' }); extra = '\n\nTu cita anterior quedó cancelada.'; }
-    const dir = cfg.direccion ? '\n📍 ' + cfg.direccion : '';
-    if (vAb > 0) out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Apartamos tu ritual ✨\n\n${resumen()}${dir}${extra}\n\n💳 Para confirmarlo se paga un abono del ${ab.pct} %: *${money(vAb)}*.${ab.pago ? `\n${ab.pago}\n\nCuando pagues, envíanos el comprobante por aquí y nuestra anfitriona te confirma.` : ' En unos minutos nuestra anfitriona te escribe por aquí con el link de pago.'}\n\nSi necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
-    else if (porConf) { const ha = horarioAsesor(cfg, ahoraMs); out.push(txt(`¡Gracias${nombre1() ? ', ' + nombre1() : ''}! Recibimos tu solicitud 💗\n\n${resumen()}${dir}${extra}\n\n🕓 *Todavía no está confirmada.* Nuestra anfitriona revisa que el tiempo alcance y te confirma por aquí ${ha.abierto ? 'en unos minutos' : `${ha.cuando} desde las ${horaTxt(ha.desde)}`}.\n\nSi necesitas cambiarla o cancelarla, escríbeme *mis citas*.`)); }
-    else out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Tu ritual quedó agendado para el *${diaLargo(s.d.fecha)}* a las *${horaTxt(s.d.hora)}*${e ? ' con *' + e.nombre + '*' : ''} ✅\n\n${resumen()}${dir}${extra}\n\nTe esperamos con tu bebida favorita ✨ Si necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
+    /* ¿sigue con otro servicio que pidió en el mismo mensaje? (axilas y bigote, uñas y algo en el pelo) */
     const fechaR = s.d.fecha, iniR = s.d.hora, finR = s.d.hora + dur(), eraReprog = !!s.d.reprog;
-    s.paso = 'menu'; s.d = {}; s.ultimaCita = { id: r.id || null, ts: ahoraMs, fecha: fechaR, ini: iniR, fin: finR };
-    /* ¿algo más ese mismo día? (uñas + blower = dos citas seguidas) */
     const vivo = !eraReprog && s.pend && ahoraMs - (s.pend.ts || 0) < 3 * 3600e3;
     const ps = vivo && Array.isArray(s.pend.servicios) && s.pend.servicios.length ? s.pend.servicios.shift() : null;
     const pg = !ps && vivo && Array.isArray(s.pend.grupos) && s.pend.grupos.length ? s.pend.grupos.shift() : null;
     if (!s.pend || !((s.pend.servicios || []).length || (s.pend.grupos || []).length)) delete s.pend;
+    const cd = cfg.tipo === 'peluqueria' ? (await store.clientePorTel(tel10)) || {} : {};
+    let extra = '';
+    /* lo que va con la cita ya confirmada (cumpleaños, pasaporte, políticas). Si queda por confirmar, eso lo manda recepción al confirmarla */
+    if (!porConf) {
+      const cup = cfg.cuponera || {}, cdc = cfg.cumpleDesc || {};
+      if (cfg.tipo === 'peluqueria' && cdc.activa !== false && esCumple(cd.cumple, s.d.fecha)) {
+        const val = Number(cdc.valor ?? 50000) || 0;
+        if (val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes un regalo de *${money(val)}* en tu ritual.`;
+      }
+      if (cup.activa !== false && cfg.tipo === 'peluqueria') {
+        const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || `${pct} % en tu ritual`;
+        const sel = Number(cd.sellos) || 0;
+        extra += sel >= meta ? `\n\n🎁 En esta visita recibes tu beneficio exclusivo por completar tu *${pas}*: ${ben}.`
+          : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* visitas en tu *${pas}*: ${meta - sel === 1 ? 'con la próxima recibes' : `te faltan ${meta - sel} para`} un beneficio exclusivo.`
+          : `\n\n💗 Cada visita suma un sello en tu *${pas}*: al completar ${meta} recibes un beneficio exclusivo.`;
+      }
+    }
+    if (s.d.reprog && porConf) extra = '\n\nTu cita anterior sigue apartada hasta que te confirmemos el cambio.';   /* se cancela cuando recepción confirma la nueva */
+    else if (s.d.reprog) { await store.actualizarCita(s.d.reprog, { estado: 'cancelada', canceladaEn: ahoraMs, canceladaPor: 'Cliente (WhatsApp, la cambió)' }); extra = '\n\nTu cita anterior quedó cancelada.'; }
+    /* políticas: en el mismo mensaje de la cita confirmada, al final de todo lo que pidió (no en la solicitud por confirmar) */
+    const pol = cfg.politicas || {};
+    const conPol = cfg.tipo === 'peluqueria' && !porConf && !ps && !pg && pol.activa !== false && !(s.polEn && ahoraMs - s.polEn < 12 * 3600000);
+    if (conPol) { extra += '\n\n' + String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio); s.polEn = ahoraMs; }
+    const dir = cfg.direccion ? '\n📍 ' + cfg.direccion : '';
+    if (vAb > 0) out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Apartamos tu ritual ✨\n\n${resumen()}${dir}${extra}\n\n💳 Para confirmarlo se paga un abono del ${ab.pct} %: *${money(vAb)}*.${ab.pago ? `\n${ab.pago}\n\nCuando pagues, envíanos el comprobante por aquí y nuestra anfitriona te confirma.` : ' En unos minutos nuestra anfitriona te escribe por aquí con el link de pago.'}\n\nSi necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
+    else if (porConf) { const ha = horarioAsesor(cfg, ahoraMs); out.push(txt(`¡Gracias${nombre1() ? ', ' + nombre1() : ''}! Recibimos tu solicitud 💗\n\n${resumen()}${extra}\n\n🕓 *Todavía no está confirmada.* Nuestra anfitriona revisa que el tiempo alcance y te confirma por aquí ${ha.abierto ? 'en unos minutos' : `${ha.cuando} desde las ${horaTxt(ha.desde)}`}.`)); }
+    else out.push(txt(`¡Listo${nombre1() ? ', ' + nombre1() : ''}! Tu ritual quedó agendado para el *${diaLargo(s.d.fecha)}* a las *${horaTxt(s.d.hora)}*${e ? ' con *' + e.nombre + '*' : ''} ✅\n\n${resumen()}${dir}${extra}\n\nTe esperamos ✨ Si necesitas cambiarlo o cancelarlo, escríbeme *mis citas*.`));
+    s.paso = 'menu'; s.d = {}; s.ultimaCita = { id: r.id || null, ts: ahoraMs, fecha: fechaR, ini: iniR, fin: finR };
     if (ps && gServ(ps)) { s.d = { junto: { fecha: fechaR, ini: iniR, fin: finR, citaId: r.id || null } }; aplicar({ servicios: [ps], servicioSeguro: true }); await avanzar(`Ahora te agendo *${nomServ(gServ(ps))}* el mismo día, seguido de tu cita (después de las *${horaTxt(finR)}*) 💗`); }
     else if (pg) { s.d = { junto: { fecha: fechaR, ini: iniR, fin: finR, citaId: r.id || null } }; aplicar({ grupo: pg }); await avanzar(`Ahora sigamos con *${pg}* 💗 Te busco espacio el mismo día, después de las *${horaTxt(finR)}*.`); }
-    else if (!eraReprog && cfg.waOtroServicio !== false) out.push(botones(`¿Te quieres hacer algo más ese mismo día? 💅💇 Te busco espacio justo después de las *${horaTxt(finR)}*.`, [['m:otro', '➕ Agregar servicio'], ['m:nada', 'No, gracias']]));
-    if (cfg.tipo === 'peluqueria' && !ps && !pg) {   /* si sigue con otro servicio, las políticas salen al final */
-      const pol = cfg.politicas || {};
-      if (pol.activa !== false && !(s.polEn && ahoraMs - s.polEn < 12 * 3600000)) { out.push(txt(String(pol.texto || POLITICA_BASE).replace(/\{negocio\}/g, negocio))); s.polEn = ahoraMs; }
+    /* la autorización para grabar se pide una sola vez por clienta, cuando la cita queda confirmada (si queda por confirmar, va con el mensaje de recepción) */
+    else if (cfg.tipo === 'peluqueria' && !porConf) {
       const gr = cfg.grabacion || {};
-      if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; out.push(botones(textoGrab(cfg).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
-      if (cfg.preguntarOrigen !== false && !cd.origen && !s.origen) { if (s.esperaGrab) s.preguntarOrigen = true; else preguntarOrigen(); }
+      if (gr.activa !== false && !(cd.grabacion && cd.grabacion.respuesta)) { s.esperaGrab = true; if (cfg.preguntarOrigen !== false && !cd.origen && !s.origen) s.preguntarOrigen = true; out.push(botones(textoGrab(cfg).replace(/\{negocio\}/g, negocio), [['gr:si', '✅ Sí, autorizo'], ['gr:no', '❌ No autorizo']])); }
     }
   };
   const misCitas = async () => {
@@ -861,18 +883,19 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
       if (k === 'precio') it.precio = true;
       /* pidió varias cosas para hacerse juntas (axilas y bigote, retiro y polygel): se agenda la primera y seguido las demás */
       if ((k === 'servicio' || k === 'precio') && ia.juntos === true && ids.length >= 2) { s.pend = { servicios: ids.slice(1, 3), ts: ahoraMs, actual: nomServ(gServ(ids[0])), nuevo: true }; ids.splice(1); ia.seguro = true; }
-      if ((k === 'servicio' || k === 'precio') && ids.length) { it.servicios = ids; it.servicioSeguro = ids.length === 1 && ia.seguro === true; delete it.categoriaId; delete it.grupo; delete it.grupos; }
+      if ((k === 'servicio' || k === 'precio') && ids.length) { const l = ia.seguro === true && ids.length === 1 ? ids : soloLoPedido(texto, ids); it.servicios = l; it.servicioSeguro = l.length === 1 && (ia.seguro === true || l.length < ids.length); delete it.categoriaId; delete it.grupo; delete it.grupos; }
       else if ((k === 'servicio' || k === 'precio') && ia.grupo && cats.some(c => grupoDe(c) === ia.grupo)) { delete it.servicios; delete it.categoriaId; delete it.grupos; it.grupo = ia.grupo; }
       else if (k === 'saludo' && !it.intencion) it.intencion = 'saludo';
     }
   }
   if (it.intencion === 'gift') { await humano('gift card'); return guardar(); }
   const faq = it.faq || preguntaFrecuente(texto);
-  if (faq && ((it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos)) out.push(txt(respuestaFrecuente(faq, cfg)));   /* pregunta y pide servicio a la vez: contesta y sigue con la reserva */
+  let faqAntes = '';
+  if (faq && ((it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos)) faqAntes = respuestaFrecuente(faq, cfg);   /* pregunta y pide servicio a la vez: contesta y sigue con la reserva, en el mismo mensaje */
   else if (faq) {   /* dónde quedamos / horario: se contesta y se sigue */
     const enRes = ['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida;
     s.fallos = 0;
-    if (enRes) { out.push(txt(respuestaFrecuente(faq, cfg))); await avanzar(); return guardar(); }
+    if (enRes) { await avanzar(respuestaFrecuente(faq, cfg)); return guardar(); }
     s.d = {};
     if (preguntar) { preguntarServicio(respuestaFrecuente(faq, cfg)); return guardar(); }
     s.paso = 'menu'; out.push(botones(`${respuestaFrecuente(faq, cfg)}\n\n¿Te ayudo a agendar tu cita? 👇`, [['m:agendar', '📅 Agendar cita'], ['m:mis', '🗓️ Mis citas']])); return guardar();
@@ -882,7 +905,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (it.intencion === 'humano') { await humano(); return guardar(); }
   if (it.intencion === 'confundido') {   /* "no entiendo", "cómo así": se le explica sencillo, sin volver a mandar la bienvenida */
     s.fallos = 0;
-    if (['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida) { out.push(txt('Te explico 😊 Estoy ayudándote a pedir tu cita. Toca el botón de abajo y escoge una opción de la lista. Si prefieres que te atienda una persona del equipo, escríbeme *asesora*.')); await avanzar(); return guardar(); }
+    if (['cat', 'sub', 'srv', 'est', 'dia', 'hora', 'ok'].includes(s.paso) && !s.d.bienvenida) { await avanzar('Te explico 😊 Estoy ayudándote a pedir tu cita. Toca el botón de abajo y escoge una opción de la lista. Si prefieres que te atienda una persona del equipo, escríbeme *asesora*.'); return guardar(); }
     s.paso = 'pregunta'; s.d = {};
     out.push(botones(`Te explico 😊 Soy ${cfg.asistenteNombre ? '*' + cfg.asistenteNombre + '*, ' : ''}la asistente virtual de *${negocio}*. Te ayudo a pedir tu cita por aquí: escríbeme qué te quieres hacer (por ejemplo _uñas tradicional_, _cepillado_ o _cejas_) y te muestro los horarios libres.\n\nSi prefieres hablar con una persona del equipo, toca el botón 👇`, [['m:humano', '💬 Atención personal']]));
     return guardar();
@@ -900,6 +923,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     let aviso;
     if (s.d.cerrado) { aviso = `El ${diaLargo(s.d.cerrado)} no abrimos.`; s.d.cerrado = null; }
     if (!enReserva && (nueva || !s.paso || s.paso === 'menu')) aviso = (it.precio || PRECIO_RE.test(norm(texto)) ? `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Te cuento los precios: escoge el que te interesa y te muestro los horarios libres.` : `¡Hola${nombre1() ? ', ' + nombre1() : ''}! 👋 Con gusto te agendo.`) + (aviso ? ' ' + aviso : '');
+    if (faqAntes) aviso = unir(aviso, faqAntes);
     if (s.pend && s.pend.nuevo) { delete s.pend.nuevo; const sig = s.pend.servicios ? s.pend.servicios.map(id => nomServ(gServ(id))) : s.pend.grupos; aviso = (aviso ? aviso + '\n\n' : '') + `Te ayudo con ${sig.length > 1 ? 'todo' : 'las dos cosas'} 💗 Empecemos por *${s.pend.actual || 'la primera'}* y ${s.pend.servicios ? 'seguido te agendo' : 'después seguimos con'} *${sig.join('* y *')}*.`; }
     await avanzar(aviso); return guardar();
   }
@@ -908,7 +932,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* no entendió: la primera vez la orienta hacia los servicios; si vuelve a no entender, le pasa la pregunta a una persona */
   if ((s.fallos || 0) >= 1) { await humano('no entendí'); return guardar(); }
   s.fallos = (s.fallos || 0) + 1;
-  if (enReserva && !s.d.bienvenida) { out.push(txt('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.')); await avanzar(); return guardar(); }
+  if (enReserva && !s.d.bienvenida) { await avanzar('No te entendí bien 🙈. Escoge una opción de la lista, o escríbeme algo como: _quiero cita para uñas el sábado a las 3_.'); return guardar(); }
   pedirCategoria(false, s.paso === 'pregunta'
     ? `No encontré ese servicio 🙈 Escríbemelo de otra forma (por ejemplo: _uñas_, _keratina_, _limpieza facial_ o _depilación_) o escoge aquí 👇`
     : `${nombre1() ? nombre1() + ', c' : 'C'}uéntame qué te quieres hacer y te muestro los servicios y los horarios libres 💖\n\nPuedes escribirme algo como _uñas_, _keratina_, _limpieza facial_ o _depilación_, o tocar *Ver servicios* 👇`);

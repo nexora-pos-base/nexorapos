@@ -19,7 +19,7 @@ import { atender, hm2min, tramos, ahoraBog } from './bot.js';
 import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
 import { avisarCitaPush } from './avisos.js';
-import { textoSalida } from './salida.js';
+import { textoSalida, grabacionSalida, BOTONES_GRAB } from './salida.js';
 
 initializeApp();
 const db = getFirestore();
@@ -392,7 +392,17 @@ export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{
     if (tel.length !== 10) r = { ok: false, error: 'La clienta no tiene un celular válido' };
     else if (YC_ON) {
       const q = await db.collection('waNumeros').where('nid', '==', nid).where('canal', '==', 'yc').limit(1).get();
-      if (!q.empty) r = await enviarYC(aYCloud(q.docs[0].id, '57' + tel, { tipo: 'texto', texto }));
+      if (!q.empty) {
+        /* al confirmar: un solo mensaje (cita + políticas). Si la clienta nunca ha contestado lo de grabar, va con los botones
+           en ese mismo mensaje; si no cabe (WhatsApp deja 1024 letras con botones), sale aparte */
+        const cli = x.tipo === 'confirmar' && citas[0].clienteId ? ((await neg.collection('clientes').doc(String(citas[0].clienteId)).get()).data() || {}) : {};
+        const grab = x.tipo === 'confirmar' ? grabacionSalida(cfg, cli) : '';
+        const junto = grab && (texto + '\n\n' + grab).length <= 1024;
+        r = await enviarYC(aYCloud(q.docs[0].id, '57' + tel, junto ? { tipo: 'botones', texto: texto + '\n\n' + grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) } : { tipo: 'texto', texto }));
+        if (r.ok && grab && !junto) await enviarYC(aYCloud(q.docs[0].id, '57' + tel, { tipo: 'botones', texto: grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) })).catch(() => {});
+        /* lo que conteste ("sí", "no" o el botón) queda en su ficha; después se le pregunta por dónde nos conoció si no se sabe */
+        if (r.ok && grab) await neg.collection('waSesiones').doc('57' + tel).set({ esperaGrab: true, ...(cfg.preguntarOrigen !== false && !cli.origen ? { preguntarOrigen: true } : {}) }, { merge: true }).catch(() => {});
+      }
     }
     const res = r.ok ? { estado: 'enviado', en: Date.now() } : { estado: 'error', en: Date.now(), error: String(r.error || 'no se pudo').slice(0, 200) };
     await refS.update({ ...res, texto, tel });

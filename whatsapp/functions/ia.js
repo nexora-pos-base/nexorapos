@@ -22,14 +22,15 @@ intencion:
 - "confundido": no entiende lo que le contestamos o pide que le expliquen ("no entiendo", "no entendí", "cómo así", "qué es eso", "explícame", "?").
 - "saludo": solo saluda o pide información sin decir de qué. "otra": cualquier otra cosa.
 
-servicios: los ids del catálogo que corresponden a lo que pide, el más probable primero, máximo 8. Solo ids que estén en el catálogo.
+servicios: SOLO los ids del catálogo de lo que la clienta pidió, el más probable primero, máximo 6. Solo ids que estén en el catálogo.
+No agregues servicios parecidos, combos, adicionales ni otras opciones que ella no nombró: si pide "pedicure semipermanente" es solo la pedicura semipermanente (no el combo de manos y pies ni el pedispa); si pide "pedispa" son solo los pedispa; si pide "laminado de cejas" es solo el laminado (no los combos).
 Entiende como habla la gente, con errores de ortografía y palabras de Colombia: "arreglarme las uñas", "hacerme los pies", "mani y pedi", "semi", "quitarme el bigote", "los vellos de la cara", "alisado", "cepillado", "pintarme el pelo", "las canas", "las cejas con henna", "el facial", etc.
 En este salón: "Lumière" es semipermanente; "Seda" es esmaltado tradicional; "Pedispa" y "Pies" son pedicure; "Manos" es manicure; "Blower y peinados" es cepillado; "Keratinas y aminoácidos" son los alisados.
 En uñas: "lo normal", "normalito", "sencillo", "básico", "común", "esmalte normal", "convencional" o "tradicional" es Seda (tradicional), NUNCA Lumière. "Semi", "semipermanente", "que me dure", "en gel" es Lumière. "Manos y pies" o "mani y pedi" son los combos (Dúo). Si solo dice "uñas" con un tipo (normal o semi) y no dice si manos o pies, devuelve los de manos, los de pies y el combo de ese tipo, y seguro false.
 Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúyelos solo si dice que es para un hombre.
 Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
 Si el servicio tiene variantes (corto, medio, largo, extra largo, abundante, 1 o 2 tubos, mujer u hombre) y la clienta no dijo cuál, devuelve todas las variantes y seguro false.
-seguro: true solo si es exactamente un servicio sin duda.
+seguro: true si lo que pidió corresponde a un solo servicio del catálogo.
 juntos: true solo si pide dos o más servicios distintos que se quiere hacer TODOS en la misma visita (por ejemplo "axilas y bigote", "retirarme el acrílico y ponerme polygel"): pon en servicios uno por cada cosa, en el orden en que se hacen (el retiro primero). Si existe un combo que ya incluye todo (por ejemplo el "Dúo" de manos y pies), usa el combo y juntos false. Si son opciones para escoger una, juntos false.
 Si pide cosas de dos o más grupos distintos (por ejemplo "uñas y algo en el pelo", "cejas y depilación de axilas"), pon en servicios o en grupo solo lo del primer grupo que nombró, y en otros_grupos los nombres exactos de los demás grupos (de la misma lista de grupos).
 
