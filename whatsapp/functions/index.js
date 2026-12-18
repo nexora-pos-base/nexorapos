@@ -12,7 +12,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import crypto from 'node:crypto';
 import { atender, hm2min, tramos, ahoraBog } from './bot.js';
@@ -99,7 +99,8 @@ function storeFirestore(nid) {
     actualizarCliente: async (id, x) => { await ref('clientes').doc(id).update(x); },
     sesion: async t => (await ref('waSesiones').doc(t).get()).data() || null,
     guardarSesion: async (t, s) => { await ref('waSesiones').doc(t).set(s); },
-    ia: (texto, ctx) => iaInterpretar(texto, ctx),
+    ia: async (texto, ctx) => { const r = await iaInterpretar(texto, ctx); memo.ia = r ? { intencion: r.intencion || '', servicios: (r.servicios || []).length, grupo: r.grupo || '', seguro: r.seguro !== false } : { intencion: 'sin IA' }; return r; },
+    ultimaIA: () => memo.ia || null,
     avisarHumano: async a => { await ref('waAvisos').add({ ...a, atendido: false }); },
     urlQR: v => `https://us-central1-${process.env.GCLOUD_PROJECT || 'nexora-pos-4bc3b'}.cloudfunctions.net/whatsappyc?qr=${nid}&v=${v}`,
     /* Pasaporte Imperial: la app guarda la imagen al cobrar; WhatsApp la baja de este link */
@@ -164,9 +165,20 @@ async function llamarMeta(phoneId, body) {
 async function atenderCon(clave, entrada, enviar) {
   const nid = await negocioDe(clave);
   if (!nid) { logger.error('No sé a qué negocio pertenece el número ' + clave + '. Revisa WA_NEGOCIO o la colección waNumeros.'); return; }
-  const respuestas = await atender({ store: storeFirestore(nid), entrada });
+  const store = storeFirestore(nid);
+  const respuestas = await atender({ store, entrada });
   for (const m of respuestas) await enviar(m);
+  guardarChat(nid, entrada, respuestas, store.ultimaIA()).catch(e => logger.warn('Chat no guardado', String(e && e.message || e)));
   return respuestas;
+}
+/* ---------- la conversación queda guardada (waChats/<celular>_<día>) para revisar qué escribió la clienta,
+   qué entendió el asistente y qué le contestó ---------- */
+const textoDe = m => !m ? '' : [m.texto || '', ...(m.botones || []).map(b => '[' + (b.titulo || b[1] || '') + ']'), ...((m.secciones || []).flatMap(s => (s.filas || []).map(f => '• ' + (f.titulo || '') + (f.desc ? ' (' + f.desc + ')' : ''))))].filter(Boolean).join('\n').slice(0, 1500);
+async function guardarChat(nid, entrada, respuestas, ia) {
+  const tel = digitos(entrada.tel).slice(-10); if (tel.length < 10) return;
+  const t = Date.now(), dia = ahoraBog(t).fecha;
+  const turno = { t, ...(entrada.eco ? { salon: String(entrada.texto || '').slice(0, 1000) } : { cliente: String(entrada.texto || (entrada.opcionTxt ? '👆 ' + entrada.opcionTxt : '')).slice(0, 1000), ...(entrada.opcion ? { opcion: String(entrada.opcion).slice(0, 120) } : {}), ...(entrada.tipo && !['text', 'interactive', 'button'].includes(entrada.tipo) ? { tipo: entrada.tipo } : {}) }), ...(ia ? { ia } : {}), respuesta: (respuestas || []).map(textoDe).filter(Boolean) };
+  await db.collection('negocios').doc(nid).collection('waChats').doc(tel + '_' + dia).set({ tel, dia, ult: t, ...(entrada.perfil ? { perfil: String(entrada.perfil).slice(0, 80) } : {}), turnos: FieldValue.arrayUnion(turno) }, { merge: true });
 }
 
 /* ---------- procesar un aviso de Meta ---------- */
@@ -190,7 +202,7 @@ async function procesar(body) {
       const e = { tel: m.from, id: m.id, perfil: perfiles[m.from] || '', tipo: m.type || '' };
       if (m.referral) e.referral = m.referral;
       if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
-      else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
+      else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; if (r && r.title) e.opcionTxt = r.title; }
       else if (m.type === 'button') { e.texto = (m.button && m.button.text) || ''; if (m.button && PAYLOAD_OK(m.button.payload)) e.opcion = m.button.payload; }
       else e.texto = '';
       try { await manejar(phoneId, e, m.id); } catch (err) { logger.error('Error atendiendo ' + m.from, err); }
@@ -235,7 +247,7 @@ export function entradaYCloud(m) {
   const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '', tipo: m.type || '' };
   if (m.referral) e.referral = m.referral;   /* llegó desde un anuncio o una publicación de Facebook o Instagram */
   if (m.type === 'text') e.texto = (m.text && m.text.body) || '';
-  else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; }
+  else if (m.type === 'interactive') { const r = m.interactive && (m.interactive.button_reply || m.interactive.list_reply); e.opcion = r ? r.id : ''; if (r && r.title) e.opcionTxt = r.title; }
   else if (m.type === 'button') { e.texto = (m.button && m.button.text) || ''; if (m.button && PAYLOAD_OK(m.button.payload)) e.opcion = m.button.payload; }
   else e.texto = '';
   return e;
