@@ -537,6 +537,15 @@ a.btn{text-decoration:none}
 .ag-now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
 .ag-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:99px;background:var(--bad)}
 .ag-fila{position:sticky;top:12px}
+.ag-bus{margin-bottom:12px;padding:10px 12px}
+.ag-bus-in{display:flex;align-items:center;gap:8px}
+.ag-bus-in .inp{flex:1;min-width:0}
+.ag-bus-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:9px 4px;cursor:pointer;color:inherit;font:inherit}
+.ag-bus-it:hover{background:rgba(0,0,0,.03)}
+.ag-bus-f{display:flex;flex-direction:column;min-width:92px;font-size:13px;line-height:1.3}
+.ag-bus-d{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.ag-bus-d .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ag-bus-it{flex-wrap:wrap;gap:2px 10px}.ag-bus-f{flex-direction:row;gap:6px;min-width:0;flex-basis:100%}}
 .fila-it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
 .fila-it.atendiendo{background:linear-gradient(90deg,var(--warn2),transparent 70%);border-radius:10px;padding-left:6px}
 .fila-n{width:28px;height:28px;border-radius:99px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:750;font-size:13px;flex:none}
@@ -1098,7 +1107,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797631679';
+const APP_VER = '1797634609';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -5600,6 +5609,47 @@ function agMesHTML() {
   return `<div class="ag-mes card"><div class="ag-mes-h">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div>${x}</div>`).join('')}</div><div class="ag-mes-g">${dias.map(d => { const del = cs.filter(c => c.fecha === d);
     return `<button class="ag-mes-d ${d.slice(0, 7) !== mes ? 'fuera' : ''} ${d === hoy ? 'hoy' : ''}" data-act="agIrDia" data-d="${d}" aria-label="${esc(diaTxt(d))}: ${del.length} citas"><span class="ag-mes-n">${+d.slice(8)}${del.length ? `<span class="ag-mes-k">${del.length}</span>` : ''}</span>${del.slice(0, 3).map(c => `<span class="ag-mes-c" style="--c:${colorEst(c.estilistaId)}">${hmTxt(c.hora)} ${esc((c.clienteNombre || '').split(' ')[0])}</span>`).join('')}${del.length > 3 ? `<span class="ag-mes-mas">+${del.length - 3} más</span>` : ''}</button>`; }).join('')}</div></div>`;
 }
+/* ---------- ¿tiene cita? Buscar la clienta por nombre o celular sin ir día por día ----------
+   Trae una vez las citas desde hace AG_BUS_DIAS días en adelante (se refresca cada 90 s mientras se busca) */
+S.agBus = '';
+const AG_BUS_DIAS = 60;
+function agBusCargar() {
+  const c = S.agBusC;
+  if (c && (c.cargando || Date.now() - c.t < 90000)) return;
+  S.agBusC = { ...(c || {}), cargando: true };
+  DB.query('citas', [['fecha', '>=', masDias(hoyStr(), -AG_BUS_DIAS)]])
+    .then(l => { S.agBusC = { t: Date.now(), l }; agBusPintar(); })
+    .catch(e => { console.error(e); S.agBusC = { t: Date.now(), l: [], error: true }; agBusPintar(); });
+}
+const agBusPintar = () => { const r = $('#ag_bus_res'); if (r) r.innerHTML = agBusResHTML(); };
+function agBusLista() {
+  const q = norm(S.agBus || '').trim(); if (q.replace(/[\s\W]/g, '').length < 2) return null;
+  const ws = q.split(/\s+/).filter(Boolean), dig = q.replace(/\D/g, '');
+  const m = new Map(); [...((S.agBusC || {}).l || []), ...(S.citasRango || []), ...(S.citasHoy || []), ...(S.citas || [])].forEach(c => c && c.id && m.set(c.id, c));
+  return [...m.values()].filter(c => {
+    if (!c.fecha || c.estado === 'bloqueo' || (agSoloYo() && c.estilistaId !== S.user.id)) return false;
+    const cl = c.clienteId ? gCliente(c.clienteId) : null;
+    if (dig.length >= 4 && [c.telDigitos, c.telefono, cl && cl.telefono].some(x => String(x || '').replace(/\D/g, '').includes(dig))) return true;
+    const n = norm(`${c.clienteNombre || ''} ${cl ? cl.nombre || '' : ''}`);
+    return ws.every(w => n.includes(w));
+  });
+}
+function agBusResHTML() {
+  const l = agBusLista(); if (!l) return '';
+  const cargando = !S.agBusC || S.agBusC.cargando, hoy = hoyStr();
+  const ord = (a, b) => a.fecha.localeCompare(b.fecha) || hm2min(a.hora || '00:00') - hm2min(b.hora || '00:00');
+  const prox = l.filter(c => c.fecha >= hoy).sort(ord), pas = l.filter(c => c.fecha < hoy).sort((a, b) => ord(b, a)).slice(0, 6);
+  const activas = prox.filter(c => !['cancelada', 'noasistio', 'terminada'].includes(c.estado)).length;
+  const fila = c => `<button class="ag-bus-it" data-act="agBusIr" data-id="${c.id}" data-dia="${c.fecha}"><span class="ag-bus-f"><b>${diaCorto(c.fecha)}</b><span>${c.hora ? hmTxt(c.hora) : ''}</span></span><span class="ag-bus-d"><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="muted small">${esc(serviciosTxt(c) || 'Servicio por definir')}${c.estilistaNombre ? ' · con ' + esc(c.estilistaNombre) : ''}</span></span>${tagCita(c)}</button>`;
+  if (!l.length) return `<p class="muted small" style="margin:10px 2px 2px">${cargando ? 'Buscando…' : `No encontré citas de <b>${esc(S.agBus.trim())}</b> (desde hace ${AG_BUS_DIAS} días en adelante). Revisa cómo está escrito el nombre o búscala por el celular.`}</p>`;
+  const MAX = 25;
+  return `<div class="small" style="margin:10px 2px 4px"><b>${activas ? `${activas} ${activas === 1 ? 'cita próxima' : 'citas próximas'}` : 'No tiene citas próximas'}</b>${cargando ? ' <span class="muted">· buscando…</span>' : ''}</div>
+    ${prox.slice(0, MAX).map(fila).join('')}${prox.length > MAX ? `<p class="muted small" style="margin:6px 2px">Y ${prox.length - MAX} más: escribe más del nombre para encontrarla.</p>` : ''}
+    ${pas.length ? `<div class="small muted" style="margin:12px 2px 4px">Citas anteriores (últimos ${AG_BUS_DIAS} días)</div>${pas.map(fila).join('')}` : ''}`;
+}
+const agBusHTML = () => `<div class="card ag-bus"><div class="ag-bus-in"><span aria-hidden="true">🔎</span><input class="inp" id="ag_bus" type="search" data-in="agBus" placeholder="¿Tiene cita? Busca a la clienta por nombre o celular" autocomplete="off" aria-label="Buscar cita por nombre o celular" value="${esc(S.agBus || '')}"></div><div id="ag_bus_res">${agBusResHTML()}</div></div>`;
+IN.agBus = el => { S.agBus = el.value; if (agBusLista()) agBusCargar(); agBusPintar(); };
+A.agBusIr = el => { irACita({ id: el.dataset.id, dia: el.dataset.dia }); render(); setTimeout(abrirCitaPendiente, 60); };
 function vAgenda() {
   syncPelu();
   const dia = S.agDia, esHoy = dia === hoyStr();
@@ -5662,7 +5712,7 @@ function vAgenda() {
   return head + `<div class="wrap">
     <div class="row wrap between" style="margin-bottom:12px;gap:10px"><div><b style="font-size:17px">${vista === 'dia' ? capital(diaTxt(dia)) : agTituloRango()}</b><div class="muted small">${vista === 'dia' ? `${nCitas} ${nCitas === 1 ? 'cita' : 'citas'}${esHoy ? ` · ${fila.length} en la fila` : ''}${ocuDia != null ? ` · <span class="${ocuDia > 80 ? 'ocu-alta' : ocuDia >= 60 ? 'ocu-ok' : ''}" title="Ocupación sana: 60 a 75 %, nunca más de 80 %">ocupación ${ocuDia} %</span>` : ''}` : S.citasRango ? (n => `${n} ${n === 1 ? 'cita' : 'citas'} · toca un día para verlo completo`)(citasVisibles(S.citasRango).filter(c => vista === 'semana' || c.fecha.slice(0, 7) === dia.slice(0, 7)).length) : ''}</div></div>
       ${lectura ? (soloVer ? '<span class="tag">Solo para mirar</span>' : '') : `<div class="row" style="gap:8px"><button class="btn pri" data-act="agNueva">+ Nueva cita</button>${puedeBloquear() ? '<button class="btn" data-act="agBloquear">🔒 Bloquear espacio</button>' : ''}${puedeTiempos() ? '<button class="btn" data-act="tiemposServ">⏱ Tiempos de servicios</button>' : ''}${esHoy ? '<button class="btn" data-act="agLlegada">+ Llegó sin cita</button>' : ''}</div>`}</div>
-    ${avisosCardHTML()}${lectura ? '' : porConfirmarHTML() + waAvisosHTML() + quejasHTML()}${esHoy && vista === 'dia' && puedeAsist() ? asistBarHTML() : ''}
+    ${agBusHTML()}${avisosCardHTML()}${lectura ? '' : porConfirmarHTML() + waAvisosHTML() + quejasHTML()}${esHoy && vista === 'dia' && puedeAsist() ? asistBarHTML() : ''}
     ${(() => { const ds = Array.isArray(S.cfg.diasAtencion) && S.cfg.diasAtencion.length ? S.cfg.diasAtencion.map(Number) : [1, 2, 3, 4, 5, 6]; return ds.includes(new Date(dia + 'T12:00:00').getDay()) ? '' : `<div class="lic-bar warn" style="border-radius:12px;margin-bottom:12px;text-align:left">Este día el salón no abre (según <b>Ajustes → Negocio</b>). Por WhatsApp no se ofrecen citas este día.</div>`; })()}
     ${(() => { if (!esHoy) return ''; const h = S.clientes.filter(cumpleHoy); return h.length ? `<div class="cumple-aviso" style="margin-bottom:12px">🎂 <b>Hoy cumple${h.length > 1 ? 'n' : ''} años:</b> ${h.slice(0, 5).map(c => `<button class="lnk" data-act="clVer" data-id="${c.id}">${esc(c.nombre)}</button>`).join(', ')}${h.length > 5 ? ` y ${h.length - 5} más` : ''}. ${cumpleCfg().activa && cumpleCfg().valor ? `Tiene${h.length > 1 ? 'n' : ''} ${money(cumpleCfg().valor)} de descuento en lo de hoy.` : 'Recuerda su detalle.'}${cumplesPorAvisar().length ? ` <button class="lnk" data-act="nav" data-v="clientes">Felicitar por WhatsApp</button>` : ''}</div>` : ''; })()}
     ${lectura || vista !== 'dia' ? '' : `<div class="tabs ag-tabs" style="margin-bottom:12px"><button class="${S.agTab === 'agenda' ? 'on' : ''}" data-act="agTab" data-t="agenda">Agenda</button><button class="${S.agTab === 'fila' ? 'on' : ''}" data-act="agTab" data-t="fila">Fila de llegada${fila.length ? ` <span class="tag warn">${fila.length}</span>` : ''}</button></div>`}
