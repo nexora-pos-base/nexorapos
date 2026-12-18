@@ -30,6 +30,7 @@ Los servicios con "(hombre)" o de categorías "Hombre" son para hombres: inclúy
 Si pide algo muy general y no se sabe cuál ("uñas", "el cabello", "depilación"), deja servicios vacío y pon en grupo uno de estos nombres exactos: ${grupos.join(', ')}.
 Si el servicio tiene variantes (corto, medio, largo, extra largo, abundante, 1 o 2 tubos, mujer u hombre) y la clienta no dijo cuál, devuelve todas las variantes y seguro false.
 seguro: true solo si es exactamente un servicio sin duda.
+juntos: true solo si pide dos o más servicios distintos que se quiere hacer TODOS en la misma visita (por ejemplo "axilas y bigote", "retirarme el acrílico y ponerme polygel"): pon en servicios uno por cada cosa, en el orden en que se hacen (el retiro primero). Si existe un combo que ya incluye todo (por ejemplo el "Dúo" de manos y pies), usa el combo y juntos false. Si son opciones para escoger una, juntos false.
 Si pide cosas de dos o más grupos distintos (por ejemplo "uñas y algo en el pelo", "cejas y depilación de axilas"), pon en servicios o en grupo solo lo del primer grupo que nombró, y en otros_grupos los nombres exactos de los demás grupos (de la misma lista de grupos).
 
 CATÁLOGO (id | categoría | servicio | precio):
@@ -48,7 +49,7 @@ async function iaPedir1({ texto, ctx, clave, modelo = IA_MODELO, ms = 8000 }) {
     systemInstruction: { parts: [{ text: iaPrompt(ctx) }] },
     contents: [{ role: 'user', parts: [{ text: String(texto).slice(0, 600) }] }],
     generationConfig: { maxOutputTokens: 400, responseMimeType: 'application/json',
-      responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' }, otros_grupos: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['intencion', 'servicios'] } },
+      responseSchema: { type: 'OBJECT', properties: { intencion: { type: 'STRING', enum: IA_INTENCIONES }, servicios: { type: 'ARRAY', items: { type: 'STRING' } }, seguro: { type: 'BOOLEAN' }, grupo: { type: 'STRING' }, otros_grupos: { type: 'ARRAY', items: { type: 'STRING' } }, juntos: { type: 'BOOLEAN' } }, required: ['intencion', 'servicios'] } },
   };
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
   try {
