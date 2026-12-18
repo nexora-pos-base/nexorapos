@@ -17,6 +17,10 @@ if [ "$1" = "clave-ia" ]; then   # guarda la clave de Gemini (la pega quien la s
   npx -y firebase-tools@latest functions:secrets:set GEMINI_API_KEY --project nexora-pos-4bc3b
   exit 0
 fi
+if [ "$1" = "registros" ]; then   # lo que escribieron las clientas hoy y qué entendió la IA
+  gcloud logging read 'resource.labels.service_name="whatsappyc" AND jsonPayload.message=~"^IA"' --project nexora-pos-4bc3b --freshness=${2:-10h} --limit=80 --format='value(timestamp.date("%H:%M",tz=America/Bogota),jsonPayload.message,jsonPayload.texto,jsonPayload.intencion,jsonPayload.servicios,jsonPayload.grupo)' | tac
+  exit 0
+fi
 if [ "$1" = "simular" ]; then   # conversaciones de prueba con los datos reales (no escribe nada ni manda mensajes)
   cd functions
   (npm ci --silent >/dev/null 2>&1 || true)
