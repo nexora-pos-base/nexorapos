@@ -16,7 +16,7 @@ export function iaPrompt({ servicios, categorias, cfg }) {
 
 intencion:
 - "servicio": quiere hacerse algo, pregunta por un servicio o su precio, o quiere agendar.
-- "ubicacion": pregunta dónde quedamos o cómo llegar. "horario": a qué hora abrimos o cerramos.
+- "ubicacion": pregunta dónde estamos o cómo llegar, escrito como sea y aunque tenga errores: "dónde están", "dónde quedan", "dnd estan", "la dirección", "la ubicación", "pásame la ubi", "cómo llego", "pa llegar allá", "por qué lado quedan", "en qué parte/barrio", "tienen local", "mándame el pin". "horario": a qué hora abrimos o cerramos o qué días atendemos.
 - "mis_citas": ya tiene una cita y la quiere ver, cambiar o cancelar. "pago": pide los datos para pagar o consignar. "gift_card": quiere una gift card o bono de regalo.
 - "humano": SOLO si pide hablar con una persona, una asesora o atención personalizada, o que la llamen. Si nombra a una experta para su servicio NO es "humano".
 - "confundido": no entiende lo que le contestamos o pide que le expliquen ("no entiendo", "no entendí", "cómo así", "qué es eso", "explícame", "?").

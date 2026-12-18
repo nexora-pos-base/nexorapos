@@ -335,9 +335,23 @@ const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', '
 const ECO_SEG = 20;
 const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)/;
 /* preguntas que el asistente contesta solo, a cualquier hora: dónde quedamos y el horario */
-const UBIC_RE = /\b(ubicad[oa]s?|ubicacion|direccion|direcion|como (llego|llegar|llegamos)|parqueadero|parqueo|mapa|maps|(la|tu|su|me pasas la|mandame la|regalame la) dire|(en )?(que|cual) (ciudad|barrio|sector)|(en )?que parte (estan|esta|queda|quedan)|tienen (otra |mas |alguna )?sedes?|(cual|que) sede|donde (estan|quedan|queda|los encuentro|las encuentro|se encuentran|se ubican|atienden)|donde (esta|es) (el|la|su) (salon|local|sitio|lugar|negocio|estudio|peluqueria|spa))\b/;
+/* "¿dónde quedan?" escrito como sea: con errores (dnd, dode, direcion, ubicasion), abreviado (la ubi, la dire) o con otras palabras
+   (cómo llego, tienen local, en qué parte, por dónde es, mándame el pin). Lo que no reconoce aquí lo decide la IA (faqDe en atender) */
+const DONDE = '(donde|dnd|dnde|dond|dode|onde|adonde|a donde|en donde|en dnd|por donde|pa donde|para donde)';
+const UBIC_RE = new RegExp('\\b(' + [
+  'ubicad[oa]s?', 'ubica?c+i?on(es)?', 'ubicasion', 'ubicacio', 'ubicaicon', 'localizacion', 'locacion', 'geolocalizacion',
+  'dire?c+i?on', 'dirr?ec+i?on', 'direcsion', 'direcion', 'direcicon', 'direcc?ion', 'dirreccion',
+  '(la|tu|su|me pasas la|pasame la|mandame la|regalame la|me das la|dame la|me envias la|enviame la) (dire|ubi)',
+  'como (llego|llegar|llegamos|llega|se llega|hago para llegar|les llego|los encuentro)',
+  'parqueadero', 'parqueo', 'mapa', 'maps', 'waze', 'pin de', 'el pin', 'link de (la )?ubicacion',
+  '(en )?(que|cual|q) (ciudad|barrio|sector|zona|direccion)', '(en )?(que|q) parte (estan|esta|queda|quedan|es|son|los encuentro)',
+  'tienen (local|sede|sedes|otra sede|mas sedes|alguna sede|punto fisico|local fisico)', 'local fisico', 'punto fisico', '(cual|que) sede',
+  DONDE + ' (estan|esta ubicad\\w*|quedan|queda|qedan|keda|kedan|se ubican|ubicados|los encuentro|las encuentro|los consigo|los ubico|se encuentran|atienden|trabajan|es el local|es el salon|es el sitio|es el lugar|es la cita|es que (quedan|estan|queda)|me toca ir|tengo que ir|debo ir|llego|voy|es eso|es)',
+  DONDE + ' (esta|es) (el|la|su) (salon|local|sitio|lugar|negocio|estudio|peluqueria|spa|tienda|centro)',
+].join('|') + ')\\b');
+const PREGUNTA_RE = /^(y |hola |buenas |oye |disculpa |una pregunta )?(donde|dnd|dode|onde|adonde|como|cual|cuales|en que|en q|a que|hasta|que hora|por donde|por que lado|de que lado|tienen|hay|ustedes)\b/;
 const HORA_RE = /\b(horario|horarios)\b|\b(a )?que hora (abren|cierran|atienden|abre|cierra|trabajan)\b|\bhasta que hora\b|\b(abren|atienden|trabajan|abre) (hoy|manana|los domingos|el domingo|domingos?|festivos?|los festivos|sabados?|el sabado|los sabados)\b/;
-export function preguntaFrecuente(texto) { const t = norm(texto); if (UBIC_RE.test(t) && HORA_RE.test(t)) return 'ambos'; if (UBIC_RE.test(t)) return 'ubicacion'; if (HORA_RE.test(t)) return 'horario'; return null; }
+export function preguntaFrecuente(texto) { const t = norm(texto).replace(/\bq\b/g, 'que').replace(/\s+/g, ' '); if (UBIC_RE.test(t) && HORA_RE.test(t)) return 'ambos'; if (UBIC_RE.test(t)) return 'ubicacion'; if (HORA_RE.test(t)) return 'horario'; return null; }
 const DIAS_TXT = d => { const s = [...new Set(d.map(Number))].sort(); if (s.length === 7) return 'todos los días'; if (s.join() === '1,2,3,4,5,6') return 'de lunes a sábado'; if (s.join() === '1,2,3,4,5') return 'de lunes a viernes'; return s.map(x => DIAS[x]).join(', '); };
 /* link de Google Maps: el que puso el salón (cfg.waMapa) o uno armado con la dirección ("Carrera 52 #75-149, Barranquilla") */
 export const mapaDe = cfg => {
@@ -377,9 +391,19 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* el cliente escribió segundos después de un mensaje del salón en un chat quieto: era el saludo del anuncio, no una persona */
   if (s.manualHasta && s.ecoSolo && ahoraMs - s.ecoSolo < ECO_SEG * 1000) { s.manualHasta = 0; s.ecoSolo = 0; }
   s.ultEntrada = ahoraMs;
+  /* ¿pregunta dónde quedan o el horario? Primero las frases conocidas; si no, y parece una pregunta, lo decide la IA
+     ("y pa llegar allá cómo hago?", "ustedes por qué lado quedan") */
+  const faqDe = async texto => {
+    const r = preguntaFrecuente(texto); if (r) return r;
+    if (!store.ia || cfg.waIA === false || !texto || String(texto).length > 220 || !(/\?/.test(texto) || PREGUNTA_RE.test(norm(texto)))) return null;
+    const ia = await store.ia(texto, { servicios: cat.servicios, categorias: cat.categorias, cfg }).catch(() => null);
+    const k = ia && String(ia.intencion || '');
+    return k === 'ubicacion' ? (HORA_RE.test(norm(texto)) ? 'ambos' : 'ubicacion') : k === 'horario' ? 'horario' : null;
+  };
   /* "¿dónde quedan?" / "¿a qué hora abren?": eso se contesta siempre, aunque una persona del salón esté atendiendo el chat */
-  const faqSiempre = !entrada.opcion && entrada.texto ? preguntaFrecuente(entrada.texto) : null;
-  if (faqSiempre && ((s.manualHasta && ahoraMs < s.manualHasta) || (s.humanoHasta && ahoraMs < s.humanoHasta))) { await store.guardarSesion(tel, s); return [txt(respuestaFrecuente(faqSiempre, cfg))]; }
+  const enPausa = (s.manualHasta && ahoraMs < s.manualHasta) || (s.humanoHasta && ahoraMs < s.humanoHasta);
+  const faqSiempre = enPausa && !entrada.opcion && entrada.texto && !entrada.eco ? await faqDe(entrada.texto) : null;
+  if (faqSiempre) { await store.guardarSesion(tel, s); return [txt(respuestaFrecuente(faqSiempre, cfg))]; }
   if (s.manualHasta && ahoraMs < s.manualHasta) {   /* mientras tanto no contesta nada, ni botones viejos */
     await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* pero si confirmó la cita o calificó con los botones del recordatorio, queda guardado */
     await store.guardarSesion(tel, s); return [];
@@ -865,8 +889,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   /* la IA lee lo que escribió con sus propias palabras ("arreglarme los pies", "quitarme el bigote", "alisado"...) y escoge
      del catálogo solo los servicios que pide; las fechas y horas las sigue leyendo el asistente. Si la IA no responde, sigue sin ella. */
   const pasoIA = nueva || !s.paso || ['menu', 'pregunta', 'cat', 'sub', 'srv'].includes(s.paso);
+  let iaUsada = false;
   if (store.ia && cfg.waIA !== false && pasoIA && !it.servicioSeguro && !['mis', 'pago', 'cancelar', 'menu'].includes(it.intencion) && !(it.intencion === 'saludo' && norm(texto).split(' ').length <= 3)) {
-    const ia = await store.ia(texto, { servicios: servs, categorias: cats, cfg }).catch(() => null);
+    const ia = await store.ia(texto, { servicios: servs, categorias: cats, cfg }).catch(() => null); iaUsada = true;
     if (ia && typeof ia === 'object') {
       const ids = [...new Set((Array.isArray(ia.servicios) ? ia.servicios : []).map(String))].filter(id => gServ(id)).slice(0, 9);   /* (se recorta si pidió varias cosas juntas) */
       const k = String(ia.intencion || '');
@@ -889,7 +914,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     }
   }
   if (it.intencion === 'gift') { await humano('gift card'); return guardar(); }
-  const faq = it.faq || preguntaFrecuente(texto);
+  /* en medio de la reserva (día, hora, confirmar) la IA no se consulta para el servicio; si escribe una pregunta, se revisa si es dónde quedan */
+  const faq = it.faq || preguntaFrecuente(texto) || (!iaUsada && !it.si && !it.no && !it.fecha && it.hora == null ? await faqDe(texto) : null);
   let faqAntes = '';
   if (faq && ((it.servicios && it.servicios.length) || it.categoriaId || it.grupo || it.grupos)) faqAntes = respuestaFrecuente(faq, cfg);   /* pregunta y pide servicio a la vez: contesta y sigue con la reserva, en el mismo mensaje */
   else if (faq) {   /* dónde quedamos / horario: se contesta y se sigue */
