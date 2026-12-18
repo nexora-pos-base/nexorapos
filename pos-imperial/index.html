@@ -538,6 +538,8 @@ a.btn{text-decoration:none}
 .ag-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:99px;background:var(--bad)}
 .ag-fila{position:sticky;top:12px}
 .ag-bus{margin-bottom:12px;padding:10px 12px}
+.pay-vuelta{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.035)}
+.pay-vuelta .chips{margin-top:6px}
 .ag-bus-in{display:flex;align-items:center;gap:8px}
 .ag-bus-in .inp{flex:1;min-width:0}
 .ag-bus-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:9px 4px;cursor:pointer;color:inherit;font:inherit}
@@ -1107,7 +1109,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797634609';
+const APP_VER = '1797635881';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -2839,6 +2841,8 @@ A.cobrar = () => {
   payRefresh();
 };
 A.irCaja = () => { closeModal(); S.view = 'caja'; render(); };
+/* "Efectivo · cambio por Transferencia $8.000" */
+const pagosTxt = v => (v.pagos || []).filter(p => !p.devolucion).map(p => p.medio).join(' + ') + (v.cambioPor && v.cambio ? ` · cambio de ${money(v.cambio)} devuelto por ${v.cambioPor}` : '');
 const payTotal = () => PAY.c.total + (PAY.propinaOn ? PAY.propina : 0);
 function payHTML(v, titulo) {
   const c = PAY.c;
@@ -2860,6 +2864,7 @@ function payHTML(v, titulo) {
     <div id="pay_rows">${payRowsHTML()}</div>
     <div class="chips" id="pay_bills"></div>
     <div class="paysum" id="pay_stat"></div>
+    <div id="pay_vuelta"></div>
     ${esPelu() && PAY.cart ? `<div id="pay_compw" class="hidden" style="margin-top:10px"><label class="comp-sube sm"><input type="file" id="pay_comp" accept="image/*" data-ch="compElegido" hidden><span id="pay_comp_t">📎 Foto del comprobante de la transferencia</span></label></div>` : ''}
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="payConfirm" data-primary>Confirmar pago</button></div>`;
@@ -2873,12 +2878,23 @@ function payState() {
   if (pagado < total) return { ok: false, cls: 'falta', txt: ['Falta', money(total - pagado)] };
   const exc = pagado - total;
   if (exc > 0 && exc > ef) return { ok: false, cls: 'falta', txt: ['Los pagos electrónicos superan el total', money(exc)] };
-  return { ok: PAY.pagos.length > 0, cls: 'okk', txt: exc > 0 ? ['Cambio para el cliente', money(exc)] : ['Pago completo', '✓'], cambio: exc };
+  const por = exc > 0 && PAY.cambioPor && PAY.cambioPor !== 'Efectivo' ? PAY.cambioPor : '';
+  return { ok: PAY.pagos.length > 0, cls: 'okk', txt: exc > 0 ? [por ? `Cambio para el cliente por ${por}` : 'Cambio para el cliente', money(exc)] : ['Pago completo', '✓'], cambio: exc, cambioPor: por };
 }
+/* el cambio se le puede devolver por transferencia cuando no hay efectivo para dar vueltas:
+   el efectivo queda con todo lo que entregó y de la cuenta sale lo que se le devolvió */
+const mediosVuelta = () => mediosBal().filter(m => !esEfectivo(m) && !/tarjeta|dat[aá]fono|cr[eé]dito|d[eé]bito|bono|gift/i.test(m));
+function payVueltaHTML(st) {
+  if (!(st.cambio > 0) || !mediosVuelta().length) return '';
+  const por = PAY.cambioPor || 'Efectivo';
+  return `<div class="pay-vuelta"><span class="small muted">¿Cómo le devuelves el cambio?</span><div class="chips">${['Efectivo', ...mediosVuelta()].map(m => `<button type="button" class="${por === m ? 'on' : ''}" data-act="payVuelta" data-m="${esc(m)}">${esEfectivo(m) ? '💵 En efectivo' : '📲 ' + esc(m)}</button>`).join('')}</div>${por !== 'Efectivo' ? `<div class="small" style="margin-top:6px">Entran <b>${money(st.cambio + payTotal() - sum(PAY.pagos.filter(p => p.medio !== 'Efectivo'), p => p.monto))}</b> en efectivo y salen <b>${money(st.cambio)}</b> de ${esc(por)}.</div>` : ''}</div>`;
+}
+A.payVuelta = el => { PAY.cambioPor = el.dataset.m; payRefresh(); };
 function payRefresh() {
   const st = payState();
   const el = $('#pay_stat'); if (!el) return;
   el.className = 'paysum ' + st.cls; el.innerHTML = `<span>${st.txt[0]}</span><span>${st.txt[1]}</span>`;
+  const pv = $('#pay_vuelta'); if (pv) pv.innerHTML = payVueltaHTML(st);
   $('#pay_tot').textContent = money(payTotal());
   $('#pay_ok').disabled = !st.ok;
   const cw = $('#pay_compw'); if (cw) cw.classList.toggle('hidden', !PAY.pagos.some(p => p.monto > 0 && esTransf(p.medio)));
@@ -2909,15 +2925,15 @@ A.payConfirm = () => {
   const nuevos = enviarDraft(v, true);
   const cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
-  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
+  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; if (st.cambioPor) pagos.push({ medio: st.cambioPor, monto: -cambio, devolucion: true }); else ef.monto -= cambio; }
   const propina = PAY.propinaOn ? PAY.propina : 0;
   const c = PAY.c;
   const patch = {
-    estado: 'cerrada', cerradaEn: now(), cerradaPor: S.user.nombre, pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio,
+    estado: 'cerrada', cerradaEn: now(), cerradaPor: S.user.nombre, pagos: pagos.filter(p => p.monto > 0 || p.recibido || p.devolucion), cambio, ...(st.cambioPor ? { cambioPor: st.cambioPor } : {}),
     subtotal: c.subtotal, descuentoValor: c.desc, envio: c.envio, propina, total: c.total, arqueoId: asegurarCaja(),
   };
   DB.update('ventas', v.id, patch);
-  logAct('venta', `Cobró ${tituloVenta(v)} · ${money(c.total + propina)} · ${patch.pagos.map(p => p.medio).join(' + ')}${v.meseroNombre && v.meseroNombre !== S.user.nombre ? ' · mesero ' + v.meseroNombre : ''}`, { ventaId: v.id, monto: c.total + propina });
+  logAct('venta', `Cobró ${tituloVenta(v)} · ${money(c.total + propina)} · ${pagosTxt(patch)}${v.meseroNombre && v.meseroNombre !== S.user.nombre ? ' · mesero ' + v.meseroNombre : ''}`, { ventaId: v.id, monto: c.total + propina });
   const imprimir = $('#pay_pr').checked;
   closeModal();
   if (imprimir) printComprobante({ ...v, ...patch, items: [...(v.items || []), ...nuevos] });
@@ -3188,7 +3204,7 @@ function vCaja() {
     <div class="grid2" style="align-items:start;grid-template-columns:2fr 1fr">
       <div class="card" style="overflow:auto"><div class="pad" style="padding-bottom:4px"><h3 class="sec-t" style="margin:0">${pv('Ventas de este turno', 'Ventas de hoy')}</h3></div>
         ${vs.length ? `<table class="tbl"><thead><tr><th>Hora</th><th>Venta</th><th>Productos</th><th>Pago</th><th class="num">Total</th></tr></thead><tbody>
-        ${vs.slice(0, 40).map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b></td><td class="small">${esc(resumen(v))}</td><td class="small">${esc((v.pagos || []).map(p => p.medio).join(', '))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
+        ${vs.slice(0, 40).map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b></td><td class="small">${esc(resumen(v))}</td><td class="small">${esc(pagosTxt(v))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
         </tbody></table>${vs.length > 40 ? '<p class="muted small pad">Las demás están en Ventas.</p>' : ''}` : `<div class="empty">Todavía no hay ventas ${pv('en este turno', 'hoy')}.</div>`}
       </div>
       <div class="card pad"><h3 class="sec-t">Salidas, retiros y entradas</h3>
@@ -3372,7 +3388,7 @@ function vVentas() {
       ${listCard('Más vendidos', top.map(([n, v], i) => `<div class="list-row"><span><span class="muted">${i + 1}.</span> ${esc(n)}</span><span class="num"><b>${v.c}</b> <span class="muted small">${money(v.t)}</span>${verCostos ? `<div class="small" style="color:var(--ok)">gan. ${money(v.g)}</div>` : ''}</span></div>`).join(''))}
       <div class="card" style="overflow:auto"><div class="row between pad" style="padding-bottom:6px"><h3 class="sec-t" style="margin:0">Detalle</h3><button class="btn sm" data-act="exportVentas" ${list.length ? '' : 'disabled'}>Exportar a Excel</button></div>
       ${list.length ? `<table class="tbl"><thead><tr><th>Hora</th><th>${pv('Cuenta', 'Venta')}</th><th>Atendió</th><th>Pago</th><th class="num">Total</th></tr></thead><tbody>
-      ${list.map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}" style="${v.estado === 'anulada' ? 'opacity:.55' : ''}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b>${pelu && v.cliente ? ` <span class="muted">· ${esc(v.cliente.nombre)}</span>` : ''}${v.estado === 'anulada' ? ' <span class="tag bad">Anulada</span>' : ''}</td><td>${esc(pelu ? atendioDe(v) : (v.meseroNombre || (v.cliente && v.cliente.nombre) || ''))}</td><td class="small">${esc((v.pagos || []).map(p => p.medio).join(', '))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
+      ${list.map(v => `<tr class="click" data-act="verVenta" data-id="${v.id}" style="${v.estado === 'anulada' ? 'opacity:.55' : ''}"><td>${hhmm(v.cerradaEn)}</td><td><b>${esc(tituloVenta(v))}</b>${pelu && v.cliente ? ` <span class="muted">· ${esc(v.cliente.nombre)}</span>` : ''}${v.estado === 'anulada' ? ' <span class="tag bad">Anulada</span>' : ''}</td><td>${esc(pelu ? atendioDe(v) : (v.meseroNombre || (v.cliente && v.cliente.nombre) || ''))}</td><td class="small">${esc(pagosTxt(v))}</td><td class="num"><b>${money((v.total || 0) + (v.propina || 0))}</b></td></tr>`).join('')}
       </tbody></table>` : '<div class="empty">No hay ventas este día</div>'}</div>
     </div></div>`;
 }
@@ -3395,8 +3411,8 @@ A.verVenta = el => {
     ${v.envio ? `<div class="tot"><span>Domicilio</span><span>${money(v.envio)}</span></div>` : ''}
     ${v.propina ? `<div class="tot"><span>Propina</span><span>${money(v.propina)}</span></div>` : ''}
     <div class="tot big" style="margin:6px 0 10px"><span>Total</span><span>${money((v.total || 0) + (v.propina || 0))}</span></div>
-    ${(v.pagos || []).map(p => `<div class="tot"><span>${esc(p.medio)}${p.recibido ? ' (recibido ' + money(p.recibido) + ')' : ''}</span><span>${money(p.monto)}</span></div>`).join('')}
-    ${v.cambio ? `<div class="tot"><span>Cambio</span><span>${money(v.cambio)}</span></div>` : ''}` : ''}
+    ${(v.pagos || []).map(p => p.devolucion ? `<div class="tot"><span>Cambio devuelto por ${esc(p.medio)}</span><span>− ${money(-p.monto)}</span></div>` : `<div class="tot"><span>${esc(p.medio)}${p.recibido ? ' (recibido ' + money(p.recibido) + ')' : ''}</span><span>${money(p.monto)}</span></div>`).join('')}
+    ${v.cambio && !v.cambioPor ? `<div class="tot"><span>Cambio</span><span>${money(v.cambio)}</span></div>` : ''}` : ''}
     ${esPelu() && v.estado === 'cerrada' && ((v.pagos || []).some(p => esTransf(p.medio)) || (v.compPago || []).length) ? compVentaHTML(v) : ''}
   </div><div class="mf">${v.estado === 'cerrada' && perm('anularVenta') ? '<button class="btn bad" data-act="anularCerrada" style="margin-right:auto">Anular venta</button>' : ''}${v.estado === 'cerrada' && puedeVentaAtras() ? `<button class="btn" data-act="ventaFecha" data-id="${v.id}">Cambiar fecha</button>` : ''}${v.estado === 'cerrada' && esPelu() && puedeAdministrar() ? `<button class="btn" data-act="ventaEditar" data-id="${v.id}">Corregir venta</button>` : ''}${v.estado === 'cerrada' ? `<button class="btn" data-act="reimprimir" data-id="${v.id}">Reimprimir</button>` : ''}<button class="btn pri" data-act="closeModal">Cerrar</button></div>`, true);
 };
@@ -4047,7 +4063,7 @@ function printComprobante(v) {
     ${tl('Subtotal', money(v.subtotal))}${v.descuentoValor ? tl('Descuento', '- ' + money(v.descuentoValor)) : ''}${v.envio ? tl('Domicilio', money(v.envio)) : ''}
     ${v.propina ? tl('Propina voluntaria', money(v.propina)) : ''}
     ${tl('TOTAL PAGADO', money((v.total || 0) + (v.propina || 0)), 'b l')}<hr>
-    ${(v.pagos || []).map(p => tl(esc(p.medio), money(p.recibido || p.monto))).join('')}${v.cambio ? tl('Cambio', money(v.cambio)) : ''}
+    ${(v.pagos || []).filter(p => !p.devolucion).map(p => tl(esc(p.medio), money(p.recibido || p.monto))).join('')}${v.cambio ? tl(v.cambioPor ? 'Cambio (por ' + esc(v.cambioPor) + ')' : 'Cambio', money(v.cambio)) : ''}
     <hr>${tImp(neto)}<div class="c" style="margin-top:4px">Atendió: ${esc(v.cerradaPor || '')}</div>
     <div class="c" style="font-size:10px">Documento no válido como factura electrónica</div><div class="c" style="margin-top:6px">${esc(S.cfg.pie || '')}</div>`);
 }
@@ -5233,7 +5249,7 @@ function vFinalizar(st) {
   const arqueoId = atras ? null : asegurarCaja();
   const t = atras ? msDe(atras.dia, atras.hora) : now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
-  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; ef.monto -= cambio; }
+  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; if (st.cambioPor) pagos.push({ medio: st.cambioPor, monto: -cambio, devolucion: true }); else ef.monto -= cambio; }
   const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i, S.vFecha ? S.vFecha.dia : diaJornada(now())) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() && !dv.canje && !dv.modelo ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items), cj = dv.canje ? canjeDe(items) : null;
@@ -5245,7 +5261,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: esPelu() ? (S.vNotaVenta || '') : '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido), cambio, subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(esPelu() ? (l => l.length ? { incluidos: l } : {})(incluidosDe(items)) : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv, caja: true } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(dv.eq ? { descEquipo: dv.eq } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido || p.devolucion), cambio, ...(st.cambioPor ? { cambioPor: st.cambioPor } : {}), subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(esPelu() ? (l => l.length ? { incluidos: l } : {})(incluidosDe(items)) : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv, caja: true } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(dv.eq ? { descEquipo: dv.eq } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
@@ -5258,7 +5274,7 @@ function vFinalizar(st) {
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); incluidoTrasVenta(v); S.vMat = []; S.vNotaVenta = ''; saveCartMeta(); cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${v.pagos.map(p => p.medio).join(' + ')} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · paga solo el % de la especialista: ${cj.pagos.map(p => `${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${dv.eq ? ` · descuento del equipo ${dv.eq.pct}% (${money(dv.eq.desc)})` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${pagosTxt(v)} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · paga solo el % de la especialista: ${cj.pagos.map(p => `${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${dv.eq ? ` · descuento del equipo ${dv.eq.pct}% (${money(dv.eq.desc)})` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -8224,10 +8240,10 @@ function eqDiaPintar() {
   const medios = {}; vs.forEach(v => (v.pagos || []).forEach(p => { medios[p.medio] = (medios[p.medio] || 0) + (Number(p.monto) || 0); }));
   const pers = {}; vs.forEach(v => (v.items || []).filter(i => i.estado !== 'anulado' && i.estilistaId).forEach(i => { const x = pers[i.estilistaId] = pers[i.estilistaId] || { n: i.estilistaNombre || (gUser(i.estilistaId) || {}).nombre || '', v: 0 }; x.v += (i.precio || 0) * (i.cant || 1); }));
   const fila = v => { const it = (v.items || []).filter(i => i.estado !== 'anulado'), cli = (v.cliente && v.cliente.nombre) || 'Sin cliente';
-    return `<details class="dv-v"><summary><span class="dv-h">${hhmm(v.cerradaEn)}</span><span class="dv-c"><b>${esc(cli)}</b><span class="muted small">${esc(it.map(i => nomItemVenta(i)).slice(0, 3).join(', '))}${it.length > 3 ? '…' : ''}</span></span><span class="dv-t"><b>${money(v.total || 0)}</b><span class="muted small">${esc((v.pagos || []).map(p => p.medio).join(' + '))}</span></span></summary>
+    return `<details class="dv-v"><summary><span class="dv-h">${hhmm(v.cerradaEn)}</span><span class="dv-c"><b>${esc(cli)}</b><span class="muted small">${esc(it.map(i => nomItemVenta(i)).slice(0, 3).join(', '))}${it.length > 3 ? '…' : ''}</span></span><span class="dv-t"><b>${money(v.total || 0)}</b><span class="muted small">${esc((v.pagos || []).filter(p => !p.devolucion).map(p => p.medio).join(' + '))}</span></span></summary>
       <div class="dv-det">${it.map(i => `<div class="list-row"><span>${i.cant > 1 ? i.cant + ' × ' : ''}${esc(i.nombre)}${i.estilistaNombre ? ` <span class="muted small">· ${esc(i.estilistaNombre)}</span>` : ''}${i.precioLista != null && i.precioLista !== i.precio ? ` <span class="muted small">(de lista ${money(i.precioLista)})</span>` : ''}</span><span>${money((i.precio || 0) * (i.cant || 1))}</span></div>`).join('')}
         ${v.descuentoValor ? `<div class="list-row"><span>Descuento${v.descuento && v.descuento.motivo ? ' · ' + esc(v.descuento.motivo) : ''}${v.aprob ? ' ' + aprobSello(v) : ''}</span><span>− ${money(v.descuentoValor)}</span></div>` : ''}
-        ${(v.pagos || []).map(p => `<div class="list-row muted small"><span>Pagó con ${esc(p.medio)}</span><span>${money(p.monto)}</span></div>`).join('')}
+        ${(v.pagos || []).map(p => p.devolucion ? `<div class="list-row muted small"><span>Cambio devuelto por ${esc(p.medio)}</span><span>− ${money(-p.monto)}</span></div>` : `<div class="list-row muted small"><span>Pagó con ${esc(p.medio)}${p.recibido ? ' (entregó ' + money(p.recibido) + ')' : ''}</span><span>${money(p.monto)}</span></div>`).join('')}
         <div class="muted small">Cobró ${esc(v.cerradaPor || v.meseroNombre || '')}${v.numero ? ' · venta #' + v.numero : ''}</div></div></details>`; };
   const body = `<div class="row between" style="gap:8px;margin-bottom:10px"><button class="btn sm" data-act="eqDiaMover" data-n="-1" ${st <= primero ? 'disabled' : ''}>‹ Día anterior</button><b>${esc(capital(diaTxt(f)))}</b><button class="btn sm" data-act="eqDiaMover" data-n="1" ${f >= hoy ? 'disabled' : ''}>Día siguiente ›</button></div>
     <div class="row wrap" style="gap:8px;margin-bottom:10px"><span class="tag">${vs.length} ${vs.length === 1 ? 'venta' : 'ventas'}</span><span class="tag ok">${money(sum(vs, v => v.total || 0))}</span>${Object.entries(medios).map(([m, x]) => `<span class="tag">${esc(m)}: ${money(x)}</span>`).join('')}</div>
@@ -11714,7 +11730,8 @@ async function plDatos(a, b) {
     if (p.medio === 'Gift card' || p.medio === 'Abono') return;
     de(p.medio).ventas += Number(p.monto) || 0;
     const its = (v.items || []).filter(i => i.estado !== 'anulado'), cli = v.cliente && v.cliente.nombre;
-    lista.push({ t: v.cobradaEn || v.cerradaEn, tipo: 'in', concepto: `Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}${v.cobradaEn && dayInput(v.cobradaEn) !== dayInput(v.cerradaEn) ? ' (servicio del ' + fCorta(dayInput(v.cerradaEn)) + ')' : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Number(p.monto) || 0, ventaId: v.id, ref: 'ventas', rid: v.id, comps: v.compPago || [], nota: v.tipo === 'mostrador' ? v.nota || '' : '' });
+    const dev = !!p.devolucion || (Number(p.monto) || 0) < 0;
+    lista.push({ t: v.cobradaEn || v.cerradaEn, tipo: dev ? 'out' : 'in', concepto: `${dev ? 'Cambio devuelto por ' + p.medio + ' · ' : ''}Venta${v.numero ? ' #' + v.numero : ''}${cli ? ' · ' + cli : ''}${v.cobradaEn && dayInput(v.cobradaEn) !== dayInput(v.cerradaEn) ? ' (servicio del ' + fCorta(dayInput(v.cerradaEn)) + ')' : ''}`, detalle: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', '), medio: p.medio, monto: Math.abs(Number(p.monto) || 0), ventaId: v.id, ref: 'ventas', rid: v.id, comps: v.compPago || [], nota: v.tipo === 'mostrador' ? v.nota || '' : '' });
   }));
   mv.forEach(x => {
     const o = de(x.medio || 'Efectivo'), n = Number(x.monto) || 0;
