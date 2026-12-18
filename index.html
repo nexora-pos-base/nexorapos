@@ -1701,7 +1701,7 @@ function payBoxHTML(l) {
 }
 /* el cliente elige su plan: le llega a NEXORA un WhatsApp con el plan y el valor */
 function planWa(l, p) {
-  const wa = String((l && l.whatsapp) || SOPORTE_WHATSAPP).replace(/\D/g, '');
+  const wa = telWa((l && l.whatsapp) || SOPORTE_WHATSAPP);   // con el 57 aunque en el panel lo hayan escrito sin él
   const neg = (l && l.negocio) || S.cfg.nombre || 'mi negocio';
   const msg = `Hola, soy de ${neg} (código ${DB.nid}). Quiero pagar el plan ${p.nombre} de NEXORA POS${p.conWa ? ' con la conexión de WhatsApp' : ''}: ${money(p.total)}${p.meses > 1 ? ` por ${p.meses} meses (${p.pct}% de descuento)` : ''}. Te envío el comprobante.`;
   return `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
@@ -1722,7 +1722,7 @@ function planesHTML(l) {
     </div>`).join('')}</div>`;
 }
 function licWa(l, pendiente) {
-  const wa = String((l && l.whatsapp) || SOPORTE_WHATSAPP).replace(/\D/g, '');
+  const wa = telWa((l && l.whatsapp) || SOPORTE_WHATSAPP);   // con el 57 aunque en el panel lo hayan escrito sin él
   const neg = (l && l.negocio) || S.cfg.nombre || 'mi negocio';
   const msg = pendiente ? `Hola, quiero activar NEXORA POS. El código de mi negocio es: ${DB.nid}` : `Hola, soy de ${neg} (código ${DB.nid}). Te escribo por la mensualidad de NEXORA POS.`;
   return `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
@@ -4348,7 +4348,7 @@ A.adGuardar = async () => {
   const data = {
     negocio: neg, telefono: $('#af_tel').value.trim(), valor: val, pagadoHasta: endOfDay(new Date(hv + 'T12:00:00').getTime()),
     diasGracia: Math.min(30, Math.max(0, parseInt($('#af_g').value, 10) || 0)), instrucciones: $('#af_ins').value.trim(), linkPago: link,
-    whatsapp: $('#af_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, notas: $('#af_not').value.trim(), waBot: !!($('#af_wabot') && $('#af_wabot').checked),
+    whatsapp: telWa($('#af_wa').value) || SOPORTE_WHATSAPP, notas: $('#af_not').value.trim(), waBot: !!($('#af_wabot') && $('#af_wabot').checked),
   };
   const mp = $('#af_mant').value.trim();
   if (mp && !/^\d{4}$/.test(mp)) return toast('La clave de mantenimiento debe tener 4 números', 'err');
@@ -4403,7 +4403,7 @@ A.adGuardarAj = async () => {
   const pct = id => Math.max(0, Math.min(90, parseInt($(id).value, 10) || 0));
   const descuentos = { 3: pct('#aj2_d3'), 6: pct('#aj2_d6'), 12: pct('#aj2_d12') };
   let wav = parseMoney($('#aj2_wav').value); if (wav > 0 && wav < 1000) wav *= 1000;
-  const d = { waValor: Math.max(0, wav || 0), valor: val || 99000, whatsapp: $('#aj2_wa').value.replace(/\D/g, '') || SOPORTE_WHATSAPP, instrucciones: $('#aj2_ins').value.trim(), linkPago: link, mantPin: mp, descuentos };
+  const d = { waValor: Math.max(0, wav || 0), valor: val || 99000, whatsapp: telWa($('#aj2_wa').value) || SOPORTE_WHATSAPP, instrucciones: $('#aj2_ins').value.trim(), linkPago: link, mantPin: mp, descuentos };
   DB.rset('nexora/ajustes', d);
   if (mp && mp !== antes) for (const l of lics) await setMant(l.id, mp);
   lics.forEach(l => DB.rset('licencias/' + l.id, { descuentos, waValor: d.waValor }));
