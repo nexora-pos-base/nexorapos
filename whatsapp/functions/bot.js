@@ -372,6 +372,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const ahora = ahoraBog(ahoraMs);
   const tel = String(entrada.tel || '').replace(/\D/g, '');
   const tel10 = tel.slice(-10);
+  /* clienta de otro país (+1, +58, +34…): se guarda el número completo para que el recordatorio le llegue a ella y no a un celular colombiano */
+  const telCO = tel.length === 10 || (tel.length === 12 && tel.startsWith('57'));
+  const telFicha = telCO ? tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : '+' + tel, telDig = telCO ? tel10 : tel;
   const [cfg, cat, ests] = await Promise.all([store.cfg(), store.catalogo(), store.estilistas()]);
   const R = reglas(cfg);
   if (cfg.waActivo === false) return [];
@@ -643,9 +646,9 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const x = gServ(s.d.servId), e = gEst(s.d.asignado);
     if (!x) return empezarReserva();
     s.clienteYaExistia = !!cliente;
-    if (!cliente) { const id = await store.crearCliente({ nombre: s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, ...(s.origen ? { origen: s.origen } : {}) }); cliente = { id, nombre: s.nombre, origen: s.origen || null }; s.clienteId = id; if (s.origen) s.origenGuardado = true; }
+    if (!cliente) { const id = await store.crearCliente({ nombre: s.nombre, telefono: telFicha, telDigitos: telDig, ...(s.origen ? { origen: s.origen } : {}) }); cliente = { id, nombre: s.nombre, origen: s.origen || null }; s.clienteId = id; if (s.origen) s.origenGuardado = true; }
     const hora = min2hm(s.d.hora);
-    const cita = { origen: 'cita', canal: 'whatsapp', fecha: s.d.fecha, hora, inicio: inicioMs(s.d.fecha, hora), duracion: dur(), estilistaId: e ? e.id : null, estilistaNombre: e ? e.nombre : '', estilistaElegido: s.d.estId !== '*', clienteId: cliente.id, clienteNombre: cliente.nombre || s.nombre, telefono: tel10.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'), telDigitos: tel10, servicios: [{ productoId: x.id, nombre: x.nombre, precio: Number(x.precio) || 0, duracion: dur(), ...(x.espera && x.espera.dura ? { espera: x.espera } : {}) }], huecos: hue(), total: Number(x.precio) || 0, nota: 'Agendada por WhatsApp', estado: 'confirmada', creadaPor: 'WhatsApp', creadaEn: ahoraMs, primeraVez: !s.clienteYaExistia };
+    const cita = { origen: 'cita', canal: 'whatsapp', fecha: s.d.fecha, hora, inicio: inicioMs(s.d.fecha, hora), duracion: dur(), estilistaId: e ? e.id : null, estilistaNombre: e ? e.nombre : '', estilistaElegido: s.d.estId !== '*', clienteId: cliente.id, clienteNombre: cliente.nombre || s.nombre, telefono: telFicha, telDigitos: telDig, servicios: [{ productoId: x.id, nombre: x.nombre, precio: Number(x.precio) || 0, duracion: dur(), ...(x.espera && x.espera.dura ? { espera: x.espera } : {}) }], huecos: hue(), total: Number(x.precio) || 0, nota: 'Agendada por WhatsApp', estado: 'confirmada', creadaPor: 'WhatsApp', creadaEn: ahoraMs, primeraVez: !s.clienteYaExistia };
     if (s.d.reprog) cita.reprogDe = s.d.reprog;   /* el aviso del celular dice que la cambió */
     const ab = abonoDe(cfg, ahora.fecha), vieja = s.d.reprog && cliente ? (await store.citasDeCliente(cliente.id)).find(z => z.id === s.d.reprog) : null;
     const yaAbono = vieja && vieja.abono && Number(vieja.abono.monto) > 0 ? vieja.abono : null;   /* cambió la fecha de una cita ya abonada: el abono pasa a la nueva */

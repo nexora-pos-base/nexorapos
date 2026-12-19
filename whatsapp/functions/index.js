@@ -387,7 +387,8 @@ export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{
     if (!citas.length) { await refS.update({ estado: 'error', error: 'No se encontró la cita' }); return; }
     const cfg = (await neg.collection('config').doc('general').get()).data() || {};
     const texto = textoSalida({ tipo: x.tipo, citas, cfg, nota: x.nota });
-    const tel = digitos(citas[0].telDigitos || citas[0].telefono).slice(-10);
+    const td = digitos(citas[0].telDigitos || citas[0].telefono), tel = td.slice(-10);
+    const destino = td.length === 10 ? '57' + td : td.length === 12 && td.startsWith('57') ? td : td.length > 10 ? td : '57' + tel;   /* de otro país: el número completo */
     let r = { ok: false, error: 'El WhatsApp del salón no está conectado' };
     if (tel.length !== 10) r = { ok: false, error: 'La clienta no tiene un celular válido' };
     else if (YC_ON) {
@@ -398,10 +399,10 @@ export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{
         const cli = x.tipo === 'confirmar' && citas[0].clienteId ? ((await neg.collection('clientes').doc(String(citas[0].clienteId)).get()).data() || {}) : {};
         const grab = x.tipo === 'confirmar' ? grabacionSalida(cfg, cli) : '';
         const junto = grab && (texto + '\n\n' + grab).length <= 1024;
-        r = await enviarYC(aYCloud(q.docs[0].id, '57' + tel, junto ? { tipo: 'botones', texto: texto + '\n\n' + grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) } : { tipo: 'texto', texto }));
-        if (r.ok && grab && !junto) await enviarYC(aYCloud(q.docs[0].id, '57' + tel, { tipo: 'botones', texto: grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) })).catch(() => {});
+        r = await enviarYC(aYCloud(q.docs[0].id, destino, junto ? { tipo: 'botones', texto: texto + '\n\n' + grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) } : { tipo: 'texto', texto }));
+        if (r.ok && grab && !junto) await enviarYC(aYCloud(q.docs[0].id, destino, { tipo: 'botones', texto: grab, botones: BOTONES_GRAB.map(([id, titulo]) => ({ id, titulo })) })).catch(() => {});
         /* lo que conteste ("sí", "no" o el botón) queda en su ficha; después se le pregunta por dónde nos conoció si no se sabe */
-        if (r.ok && grab) await neg.collection('waSesiones').doc('57' + tel).set({ esperaGrab: true, ...(cfg.preguntarOrigen !== false && !cli.origen ? { preguntarOrigen: true } : {}) }, { merge: true }).catch(() => {});
+        if (r.ok && grab) await neg.collection('waSesiones').doc(destino).set({ esperaGrab: true, ...(cfg.preguntarOrigen !== false && !cli.origen ? { preguntarOrigen: true } : {}) }, { merge: true }).catch(() => {});
       }
     }
     const res = r.ok ? { estado: 'enviado', en: Date.now() } : { estado: 'error', en: Date.now(), error: String(r.error || 'no se pudo').slice(0, 200) };
