@@ -71,7 +71,7 @@ function storeFirestore(nid) {
       }
       return memo.cat;
     },
-    estilistas: async () => memo.est || (memo.est = lista(await ref('usuarios').get()).filter(u => u.activo && (u.atiende ?? u.rol === 'mesero') && !u.waNo)   /* waNo: atiende en el salón pero no se ofrece por WhatsApp */.sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))),
+    estilistas: async () => memo.est || (memo.est = lista(await ref('usuarios').get()).filter(u => u.activo && (u.atiende ?? u.rol === 'mesero') && !u.waNo && !u.noAgenda)   /* waNo: atiende en el salón pero no se ofrece por WhatsApp */.sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))),
     citasEntre: async (a, b) => lista(await ref('citas').where('fecha', '>=', a).where('fecha', '<=', b).get()),
     clientePorTel: async t => {
       const q = await ref('clientes').where('telDigitos', '==', t).limit(1).get();

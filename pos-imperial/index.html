@@ -1109,7 +1109,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797707515';
+const APP_VER = '1797725180';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -1941,7 +1941,21 @@ function beep() {
 
 /* ===================== render ===================== */
 let rq = false;
-function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); try { barberiaDic12(); } catch (e) { console.error(e); } }
+function render() { if (rq) return; rq = true; requestAnimationFrame(doRender); try { barberiaDic12(); } catch (e) { console.error(e); } try { noAgendaDic19(); } catch (e) { console.error(e); } }
+/* Una sola vez (19 dic 2026, lo pidió Bedoya): María Angélica y Jorge Bedoya no atienden público.
+   Siguen en el equipo, en Pagos y al cobrar, pero salen de la agenda y del WhatsApp (noAgenda + waNo).
+   Lo hace la primera vez que entra alguien que administra. Después se cambia en Equipo > la persona > "Atiende público". */
+let NOAG_HECHO = false;
+function noAgendaDic19() {
+  if (NOAG_HECHO || !S.user || !S.cfg || S.cfg.noAgendaDic19 || !CARGADO.cfg || !CARGADO.usuarios) return;
+  if (!esImperial() || typeof puedeAdministrar !== 'function' || !puedeAdministrar()) return;
+  NOAG_HECHO = true;
+  const quien = u => { const n = norm(u.nombre).replace(/\s+/g, ' ').trim(); return /\bmaria angelica\b/.test(n) || /\bjorge bedoya\b/.test(n); };
+  const l = (S.usuarios || []).filter(u => quien(u) && !/brandon/.test(norm(u.nombre)));
+  l.forEach(u => { if (!u.noAgenda || !u.waNo) DB.update('usuarios', u.id, { noAgenda: true, waNo: true }); });
+  DB.update('config', 'general', { noAgendaDic19: now() }); S.cfg.noAgendaDic19 = now();
+  if (l.length) logAct('ajustes', `No atienden público (fuera de la agenda y del WhatsApp): ${l.map(u => u.nombre).join(', ')}`);
+}
 /* Una sola vez (12 dic 2026, lo pidió Jorge): Imperial abre Barbería con el servicio "Corte y barba", desde $45.000.
    Lo hace la primera vez que entra alguien que administra; si ya existe, no repite nada. Después se edita en Productos. */
 let CARGADO = {}, BARB_CORRIENDO = false, BARB_FALLO = false;
@@ -5408,6 +5422,8 @@ const esServicio = p => !!p && p.tipo === 'servicio';
 /* los servicios se muestran "Desde $X" (el valor final depende de cada clienta); lo que se cobra sigue igual */
 const precioTxt = p => (esServicio(p) ? 'Desde ' : '') + money(p.precio);
 const estilistas = () => S.usuarios.filter(u => u.activo && (u.atiende ?? u.rol === 'mesero'));
+/* quienes atienden público: salen en la agenda y se pueden agendar. noAgenda = sigue en el equipo, en Pagos y al cobrar, pero no sale en la agenda ni en el WhatsApp */
+const agendables = () => estilistas().filter(u => !u.noAgenda);
 const gUser = id => S.usuarios.find(u => u.id === id);
 /* oficio de cada persona: manicurista, estilista, cosmiatra, barbero, maquillista… */
 const OFICIOS = ['Manicurista', 'Estilista', 'Cosmetóloga cosmiatra', 'Barbero', 'Maquillista'];
@@ -5415,7 +5431,7 @@ const oficioDe = u => String((u && u.oficio) || '').trim();
 const conOficio = u => u ? esc(u.nombre) + (oficioDe(u) ? ` <span class="muted small">· ${esc(oficioDe(u))}</span>` : '') : '';
 const COLORES_CAT_PELU = ['#7a5636', '#9a5a6e', '#a8742d', '#3e6f6a', '#8a6f9c', '#5a6b8c', '#b07a85', '#6f7d3a', '#8a5a3c', '#5f5248', '#4e7f78', '#94604a'];
 const COLORES_EST = ['#7a5636', '#3e6f6a', '#9a5a6e', '#5a6b8c', '#a8742d', '#6f7d3a', '#8a6f9c', '#5f5248'];
-const colorEst = id => { const i = estilistas().findIndex(u => u.id === id); return i < 0 ? '#868e96' : COLORES_EST[i % COLORES_EST.length]; };
+const colorEst = id => { const i = agendables().findIndex(u => u.id === id); return i < 0 ? '#868e96' : COLORES_EST[i % COLORES_EST.length]; };
 const hm2min = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const min2hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const hmTxt = s => { const m = hm2min(s), h = Math.floor(m / 60), mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; };
@@ -5680,7 +5696,7 @@ function vAgenda() {
   const soloYo = agSoloYo();   /* la estilista solo ve su propia agenda */
   const soloVer = agSoloVer(); /* quien solo mira la agenda de todas (contenido, aseo, o una especialista con ese permiso) */
   const lectura = soloYo || soloVer;
-  const ests = soloYo ? estilistas().filter(u => u.id === S.user.id) : estilistas();
+  const ests = soloYo ? agendables().filter(u => u.id === S.user.id) : agendables();
   const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = Math.max(hm2min(S.cfg.horaCierre || '20:00'), ap + 60), paso = Number(S.cfg.intervaloAgenda) || 30;
   const slots = []; for (let m = ap; m < ci; m += paso) slots.push(m);
   const citas = S.citas.filter(c => c.origen !== 'llegada' && c.estado !== 'cancelada' && (!soloYo || c.estilistaId === S.user.id));
@@ -6023,7 +6039,7 @@ const seCruzan = (t1, t2) => t1.some(([a, b]) => t2.some(([c, d]) => a < d && c 
 const svGen = () => $('#ag_e') || $('#lg_e');
 function svQuienHTML(s) {
   if (s.length < 2 || !MODAL || !['cita', 'llegada'].includes(MODAL.type)) return '';
-  const ests = estilistas(), gen = svGen();
+  const ests = agendables(), gen = svGen();
   return `<div class="sv-quien"><div class="small" style="font-weight:650;margin:8px 0 4px">¿Quién hace cada servicio?</div>${s.map((x, i) => {
     const hacen = ests.filter(u => haceProd(u, x.productoId)), l = hacen.length ? hacen : ests;
     if (!x.estilistaId || !gUser(x.estilistaId)) { const u = gUser(gen && gen.value) || l[0]; if (u) { x.estilistaId = u.id; x.estilistaNombre = u.nombre; } }
@@ -6073,7 +6089,7 @@ const grupoDeProd = p => { const x = typeof p === 'string' ? S.productos.find(z 
 const haceProd = (u, p) => { const l = (u && u.especialidades) || []; if (!l.length) return true; const g = grupoDeProd(p); return !g || l.includes(g); };
 const haceTxt = u => (u.especialidades || []).length ? u.especialidades.join(', ') : 'De todo';
 A.usHace = el => { el.classList.toggle('on'); };
-const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${estilistas().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}${oficioDe(u) ? ' · ' + esc(oficioDe(u)) : ''}</option>`).join('')}</select>`;
+const estSelectHTML = (id, sel, cualquiera = true) => `<select class="inp" id="${id}">${cualquiera ? `<option value="">Cualquiera</option>` : ''}${agendables().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nombre)}${oficioDe(u) ? ' · ' + esc(oficioDe(u)) : ''}</option>`).join('')}</select>`;
 function horasHTML(sel) {
   const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00'), paso = Number(S.cfg.intervaloAgenda) || 30;
   const o = []; for (let m = ap; m < ci; m += paso) o.push(min2hm(m));
@@ -6193,7 +6209,7 @@ A.agBloquear = () => {
   MODAL = { type: 'bloqueo' };
   const h0 = proximaHora(), opts = (sel) => horasHTML(sel).replace('id="ag_h"', '');
   openModal(`${mHead('Bloquear espacio en la agenda')}<div class="mb"><p class="muted small" style="margin-top:0">Para una reunión, una capacitación, un permiso o un arreglo. Sale en la agenda de todas y nadie puede agendar ahí, tampoco por WhatsApp.</p>
-    <div class="field"><label>¿De quién?</label><select class="inp" id="bq_e"><option value="*">Todo el salón (todas)</option>${estilistas().map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('')}</select></div>
+    <div class="field"><label>¿De quién?</label><select class="inp" id="bq_e"><option value="*">Todo el salón (todas)</option>${agendables().map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('')}</select></div>
     <div class="grid3"><div class="field"><label>Día</label><input type="date" class="inp" id="bq_f" value="${esc(S.agDia)}"></div>
       <div class="field"><label>Desde</label>${opts(h0).replace('<select class="inp"', '<select class="inp" id="bq_d"')}</div>
       <div class="field"><label>Hasta</label>${opts(min2hm(Math.min(hm2min(S.cfg.horaCierre || '20:00'), hm2min(h0) + 60))).replace('<select class="inp"', '<select class="inp" id="bq_h"')}</div></div>
@@ -6207,7 +6223,7 @@ A.agBloquearOk = (el, ev, forzar) => {
   const ap = hm2min(S.cfg.horaApertura || '08:00'), ci = hm2min(S.cfg.horaCierre || '20:00');
   const a = todo ? ap : hm2min($('#bq_d').value), b = todo ? ci : Math.min(ci, hm2min($('#bq_h').value) + (Number(S.cfg.intervaloAgenda) || 30) * 0);
   if (!f) return toast('Escoge el día', 'err'); if (!(b > a)) return toast('La hora de fin tiene que ser después de la de inicio', 'err'); if (motivo.length < 3) return toast('Escribe el motivo', 'err');
-  const ids = quien === '*' ? estilistas().map(u => u.id) : [quien];
+  const ids = quien === '*' ? agendables().map(u => u.id) : [quien];
   const delDia = [...S.citas, ...(S.citasProx || [])].filter((x, i, l) => x.fecha === f && l.findIndex(y => y.id === x.id) === i);
   const cruces = delDia.filter(x => ids.includes(x.estilistaId) && x.origen !== 'llegada' && ['agendada', 'confirmada', 'atendiendo'].includes(x.estado) && seCruzan([[a, b]], tramosCita(x)));
   if (cruces.length && !forzar) { const m = { ...MODAL }, vals = { f, todo, motivo, quien, d: $('#bq_d').value, h: $('#bq_h').value }; return confirmBox('Hay citas en ese espacio', cruces.slice(0, 6).map(x => `${hmTxt(x.hora)} · <b>${esc(x.clienteNombre || '')}</b> con ${esc(x.estilistaNombre || '')}`).join('<br>') + '<br>Esas citas no se mueven solas: avísales o cámbialas. ¿Bloquear igual?', 'Bloquear igual', () => { MODAL = m; A.agBloquear(); setTimeout(() => { $('#bq_f').value = vals.f; $('#bq_e').value = vals.quien; $('#bq_m').value = vals.motivo; $('#bq_todo').checked = vals.todo; $('#bq_d').value = vals.d; $('#bq_h').value = vals.h; A.agBloquearOk(null, null, true); }, 30); }); }
@@ -6385,7 +6401,7 @@ A.agAtender = el => {
   const c = gCita(el.dataset.id); if (!c) return;
   if (c.estilistaId && gUser(c.estilistaId)) { DB.update('citas', c.id, { estado: 'atendiendo', atendiendoEn: now(), ...(c.llegoEn ? {} : { llegoEn: now() }) }); logAct('agenda', `Empezó a atender a ${c.clienteNombre || ''} (${c.estilistaNombre})`); closeModal(); render(); return; }
   MODAL = { type: 'atender', id: c.id };
-  openModal(`${mHead('¿Quién atiende a ' + esc(c.clienteNombre || 'este cliente') + '?')}<div class="mb"><div class="chips">${estilistas().map(u => `<button data-act="agAtenderCon" data-u="${u.id}" style="border-color:${colorEst(u.id)}">${esc(u.nombre)}</button>`).join('') || '<span class="muted">No hay estilistas</span>'}</div></div>`);
+  openModal(`${mHead('¿Quién atiende a ' + esc(c.clienteNombre || 'este cliente') + '?')}<div class="mb"><div class="chips">${agendables().map(u => `<button data-act="agAtenderCon" data-u="${u.id}" style="border-color:${colorEst(u.id)}">${esc(u.nombre)}</button>`).join('') || '<span class="muted">No hay estilistas</span>'}</div></div>`);
 };
 A.agAtenderCon = el => {
   const c = gCita(MODAL.id), u = gUser(el.dataset.u); if (!c || !u) return;
@@ -8042,6 +8058,7 @@ function editUserPelu(u) {
       <p class="muted small" style="margin-top:4px">Semanal: se le paga cada ${DIAS_NOM[diaPagoSem()]} por la semana que termina ese día. Quincenal: el 15 y el último día del mes. Mensual: el último día del mes. Lo que le toca y el día de pago salen en <b>Pagos</b>.</p></div>
     ${gruposCatalogo().length ? `<div class="field"><label>Qué hace</label><div class="chips" id="us_hace">${gruposCatalogo().map(g => `<button type="button" class="${((u && u.especialidades) || []).includes(g) ? 'on' : ''}" data-act="usHace" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <p class="muted small" style="margin-top:4px">Marca lo que hace. Por WhatsApp solo se ofrece su agenda para esos servicios. Si no marcas nada, hace de todo.</p></div>` : ''}
+    <label class="chk"><input type="checkbox" id="us_pub" ${u && u.noAgenda ? '' : 'checked'}> Atiende público <span class="muted small">· sin marcar, no sale en la agenda ni en el WhatsApp (sigue en el equipo, en Pagos y al cobrar). Ej: administración, recepción, sistemas</span></label>
     <label class="chk"><input type="checkbox" id="us_wa" ${u && u.waNo ? '' : 'checked'}> Se ofrece en el WhatsApp <span class="muted small">· sin marcar, el asistente de WhatsApp no la ofrece a las clientas (en la agenda de la app sí sale)</span></label>`;
   openModal(`${mHead(admin ? 'Administrador' : u ? 'Editar a ' + esc(u.nombre.split(' ')[0]) : 'Nuevo especialista')}<div class="mb">
     <div class="field"><label>Nombre</label><input class="inp" id="us_n" value="${esc(u ? u.nombre : '')}" autofocus></div>
@@ -8060,6 +8077,8 @@ A.usPago = el => { $$('#us_pago button').forEach(b => b.classList.toggle('on', b
 const pagoElegido = () => { const b = $('#us_pago button.on'); return b ? b.dataset.k : 'semanal'; };
 const haceElegido = () => $$('#us_hace button.on').map(b => b.dataset.g);
 const corteLeido = () => { const e = $('#us_corte'); return e ? e.checked : null; };
+/* "Atiende público" sin marcar: fuera de la agenda y del WhatsApp (waNo también, para el asistente) */
+const pubLeido = () => { const e = $('#us_pub'); if (!e) return {}; return e.checked ? { noAgenda: false } : { noAgenda: true, waNo: true }; };
 const topeLeido = () => { const e = $('#us_tope'); if (!e) return null; let v = parseMoney(e.value); if (v > 0 && v < 1000) v *= 1000; return v > 0 ? v : 0; };
 A.saveUserPelu = async () => {
   const n = $('#us_n').value.trim().replace(/\s+/g, ' ');
@@ -8073,12 +8092,12 @@ A.saveUserPelu = async () => {
   if (MODAL.admin) {
     const p = $('#us_p').value.trim();
     if (p && !/^\d{4}$/.test(p)) return toast('La contraseña debe tener 4 números', 'err');
-    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', ...(anotLeida() != null ? { anotacion: anotLeida() } : {}), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(topeLeido() != null ? { topeMes: topeLeido() } : {}), ...(corteLeido() != null ? { corteAntes: corteLeido() } : {}), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}) });
+    DB.update('usuarios', id, { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', ...(anotLeida() != null ? { anotacion: anotLeida() } : {}), atiende: $('#us_at').checked, comServ: pct('#us_cs'), comProd: pct('#us_cp'), ...(topeLeido() != null ? { topeMes: topeLeido() } : {}), ...(corteLeido() != null ? { corteAntes: corteLeido() } : {}), ...(comHistLeido() ? { comHist: comHistLeido() } : {}), ...(comNotaLeida() != null ? { comNota: comNotaLeida() } : {}), pago: pagoElegido(), especialidades: haceElegido(), ...(funcionesLeidas() != null ? { funciones: funcionesLeidas() } : {}), ...(cargoManLeido() != null ? { cargoMan: cargoManLeido() } : {}), ...pubLeido() });
     if (p) DB.set('pines', id, { pin: await hashPin(p, DB.nid) }, false);
     logAct('ajustes', `Editó el administrador ${n}${p ? ' · contraseña cambiada' : ''}`);
   } else {
     /* el acceso a la app (rol y contraseña) se maneja en "Quién entra a la app" */
-    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), topeMes: topeLeido() || 0, corteAntes: !!corteLeido(), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '', ...($('#us_wa') ? { waNo: !$('#us_wa').checked } : {}) };
+    const d = { nombre: n, oficio: oficioLeido(), ingreso: ingresoLeido() || '', anotacion: anotLeida() || '', activo: $('#us_a').checked, atiende: true, verVentas: false, comServ: pct('#us_cs'), comProd: pct('#us_cp'), topeMes: topeLeido() || 0, corteAntes: !!corteLeido(), comHist: comHistLeido() || [], comNota: comNotaLeida() || '', pago: pagoElegido(), especialidades: haceElegido(), funciones: funcionesLeidas() || '', cargoMan: cargoManLeido() || '', ...($('#us_wa') ? { waNo: !$('#us_wa').checked } : {}), ...pubLeido() };
     if (id) DB.update('usuarios', id, d); else id = DB.add('usuarios', { ...d, rol: 'mesero', sinAcceso: true, orden: S.usuarios.length + 1 });
     logAct('ajustes', `${u0 ? 'Editó' : 'Agregó'} a ${n}${oficioLeido() ? ' (' + oficioLeido() + ')' : ''} (${d.comServ}% servicios · ${d.comProd}% productos · pago ${d.pago})${!d.activo ? ' · inactivo' : ''}`);
   }
@@ -10870,7 +10889,7 @@ const stdTag = (v, ok, txt) => v == null ? '<span class="muted">—</span>' : `<
 const minAbierto = f => { const dias = S.cfg.diasAtencion; if (Array.isArray(dias) && dias.length && !dias.includes(dLocal(f).getDay())) return 0; return Math.max(0, hm2min(S.cfg.horaCierre || '19:00') - hm2min(S.cfg.horaApertura || '09:00')); };
 const ocupaC = c => c && c.origen !== 'llegada' && !['cancelada', 'noasistio', 'bloqueo'].includes(c.estado);
 function ocupacionDe(citas, desde, hasta, estId) {
-  const ests = estId ? [estId] : estilistas().map(u => u.id); let disp = 0, usado = 0;
+  const ests = estId ? [estId] : agendables().map(u => u.id); let disp = 0, usado = 0;
   for (let f = desde; f <= hasta; f = masDias(f, 1)) disp += minAbierto(f) * ests.length;
   citas.filter(c => ocupaC(c) && c.fecha >= desde && c.fecha <= hasta && (!estId || c.estilistaId === estId)).forEach(c => { usado += Number(c.duracion) || 30; });
   return disp ? Math.round(usado / disp * 100) : null;
