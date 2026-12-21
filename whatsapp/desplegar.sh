@@ -36,6 +36,21 @@ if [ "$1" = "chats" ]; then   # conversaciones recientes (solo lectura): C = cli
   done
   exit 0
 fi
+if [ "$1" = "citas" ]; then   # citas y ventas de un día (solo lectura), filtradas por un nombre: bash desplegar.sh citas yepes [2026-12-21]
+  export TZ=America/Bogota; NID=drZ028x4BYbehCY56axtvyzH9Eq1; Q=${2:-}; F=${3:-$(date +%F)}; TOK=$(gcloud auth print-access-token)
+  BASE="https://firestore.googleapis.com/v1/projects/nexora-pos-4bc3b/databases/(default)/documents/negocios/$NID"
+  q() { curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' "$BASE:runQuery" -d "$1"; }
+  echo "== CITAS $F"
+  q "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"citas\"}],\"where\":{\"fieldFilter\":{\"field\":{\"fieldPath\":\"fecha\"},\"op\":\"EQUAL\",\"value\":{\"stringValue\":\"$F\"}}}}}" |
+    jq -r --arg q "$Q" '.[] | select(.document) | (.document.name|split("/")|last) as $id | .document.fields | select(((.clienteNombre.stringValue // "")|ascii_downcase|contains($q|ascii_downcase))) |
+      "\($id[0:8]) \(.hora.stringValue // "-") \(.estado.stringValue // "-") | \(.clienteNombre.stringValue // "") cli:\((.clienteId.stringValue // "-")[0:8]) tel:\((.telefono.stringValue // "")[-4:]) | \(.estilistaNombre.stringValue // "-") | \([.servicios.arrayValue.values[]?.mapValue.fields.nombre.stringValue] | join(", ")) | venta:\(.ventaNumero.integerValue // .ventaId.stringValue // "-") grupo:\((.grupoId.stringValue // "-")[0:6]) origen:\(.origen.stringValue // "-")"'
+  DESDE=$(date -d "$F 00:00" +%s)000
+  echo "== VENTAS $F"
+  q "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"ventas\"}],\"where\":{\"fieldFilter\":{\"field\":{\"fieldPath\":\"cerradaEn\"},\"op\":\"GREATER_THAN_OR_EQUAL\",\"value\":{\"integerValue\":\"$DESDE\"}}}}}" |
+    jq -r --arg q "$Q" '.[] | select(.document) | (.document.name|split("/")|last) as $id | .document.fields | select(((.cliente.mapValue.fields.nombre.stringValue // .clienteNombre.stringValue // "")|ascii_downcase|contains($q|ascii_downcase))) |
+      "#\(.numero.integerValue // "-") \($id[0:8]) \((.cerradaEn.integerValue // .cerradaEn.doubleValue // 0)|tonumber/1000|strflocaltime("%H:%M")) | \(.cliente.mapValue.fields.nombre.stringValue // "-") cli:\((.clienteId.stringValue // "-")[0:8]) | total:\(.total.integerValue // .total.doubleValue // "-") | \([.items.arrayValue.values[]?.mapValue.fields | (.nombre.stringValue + " (" + (.estilistaNombre.stringValue // "") + ")")] | join(", "))"'
+  exit 0
+fi
 if [ "$1" = "clave-ia" ]; then   # guarda la clave de Gemini (la pega quien la sacó; no se ve en pantalla)
   echo; echo ">> Pega la clave de Gemini y presiona Enter (no se ve mientras la pegas):"
   npx -y firebase-tools@latest functions:secrets:set GEMINI_API_KEY --project nexora-pos-4bc3b
