@@ -22,6 +22,20 @@ if [ "$1" = "ecos" ]; then   # lo que el salón escribió a mano desde el celula
   gcloud logging read 'resource.labels.service_name="whatsappyc" AND jsonPayload.message=~"^(Eco del salón|Mensaje del salón)"' --project nexora-pos-4bc3b --freshness=${2:-24h} --limit=50 --format='value(timestamp.date("%d/%m %H:%M",tz=America/Bogota),jsonPayload.message,jsonPayload.tel,jsonPayload.tipo,jsonPayload.largo)' | tac
   exit 0
 fi
+if [ "$1" = "chats" ]; then   # conversaciones recientes (solo lectura): C = clienta, S = salón a mano, A = lo que contestó el asistente
+  export TZ=America/Bogota; NID=drZ028x4BYbehCY56axtvyzH9Eq1; H=${2:-24}; DESDE=$(( ($(date +%s) - H*3600) * 1000 )); TOK=$(gcloud auth print-access-token)
+  BASE="https://firestore.googleapis.com/v1/projects/nexora-pos-4bc3b/databases/(default)/documents/negocios/$NID"
+  curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' "$BASE:runQuery" \
+    -d "{\"structuredQuery\":{\"from\":[{\"collectionId\":\"waChats\"}],\"where\":{\"fieldFilter\":{\"field\":{\"fieldPath\":\"ult\"},\"op\":\"GREATER_THAN\",\"value\":{\"integerValue\":\"$DESDE\"}}},\"orderBy\":[{\"field\":{\"fieldPath\":\"ult\"},\"direction\":\"DESCENDING\"}],\"limit\":${3:-12}}}" > /tmp/chats.json
+  for d in $(jq -r '.[] | select(.document) | .document.fields as $f | ($f.tel.stringValue) + "_" + ($f.dia.stringValue)' /tmp/chats.json); do
+    tel=${d%_*}; ses=$(curl -s -H "Authorization: Bearer $TOK" "$BASE/waSesiones/57$tel" | jq -r '.fields // {} | "calla hasta: " + (if .manualHasta then (.manualHasta.integerValue|tonumber/1000|strflocaltime("%d/%m %H:%M")) else "-" end) + " · pidió persona hasta: " + (if .humanoHasta then (.humanoHasta.integerValue|tonumber/1000|strflocaltime("%d/%m %H:%M")) else "-" end)')
+    echo; echo "=== ...${tel: -4}  ${d#*_}   ($ses)"
+    jq -r --arg d "$d" '.[] | select(.document) | .document.fields | select((.tel.stringValue + "_" + .dia.stringValue) == $d) | .turnos.arrayValue.values[]?.mapValue.fields |
+      (.t.integerValue|tonumber/1000|strflocaltime("%H:%M:%S")) + (if .salon then "  S: " + ((.salon.stringValue // "")[0:90]|gsub("\n";" ")) else "  C: " + ((.cliente.stringValue // "")[0:90]|gsub("\n";" ")) end) +
+      (((.respuesta.arrayValue.values // []) | length) as $n | if $n > 0 then "\n           A(" + ($n|tostring) + "): " + ((.respuesta.arrayValue.values[0].stringValue // "")[0:80]|gsub("\n";" ")) else "" end)' /tmp/chats.json
+  done
+  exit 0
+fi
 if [ "$1" = "clave-ia" ]; then   # guarda la clave de Gemini (la pega quien la sacó; no se ve en pantalla)
   echo; echo ">> Pega la clave de Gemini y presiona Enter (no se ve mientras la pegas):"
   npx -y firebase-tools@latest functions:secrets:set GEMINI_API_KEY --project nexora-pos-4bc3b
