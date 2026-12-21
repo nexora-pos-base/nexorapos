@@ -697,8 +697,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
       if (cfg.tipo === 'peluqueria' && cdc.activa !== false && esCumple(cd.cumple, s.d.fecha)) {
         const tipo = cdc.tipo === 'pct' || cdc.tipo === 'valor' ? cdc.tipo : (cdc.valor != null ? 'valor' : 'pct');
         const pct = Number(cdc.pct ?? 10) || 0, val = Number(cdc.valor ?? 50000) || 0;
-        if (tipo === 'pct' && pct > 0) { cumplePct = pct; extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes *${pct} % de descuento* en todo lo que te hagas.`; }
-        else if (tipo === 'valor' && val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes un regalo de *${money(val)}* en tu ritual.`;
+        if (tipo === 'pct' && pct > 0) { cumplePct = pct; extra += `\n\n🎂 ¡Y ese día estás de cumpleaños! Queremos consentirte: tienes *${pct} % de descuento* en todo lo que te hagas 🤍`; }
+        else if (tipo === 'valor' && val > 0) extra += `\n\n🎂 ¡Y ese día estás de cumpleaños! Queremos consentirte: tienes un regalo de *${money(val)}* en tu ritual 🤍`;
       }
       if (cup.activa !== false && cfg.tipo === 'peluqueria') {
         const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || `${pct} % en tu ritual`;
