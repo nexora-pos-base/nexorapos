@@ -24,6 +24,12 @@ export const PLANTILLAS = [
     { type: 'HEADER', format: 'IMAGE', example: { header_url: ['https://nexora-pos-base.github.io/nexorapos/pos-imperial/marca/pasaporte-ejemplo.png'] } },
     { type: 'BODY', text: 'Hola {{1}} ✨ Tu visita quedó sellada en tu Pasaporte Imperial: ya llevas {{2}} sellos. Al completarlo recibes {{3}}. ¡Gracias por elegirnos!', example: { body_text: [['Valentina', '3 de 10', 'un ritual de cortesía']] } },
     { type: 'FOOTER', text: 'Imperial Studio by KTC' }] },
+  /* difusión de diciembre (texto aprobado por Bedoya el 21 dic 2026): video + "Quiero agendar" / "No recibir promociones" */
+  { name: 'promo_diciembre_10', category: 'MARKETING', components: [
+    { type: 'HEADER', format: 'VIDEO', example: { header_url: ['https://nexora-pos-base.github.io/nexorapos/pos-imperial/marca/promo-diciembre.mp4'] } },
+    { type: 'BODY', text: '¡Hola {{1}}! ✨ Este diciembre en *Imperial Studio by KTC* queremos consentirte: tienes *10 % de descuento en todos nuestros servicios* hasta el 31 de diciembre. Uñas, cabello, faciales, barbería y mucho más. ¿Te apartamos tu espacio? 🤍', example: { body_text: [['Paola']] } },
+    { type: 'FOOTER', text: 'Imperial Studio by KTC' },
+    { type: 'BUTTONS', buttons: [{ type: 'QUICK_REPLY', text: 'Quiero agendar' }, { type: 'QUICK_REPLY', text: 'No recibir promociones' }] }] },
 ];
 const [cmd = 'estado', wabaArg] = process.argv.slice(2);
 const nums = await api('/whatsapp/phoneNumbers?limit=20');

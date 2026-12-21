@@ -1109,7 +1109,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797874042';
+const APP_VER = '1797876775';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -5055,7 +5055,7 @@ function descVender(subtotal) {
   const txtMan = man ? (man.tipo === 'pct' ? `Descuento ${num(man.valor)}%` : 'Descuento') + (man.motivo ? ` (${man.motivo})` : '') : '';
   const descuento = !man ? auto.descuento : !auto.desc ? { tipo: man.tipo, valor: man.valor, motivo: man.motivo || 'Descuento', por: S.user.nombre }
     : { tipo: 'valor', valor: desc, motivo: `${auto.descuento.motivo} + ${txtMan.toLowerCase()}`, por: S.user.nombre };
-  return { cup: auto.cup, cum: auto.cum, auto: auto.eq ? 0 : auto.desc, man, txtMan, desc, descuento, ...(auto.eq ? { eq: auto.eq } : {}) };
+  return { cup: auto.cup, cum: auto.cum, pro: auto.pro || null, auto: auto.eq ? 0 : auto.desc, man, txtMan, desc, descuento, ...(auto.eq ? { eq: auto.eq } : {}) };
 }
 const cambiosPrecio = items => items.filter(i => i.precioLista != null && i.precioLista !== i.precio);
 
@@ -5097,7 +5097,7 @@ function vVender() {
         <div class="x it-links">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button>${pp ? '' : ` · ${money(i.precio)} c/u`}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
-      ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños${cumv.pct ? ' ' + num(cumv.pct) + '%' : ''}</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños${cumv.pct ? ' ' + num(cumv.pct) + '%' : ''}</span><span>− ${money(cumv.desc)}</span></div>` : ''}${dv.pro ? `<div class="tot cup-desc"><span>📣 Promoción ${num(dv.pro.pct)}%${dv.pro.soloServicios ? ' en servicios' : ''}</span><span>− ${money(dv.pro.desc)}</span></div>` : ''}` : ''}
       ${pelu && cart.some(i => i.tipo !== 'producto') ? canjeHTML(dv) + modeloHTML(dv) + eqHTML(dv) : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
       ${cart.length && !dv.canje && !dv.modelo && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
@@ -5220,7 +5220,7 @@ A.vNotaVenta = () => {
 };
 A.vNotaVentaOk = () => { S.vNotaVenta = ($('#nv_t').value || '').trim().slice(0, 300); saveCartMeta(); closeModal(); render(); };
 A.vNotaVentaQuitar = () => { S.vNotaVenta = ''; saveCartMeta(); closeModal(); render(); };
-A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); S.vCanje = null; S.vModelo = null; if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vMat = []; S.vNotaVenta = ''; saveCartMeta(); } render(); };
+A.vVaciar = () => { S.cart = []; saveCart(); S.vDescMan = null; saveDescMan(); S.vGift = null; saveGiftVenta(); S.vCanje = null; S.vModelo = null; if (esPelu()) { S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vPromoOff = false; S.vMat = []; S.vNotaVenta = ''; saveCartMeta(); } render(); };
 A.vNota = el => {
   const i = S.cart.find(x => x.id === el.dataset.id); if (!i) return;
   MODAL = { type: 'vNota', id: i.id };
@@ -5287,7 +5287,7 @@ function vFinalizar(st) {
   const v = {
     tipo: 'mostrador', rapida: true, numero, mesaId: null, personas: 0, meseroId: S.user.id, meseroNombre: S.user.nombre, cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, ...(esPelu() && S.vCliente ? { clienteId: S.vCliente.id } : {}), envio: 0, nota: esPelu() ? (S.vNotaVenta || '') : '',
     items, descuento: dv.descuento || null, estado: 'cerrada', etapa: 'entregado', precuentaEn: null, abiertaEn: t, abiertaPor: S.user.nombre, cerradaEn: t, cerradaPor: S.user.nombre,
-    pagos: pagos.filter(p => p.monto > 0 || p.recibido || p.devolucion), cambio, ...(st.cambioPor ? { cambioPor: st.cambioPor } : {}), subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(esPelu() ? (l => l.length ? { incluidos: l } : {})(incluidosDe(items)) : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv, caja: true } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(dv.eq ? { descEquipo: dv.eq } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
+    pagos: pagos.filter(p => p.monto > 0 || p.recibido || p.devolucion), cambio, ...(st.cambioPor ? { cambioPor: st.cambioPor } : {}), subtotal, descuentoValor: desc, propina, total: subtotal - desc, arqueoId, ...(esPelu() && S.vMat.length ? { materiales: S.vMat.map(m => ({ ...m })) } : {}), ...(esPelu() ? (l => l.length ? { incluidos: l } : {})(incluidosDe(items)) : {}), ...(cupon ? { cupon } : {}), ...(cumv ? { cumpleDesc: cumv.desc } : {}), ...(dv.pro ? { promo: { id: dv.pro.id, pct: dv.pro.pct, desc: dv.pro.desc } } : {}), ...(dv.auto ? { descPromo: dv.auto } : {}), ...(man ? { descManual: { tipo: man.tipo, valor: man.valor, desc: man.desc, motivo: man.motivo || '', por: S.user.nombre } } : {}), ...(esPelu() && !cj && cobroClienteVenta() ? { cobroCliente: cobroClienteVenta() } : {}), ...(cj ? { canje: { pagos: cj.pagos, total: cj.total, servicios: cj.serv, caja: true } } : {}), ...(dv.modelo ? { canjeContenido: { servicios: dv.modelo.serv } } : {}), ...(dv.eq ? { descEquipo: dv.eq } : {}), ...(esPelu() && S.vCliente && gCliente(S.vCliente.id) && gCliente(S.vCliente.id).origen && gCliente(S.vCliente.id).origen.red ? { origen: gCliente(S.vCliente.id).origen.red } : {}),
     ...(atras ? { atrasada: true, registradaEn: now(), registradaPor: S.user.nombre } : {}),
   };
   /* descuento a mano o precio bajado por alguien que no aprueba: queda por aprobar */
@@ -5300,7 +5300,7 @@ function vFinalizar(st) {
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); incluidoTrasVenta(v); S.vMat = []; S.vNotaVenta = ''; saveCartMeta(); cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
-  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${pagosTxt(v)} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · paga solo el % de la especialista: ${cj.pagos.map(p => `${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${dv.eq ? ` · descuento del equipo ${dv.eq.pct}% (${money(dv.eq.desc)})` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
+  logAct('venta', `${atras ? `Registró una venta del ${fCorta(atras.dia)}` : `Venta #${numero}`} · ${money(v.total + propina)} · ${pagosTxt(v)} · ${resumenItems(items)}${cupv ? ` · cuponera ${cupv.pct}%` : ''}${cumv ? ` · cumpleaños ${money(cumv.desc)}` : ''}${dv.pro ? ` · promoción ${num(dv.pro.pct)}% ${money(dv.pro.desc)}` : ''}${man ? ` · descuento ${man.tipo === 'pct' ? num(man.valor) + '% ' : ''}${money(man.desc)}${man.motivo ? ' (' + man.motivo + ')' : ''}` : ''}${cj ? ` · paga solo el % de la especialista: ${cj.pagos.map(p => `${p.nombre} ${money(p.monto)}`).join(', ')}` : ''}${dv.modelo ? ` · canje por contenido (modelo / embajadora) ${money(dv.modelo.serv)}` : ''}${dv.eq ? ` · descuento del equipo ${dv.eq.pct}% (${money(dv.eq.desc)})` : ''}${cp.length ? ` · precio cambiado: ${cp.map(i => `${i.nombre} de ${money(i.precioLista)} a ${money(i.precio)}`).join(', ')}` : ''}${gift ? ` · gift card ${gift.codigo} ${money(gm)}` : ''}`, { ventaId: id, monto: v.total + propina });
   const coc = items.filter(i => i.cocina);
   if (coc.length && modOn('cocina') && !atras) DB.add('comandas', { ventaId: id, tipo: 'mostrador', titulo: 'Venta #' + numero, meseroNombre: S.user.nombre, items: coc.map(i => ({ nombre: i.nombre, cant: i.cant, nota: i.nota || '' })), estado: 'pendiente', anulacion: false, creadaEn: t });
   const imprimir = $('#pay_pr').checked; localStorage.setItem('nexorapos_print', imprimir ? '1' : '0');
@@ -5951,6 +5951,7 @@ A.cumpleAvisar = el => {
 };
 A.cumpleYaAvisado = el => { const c = S.clientes.find(x => x.id === el.dataset.id); if (!c) return; DB.update('clientes', c.id, { cumpleAvisado: hoyStr(), cumpleAvisadoPor: S.user.nombre }); toast('Listo, queda como felicitado', 'ok'); };
 CH.vCumple = el => { S.vCumpleOff = !el.checked; render(); };
+CH.vPromo = el => { S.vPromoOff = !el.checked; render(); };
 CH.cdTipo = el => { $('#cd_pf').style.display = el.value === 'pct' ? '' : 'none'; $('#cd_vf').style.display = el.value === 'valor' ? '' : 'none'; };
 const proximosCumples = (dias = 7) => S.clientes.map(c => ({ c, n: diasParaCumple(c) })).filter(x => x.n != null && x.n <= dias).sort((a, b) => a.n - b.n || String(a.c.nombre).localeCompare(String(b.c.nombre), 'es'));
 const avisoCumple = c => { if (!cumpleHoy(c)) { const n = diasParaCumple(c); return n && n <= 15 ? `<div class="cumple-aviso prox">🎂 <b>Cumple años ${cuandoCumple(n)}</b> (${esc(cumpleTxt(c.cumple))}). Tenlo presente para su detalle.</div>` : ''; } const k = cumpleCfg(), r = cumpleRestante(c); return `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> ${k.on ? (k.tipo === 'pct' ? `Tiene <b>${num(k.pct)} %</b> de descuento en todo lo de hoy.` : r ? `Tiene <b>${money(r)}</b> de descuento en todo lo de hoy.` : 'Ya usó hoy su descuento de cumpleaños.') : 'Recuerda su detalle.'}${waCumple(c) && !cumpleAvisadoHoy(c) ? ` <button class="lnk" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button>` : ''}</div>`; };
@@ -6461,7 +6462,7 @@ function vPeluCabecera() {
   const est = estPorDefecto();
   return `${vCitaCabeceraHTML()}<div class="pv-pelu">
     <div class="row between" style="gap:8px"><span class="small muted">Cliente</span>${S.vCliente ? `<span><b>${esc(S.vCliente.nombre)}</b> <button class="lnk small" data-act="vCliente">Cambiar</button></span>` : '<button class="btn sm" data-act="vCliente">+ Cliente</button>'}</div>
-    ${S.vCliente ? (cumpleCabeceraHTML(gCliente(S.vCliente.id)) || avisoCumple(gCliente(S.vCliente.id))) + cuponCabeceraHTML(gCliente(S.vCliente.id)) : ''}
+    ${S.vCliente ? (cumpleCabeceraHTML(gCliente(S.vCliente.id)) || avisoCumple(gCliente(S.vCliente.id))) + promoCabeceraHTML(gCliente(S.vCliente.id)) + cuponCabeceraHTML(gCliente(S.vCliente.id)) : ''}
   </div>`;
 }
 CH.vEst = el => { S.vEst = el.value; saveCartMeta(); };
@@ -6630,7 +6631,7 @@ function cerrarVentaPelu(v, id) {
     if (!S.vCitaId) { const c = (S.citasHoy || []).find(x => x.id === citaId); setTimeout(() => toast(`También quedó cobrada la cita de ${(c && c.clienteNombre) || 'este cliente'} en la agenda`, 'ok'), 900); logAct('agenda', `La venta #${v.numero} quedó como el cobro de la cita de ${(c && c.clienteNombre) || ''}${c ? ' · ' + hmTxt(c.hora) : ''}`); }
   }
   cuponTrasVenta(v, id);
-  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vCanje = null; S.vModelo = null; saveCartMeta();
+  S.vCliente = null; S.vCitaId = null; S.vCitasJuntas = []; S.vCuponOff = false; S.vCumpleOff = false; S.vPromoOff = false; S.vCanje = null; S.vModelo = null; saveCartMeta();
 }
 
 /* ===================== CUPONERA =====================
@@ -6704,11 +6705,27 @@ function descuentosVenta(subtotal) {
   let cup = cuponVenta(subtotal); const c = S.vCliente && gCliente(S.vCliente.id), k = cumpleCfg();
   const r = !S.vCumpleOff && !S.vFecha ? cumpleDescDe(c, subtotal) : 0;
   let cum = r > 0 ? { desc: r, ...(k.tipo === 'pct' ? { pct: k.pct } : {}) } : null;
-  if (cup && cum) { if (cum.desc >= cup.desc) cup = null; else cum = null; }
-  const desc = (cup ? cup.desc : 0) + (cum ? cum.desc : 0);
+  let pro = promoVenta(c, subtotal);
+  /* no se suman: va el más alto (en empate, primero el cumpleaños, después la promoción; el pasaporte queda guardado) */
+  const cands = [cum && ['cum', cum.desc], pro && ['pro', pro.desc], cup && ['cup', cup.desc]].filter(Boolean);
+  if (cands.length > 1) { const m = cands.reduce((a, b) => b[1] > a[1] ? b : a)[0]; if (m !== 'cup') cup = null; if (m !== 'cum') cum = null; if (m !== 'pro') pro = null; }
+  const desc = (cup ? cup.desc : 0) + (cum ? cum.desc : 0) + (pro ? pro.desc : 0);
   const descuento = !desc ? null : cup ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
+    : pro ? { tipo: 'pct', valor: pro.pct, motivo: `Promoción ${num(pro.pct)} %${pro.soloServicios ? ' en servicios' : ''}`, por: S.user.nombre }
     : cum.pct ? { tipo: 'pct', valor: cum.pct, motivo: 'Cumpleaños', por: S.user.nombre } : { tipo: 'valor', valor: cum.desc, motivo: 'Cumpleaños', por: S.user.nombre };
-  return { cup, cum, desc, descuento };
+  return { cup, cum, pro, desc, descuento };
+}
+/* promoción que le llegó por difusión (ej. 10 % en todos los servicios hasta el 31 de diciembre) */
+const promoVigente = c => { const p = c && c.promo; return p && Number(p.pct) > 0 && (!p.hasta || hoyStr() <= p.hasta) ? p : null; };
+function promoVenta(c, subtotal) {
+  const p = promoVigente(c); if (!p || S.vPromoOff || S.vFecha || !(subtotal > 0)) return null;
+  const base = p.soloServicios === false ? subtotal : Math.min(subtotal, sum(S.cart.filter(i => i.tipo === 'servicio' && i.estado !== 'anulado'), i => i.precio * i.cant));
+  const d = Math.round(base * Number(p.pct) / 100);
+  return d > 0 ? { id: p.id || '', pct: Number(p.pct), desc: d, soloServicios: p.soloServicios !== false } : null;
+}
+function promoCabeceraHTML(c) {
+  const p = !S.vFecha && promoVigente(c); if (!p) return '';
+  return `<label class="cup-venta"><input type="checkbox" data-ch="vPromo" ${S.vPromoOff ? '' : 'checked'}> 📣 <span><b>Promoción:</b> ${num(p.pct)} % ${p.soloServicios === false ? 'en todo' : 'en los servicios'}${p.hasta ? ` (hasta el ${fCorta(p.hasta)})` : ''} · no se suma con otros descuentos</span></label>`;
 }
 /* si se anula la venta, la cuponera vuelve a como estaba */
 function cuponAnular(v) {
@@ -6914,10 +6931,10 @@ function vClientes() {
   const verPlata = perm('ventas');
   return topHTML('Clientes', `<span class="tag">${S.clientes.length}</span>`) + `<div class="wrap">
     <div class="row wrap" style="margin-bottom:14px;gap:10px"><input class="inp" style="max-width:360px" id="cl_q" data-in="clQ" data-keep placeholder="Buscar por nombre o celular…" value="${esc(S.clQ || '')}" autocomplete="off"><div style="flex:1"></div>${puedeAdministrar() && S.clientes.length ? (S.clSel ? `<span class="muted small">${S.clSel.size} ${S.clSel.size === 1 ? 'escogido' : 'escogidos'}</span><button class="btn" data-act="clSelSalir">Cancelar</button><button class="btn bad" data-act="clEliminarVarios" ${S.clSel.size ? '' : 'disabled'}>Eliminar${S.clSel.size ? ` (${S.clSel.size})` : ''}</button>` : `<button class="btn" data-act="clSelModo">Eliminar clientes</button>`) : ''}${S.clSel ? '' : '<button class="btn pri" data-act="clNuevo">+ Cliente</button>'}</div>
-    ${S.clSel ? '<p class="muted small" style="margin:-4px 0 12px">Toca los clientes que quieres eliminar y después "Eliminar".</p>' : cuponerasCardHTML() + pasaporteCardHTML() + cumplesCardHTML()}
+    ${S.clSel ? '<p class="muted small" style="margin:-4px 0 12px">Toca los clientes que quieres eliminar y después "Eliminar".</p>' : difusionCardHTML() + cuponerasCardHTML() + pasaporteCardHTML() + cumplesCardHTML()}
     <div class="card" style="overflow:auto">${list.length ? `<table class="tbl cl-tbl"><thead><tr>${S.clSel ? '<th style="width:36px"></th>' : ''}<th>Cliente</th><th>Próxima cita</th><th>Última visita</th><th class="num">Visitas</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
       ${list.slice(0, 300).map(c => { const px = proxCitaDe(c), uv = c.ultimoServicio; return `<tr class="click${S.clSel && S.clSel.has(c.id) ? ' sel' : ''}" data-act="${S.clSel ? 'clSelToggle' : 'clVer'}" data-id="${c.id}">${S.clSel ? `<td><input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.clSel.has(c.id) ? 'checked' : ''}></td>` : ''}
-        <td><b>${esc(c.nombre)}</b>${cumpleHoy(c) ? ' <span class="tag cumple">Cumple hoy 🎂</span>' : ''}${cuponLleno(c) ? ` <span class="tag ok">Cuponera ${cupCfg().pct}%</span>` : ''}
+        <td><b>${esc(c.nombre)}</b>${cumpleHoy(c) ? ' <span class="tag cumple">Cumple hoy 🎂</span>' : ''}${cuponLleno(c) ? ` <span class="tag ok">Cuponera ${cupCfg().pct}%</span>` : ''}${promoVigente(c) ? ` <span class="tag">📣 Promo ${num(c.promo.pct)}%</span>` : ''}${c.noPromo ? ' <span class="tag">No recibe promociones</span>' : ''}
           <div class="muted small">${esc(c.telefono || 'Sin celular')}${c.cumple ? ` · cumple ${cumpleCorto(c.cumple)}` : ''}${cupCfg().activa ? ` · ${sellosDe(c)}/${cupCfg().meta} sellos` : ''}${c.grabacion && c.grabacion.respuesta ? (c.grabacion.respuesta === 'acepta' ? ' · 🎥 graba sí' : ' · 🎥 no grabar') : ''}</div></td>
         <td>${px ? `<b>${diaCorto(px.fecha)}</b> ${hmTxt(px.hora)}<div class="muted small">${esc(nomsCita(px))}${px.estilistaNombre ? ' · con ' + esc(px.estilistaNombre.split(' ')[0]) : ''}</div>` : '<span class="muted">Sin cita</span>'}</td>
         <td>${c.ultimaVisita ? `${fecha(c.ultimaVisita)}${uv && uv.txt ? `<div class="muted small">${esc(uv.txt.length > 60 ? uv.txt.slice(0, 58) + '…' : uv.txt)}${uv.est ? ' · con ' + esc(uv.est) : ''}</div>` : ''}` : '<span class="muted">Nunca ha venido</span>'}</td>
@@ -6925,6 +6942,83 @@ function vClientes() {
     </tbody></table>` : `<div class="empty">${S.clientes.length ? 'Ningún cliente coincide con la búsqueda' : 'Todavía no hay clientes. Se crean solos al agendar una cita o al cobrar, o con "+ Cliente".'}</div>`}</div></div>`;
 }
 IN.clQ = el => { S.clQ = el.value; render(); };
+/* ===================== DIFUSIÓN POR WHATSAPP =====================
+   Una promoción con video para las clientas que no tienen cita. La manda el servidor (función wadifusion)
+   con una plantilla aprobada por Meta, y solo en el horario de la Ley 2300 de 2023: lunes a viernes de
+   7 a. m. a 7 p. m. y sábados de 8 a. m. a 3 p. m., nunca domingos ni festivos. A cada clienta le llega
+   una sola vez; quien toque "No recibir promociones" no vuelve a recibir. Quien la recibe tiene el
+   descuento al cobrar hasta la fecha de la promoción (no se suma con cumpleaños ni pasaporte). */
+/* aprobada: cuando Meta aprueba la plantilla (antes no deja enviar nada, ni la prueba) */
+const DIFUSIONES = [{ id: 'dic10', titulo: '10 % en todos los servicios', hasta: '2026-12-31', pct: 10, soloServicios: true, plantilla: 'promo_diciembre_10', aprobada: false,
+  video: 'https://nexora-pos-base.github.io/nexorapos/pos-imperial/marca/promo-diciembre.mp4' }];
+const COSTO_MSJ_MARKETING = 46;   /* lo que cobra Meta por cada mensaje de marketing en Colombia, aprox. */
+const difActual = () => DIFUSIONES.find(d => hoyStr() <= d.hasta) || null;
+/* festivos de Colombia (Ley 51 de 1983), igual que en el servidor */
+const festivosCO = y => {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const P = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1), iso = ms => new Date(ms).toISOString().slice(0, 10), lun = ms => { const w = new Date(ms).getUTCDay(); return w === 1 ? ms : ms + ((8 - w) % 7) * 864e5; }, D = (mm, dd) => Date.UTC(y, mm - 1, dd);
+  return new Set([...[[1, 1], [5, 1], [7, 20], [8, 7], [12, 8], [12, 25]].map(([mm, dd]) => iso(D(mm, dd))), ...[[1, 6], [3, 19], [6, 29], [8, 15], [10, 12], [11, 1], [11, 11]].map(([mm, dd]) => iso(lun(D(mm, dd)))), ...[-3, -2, 43, 64, 71].map(n => iso(P + n * 864e5))]);
+};
+const horarioDifusion = () => {
+  const f = hoyStr(), dt = new Date(), min = dt.getHours() * 60 + dt.getMinutes(), w = dt.getDay();
+  if (festivosCO(+f.slice(0, 4)).has(f)) return { ok: false, txt: 'Hoy es festivo: la ley no deja enviar promociones.' };
+  if (w === 0) return { ok: false, txt: 'Los domingos la ley no deja enviar promociones.' };
+  if (w === 6) return min >= 480 && min < 900 ? { ok: true } : { ok: false, txt: 'Los sábados solo se puede de 8 a. m. a 3 p. m.' };
+  return min >= 420 && min < 1140 ? { ok: true } : { ok: false, txt: 'De lunes a viernes solo se puede de 7 a. m. a 7 p. m.' };
+};
+const difDestinatarias = p => S.clientes.filter(c => celOk(c.telefono || c.telDigitos) && !c.noPromo && !proxCitaDe(c) && !(c.difusiones && c.difusiones[p.id]));
+let DIF_ULT = null, DIF_ULT_T = 0;
+async function difCargar() {
+  if (Date.now() - DIF_ULT_T < 15000) return; DIF_ULT_T = Date.now();
+  try { const l = await DB.query('waSalida', [['tipo', '==', 'difusion']]); DIF_ULT = l.filter(x => !x.prueba).sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0))[0] || null; S.difPrueba = l.filter(x => x.prueba).sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0))[0] || null; render(); } catch (e) { console.warn('difusion', e); }
+}
+function difusionCardHTML() {
+  if (!esPelu() || !puedeAdministrar()) return '';
+  const p = difActual(); if (!p) return '';
+  setTimeout(difCargar, 50);
+  const l = difDestinatarias(p), yaRec = S.clientes.filter(c => c.difusiones && c.difusiones[p.id]).length, h = horarioDifusion(), u = DIF_ULT, pr = S.difPrueba;
+  const est = u ? (u.estado === 'enviando' ? `⏳ Enviando… ${u.progreso ? `${u.progreso.enviados} de ${u.progreso.total}` : ''}` : u.estado === 'terminada' ? `✅ Enviada: llegó a ${u.enviados} ${u.enviados === 1 ? 'clienta' : 'clientas'}${u.fallidos ? ` · ${u.fallidos} no se pudieron` : ''}${u.omitidos ? ` · ${u.omitidos} omitidas` : ''}${u.parada ? ` · se detuvo: ${esc(u.parada)}` : ''}` : u.estado === 'fuera_de_horario' ? `⛔ No se envió: ${esc(u.error || '')}` : u.estado === 'error' ? `⚠️ No se pudo: ${esc(u.error || '')}` : '⏳ En cola…') : '';
+  return `<div class="card pad" style="margin-bottom:14px">
+    <div class="row between wrap" style="gap:10px"><div><h3 class="sec-t" style="margin:0">📣 Difusión: ${esc(p.titulo)}</h3>
+      <p class="muted small" style="margin:4px 0 0">Hasta el ${fCorta(p.hasta)} · video + botones <b>Quiero agendar</b> y <b>No recibir promociones</b>. A quien le llega, la caja le aplica el ${num(p.pct)} % ${p.soloServicios ? 'en los servicios' : ''} (no se suma con cumpleaños ni pasaporte).</p></div>
+      <a class="btn sm" href="${p.video}" target="_blank" rel="noopener">▶ Ver el video</a></div>
+    <div class="row wrap" style="gap:14px;margin-top:10px"><span><b>${l.length}</b> ${l.length === 1 ? 'clienta' : 'clientas'} sin cita para enviarle</span><span class="muted">Costo aprox.: ${money(l.length * COSTO_MSJ_MARKETING)}</span>${yaRec ? `<span class="muted">Ya la recibieron: ${yaRec}</span>` : ''}</div>
+    ${est ? `<p class="small" style="margin:8px 0 0">${est}</p>` : ''}${pr ? `<p class="muted small" style="margin:4px 0 0">Última prueba: ${pr.estado === 'terminada' ? '✅ enviada' : pr.estado === 'error' ? '⚠️ ' + esc(pr.error || 'no se pudo') : '⏳ enviando…'} a ${esc(pr.prueba || '')}</p>` : ''}
+    ${!p.aprobada ? '<p class="small" style="margin:8px 0 0">⏳ El mensaje está en revisión de Meta. Apenas lo aprueben se puede enviar.</p>' : h.ok ? '' : `<p class="small" style="margin:8px 0 0;color:var(--bad)">${h.txt}</p>`}
+    <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="difLista">Ver a quién le llega</button><button class="btn sm" data-act="difPrueba" ${p.aprobada ? '' : 'disabled'}>Enviar una prueba</button>
+      <button class="btn pri sm" data-act="difEnviar" ${!p.aprobada || !l.length || !h.ok || (u && u.estado === 'enviando') ? 'disabled' : ''}>Enviar a ${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</button></div></div>`;
+}
+A.difLista = () => {
+  const p = difActual(); if (!p) return; const l = difDestinatarias(p).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  MODAL = { type: 'difLista' };
+  openModal(`${mHead('A quién le llega la difusión')}<div class="mb"><p class="muted small" style="margin:0 0 8px">Clientas con celular, sin cita desde hoy, que no han pedido dejar de recibir promociones y que no la han recibido.</p>
+    ${l.map(c => `<div class="list-row"><span>${esc(c.nombre)}</span><span class="muted small">${esc(c.telefono || '')}</span></div>`).join('') || '<p class="muted">Nadie por ahora.</p>'}</div><div class="mf"><button class="btn" data-act="closeModal">Cerrar</button></div>`);
+};
+A.difPrueba = () => {
+  const p = difActual(); if (!p) return;
+  MODAL = { type: 'difPrueba' };
+  openModal(`${mHead('Enviar una prueba')}<div class="mb"><p class="muted small" style="margin:0 0 10px">Te llega el mismo mensaje que a las clientas (con el video y los botones), al número que escribas. No cuenta como difusión.</p>
+    <div class="field"><label>Celular</label><input class="inp" id="dp_tel" inputmode="tel" placeholder="Ej: 300 123 4567"></div>
+    <div class="field"><label>Nombre para el saludo</label><input class="inp" id="dp_nom" placeholder="Ej: Paola"></div></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="difPruebaOk" data-primary>Enviar prueba</button></div>`);
+};
+A.difPruebaOk = () => {
+  const p = difActual(), tel = ($('#dp_tel').value || '').trim(); if (!p || !p.aprobada) return;
+  if (!celOk(tel)) return toast('Escribe un celular válido', 'err');
+  DB.add('waSalida', { tipo: 'difusion', prueba: telWa(tel), pruebaNombre: ($('#dp_nom').value || '').trim().split(/\s+/)[0] || 'Prueba', plantilla: p.plantilla, video: p.video, promoId: p.id, creadoPor: S.user.nombre, creadoEn: now() });
+  logAct('cliente', `Envió una prueba de la difusión "${p.titulo}" a ${tel}`);
+  DIF_ULT_T = 0; setTimeout(difCargar, 4000); closeModal(); toast('Prueba enviada: revisa ese WhatsApp en un momento', 'ok');
+};
+A.difEnviar = () => {
+  const p = difActual(); if (!p || !p.aprobada) return; const h = horarioDifusion(); if (!h.ok) return toast(h.txt, 'err');
+  const l = difDestinatarias(p); if (!l.length) return toast('No hay clientas para enviarle', 'err');
+  confirmBox('Enviar la difusión', `Se le manda la promoción <b>${esc(p.titulo)}</b> con el video a <b>${l.length} ${l.length === 1 ? 'clienta' : 'clientas'}</b> sin cita. Cuesta aprox. <b>${money(l.length * COSTO_MSJ_MARKETING)}</b> en WhatsApp. A cada una le llega una sola vez.`, 'Enviar ahora', () => {
+    DB.add('waSalida', { tipo: 'difusion', plantilla: p.plantilla, video: p.video, promoId: p.id, promo: { pct: p.pct, hasta: p.hasta, soloServicios: p.soloServicios }, clienteIds: l.map(c => c.id), total: l.length, creadoPor: S.user.nombre, creadoEn: now() });
+    logAct('cliente', `Envió la difusión "${p.titulo}" a ${l.length} clientas`);
+    DIF_ULT_T = 0; setTimeout(difCargar, 3000); toast('Enviando la difusión…', 'ok');
+  });
+};
+
 /* ===================== ELIMINAR CLIENTES =====================
    Solo el administrador. Se borra la ficha; las ventas y citas que ya existen
    se quedan con el nombre del cliente, así que los reportes y la caja no cambian. */

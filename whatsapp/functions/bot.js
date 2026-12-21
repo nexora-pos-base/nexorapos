@@ -763,7 +763,8 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   };
 
   /* ---- 1) botones y listas ---- */
-  const op = entrada.opcion;
+  /* el botón "No recibir promociones" de la difusión, aunque llegue sin su código (como texto) */
+  const op = entrada.opcion || (/^(no (quiero )?recibir (mas )?promociones|no mas promociones)[.! ]*$/.test(norm(entrada.texto || '')) ? 'dif:baja:texto' : null);
   if (op) {
     s.fallos = 0; delete s.d.bienvenida;
     const [k, ...rest] = op.split(':'); const v = rest.join(':');
@@ -798,6 +799,20 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     }
     if (k === 'ok') { if (v === 'si') await reservar(); else if (v === 'hora') { s.d.hora = null; s.d.asignado = null; s.d.fecha = null; s.d.pagDia = 0; await pedirDia(); } else if (v === 'no') noSuelta(); else menu(); return guardar(); }
     if (k === 'cita') { await verCita(v); return guardar(); }
+    /* botones de la difusión de una promoción: "Quiero agendar" arranca la reserva; "No recibir promociones" la saca de las difusiones */
+    if (k === 'dif') {
+      const [accion] = v.split(':'), c = cliente || (await store.clientePorTel(tel10));
+      if (accion === 'baja') {
+        if (c && c.id) await store.actualizarCliente(c.id, { noPromo: true, noPromoEn: ahoraMs, noPromoComo: 'botón de la difusión' });
+        s.paso = 'menu'; s.d = {};
+        out.push(txt(`Listo${nombre1() ? ', ' + nombre1() : ''} 🤍 No te enviaremos más promociones. Si algún día necesitas algo, escríbenos por aquí y con gusto te atendemos.`));
+        return guardar();
+      }
+      const p = c && c.promo, vigente = p && p.pct && (!p.hasta || ahora.fecha <= p.hasta);
+      s.d = {};
+      await avanzar(vigente ? `¡Qué alegría${nombre1() ? ', ' + nombre1() : ''}! ✨ Tu *${p.pct} % de descuento* ya quedó guardado${p.hasta ? ` hasta el ${diaLargo(p.hasta).replace(/^\S+ /, '')}` : ''}.` : `¡Qué alegría${nombre1() ? ', ' + nombre1() : ''}! ✨`);
+      return guardar();
+    }
     /* botones de los mensajes automáticos (recordatorio, calificación, seguimiento) */
     if (k === 'rec' || k === 'cal' || (k === 'sg' && /^(no|reag):/.test(v))) {
       const r = await registrarAuto(store, op, ahoraMs, s, tel10);

@@ -20,6 +20,7 @@ import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
 import { avisarCitaPush } from './avisos.js';
 import { textoSalida, grabacionSalida, BOTONES_GRAB } from './salida.js';
+import { enviarDifusion, PROMO_ID_OK } from './difusion.js';
 
 initializeApp();
 const db = getFirestore();
@@ -150,6 +151,7 @@ export function aMeta(to, m) {
   if (m.tipo === 'lista') return { ...base, type: 'interactive', interactive: { type: 'list', body: { text: m.texto.slice(0, 4096) }, ...(m.pie ? { footer: { text: m.pie.slice(0, 60) } } : {}), action: { button: m.boton, sections: m.secciones.map(s => ({ title: s.titulo, rows: s.filas.map(f => ({ id: f.id, title: f.titulo, ...(f.desc ? { description: f.desc } : {}) })) })) } } };
   if (m.tipo === 'plantilla') return { ...base, type: 'template', template: { name: m.nombre, language: { code: m.idioma || 'es' }, components: [
     ...(m.imagen ? [{ type: 'header', parameters: [{ type: 'image', image: { link: m.imagen } }] }] : []),
+    ...(m.video ? [{ type: 'header', parameters: [{ type: 'video', video: { link: m.video } }] }] : []),
     ...((m.params || []).length ? [{ type: 'body', parameters: m.params.map(t => ({ type: 'text', text: String(t).replace(/\s+/g, ' ').trim().slice(0, 900) || '-' })) }] : []),
     ...(m.botones || []).map((p, i) => ({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: p }] }))] } };
   if (m.tipo === 'imagen') return { ...base, type: 'image', image: { link: m.url, ...(m.texto ? { caption: m.texto.slice(0, 1024) } : {}) } };
@@ -242,7 +244,7 @@ export function firmaYCloudOk(raw, cabecera, secreto, ahora = Date.now()) {
   const esperada = crypto.createHmac('sha256', secreto).update(t + '.').update(raw).digest();
   return firmas.some(f => /^[a-f0-9]{64}$/i.test(f || '') && crypto.timingSafeEqual(esperada, Buffer.from(f, 'hex')));
 }
-const PAYLOAD_OK = p => /^(rec|cal|sg|piel):[A-Za-z0-9_:-]{1,200}$/.test(String(p || ''));
+const PAYLOAD_OK = p => /^(rec|cal|sg|piel|dif):[A-Za-z0-9_:-]{1,200}$/.test(String(p || ''));
 export function entradaYCloud(m) {
   const e = { tel: digitos(m.from), id: m.wamid || m.id, perfil: (m.customerProfile && m.customerProfile.name) || '', tipo: m.type || '' };
   if (m.referral) e.referral = m.referral;   /* llegó desde un anuncio o una publicación de Facebook o Instagram */
@@ -382,6 +384,38 @@ export const waavisocita = onDocumentCreated({ document: 'negocios/{nid}/citas/{
    por WhatsApp: la app deja la orden en waSalida y aquí se le manda el
    mensaje por el WhatsApp del salón. Al confirmar, le llega el aviso a la experta.
    ===================================================================== */
+/* ---------- difusión de una promoción (la lanza administración o recepción desde Clientes) ----------
+   waSalida/<id> con tipo 'difusion': plantilla, video, promoId, promo {pct, hasta}, clienteIds o prueba (un número).
+   Respeta el horario de la Ley 2300 (lo revisa difusion.js) y no le repite la misma promo a nadie. */
+export const wadifusion = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{sid}', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 540, maxInstances: 2 }, async ev => {
+  const x0 = ev.data ? ev.data.data() : null;
+  if (!x0 || x0.tipo !== 'difusion') return;
+  const { nid, sid } = ev.params, neg = db.collection('negocios').doc(nid), refS = neg.collection('waSalida').doc(sid);
+  /* una sola vez aunque el evento llegue repetido */
+  const x = await db.runTransaction(async t => { const d = await t.get(refS); const v = d.data() || {}; if (v.estado) return null; t.update(refS, { estado: 'enviando', iniciadoEn: Date.now() }); return v; });
+  if (!x) return;
+  try {
+    if (!x.plantilla || !/^[a-z0-9_]{1,80}$/.test(x.plantilla)) throw new Error('Falta la plantilla');
+    if (x.promoId && !PROMO_ID_OK(x.promoId)) throw new Error('Promoción no válida');
+    if (!YC_ON) throw new Error('El WhatsApp del salón no está conectado');
+    const q = await db.collection('waNumeros').where('nid', '==', nid).where('canal', '==', 'yc').limit(1).get();
+    if (q.empty) throw new Error('El WhatsApp del salón no está conectado');
+    const desde = q.docs[0].id;
+    const r = await enviarDifusion(x, sid, {
+      leerCliente: async id => { const d = await neg.collection('clientes').doc(String(id)).get(); return d.exists ? { id: d.id, ...d.data() } : null; },
+      marcarCliente: async (id, m) => neg.collection('clientes').doc(String(id)).update({ ...(m.promoId ? { [`difusiones.${m.promoId}`]: m.en, ...(m.promo ? { promo: { ...m.promo, id: m.promoId, enviadaEn: m.en, difusion: m.did } } : {}) } : {}) }).catch(e => logger.warn('No se marcó la clienta ' + id, String(e && e.message || e))),
+      enviar: async (destino, m) => enviarYC(aYCloud(desde, destino, m)),
+      progreso: async p => refS.update({ progreso: p }).catch(() => {}),
+      pausa: () => new Promise(res => setTimeout(res, 350)),
+    });
+    await refS.update({ ...r, terminadoEn: Date.now() });
+    logger.info('Difusión ' + nid + '/' + sid, { estado: r.estado, enviados: r.enviados, fallidos: r.fallidos, omitidos: r.omitidos, prueba: !!x.prueba });
+  } catch (e) {
+    logger.error('Difusión ' + nid + '/' + sid, e);
+    await refS.update({ estado: 'error', error: String(e && e.message || e).slice(0, 200), terminadoEn: Date.now() }).catch(() => {});
+  }
+});
+
 export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{sid}', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 60, maxInstances: 5 }, async ev => {
   const x = ev.data ? ev.data.data() : null;
   if (!x || x.estado || !['confirmar', 'rechazar'].includes(x.tipo)) return;
