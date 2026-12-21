@@ -12,6 +12,16 @@ if [ "$1" = "estado" ]; then
   node scripts/plantillas.mjs estado
   exit 0
 fi
+if [ "$1" = "webhook" ]; then   # revisa que YCloud le avise al asistente cuando el salón contesta a mano (y lo arregla si falta)
+  cd functions
+  export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b 2>/dev/null)"
+  node scripts/webhook-ycloud.mjs
+  exit 0
+fi
+if [ "$1" = "ecos" ]; then   # lo que el salón escribió a mano desde el celular (cada uno calla al asistente en ese chat)
+  gcloud logging read 'resource.labels.service_name="whatsappyc" AND jsonPayload.message=~"^(Eco del salón|Mensaje del salón)"' --project nexora-pos-4bc3b --freshness=${2:-24h} --limit=50 --format='value(timestamp.date("%d/%m %H:%M",tz=America/Bogota),jsonPayload.message,jsonPayload.tel,jsonPayload.tipo,jsonPayload.largo)' | tac
+  exit 0
+fi
 if [ "$1" = "clave-ia" ]; then   # guarda la clave de Gemini (la pega quien la sacó; no se ve en pantalla)
   echo; echo ">> Pega la clave de Gemini y presiona Enter (no se ve mientras la pegas):"
   npx -y firebase-tools@latest functions:secrets:set GEMINI_API_KEY --project nexora-pos-4bc3b
@@ -37,6 +47,8 @@ if [ "$1" = "probar-ia" ]; then  # prueba la clave con unas frases
 fi
 (cd functions && npm ci --silent >/dev/null 2>&1 || true)
 npx -y firebase-tools@latest deploy --only functions --project nexora-pos-4bc3b --non-interactive 2>&1 | tail -14
+# que YCloud le siga avisando al asistente cuando el salón contesta a mano (si falta el evento, lo agrega)
+(cd functions && YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b 2>/dev/null)" node scripts/webhook-ycloud.mjs) || echo "No pude revisar el webhook de YCloud; prueba: bash whatsapp/desplegar.sh webhook"
 if [ "$1" = "plantillas" ]; then
   cd functions
   export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b 2>/dev/null)"

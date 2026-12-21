@@ -193,7 +193,7 @@ async function procesar(body) {
     const v = ch.value || {}, phoneId = v.metadata && v.metadata.phone_number_id;
     if (!phoneId) continue;
     if (ch.field === 'smb_message_echoes') {            /* el salón escribió desde su app de WhatsApp Business */
-      for (const m of v.message_echoes || []) await manejar(phoneId, { tel: m.to, id: m.id, eco: true, texto: (m.text && m.text.body) || '', ...(m.timestamp ? { ecoTs: Number(m.timestamp) * 1000 } : {}) });
+      for (const m of v.message_echoes || []) await manejar(phoneId, { tel: m.to, id: m.id, eco: true, tipo: m.type || '', texto: (m.text && m.text.body) || '', ...(m.timestamp ? { ecoTs: Number(m.timestamp) * 1000 } : {}) });
       continue;
     }
     if (ch.field !== 'messages') continue;
@@ -252,6 +252,8 @@ export function entradaYCloud(m) {
   else e.texto = '';
   return e;
 }
+/* YCloud avisa de lo que el salón manda desde su celular con cualquiera de estos dos eventos (hay que tenerlos marcados en el webhook) */
+export const EVENTOS_ECO = new Set(['whatsapp.smb.message.echoes', 'whatsapp.smb.message.created']);
 const CANAL_YC = new Set();
 function marcarCanalYC(num, wabaId) { if (!num || CANAL_YC.has(num)) return; CANAL_YC.add(num); db.collection('waNumeros').doc(num).set({ canal: 'yc', ...(wabaId ? { wabaId } : {}) }, { merge: true }).catch(() => {}); }
 export async function procesarYCloud(ev) {
@@ -261,9 +263,12 @@ export async function procesarYCloud(ev) {
     const r = await atenderCon(negocio, e, x => llamarYC('/whatsapp/messages/sendDirectly', aYCloud(negocio, e.tel, x)));
     marcarCanalYC(negocio, m.wabaId);
     if (m.id && r && r.length) llamarYC(`/whatsapp/inboundMessages/${encodeURIComponent(m.id)}/markAsRead`).catch(() => {});   /* "visto" solo si el asistente contestó */
-  } else if (ev.type === 'whatsapp.smb.message.echoes') {      /* el salón escribió desde su celular */
-    const m = ev.whatsappMessage || {};
-    if (digitos(m.from) && digitos(m.to)) await atenderCon(digitos(m.from), { tel: digitos(m.to), id: m.wamid || m.id, eco: true, texto: (m.text && m.text.body) || '' }, async () => {});
+  } else if (EVENTOS_ECO.has(ev.type)) {      /* el salón escribió desde su celular (app WhatsApp Business en coexistencia) */
+    const m = ev.whatsappMessage || ev.whatsappSmbMessage || ev.message || {};
+    const negocio = digitos(m.from), cliente = digitos(m.to);
+    if (!negocio || !cliente) { logger.warn('Mensaje del salón sin número de la clienta: no se puede pausar ese chat', { evento: ev.type, tipo: m.type || '' }); return; }
+    logger.info('Eco del salón', { evento: ev.type, tel: cliente.slice(-4), tipo: m.type || '', largo: String((m.text && m.text.body) || '').length });
+    await atenderCon(negocio, { tel: cliente, id: m.wamid || m.id, eco: true, tipo: m.type || '', texto: (m.text && m.text.body) || '' }, async () => {});
   }
 }
 

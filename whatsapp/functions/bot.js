@@ -367,6 +367,18 @@ export function respuestaFrecuente(k, cfg) {
   if (k === 'ubicacion') { const m = mapaDe(cfg); return `📍 Estamos en *${dir || 'Barranquilla'}*${m ? '\n🗺️ Cómo llegar: ' + m : ''}`; }
   return `🕘 Atendemos ${DIAS_TXT(R.dias)} de ${horaTxt(R.ap)} a ${horaTxt(R.ci)}\n\nPor aquí puedes agendar a cualquier hora, también de noche 🌙`;
 }
+/* un mensaje "enlatado" (saludo del anuncio, bienvenida, ausencia) es largo; lo que escribe una persona del salón casi nunca */
+const ECO_LARGO = 60;
+export const pareceEnlatado = texto => String(texto || '').trim().length >= ECO_LARGO;
+/* ¿el mensaje que salió del celular del salón es automático (no calla al asistente)? Lo es si trae un texto conocido,
+   si salió al instante (ECO_INSTANTE: nadie alcanza a leer y escribir tan rápido), o si es largo y salió segundos después
+   de que escribiera la clienta. Una respuesta corta escrita a mano, una foto o un audio es una persona */
+const ECO_INSTANTE = 6;
+export const esEcoAutomatico = (entrada, s, cfg, ahoraMs) => {
+  if (ecoAutomatico(entrada.texto, cfg)) return true;
+  const hace = s && s.ultEntrada ? ahoraMs - s.ultEntrada : Infinity;
+  return hace < ECO_INSTANTE * 1000 || (hace < ECO_SEG * 1000 && pareceEnlatado(entrada.texto));
+};
 export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); if (!t) return false; if (ECO_AUTO.test(t)) return true; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
 export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const ahora = ahoraBog(ahoraMs);
@@ -387,11 +399,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
      NO son una persona: llegan con el texto conocido, segundos después del mensaje del cliente, o justo antes
      de su primer mensaje (el saludo del anuncio). Esos no callan al asistente. */
   if (entrada.eco) {
-    if (ecoAutomatico(entrada.texto, cfg) || (s.ultEntrada && ahoraMs - s.ultEntrada < ECO_SEG * 1000)) { if (String(entrada.texto || '').length > 80) s.saludoAutoEn = ahoraMs; await store.guardarSesion(tel, s); return []; }
+    if (esEcoAutomatico(entrada, s, cfg, ahoraMs)) { if (String(entrada.texto || '').length > 80) s.saludoAutoEn = ahoraMs; await store.guardarSesion(tel, s); return []; }
     const quieto = !s.ultEntrada || ahoraMs - s.ultEntrada > 30 * 60000;
-    s.manualHasta = ahoraMs + pausaMs(cfg); s.ecoSolo = quieto ? ahoraMs : 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
+    /* ecoSolo: solo si fue un mensaje largo (parece el saludo de un anuncio); lo que escribe una persona nunca se deshace solo */
+    s.manualHasta = ahoraMs + pausaMs(cfg); s.manualDesde = ahoraMs; s.ecoSolo = quieto && pareceEnlatado(entrada.texto) ? ahoraMs : 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
   }
-  /* el cliente escribió segundos después de un mensaje del salón en un chat quieto: era el saludo del anuncio, no una persona */
+  /* el cliente escribió segundos después de un mensaje largo del salón en un chat quieto: era el saludo del anuncio, no una persona */
   if (s.manualHasta && s.ecoSolo && ahoraMs - s.ecoSolo < ECO_SEG * 1000) { s.manualHasta = 0; s.ecoSolo = 0; }
   s.ultEntrada = ahoraMs;
   /* ¿pregunta dónde quedan o el horario? Primero las frases conocidas; si no, y parece una pregunta, lo decide la IA
@@ -403,8 +416,10 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     const k = ia && String(ia.intencion || '');
     return k === 'ubicacion' ? (HORA_RE.test(norm(texto)) ? 'ambos' : 'ubicacion') : k === 'horario' ? 'horario' : null;
   };
-  /* "¿dónde quedan?" / "¿a qué hora abren?": eso se contesta siempre, aunque una persona del salón esté atendiendo el chat */
-  const enPausa = (s.manualHasta && ahoraMs < s.manualHasta) || (s.humanoHasta && ahoraMs < s.humanoHasta);
+  /* "¿dónde quedan?" / "¿a qué hora abren?": se contesta aunque la clienta haya pedido una persona y nadie le haya escrito todavía.
+     Si alguien del salón ya contestó a mano en el chat (manualHasta), el asistente no dice nada, ni eso: la conversación es del salón */
+  const enManual = s.manualHasta && ahoraMs < s.manualHasta;
+  const enPausa = !enManual && s.humanoHasta && ahoraMs < s.humanoHasta;
   const faqSiempre = enPausa && !entrada.opcion && entrada.texto && !entrada.eco ? await faqDe(entrada.texto) : null;
   if (faqSiempre) { await store.guardarSesion(tel, s); return [txt(respuestaFrecuente(faqSiempre, cfg))]; }
   if (s.manualHasta && ahoraMs < s.manualHasta) {   /* mientras tanto no contesta nada, ni botones viejos */
