@@ -1109,7 +1109,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1797725180';
+const APP_VER = '1797874042';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -3848,9 +3848,11 @@ function cumpleAjustesHTML() {
   const hoy = S.clientes.filter(cumpleHoy).length, conFecha = S.clientes.filter(x => x.cumple).length;
   return `<div class="card pad" style="max-width:640px;margin-top:16px">
     <h3 class="sec-t" style="margin:0 0 6px">Descuento de cumpleaños</h3>
-    <p class="muted small" style="margin:0 0 12px">El día de su cumpleaños el cliente tiene este descuento en todo lo que se haga ese día. Si paga en varias ventas, se va gastando hasta completar el valor. La caja lo aplica sola cuando escoges al cliente, y la app te avisa quién cumple hoy para felicitarlo por WhatsApp con el mensaje listo.</p>
+    <p class="muted small" style="margin:0 0 12px">El día de su cumpleaños el cliente tiene este descuento en todo lo que se haga ese día. En porcentaje, se aplica en cada venta de ese día; en valor fijo, se va gastando hasta completar el valor. No se suma con el beneficio del pasaporte: va solo el más alto. La caja lo aplica sola cuando escoges al cliente, y la app te avisa quién cumple hoy para felicitarlo por WhatsApp con el mensaje listo.</p>
     <label class="chk"><input type="checkbox" id="cd_on" ${c.activa !== false ? 'checked' : ''}> Dar descuento de cumpleaños</label>
-    <div class="field" style="margin-top:10px;max-width:260px"><label>Valor del descuento</label><input class="inp money" id="cd_v" inputmode="numeric" value="${num(k.valor)}"></div>
+    <div class="grid2" style="margin-top:10px;max-width:440px"><div class="field"><label>Tipo de descuento</label><select class="inp" id="cd_t" data-ch="cdTipo"><option value="pct" ${k.tipo === 'pct' ? 'selected' : ''}>Porcentaje (%)</option><option value="valor" ${k.tipo === 'valor' ? 'selected' : ''}>Valor fijo ($)</option></select></div>
+      <div class="field" id="cd_pf" style="${k.tipo === 'pct' ? '' : 'display:none'}"><label>Porcentaje</label><input class="inp" id="cd_p" type="number" min="1" max="100" step="any" value="${k.pct}"></div>
+      <div class="field" id="cd_vf" style="${k.tipo === 'valor' ? '' : 'display:none'}"><label>Valor del descuento</label><input class="inp money" id="cd_v" inputmode="numeric" value="${num(k.valor)}"></div></div>
     <div class="field"><label>Mensaje de WhatsApp</label><textarea class="inp" id="cd_msg" rows="3">${esc(k.msg)}</textarea>
       <p class="muted small" style="margin-top:4px">{nombre} se cambia por el nombre del cliente, {valor} por el descuento y {negocio} por el nombre del salón.</p></div>
     <p class="small" style="margin:4px 0 12px">${conFecha} ${conFecha === 1 ? 'cliente tiene' : 'clientes tienen'} el cumpleaños registrado · ${hoy} ${hoy === 1 ? 'cumple' : 'cumplen'} hoy.</p>
@@ -3864,9 +3866,11 @@ A.pasMuestra = async () => {
 };
 A.pasFondoQuitar = async () => { await DB.del('config', 'pasaporteFondo'); logAct('ajustes', 'Quitó el diseño del pasaporte digital'); toast('Listo: queda el diseño de la app', 'ok'); };
 A.saveCumpleDesc = () => {
+  const tipo = $('#cd_t') ? $('#cd_t').value : 'valor', pct = Math.min(100, Math.max(0, parseFloat($('#cd_p') ? $('#cd_p').value : '') || 0));
   let v = parseMoney($('#cd_v').value); if (v > 0 && v < 1000) v *= 1000;
-  DB.update('config', 'general', { cumpleDesc: { activa: $('#cd_on').checked, valor: v, msg: $('#cd_msg').value.trim() || CUMPLE_MSG } });
-  logAct('ajustes', `Descuento de cumpleaños: ${$('#cd_on').checked ? money(v) : 'apagado'}`);
+  if ($('#cd_on').checked && (tipo === 'pct' ? !(pct > 0) : !(v > 0))) return toast(tipo === 'pct' ? 'Escribe el porcentaje' : 'Escribe el valor del descuento', 'err');
+  DB.update('config', 'general', { cumpleDesc: { activa: $('#cd_on').checked, tipo, pct, valor: v, msg: $('#cd_msg').value.trim() || CUMPLE_MSG } });
+  logAct('ajustes', `Descuento de cumpleaños: ${$('#cd_on').checked ? (tipo === 'pct' ? num(pct) + ' %' : money(v)) : 'apagado'}`);
   toast('Guardado', 'ok');
 };
 A.saveCuponera = () => {
@@ -5093,7 +5097,7 @@ function vVender() {
         <div class="x it-links">${pelu ? `<button class="lnk" data-act="vItemEditar" data-id="${i.id}">Editar</button> · ` : ''}<button class="lnk" data-act="vNota" data-id="${i.id}">${i.nota ? 'Editar nota' : '+ Nota'}</button>${pp ? '' : ` · ${money(i.precio)} c/u`}</div></div>`).join('') : '<div class="empty">Toca los productos para agregarlos a la venta</div>'}
       ${pelu ? `<div class="v-extra"><button class="lnk small" data-act="vLibre">+ Algo que no está en la lista</button><button class="lnk small" data-act="vGarantia">+ Retoque por garantía (sin cobro)</button><button class="lnk small" data-act="vInvitacion">+ Tarjeta "Invita a una amiga"</button>${vMatHTML()}</div>` : ''}</div>
     <div class="acct-f">
-      ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
+      ${dv.desc ? `<div class="tot"><span>Subtotal</span><span>${money(subtotal)}</span></div>${cupv ? `<div class="tot cup-desc"><span>🎁 Cuponera ${cupv.pct}%</span><span>− ${money(cupv.desc)}</span></div>` : ''}${cumv ? `<div class="tot cup-desc"><span>🎂 Cumpleaños${cumv.pct ? ' ' + num(cumv.pct) + '%' : ''}</span><span>− ${money(cumv.desc)}</span></div>` : ''}` : ''}
       ${pelu && cart.some(i => i.tipo !== 'producto') ? canjeHTML(dv) + modeloHTML(dv) + eqHTML(dv) : ''}
       ${dv.man ? `<div class="tot cup-desc v-dman"><span>✂️ ${esc(dv.txtMan)} <button class="lnk small" data-act="vDescuento">Cambiar</button></span><span>− ${money(dv.man.desc)}</span></div>` : ''}
       ${cart.length && !dv.canje && !dv.modelo && ((pp && !dv.man) || (pelu && !S.vGift)) ? `<div class="v-dadd">${pp && !dv.man ? '<button class="lnk small" data-act="vDescuento">+ Descuento al cliente</button>' : ''}${pelu && !S.vGift ? '<button class="lnk small" data-act="vGift">🎁 Pagar con gift card</button>' : ''}</div>` : ''}
@@ -5912,18 +5916,29 @@ function diasParaCumple(c) {
 }
 const cuandoCumple = n => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
 /* ===================== DESCUENTO DE CUMPLEAÑOS =====================
-   El día de su cumpleaños el cliente tiene un descuento en pesos (50.000 si no se cambia)
-   para todo lo que se haga ese día: si paga en varias ventas, se va gastando hasta el tope.
+   El día de su cumpleaños el cliente tiene un descuento en todo lo que se haga ese día:
+   - en porcentaje (10 % si no se cambia): se aplica en cada venta de ese día;
+   - o un valor fijo en pesos: si paga en varias ventas, se va gastando hasta el tope.
+   No se suma con el beneficio del pasaporte (cuponera): va solo el más alto.
    La app avisa quién cumple hoy para escribirle por WhatsApp con el mensaje listo. */
 const CUMPLE_MSG = '¡Feliz cumpleaños, {nombre}! 🎂 En {negocio} queremos celebrarte: hoy tienes {valor} de descuento en todo lo que te hagas. ¡Te esperamos!';
-const cumpleCfg = () => { const c = (S.cfg && S.cfg.cumpleDesc) || {}; return { activa: esPelu() && c.activa !== false, valor: Math.max(0, Number(c.valor ?? 50000) || 0), msg: c.msg || CUMPLE_MSG }; };
+const cumpleCfg = () => {
+  const c = (S.cfg && S.cfg.cumpleDesc) || {};
+  const tipo = c.tipo === 'pct' || c.tipo === 'valor' ? c.tipo : (c.valor != null ? 'valor' : 'pct');
+  const pct = Math.min(100, Math.max(0, Number(c.pct ?? 10) || 0)), valor = Math.max(0, Number(c.valor ?? 50000) || 0);
+  const activa = esPelu() && c.activa !== false;
+  return { activa, tipo, pct, valor, on: activa && (tipo === 'pct' ? pct > 0 : valor > 0), txt: tipo === 'pct' ? `${num(pct)} %` : money(valor).replace('$ ', '$'), msg: c.msg || CUMPLE_MSG };
+};
 const cumpleUsadoHoy = c => (c && c.cumpleDesc && c.cumpleDesc.dia === hoyStr() ? Number(c.cumpleDesc.usado) || 0 : 0);
-const cumpleRestante = c => { const k = cumpleCfg(); return k.activa && k.valor > 0 && cumpleHoy(c) ? Math.max(0, k.valor - cumpleUsadoHoy(c)) : 0; };
+/* lo que le queda hoy del descuento en pesos (con porcentaje no se acaba: se aplica en cada venta del día) */
+const cumpleRestante = c => { const k = cumpleCfg(); return k.on && k.tipo === 'valor' && cumpleHoy(c) ? Math.max(0, k.valor - cumpleUsadoHoy(c)) : 0; };
+/* cuánto le toca de descuento de cumpleaños sobre esta cuenta */
+const cumpleDescDe = (c, base) => { const k = cumpleCfg(); if (!k.on || !c || !cumpleHoy(c) || !(base > 0)) return 0; return k.tipo === 'pct' ? Math.round(base * k.pct / 100) : Math.min(cumpleRestante(c), base); };
 const cumpleAvisadoHoy = c => !!(c && c.cumpleAvisado === hoyStr());
 function waCumple(c) {
   if (!c || !String(c.telefono || '').replace(/\D/g, '')) return '';
   const nom = String(c.nombre || '').split(' ')[0], k = cumpleCfg();
-  const t = k.activa && k.valor > 0 ? k.msg.replace(/\{nombre\}/g, nom).replace(/\{negocio\}/g, S.cfg.nombre || 'nuestro salón').replace(/\{valor\}/g, money(k.valor).replace('$ ', '$'))
+  const t = k.on ? k.msg.replace(/\{nombre\}/g, nom).replace(/\{negocio\}/g, S.cfg.nombre || 'nuestro salón').replace(/\{valor\}/g, k.txt)
     : `¡Feliz cumpleaños, ${nom}! 🎂 En ${S.cfg.nombre || 'nuestro salón'} queremos celebrarte: tienes un detalle esperándote en tu próxima visita. ¡Te esperamos!`;
   return `https://wa.me/${telWa(c.telefono)}?text=${encodeURIComponent(t)}`;
 }
@@ -5936,8 +5951,9 @@ A.cumpleAvisar = el => {
 };
 A.cumpleYaAvisado = el => { const c = S.clientes.find(x => x.id === el.dataset.id); if (!c) return; DB.update('clientes', c.id, { cumpleAvisado: hoyStr(), cumpleAvisadoPor: S.user.nombre }); toast('Listo, queda como felicitado', 'ok'); };
 CH.vCumple = el => { S.vCumpleOff = !el.checked; render(); };
+CH.cdTipo = el => { $('#cd_pf').style.display = el.value === 'pct' ? '' : 'none'; $('#cd_vf').style.display = el.value === 'valor' ? '' : 'none'; };
 const proximosCumples = (dias = 7) => S.clientes.map(c => ({ c, n: diasParaCumple(c) })).filter(x => x.n != null && x.n <= dias).sort((a, b) => a.n - b.n || String(a.c.nombre).localeCompare(String(b.c.nombre), 'es'));
-const avisoCumple = c => { if (!cumpleHoy(c)) { const n = diasParaCumple(c); return n && n <= 15 ? `<div class="cumple-aviso prox">🎂 <b>Cumple años ${cuandoCumple(n)}</b> (${esc(cumpleTxt(c.cumple))}). Tenlo presente para su detalle.</div>` : ''; } const k = cumpleCfg(), r = cumpleRestante(c); return `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> ${k.activa && k.valor ? (r ? `Tiene <b>${money(r)}</b> de descuento en todo lo de hoy.` : 'Ya usó hoy su descuento de cumpleaños.') : 'Recuerda su detalle.'}${waCumple(c) && !cumpleAvisadoHoy(c) ? ` <button class="lnk" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button>` : ''}</div>`; };
+const avisoCumple = c => { if (!cumpleHoy(c)) { const n = diasParaCumple(c); return n && n <= 15 ? `<div class="cumple-aviso prox">🎂 <b>Cumple años ${cuandoCumple(n)}</b> (${esc(cumpleTxt(c.cumple))}). Tenlo presente para su detalle.</div>` : ''; } const k = cumpleCfg(), r = cumpleRestante(c); return `<div class="cumple-aviso">🎂 <b>Hoy es su cumpleaños.</b> ${k.on ? (k.tipo === 'pct' ? `Tiene <b>${num(k.pct)} %</b> de descuento en todo lo de hoy.` : r ? `Tiene <b>${money(r)}</b> de descuento en todo lo de hoy.` : 'Ya usó hoy su descuento de cumpleaños.') : 'Recuerda su detalle.'}${waCumple(c) && !cumpleAvisadoHoy(c) ? ` <button class="lnk" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button>` : ''}</div>`; };
 
 /* ---------- selector de cliente (buscar o crear) ---------- */
 function clientePickerHTML(pre) {
@@ -6450,11 +6466,16 @@ function vPeluCabecera() {
 }
 CH.vEst = el => { S.vEst = el.value; saveCartMeta(); };
 function cumpleCabeceraHTML(c) {
-  const r = S.vFecha ? 0 : cumpleRestante(c); if (!r) return '';
+  const k = cumpleCfg(); if (S.vFecha || !k.on || !c || !cumpleHoy(c)) return '';
+  if (k.tipo === 'pct') return `<label class="cup-venta cumple"><input type="checkbox" data-ch="vCumple" ${S.vCumpleOff ? '' : 'checked'}> 🎂 <span><b>Cumpleaños:</b> ${num(k.pct)} % de descuento en esta venta</span></label>`;
+  const r = cumpleRestante(c); if (!r) return '';
   return `<label class="cup-venta cumple"><input type="checkbox" data-ch="vCumple" ${S.vCumpleOff ? '' : 'checked'}> 🎂 <span><b>Cumpleaños:</b> ${money(r)} de descuento en esta venta${cumpleUsadoHoy(c) ? ' (lo que le queda de hoy)' : ''}</span></label>`;
 }
+/* hoy le toca el de cumpleaños y es igual o mayor que el del pasaporte: el pasaporte queda para la próxima visita */
+const cumpleGanaCupon = c => { const k = cumpleCfg(), q = cupCfg(); return !S.vFecha && !S.vCumpleOff && k.on && k.tipo === 'pct' && c && cumpleHoy(c) && k.pct >= q.pct; };
 function cuponCabeceraHTML(c) {
   const k = cupCfg(); if (!k.activa || !c) return '';
+  if (cuponLleno(c) && cumpleGanaCupon(c)) return `<div class="row between small" style="gap:8px;margin-top:6px"><span class="muted">🎁 ${esc(k.nombre)} completo</span><span class="muted">hoy va el de cumpleaños (no se suman); su beneficio queda para la próxima visita</span></div>`;
   if (cuponLleno(c)) return `<label class="cup-venta"><input type="checkbox" data-ch="vCupon" ${S.vCuponOff ? '' : 'checked'}> 🎁 <span><b>${esc(k.nombre)} completo:</b> beneficio de ${k.pct} % en esta venta${k.beneficio !== k.pct + ' % en tu ritual' ? ' · ' + esc(k.beneficio) : ''}</span></label>`;
   return `<div class="row between small" style="gap:8px;margin-top:6px"><span class="muted">${esc(k.nombre)}</span><span>${sellosHTML(c)} <span class="muted">${sellosDe(c)}/${k.meta} · esta visita suma 1</span></span></div>`;
 }
@@ -6677,14 +6698,16 @@ function cuponTrasVenta(v, vid) {
   }
   if (llenos.length) setTimeout(() => cupAvisoModal(llenos), 350);
 }
-/* todos los descuentos automáticos de la venta: primero la cuponera (%), después el cumpleaños ($) */
+/* los descuentos automáticos de la venta: el del pasaporte (cuponera) y el de cumpleaños NO se suman, va solo el más alto.
+   Si gana el de cumpleaños (o empatan), la cuponera no se gasta: su beneficio queda para la próxima visita */
 function descuentosVenta(subtotal) {
-  const cup = cuponVenta(subtotal), c = S.vCliente && gCliente(S.vCliente.id);
-  const resto = subtotal - (cup ? cup.desc : 0), r = !S.vCumpleOff && !S.vFecha ? cumpleRestante(c) : 0;
-  const cum = r > 0 && resto > 0 ? { desc: Math.min(r, resto) } : null;
+  let cup = cuponVenta(subtotal); const c = S.vCliente && gCliente(S.vCliente.id), k = cumpleCfg();
+  const r = !S.vCumpleOff && !S.vFecha ? cumpleDescDe(c, subtotal) : 0;
+  let cum = r > 0 ? { desc: r, ...(k.tipo === 'pct' ? { pct: k.pct } : {}) } : null;
+  if (cup && cum) { if (cum.desc >= cup.desc) cup = null; else cum = null; }
   const desc = (cup ? cup.desc : 0) + (cum ? cum.desc : 0);
-  const descuento = !desc ? null : cup && !cum ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
-    : { tipo: 'valor', valor: desc, motivo: cup ? `Cuponera ${cup.pct}% + cumpleaños` : 'Cumpleaños', por: S.user.nombre };
+  const descuento = !desc ? null : cup ? { tipo: 'pct', valor: cup.pct, motivo: 'Cuponera completa', por: S.user.nombre }
+    : cum.pct ? { tipo: 'pct', valor: cum.pct, motivo: 'Cumpleaños', por: S.user.nombre } : { tipo: 'valor', valor: cum.desc, motivo: 'Cumpleaños', por: S.user.nombre };
   return { cup, cum, desc, descuento };
 }
 /* si se anula la venta, la cuponera vuelve a como estaba */
@@ -6936,7 +6959,7 @@ function cumplesCardHTML() {
   const l = proximosCumples(7); if (!l.length) return '';
   const k = cumpleCfg(), hayHoy = l.some(x => x.n === 0);
   return `<div class="card pad cumples" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 8px">Cumpleaños de esta semana</h3>
-    ${hayHoy && k.activa && k.valor ? `<p class="muted small" style="margin:-4px 0 8px">Quien cumple hoy tiene ${money(k.valor)} de descuento en todo lo que se haga hoy. Escríbele para que venga.</p>` : ''}
+    ${hayHoy && k.on ? `<p class="muted small" style="margin:-4px 0 8px">Quien cumple hoy tiene ${k.txt} de descuento en todo lo que se haga hoy. Escríbele para que venga.</p>` : ''}
     ${l.map(({ c, n }) => `<div class="list-row"><span><button class="lnk" data-act="clVer" data-id="${c.id}"><b>${esc(c.nombre)}</b></button> <span class="muted">· ${cumpleTxt(c.cumple)}</span></span><span class="row wrap" style="gap:8px;justify-content:flex-end">${n === 0 ? '<span class="tag cumple">Hoy 🎂</span>' : `<span class="muted small">${cuandoCumple(n)}</span>`}${n !== 0 ? '' : cumpleAvisadoHoy(c) ? '<span class="tag ok">Felicitado ✓</span>' : waCumple(c) ? `<button class="btn sm pri" data-act="cumpleAvisar" data-id="${c.id}">Felicitar por WhatsApp</button><button class="btn sm" data-act="cumpleYaAvisado" data-id="${c.id}">Ya le escribí</button>` : '<span class="muted small">Sin celular</span>'}</span></div>`).join('')}</div>`;
 }
 A.clNuevo = () => {

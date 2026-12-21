@@ -692,14 +692,19 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
     /* lo que va con la cita ya confirmada (cumpleaños, pasaporte, políticas). Si queda por confirmar, eso lo manda recepción al confirmarla */
     if (!porConf) {
       const cup = cfg.cuponera || {}, cdc = cfg.cumpleDesc || {};
+      /* descuento de cumpleaños: en % (10 % si no se cambia) o en pesos. No se suma con el del pasaporte: va el más alto */
+      let cumplePct = 0;
       if (cfg.tipo === 'peluqueria' && cdc.activa !== false && esCumple(cd.cumple, s.d.fecha)) {
-        const val = Number(cdc.valor ?? 50000) || 0;
-        if (val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes un regalo de *${money(val)}* en tu ritual.`;
+        const tipo = cdc.tipo === 'pct' || cdc.tipo === 'valor' ? cdc.tipo : (cdc.valor != null ? 'valor' : 'pct');
+        const pct = Number(cdc.pct ?? 10) || 0, val = Number(cdc.valor ?? 50000) || 0;
+        if (tipo === 'pct' && pct > 0) { cumplePct = pct; extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes *${pct} % de descuento* en todo lo que te hagas.`; }
+        else if (tipo === 'valor' && val > 0) extra += `\n\n🎂 ¡Ese día es tu cumpleaños! Tienes un regalo de *${money(val)}* en tu ritual.`;
       }
       if (cup.activa !== false && cfg.tipo === 'peluqueria') {
         const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || `${pct} % en tu ritual`;
         const sel = Number(cd.sellos) || 0;
-        extra += sel >= meta ? `\n\n🎁 En esta visita recibes tu beneficio exclusivo por completar tu *${pas}*: ${ben}.`
+        extra += sel >= meta && cumplePct >= pct ? `\n\n🎁 Ya completaste tu *${pas}*: como ese día va tu descuento de cumpleaños, tu beneficio queda guardado para tu próxima visita.`
+          : sel >= meta ? `\n\n🎁 En esta visita recibes tu beneficio exclusivo por completar tu *${pas}*: ${ben}.`
           : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* visitas en tu *${pas}*: ${meta - sel === 1 ? 'con la próxima recibes' : `te faltan ${meta - sel} para`} un beneficio exclusivo.`
           : `\n\n💗 Cada visita suma un sello en tu *${pas}*: al completar ${meta} recibes un beneficio exclusivo.`;
       }
