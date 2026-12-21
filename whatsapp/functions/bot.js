@@ -372,25 +372,23 @@ const ECO_LARGO = 60;
 export const pareceEnlatado = texto => String(texto || '').trim().length >= ECO_LARGO;
 /* ¿el mensaje que salió del celular del salón es automático (no calla al asistente)?
    El celular solo manda solo: el mensaje de bienvenida (primer mensaje de la clienta o después de 14 días sin escribir),
-   el de ausencia (fuera del horario) y el saludo de un anuncio. Por eso es automático si:
+   el de ausencia (fuera del horario) y el saludo de un anuncio (llega antes del primer mensaje). Por eso es automático si:
    - es uno de los textos automáticos que el salón anotó (cfg.waEcosAuto), o
-   - salió al instante (ECO_INSTANTE: nadie alcanza a leer y contestar tan rápido), o
    - trae frases de bienvenida/ausencia y el chat estaba quieto (el saludo del anuncio llega antes que la clienta), o
-   - parece enlatado (largo o con frases de bienvenida/ausencia), salió segundos después de la clienta (ECO_SEG)
-     Y era su primer mensaje o es fuera del horario (los únicos momentos en que el celular contesta solo).
-   Todo lo demás es una persona del salón, también las respuestas rápidas ("/hola", "/agendar"…): aunque sean largas,
-   las manda alguien con la conversación andando, y el asistente se calla en ese chat. */
+   - era el primer mensaje de la clienta o es fuera del horario, y salió al instante (ECO_INSTANTE) o es largo/enlatado
+     y salió segundos después (ECO_SEG).
+   Con la conversación andando y en horario, TODO lo que sale del celular es una persona del salón (un "Buen día"
+   escrito mientras la clienta tocaba botones, una presentación larga, una respuesta rápida "/hola"…): el asistente se calla. */
 const ECO_INSTANTE = 6, PRIMER_DIAS = 14;
 export const fueraDeHorario = (cfg, ahoraMs) => { const R = reglas(cfg || {}), a = ahoraBog(ahoraMs); return !R.dias.includes(dowDe(a.fecha)) || R.cerrados.has(a.fecha) || a.min < R.ap || a.min >= R.ci; };
 export const esEcoAutomatico = (entrada, s, cfg, ahoraMs) => {
   if (ecoConfigurado(entrada.texto, cfg)) return true;
   const hace = s && s.ultEntrada ? ahoraMs - s.ultEntrada : Infinity;
-  if (hace < ECO_INSTANTE * 1000) return true;
-  if (hace > 30 * 60000 && ECO_AUTO.test(norm(entrada.texto))) return true;   /* chat quieto: el saludo del anuncio llega antes del primer mensaje */
-  if (hace >= ECO_SEG * 1000) return false;
-  const enlatado = pareceEnlatado(entrada.texto) || ECO_AUTO.test(norm(entrada.texto));
+  const frase = ECO_AUTO.test(norm(entrada.texto));
+  if (hace > 30 * 60000) return frase;                    /* chat quieto: solo el saludo del anuncio */
   const primero = !s.entradaAnt || s.ultEntrada - s.entradaAnt > PRIMER_DIAS * 86400000;
-  return enlatado && (primero || fueraDeHorario(cfg, s.ultEntrada));
+  if (!primero && !fueraDeHorario(cfg, s.ultEntrada)) return false;   /* conversación andando en horario: es una persona */
+  return hace < ECO_INSTANTE * 1000 || (hace < ECO_SEG * 1000 && (frase || pareceEnlatado(entrada.texto)));
 };
 const ecoConfigurado = (texto, cfg) => { const t = norm(texto); if (!t) return false; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
 export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); return !!t && (ECO_AUTO.test(t) || ecoConfigurado(texto, cfg)); };
