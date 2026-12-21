@@ -370,16 +370,30 @@ export function respuestaFrecuente(k, cfg) {
 /* un mensaje "enlatado" (saludo del anuncio, bienvenida, ausencia) es largo; lo que escribe una persona del salón casi nunca */
 const ECO_LARGO = 60;
 export const pareceEnlatado = texto => String(texto || '').trim().length >= ECO_LARGO;
-/* ¿el mensaje que salió del celular del salón es automático (no calla al asistente)? Lo es si trae un texto conocido,
-   si salió al instante (ECO_INSTANTE: nadie alcanza a leer y escribir tan rápido), o si es largo y salió segundos después
-   de que escribiera la clienta. Una respuesta corta escrita a mano, una foto o un audio es una persona */
-const ECO_INSTANTE = 6;
+/* ¿el mensaje que salió del celular del salón es automático (no calla al asistente)?
+   El celular solo manda solo: el mensaje de bienvenida (primer mensaje de la clienta o después de 14 días sin escribir),
+   el de ausencia (fuera del horario) y el saludo de un anuncio. Por eso es automático si:
+   - es uno de los textos automáticos que el salón anotó (cfg.waEcosAuto), o
+   - salió al instante (ECO_INSTANTE: nadie alcanza a leer y contestar tan rápido), o
+   - trae frases de bienvenida/ausencia y el chat estaba quieto (el saludo del anuncio llega antes que la clienta), o
+   - parece enlatado (largo o con frases de bienvenida/ausencia), salió segundos después de la clienta (ECO_SEG)
+     Y era su primer mensaje o es fuera del horario (los únicos momentos en que el celular contesta solo).
+   Todo lo demás es una persona del salón, también las respuestas rápidas ("/hola", "/agendar"…): aunque sean largas,
+   las manda alguien con la conversación andando, y el asistente se calla en ese chat. */
+const ECO_INSTANTE = 6, PRIMER_DIAS = 14;
+export const fueraDeHorario = (cfg, ahoraMs) => { const R = reglas(cfg || {}), a = ahoraBog(ahoraMs); return !R.dias.includes(dowDe(a.fecha)) || R.cerrados.has(a.fecha) || a.min < R.ap || a.min >= R.ci; };
 export const esEcoAutomatico = (entrada, s, cfg, ahoraMs) => {
-  if (ecoAutomatico(entrada.texto, cfg)) return true;
+  if (ecoConfigurado(entrada.texto, cfg)) return true;
   const hace = s && s.ultEntrada ? ahoraMs - s.ultEntrada : Infinity;
-  return hace < ECO_INSTANTE * 1000 || (hace < ECO_SEG * 1000 && pareceEnlatado(entrada.texto));
+  if (hace < ECO_INSTANTE * 1000) return true;
+  if (hace > 30 * 60000 && ECO_AUTO.test(norm(entrada.texto))) return true;   /* chat quieto: el saludo del anuncio llega antes del primer mensaje */
+  if (hace >= ECO_SEG * 1000) return false;
+  const enlatado = pareceEnlatado(entrada.texto) || ECO_AUTO.test(norm(entrada.texto));
+  const primero = !s.entradaAnt || s.ultEntrada - s.entradaAnt > PRIMER_DIAS * 86400000;
+  return enlatado && (primero || fueraDeHorario(cfg, s.ultEntrada));
 };
-export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); if (!t) return false; if (ECO_AUTO.test(t)) return true; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
+const ecoConfigurado = (texto, cfg) => { const t = norm(texto); if (!t) return false; return ((cfg && cfg.waEcosAuto) || []).some(x => { const n = norm(x); return n.length >= 6 && t.includes(n); }); };
+export const ecoAutomatico = (texto, cfg) => { const t = norm(texto); return !!t && (ECO_AUTO.test(t) || ecoConfigurado(texto, cfg)); };
 export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   const ahora = ahoraBog(ahoraMs);
   const tel = String(entrada.tel || '').replace(/\D/g, '');
@@ -406,6 +420,7 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   }
   /* el cliente escribió segundos después de un mensaje largo del salón en un chat quieto: era el saludo del anuncio, no una persona */
   if (s.manualHasta && s.ecoSolo && ahoraMs - s.ecoSolo < ECO_SEG * 1000) { s.manualHasta = 0; s.ecoSolo = 0; }
+  if (s.ultEntrada) s.entradaAnt = s.ultEntrada;   /* para saber si el mensaje siguiente del celular puede ser la bienvenida automática */
   s.ultEntrada = ahoraMs;
   /* ¿pregunta dónde quedan o el horario? Primero las frases conocidas; si no, y parece una pregunta, lo decide la IA
      ("y pa llegar allá cómo hago?", "ustedes por qué lado quedan") */
