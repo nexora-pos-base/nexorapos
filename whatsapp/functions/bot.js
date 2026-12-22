@@ -712,9 +712,12 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
         else if (tipo === 'valor' && val > 0) extra += `\n\n🎂 ¡Y ese día estás de cumpleaños! Queremos consentirte: tienes un regalo de *${money(val)}* en tu ritual 🤍`;
       }
       if (cup.activa !== false && cfg.tipo === 'peluqueria') {
-        const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || `${pct} % en tu ritual`;
+        /* el beneficio puede ser un servicio de regalo (ej. un Blower o una manicura tradicional) o un % de descuento */
+        const regalo = cup.tipo === 'servicio' && !!(cup.regM || cup.regH);
+        const meta = Number(cup.meta) || 10, pct = Number(cup.pct) || 10, pas = String(cup.nombre || '').trim() || (/imperial/i.test(negocio) ? 'Pasaporte Imperial' : 'pasaporte'), ben = String(cup.beneficio || '').trim() || (regalo ? 'un servicio de regalo' : `${pct} % en tu ritual`);
         const sel = Number(cd.sellos) || 0;
-        extra += sel >= meta && cumplePct >= pct ? `\n\n🎁 Ya completaste tu *${pas}*: como ese día va tu descuento de cumpleaños, tu beneficio queda guardado para tu próxima visita.`
+        extra += sel >= meta && !regalo && cumplePct >= pct ? `\n\n🎁 Ya completaste tu *${pas}*: como ese día va tu descuento de cumpleaños, tu beneficio queda guardado para tu próxima visita.`
+          : sel >= meta && regalo ? `\n\n🎁 Completaste tu *${pas}*: en esta visita tienes tu regalo, ${ben} 🤍${cumplePct ? ' Como ese día también estás de cumpleaños, en caja se aplica el que más te convenga (no se suman).' : ''}`
           : sel >= meta ? `\n\n🎁 En esta visita recibes tu beneficio exclusivo por completar tu *${pas}*: ${ben}.`
           : sel > 0 ? `\n\n💗 Llevas *${sel} de ${meta}* visitas en tu *${pas}*: ${meta - sel === 1 ? 'con la próxima recibes' : `te faltan ${meta - sel} para`} un beneficio exclusivo.`
           : `\n\n💗 Cada visita suma un sello en tu *${pas}*: al completar ${meta} recibes un beneficio exclusivo.`;
