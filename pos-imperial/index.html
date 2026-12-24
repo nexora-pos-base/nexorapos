@@ -74,6 +74,7 @@ main{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column}
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
 textarea.inp{min-height:70px;resize:vertical}
 .chk{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;min-height:36px}
+.tel-pais{margin-top:4px;line-height:1.35}
 .chk input{width:19px;height:19px;accent-color:var(--accent)}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--bg);color:var(--ink2);white-space:nowrap}
 .tag.ok{background:var(--ok2);color:#0f7a37}
@@ -1115,7 +1116,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798120517';
+const APP_VER = '1798120937';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -4291,7 +4292,64 @@ function relTxt(s) {
   if (s.k === 'bloqueada') return `bloqueada desde ${fecha(s.fin)}`;
   return '';
 }
-function telWa(t) { let d = String(t || '').replace(/\D/g, ''); if (/^00\d/.test(d)) d = d.slice(2); if (d.length === 10 && d[0] === '3') d = '57' + d; return d; }
+/* de qué país es cada celular (copia exacta de whatsapp/functions/paises.js) */
+/* PAISES_INICIO */
+const PAIS_TEL = [
+  ['57', 'Colombia', '🇨🇴'], ['58', 'Venezuela', '🇻🇪'], ['1', 'Estados Unidos', '🇺🇸'], ['52', 'México', '🇲🇽'], ['593', 'Ecuador', '🇪🇨'],
+  ['51', 'Perú', '🇵🇪'], ['507', 'Panamá', '🇵🇦'], ['506', 'Costa Rica', '🇨🇷'], ['34', 'España', '🇪🇸'], ['39', 'Italia', '🇮🇹'],
+  ['33', 'Francia', '🇫🇷'], ['49', 'Alemania', '🇩🇪'], ['44', 'Reino Unido', '🇬🇧'], ['351', 'Portugal', '🇵🇹'], ['31', 'Países Bajos', '🇳🇱'],
+  ['32', 'Bélgica', '🇧🇪'], ['41', 'Suiza', '🇨🇭'], ['43', 'Austria', '🇦🇹'], ['353', 'Irlanda', '🇮🇪'], ['46', 'Suecia', '🇸🇪'],
+  ['47', 'Noruega', '🇳🇴'], ['45', 'Dinamarca', '🇩🇰'], ['48', 'Polonia', '🇵🇱'], ['30', 'Grecia', '🇬🇷'], ['54', 'Argentina', '🇦🇷'],
+  ['56', 'Chile', '🇨🇱'], ['55', 'Brasil', '🇧🇷'], ['591', 'Bolivia', '🇧🇴'], ['595', 'Paraguay', '🇵🇾'], ['598', 'Uruguay', '🇺🇾'],
+  ['53', 'Cuba', '🇨🇺'], ['502', 'Guatemala', '🇬🇹'], ['503', 'El Salvador', '🇸🇻'], ['504', 'Honduras', '🇭🇳'], ['505', 'Nicaragua', '🇳🇮'],
+  ['297', 'Aruba', '🇦🇼'], ['599', 'Curazao', '🇨🇼'], ['61', 'Australia', '🇦🇺'], ['7', 'Rusia', '🇷🇺'], ['86', 'China', '🇨🇳'],
+  ['81', 'Japón', '🇯🇵'], ['82', 'Corea del Sur', '🇰🇷'], ['91', 'India', '🇮🇳'], ['972', 'Israel', '🇮🇱'], ['971', 'Emiratos Árabes', '🇦🇪'],
+  ['90', 'Turquía', '🇹🇷'], ['27', 'Sudáfrica', '🇿🇦'], ['20', 'Egipto', '🇪🇬'], ['212', 'Marruecos', '🇲🇦'], ['234', 'Nigeria', '🇳🇬'],
+  ['36', 'Hungría', '🇭🇺'], ['40', 'Rumania', '🇷🇴'], ['420', 'República Checa', '🇨🇿'], ['380', 'Ucrania', '🇺🇦'], ['358', 'Finlandia', '🇫🇮'],
+  ['64', 'Nueva Zelanda', '🇳🇿'], ['63', 'Filipinas', '🇵🇭'], ['62', 'Indonesia', '🇮🇩'], ['60', 'Malasia', '🇲🇾'], ['65', 'Singapur', '🇸🇬'],
+  ['66', 'Tailandia', '🇹🇭'], ['84', 'Vietnam', '🇻🇳'], ['966', 'Arabia Saudita', '🇸🇦'], ['974', 'Catar', '🇶🇦'], ['592', 'Guyana', '🇬🇾'],
+  ['597', 'Surinam', '🇸🇷'], ['509', 'Haití', '🇭🇹'], ['501', 'Belice', '🇧🇿'], ['376', 'Andorra', '🇦🇩'], ['352', 'Luxemburgo', '🇱🇺']
+];
+/* dentro del +1: áreas que no son de Estados Unidos */
+const NANP_OTROS = { 'República Dominicana|🇩🇴': ['809', '829', '849'], 'Puerto Rico|🇵🇷': ['787', '939'], 'Canadá|🇨🇦': ['204', '226', '236', '249', '250', '263', '289', '306', '343', '354', '365', '367', '368', '382', '403', '416', '418', '428', '431', '437', '438', '450', '468', '474', '506', '514', '519', '548', '579', '581', '584', '587', '604', '613', '639', '647', '672', '683', '705', '709', '742', '753', '778', '780', '782', '807', '819', '825', '867', '873', '879', '902', '905'], 'Jamaica|🇯🇲': ['876', '658'], 'Trinidad y Tobago|🇹🇹': ['868'], 'Bahamas|🇧🇸': ['242'], 'Barbados|🇧🇧': ['246'] };
+function telGrupos(n) { return n.length === 10 ? n.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : n.length === 9 ? n.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : n.length === 8 ? n.replace(/(\d{4})(\d{4})/, '$1 $2') : n.replace(/(\d{3})(?=\d{4,})/g, '$1 ').trim(); }
+function paisTel(t) {
+  const s = String(t || '').trim(), mas = /^(\+|00)/.test(s.replace(/[\s()-]/g, ''));
+  let d = s.replace(/\D/g, ''); if (/^00/.test(d) && mas) d = d.slice(2);
+  if (d.length < 7) return { ok: false, dig: d, corto: true };
+  let intl = '', dudoso = false;
+  if (mas) intl = d;
+  else if (d.length === 10 && /^(3|60)/.test(d)) intl = '57' + d;
+  else if (d.length === 12 && /^57(3|60)/.test(d)) intl = d;
+  else if (d.length === 11 && /^04(1[246]|2[46])/.test(d)) intl = '58' + d.slice(1);
+  else if (d.length === 10 && /^09/.test(d)) intl = '593' + d.slice(1);
+  else if (d.length === 11 && /^1[2-9]/.test(d)) intl = d;
+  else if (d.length === 10 && /^[2-9]/.test(d)) { intl = '1' + d; dudoso = true; }
+  else if (d.length >= 11) intl = d;
+  else return { ok: false, dig: d };
+  const p = PAIS_TEL.filter(x => intl.startsWith(x[0])).sort((a, b) => b[0].length - a[0].length)[0];
+  if (!p) return { ok: false, dig: intl };
+  let [cod, pais, flag] = p; const nac = intl.slice(cod.length);
+  if (cod === '1') { const ar = nac.slice(0, 3), k = Object.keys(NANP_OTROS).find(k => NANP_OTROS[k].includes(ar)); if (k) [pais, flag] = k.split('|'); }
+  const co = cod === '57';
+  return { ok: true, cod, pais, flag, dig: intl, nac, co, dudoso, txt: co ? telGrupos(nac) : '+' + cod + ' ' + telGrupos(nac) };
+}
+/* PAISES_FIN */
+function telWa(t) { const p = paisTel(t); if (p.ok) return p.dig; let d = String(t || '').replace(/\D/g, ''); if (/^00\d/.test(d)) d = d.slice(2); return d; }
+/* cómo se guarda: los de Colombia como los escribieron; los de otro país con + y su código */
+const telGuardar = t => { const s = String(t || '').trim(), p = paisTel(s); return p.ok && !p.co ? p.txt : s; };
+/* bajo cada casilla de celular: de qué país es (lo detecta solo) */
+const telPistaTxt = t => { const p = paisTel(t), dg = String(t || '').replace(/\D/g, '');
+  if (!dg) return '';
+  if (!p.ok) return p.corto ? '' : '⚠️ No reconozco el país de este número. Si es de otro país, escríbelo con + y su código (ej. +58 414 123 4567)';
+  if (p.co) return `${p.flag} Colombia`;
+  return p.dudoso ? `${p.flag} Parece de ${p.pais} (+1) · se guarda como <b>${esc(p.txt)}</b>. Si es de otro país, escríbelo con + y su código (ej. +52 México)` : `${p.flag} <b>${esc(p.pais)}</b> · se guarda como <b>${esc(p.txt)}</b> y el WhatsApp sale a ese número`; };
+function telPista(el) { if (!el || el.id === 'nd_tel') return; const h = telPistaTxt(el.value); let d = el.nextElementSibling; if (!(d && d.classList.contains('tel-pais'))) { if (!h) return; d = document.createElement('div'); d.className = 'tel-pais muted small'; el.insertAdjacentElement('afterend', d); } d.innerHTML = h; d.style.display = h ? '' : 'none'; }
+const telPistas = () => document.querySelectorAll('input[inputmode="tel"]').forEach(telPista);
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('input[inputmode="tel"]')) telPista(e.target); });
+{ let tp = 0; new MutationObserver(() => { if (tp) return; tp = requestAnimationFrame(() => { tp = 0; telPistas(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+/* el celular para mostrar: con la bandera si es de otro país */
+const telVer = t => { const p = paisTel(t); return p.ok && !p.co ? `${p.flag} ${p.txt}` : String(t || ''); };
 /* ===================== WHATSAPP DESDE EL SALÓN =====================
    Cita agendada en el salón: confirmación. Cliente nuevo (o al que se le pone el celular): bienvenida.
    Se abre WhatsApp con el mensaje ya escrito; quien atiende solo toca Enviar. (Las citas que se
@@ -6033,7 +6091,7 @@ IN.ctBuscar = el => {
   const q = norm(el.value).trim(), qd = el.value.replace(/\D/g, ''), box = $('#ct_res'); if (!box) return;
   if (q.length < 2) { box.innerHTML = ''; return; }
   const m = S.clientes.filter(c => norm(c.nombre || '').includes(q) || (qd.length >= 3 && String(c.telefono || '').replace(/\D/g, '').includes(qd))).slice(0, 6);
-  box.innerHTML = m.map(c => `<button data-act="ctElegir" data-id="${c.id}"><b>${esc(c.nombre)}</b><span class="muted small">${esc(c.telefono || '')}${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}</span></button>`).join('')
+  box.innerHTML = m.map(c => `<button data-act="ctElegir" data-id="${c.id}"><b>${esc(c.nombre)}</b><span class="muted small">${esc(telVer(c.telefono))}${c.visitas ? ` · ${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : ''}</span></button>`).join('')
     + (m.some(c => norm(c.nombre) === q) ? '' : `<div class="muted small" style="padding:6px 2px">Si no está, se crea como cliente nuevo al guardar.</div>`);
 };
 A.ctElegir = el => {
@@ -6043,7 +6101,7 @@ A.ctElegir = el => {
 };
 /* devuelve {id, nombre, telefono}; crea el cliente si es nuevo */
 function clienteDelModal() {
-  const nombre = ($('#ct_q').value || '').trim().replace(/\s+/g, ' '), tel = ($('#ct_tel').value || '').trim(), mail = ($('#ct_mail') ? $('#ct_mail').value : '').trim().toLowerCase();
+  const nombre = ($('#ct_q').value || '').trim().replace(/\s+/g, ' '), tel = telGuardar(($('#ct_tel').value || '').trim()), mail = ($('#ct_mail') ? $('#ct_mail').value : '').trim().toLowerCase();
   if (!nombre) return null;
   if (mail && !mailOk(mail)) { toast('Revisa el correo: debe ser como nombre@gmail.com', 'err'); return null; }
   const cu = leerCumple('ct_cu');
@@ -6366,7 +6424,7 @@ A.agVer = el => {
     ${puedeTiempos() && !['cancelada', 'noasistio'].includes(c.estado) ? `<button class="btn block" style="margin-top:8px" data-act="agTiempos" data-id="${c.id}">⏱ Corregir tiempos${llegada ? ' del servicio' : ': hora, duración y tiempo real'}</button>` : ''}
     <div class="list-row"><span>Servicios</span><span style="text-align:right">${(c.servicios || []).map(s => `${esc(s.nombre)} <span class="muted small">${money(s.precio)}</span>`).join('<br>') || '<span class="muted">Por definir</span>'}</span></div>
     ${citaMatHTML(c)}
-    ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(c.telefono)}</b></div>` : ''}
+    ${c.telefono ? `<div class="list-row"><span>Celular</span><b>${esc(telVer(c.telefono))}</b></div>` : ''}
     ${c.email ? `<div class="list-row"><span>Correo</span><b>${esc(c.email)}</b></div>` : ''}
     ${c.nota ? `<div class="list-row"><span>Nota</span><span>${esc(c.nota)}</span></div>` : ''}
     ${c.clienteId ? `<div class="list-row"><span>Cliente</span><button class="lnk" data-act="clVer" data-id="${c.clienteId}">Ver historial</button></div>` : ''}
@@ -7055,7 +7113,7 @@ function vClientes() {
     <div class="card" style="overflow:auto">${list.length ? `<table class="tbl cl-tbl"><thead><tr>${S.clSel ? '<th style="width:36px"></th>' : ''}<th>Cliente</th><th>Próxima cita</th><th>Última visita</th><th class="num">Visitas</th>${verPlata ? '<th class="num">Ha gastado</th>' : ''}</tr></thead><tbody>
       ${list.slice(0, 300).map(c => { const px = proxCitaDe(c), uv = c.ultimoServicio; return `<tr class="click${S.clSel && S.clSel.has(c.id) ? ' sel' : ''}" data-act="${S.clSel ? 'clSelToggle' : 'clVer'}" data-id="${c.id}">${S.clSel ? `<td><input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.clSel.has(c.id) ? 'checked' : ''}></td>` : ''}
         <td><b>${esc(c.nombre)}</b>${cumpleHoy(c) ? ' <span class="tag cumple">Cumple hoy 🎂</span>' : ''}${cuponLleno(c) ? ` <span class="tag ok">Cuponera ${cupCfg().pct}%</span>` : ''}
-          <div class="muted small">${esc(c.telefono || 'Sin celular')}${c.cumple ? ` · cumple ${cumpleCorto(c.cumple)}` : ''}${cupCfg().activa ? ` · ${sellosDe(c)}/${cupCfg().meta} sellos` : ''}${c.grabacion && c.grabacion.respuesta ? (c.grabacion.respuesta === 'acepta' ? ' · 🎥 graba sí' : ' · 🎥 no grabar') : ''}</div></td>
+          <div class="muted small">${esc(c.telefono ? telVer(c.telefono) : 'Sin celular')}${c.cumple ? ` · cumple ${cumpleCorto(c.cumple)}` : ''}${cupCfg().activa ? ` · ${sellosDe(c)}/${cupCfg().meta} sellos` : ''}${c.grabacion && c.grabacion.respuesta ? (c.grabacion.respuesta === 'acepta' ? ' · 🎥 graba sí' : ' · 🎥 no grabar') : ''}</div></td>
         <td>${px ? `<b>${diaCorto(px.fecha)}</b> ${hmTxt(px.hora)}<div class="muted small">${esc(nomsCita(px))}${px.estilistaNombre ? ' · con ' + esc(px.estilistaNombre.split(' ')[0]) : ''}</div>` : '<span class="muted">Sin cita</span>'}</td>
         <td>${c.ultimaVisita ? `${fecha(c.ultimaVisita)}${uv && uv.txt ? `<div class="muted small">${esc(uv.txt.length > 60 ? uv.txt.slice(0, 58) + '…' : uv.txt)}${uv.est ? ' · con ' + esc(uv.est) : ''}</div>` : ''}` : '<span class="muted">Nunca ha venido</span>'}</td>
         <td class="num">${c.visitas || 0}</td>${verPlata ? `<td class="num">${money(c.gastado || 0)}</td>` : ''}</tr>`; }).join('')}
@@ -7114,7 +7172,7 @@ A.clCrear = () => {
   const n = $('#cn_n').value.trim().replace(/\s+/g, ' '); if (!n) return toast('Escribe el nombre', 'err');
   const cu = leerCumple('cn_cu'); if (cu === null) return toast('Revisa el cumpleaños: falta el día o el mes, o esa fecha no existe', 'err');
   const ref = leerReferido('cn_ref'); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
-  const tel = $('#cn_t').value.trim(), orCn = ($('#cn_or') || {}).value || '', rpCn = leerRefPersona('cn');
+  const tel = telGuardar($('#cn_t').value.trim()), orCn = ($('#cn_or') || {}).value || '', rpCn = leerRefPersona('cn');
   DB.add('clientes', { nombre: n, telefono: tel, notas: $('#cn_o').value.trim(), visitas: 0, gastado: 0, creado: now(), creadoPor: S.user.nombre, ...(cu ? { cumple: cu } : {}), ...(ref || {}), ...(rpCn || {}), ...(orCn ? { origen: { red: orCn, como: 'salón', t: now(), por: S.user.nombre } } : {}), ...($('#cn_tc') && $('#cn_tc').value ? { tipoCliente: $('#cn_tc').value } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
   if (tel) waDespues('Cliente guardado', `<p><b>${esc(n)}</b> ya hace parte de ${esc(S.cfg.nombre || 'el salón')}. Envíale la bienvenida:</p>`, tel, bienvenidaTxt(n), 'Enviarle la bienvenida por WhatsApp');
@@ -7264,7 +7322,7 @@ A.clGuardar = () => {
   const ref = leerReferido('cv_ref', MODAL.id); if (ref === false) return toast('No encontré a ese cliente. Escoge de la lista quién lo refirió o deja el campo vacío', 'err');
   const mail = ($('#cv_mail') ? $('#cv_mail').value : '').trim().toLowerCase(); if (mail && !mailOk(mail)) return toast('Revisa el correo: debe ser como nombre@gmail.com', 'err');
   const c0 = gCliente(MODAL.id) || {}, orSel = $('#cv_or') ? $('#cv_or').value : '', paSel = !!($('#cv_pa') && $('#cv_pa').checked), eraPa = !!(c0.origen && c0.origen.como === 'anuncio'), mismaRed = !!(c0.origen && c0.origen.red === orSel), orNuevo = orSel && (!mismaRed || paSel !== eraPa) ? { origen: { ...(mismaRed ? c0.origen : {}), red: orSel, como: paSel ? 'anuncio' : mismaRed && !eraPa ? c0.origen.como || 'salón' : 'salón', t: now(), por: S.user.nombre } } : !orSel && c0.origen ? { origen: null } : {};
-  const tel = $('#cv_t').value.trim(), telNuevo = tel && !String(c0.telefono || '').replace(/\D/g, '');
+  const tel = telGuardar($('#cv_t').value.trim()), telNuevo = tel && !String(c0.telefono || '').replace(/\D/g, '');
   const rpCv = leerRefPersona('cv', MODAL.id), rpD = rpCv ? { refPersona: rpCv.refPersona, ...(rpCv.referidoPor && !c0.referidoPor ? { referidoPor: rpCv.referidoPor, referidoPorNombre: rpCv.referidoPorNombre } : {}) } : orSel !== 'Me recomendaron' && c0.refPersona ? { refPersona: null } : {};
   DB.update('clientes', MODAL.id, { ...orNuevo, ...rpD, nombre: n, telefono: tel, email: mail, notas: $('#cv_o').value.trim(), cumple: cu || '', ...(ref || {}), ...experienciaLeida(), ...($('#cv_cj') && !$('#cv_cj').disabled ? { canje: $('#cv_cj').checked } : {}), ...($('#cv_tc') && !$('#cv_tc').disabled ? { tipoCliente: $('#cv_tc').value } : {}) });
   closeModal(); toast('Cliente guardado', 'ok');
@@ -10963,7 +11021,7 @@ A.leNueva = el => {
 IN.leNom = () => {};
 A.leGuardar = () => {
   const n = $('#le_n').value.trim(); if (!n) return toast('Escribe el nombre', 'err');
-  const c = S.clientes.find(x => norm(x.nombre) === norm(n)), tel = ($('#le_t').value.trim() || (c && c.telefono) || '').replace(/[^\d ]/g, '');
+  const c = S.clientes.find(x => norm(x.nombre) === norm(n)), tel = telGuardar(($('#le_t').value.trim() || (c && c.telefono) || '').replace(/[^\d +]/g, ''));
   DB.add('listaEspera', { nombre: c ? c.nombre : n, clienteId: c ? c.id : null, tel, servicio: $('#le_s').value.trim(), fecha: $('#le_f').value || '', franja: $('#le_h').value, nota: $('#le_o').value.trim(), estado: 'esperando', creadoPor: S.user.nombre, creadoEn: now() });
   logAct('agenda', `Agregó a ${n} a la lista de espera`); closeModal(); toast('Agregada a la lista de espera', 'ok');
 };
@@ -11237,7 +11295,7 @@ A.orCompletar = () => {
   if (!l.length) return toast('Todas las clientas que compraron ya tienen origen', 'ok');
   MODAL = { type: 'orCompletar', ids: l.map(c => c.id) };
   openModal(`${mHead('¿Por dónde llegó cada clienta?')}<div class="mb"><p class="muted small" style="margin-top:0">Clientas que compraron ${perTxt(S.eqPer).toLowerCase()} y no tienen origen anotado. Escoge el de cada una; las que dejes en "Sin dato" no cambian.</p>
-    ${l.map((c, i) => `<div class="row between wrap" style="gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(c.nombre || '')}</b><div class="muted small">${esc(c.telefono || '')}</div></span><span class="row" style="gap:8px"><select class="inp" id="oc_${i}" style="width:190px"><option value="">Sin dato</option>${ORIGEN_REDES.map(x => `<option>${esc(x)}</option>`).join('')}</select><label class="chk small" style="margin:0"><input type="checkbox" id="ocp_${i}"> Pauta</label></span></div>`).join('')}
+    ${l.map((c, i) => `<div class="row between wrap" style="gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>${esc(c.nombre || '')}</b><div class="muted small">${esc(telVer(c.telefono))}</div></span><span class="row" style="gap:8px"><select class="inp" id="oc_${i}" style="width:190px"><option value="">Sin dato</option>${ORIGEN_REDES.map(x => `<option>${esc(x)}</option>`).join('')}</select><label class="chk small" style="margin:0"><input type="checkbox" id="ocp_${i}"> Pauta</label></span></div>`).join('')}
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="orCompletarOk" data-primary>Guardar</button></div>`, true);
 };
 A.orCompletarOk = () => {

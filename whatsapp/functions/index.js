@@ -16,6 +16,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import crypto from 'node:crypto';
 import { atender, hm2min, tramos, ahoraBog } from './bot.js';
+import { paisTel } from './paises.js';
 import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
 import { avisarCitaPush } from './avisos.js';
@@ -393,7 +394,7 @@ export const wasalida = onDocumentCreated({ document: 'negocios/{nid}/waSalida/{
     const cfg = (await neg.collection('config').doc('general').get()).data() || {};
     const texto = textoSalida({ tipo: x.tipo, citas, cfg, nota: x.nota });
     const td = digitos(citas[0].telDigitos || citas[0].telefono), tel = td.slice(-10);
-    const destino = td.length === 10 ? '57' + td : td.length === 12 && td.startsWith('57') ? td : td.length > 10 ? td : '57' + tel;   /* de otro país: el número completo */
+    const pt = paisTel(citas[0].telefono || citas[0].telDigitos), destino = pt.ok ? pt.dig : td.length === 10 ? '57' + td : td.length === 12 && td.startsWith('57') ? td : td.length > 10 ? td : '57' + tel;   /* detecta el país del número */
     let r = { ok: false, error: 'El WhatsApp del salón no está conectado' };
     if (tel.length !== 10) r = { ok: false, error: 'La clienta no tiene un celular válido' };
     else if (YC_ON) {

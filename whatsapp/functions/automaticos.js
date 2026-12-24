@@ -21,6 +21,7 @@
    La lógica no sabe de Firebase ni de WhatsApp: usa un "store" y "enviar".
    ===================================================================== */
 import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo, fielMin } from './bot.js';
+import { paisTel } from './paises.js';
 
 const H = 3600000, MIN = 60000;
 const UNO_AL_DIA = new Set(['cal', 'piel', 'na', 'cot']);
@@ -32,7 +33,8 @@ export const silencio = ms => { const m = ahoraBog(ms).min; return m >= 21 * 60 
 const nom1 = n => String(n || '').trim().split(/\s+/)[0] || '';
 const ocupa = c => c && c.origen !== 'llegada' && c.origen !== 'bloqueo' && !['cancelada', 'noasistio', 'bloqueo', 'terminada'].includes(c.estado);
 const telDe = (c, cli) => String((c && (c.telDigitos || c.telefono)) || (cli && (cli.telDigitos || cli.telefono)) || '').replace(/\D/g, '');
-const telWa = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
+/* el número de WhatsApp: detecta el país (Colombia, Venezuela, EE. UU., España…); si no lo reconoce, como antes */
+const telWa = t => { const p = paisTel(t); if (p.ok) return p.dig; const d = String(t || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
 const sinImperial = s => String(s || '').replace(/\s*\bImperial\b/g, '').replace(/\s+/g, ' ').trim();
 const nomServ = n => sinImperial(String(n || '').split(' · ').pop());
 export const serviciosTxt = c => {
