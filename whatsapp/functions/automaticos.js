@@ -20,7 +20,7 @@
    revise en Seguimiento (su métrica de atención).
    La lógica no sabe de Firebase ni de WhatsApp: usa un "store" y "enviar".
    ===================================================================== */
-import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo } from './bot.js';
+import { ahoraBog, sumarDias, inicioMs, hm2min, horaTxt, diaLargo, fielMin } from './bot.js';
 
 const H = 3600000, MIN = 60000;
 const UNO_AL_DIA = new Set(['cal', 'piel', 'na', 'cot']);
@@ -227,6 +227,17 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now(), l
       }
     }
   }
+  /* clientas fieles (2 o más visitas): de ellas se encarga recepción, así que no les sale nada automático
+     (los recordatorios de la cita solo si waFiel.recordatorios está prendido) */
+  const minFiel = fielMin(cfg), recFiel = !!(cfg.waFiel && cfg.waFiel.recordatorios), visT = {};
+  const visDe = async x => {
+    const id = (x.cita && x.cita.clienteId) || (x.venta && x.venta.clienteId) || (x.cliente && x.cliente.id) || (x.pas && x.pas.clienteId) || '';
+    if (id && clientes[id]) return Number(clientes[id].visitas) || 0;
+    const t10 = String(x.tel || '').slice(-10); if (!t10 || !store.clientePorTel) return 0;
+    if (!(t10 in visT)) { const c = await store.clientePorTel(t10).catch(() => null); visT[t10] = Number(c && c.visitas) || 0; }
+    return visT[t10];
+  };
+  if (minFiel > 0) { const quedan = []; for (const x of plan) { if (x.tipo === 'rec' && recFiel) { quedan.push(x); continue; } if ((await visDe(x)) < minFiel) quedan.push(x); } plan.length = 0; plan.push(...quedan); }
   /* máximo un mensaje al día por cliente: calificación, seguimiento de piel, "te esperamos" y cotizando esperan al día
      siguiente si ese día ya le escribimos (los recordatorios de la cita y el pasaporte sí salen) */
   const yaHoy = store.autoTelsDia ? await store.autoTelsDia(hoy).catch(() => new Set()) : new Set();
@@ -243,6 +254,7 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now(), l
 export async function enviarPasaporteAhora({ store, enviar, vid, ahoraMs = Date.now(), listo = null }) {
   const cfg = await store.cfg(), au = cfg.waAuto || {};
   if (cfg.waActivo === false || !au.activo || !au.pas) return { ok: false, motivo: 'apagado' };
+  if (fielMin(cfg) > 0 && store.pasaportePorVenta && store.clientesPorIds) { const p0 = await store.pasaportePorVenta(vid).catch(() => null), c0 = p0 && p0.clienteId ? (await store.clientesPorIds([p0.clienteId]))[p0.clienteId] : null; if (c0 && (Number(c0.visitas) || 0) >= fielMin(cfg)) return { ok: false, motivo: 'clienta fiel: la atiende recepción' }; }
   if (silencio(ahoraMs)) return { ok: false, motivo: 'de noche: sale en la mañana' };
   const p = await store.pasaporte(vid); if (!p || !p.clienteId) return { ok: false, motivo: 'sin pasaporte' };
   const clientes = await store.clientesPorIds([p.clienteId]);

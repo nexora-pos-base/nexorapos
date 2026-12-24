@@ -304,6 +304,8 @@ export function horarioAsesor(cfg, ahoraMs) {
 const HUMANO_MIN = 120;          /* minutos que el asistente se calla cuando no entendió y le pasó la conversación al equipo */
 const HUMANO_H = 24;             /* horas que se calla cuando la clienta pide atención personal (cfg.waHumanoHoras); vuelve si escribe "menú" */
 const PAUSA_H = 24;              /* horas que se calla en un chat cuando alguien del salón contesta desde el celular (cfg.waPausaHoras) */
+/* clienta fiel: desde cuántas visitas la atiende recepción en persona y el asistente no le escribe (0 = apagado; por defecto 2) */
+export const fielMin = cfg => { const f = (cfg && cfg.waFiel) || {}; return f.activo === false ? 0 : Math.max(0, Number(f.visitas ?? 2) || 0); };
 export const pausaMs = cfg => (Number(cfg && cfg.waPausaHoras) > 0 ? Number(cfg.waPausaHoras) : PAUSA_H) * 3600000;
 /* "gracias", "ok", "listo", un emoji…: no piden nada, así que el asistente no contesta (salvo en medio de una reserva) */
 /* "no entiendo", "cómo así": la clienta se perdió; se le explica en vez de mandarle otra vez la bienvenida */
@@ -418,6 +420,17 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   }
   if (s.ultEntrada) s.entradaAnt = s.ultEntrada;   /* para saber si el mensaje siguiente del celular puede ser la bienvenida automática */
   s.ultEntrada = ahoraMs;
+  /* clienta fiel (2 o más visitas): la atiende recepción; el asistente no le contesta nada.
+     Se le avisa al equipo en la app (máximo una vez cada 30 minutos por chat). */
+  const minFiel = fielMin(cfg);
+  if (minFiel > 0) {
+    if (!(s.visitasT && ahoraMs - s.visitasT < 6 * 3600000)) { const cf = await store.clientePorTel(tel10).catch(() => null); s.visitas = Number(cf && cf.visitas) || 0; s.visitasT = ahoraMs; if (cf && !s.clienteId) { s.clienteId = cf.id; s.nombre = cf.nombre; } }
+    if (s.visitas >= minFiel) {
+      await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* si tocó un botón de un recordatorio, igual queda guardado */
+      if (!(s.fielAvisoEn && ahoraMs - s.fielAvisoEn < 30 * 60000) && !(entrada.tipo && SIN_RESPUESTA.has(entrada.tipo))) { s.fielAvisoEn = ahoraMs; await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: `clienta fiel (${s.visitas} visitas): la atiende recepción` }).catch(() => {}); }
+      await store.guardarSesion(tel, s); return [];
+    }
+  }
   /* ¿pregunta dónde quedan o el horario? Primero las frases conocidas; si no, y parece una pregunta, lo decide la IA
      ("y pa llegar allá cómo hago?", "ustedes por qué lado quedan") */
   const faqDe = async texto => {
