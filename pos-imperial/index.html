@@ -451,6 +451,12 @@ a.btn{text-decoration:none}
 
 /* ---------- print (tiquete térmico) ---------- */
 #print{display:none}
+.tk-ov{position:fixed;inset:0;z-index:2000;background:rgba(10,15,28,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.tk-card{background:var(--card,#fff);border-radius:14px;padding:16px;max-height:92vh;overflow:auto;width:min(380px,100%);display:flex;flex-direction:column;gap:10px}
+.tk-prev{font-family:"Courier New",ui-monospace,monospace;font-size:12.5px;line-height:1.35;color:#000;background:#fff;border:1px dashed #b9b9b9;border-radius:6px;padding:12px}
+.tk-prev .r{display:flex;justify-content:space-between;gap:8px}.tk-prev .c{text-align:center}.tk-prev .b{font-weight:700}.tk-prev .l{font-size:15px}.tk-prev hr{border:0;border-top:1px dashed #000;margin:5px 0}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.cg-it{margin:0}.cg-it img{width:100%;height:170px;object-fit:cover;border-radius:8px;border:1px solid var(--line,#ddd);cursor:zoom-in;background:#f4f4f4}.cg-it img.grande{position:fixed;inset:4vh 4vw;width:92vw;height:92vh;object-fit:contain;z-index:3000;background:rgba(0,0,0,.85);cursor:zoom-out}.cg-it figcaption{margin-top:4px;line-height:1.3}
+.comp-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.comp-prev img{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line,#ddd);cursor:zoom-in}.comp-prev img.grande{width:100%;height:auto;max-height:70vh;object-fit:contain;cursor:zoom-out}
 @media print{
   @page{margin:0}
   body{background:#fff}
@@ -1109,7 +1115,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798120110';
+const APP_VER = '1798120367';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -2880,8 +2886,8 @@ function payHTML(v, titulo) {
     <div class="chips" id="pay_bills"></div>
     <div class="paysum" id="pay_stat"></div>
     <div id="pay_vuelta"></div>
-    ${esPelu() && PAY.cart ? `<div id="pay_compw" class="hidden" style="margin-top:10px"><label class="comp-sube sm"><input type="file" id="pay_comp" accept="image/*" data-ch="compElegido" hidden><span id="pay_comp_t">📎 Foto del comprobante de la transferencia</span></label></div>` : ''}
-    <label class="chk" style="margin-top:8px"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>
+    ${esPelu() && PAY.cart ? `<div id="pay_compw" class="hidden" style="margin-top:10px"><label class="comp-sube sm"><input type="file" id="pay_comp" accept="image/*" multiple data-ch="compElegido" hidden><span id="pay_comp_t" data-t0="📎 Fotos de los comprobantes de la transferencia (una o varias)">📎 Fotos de los comprobantes de la transferencia (una o varias)</span></label><div class="comp-prev" id="pay_comp_prev"></div></div>` : ''}
+    <div class="row between wrap" style="gap:8px;margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="pay_pr" ${PAY.imprimir ? 'checked' : ''}> Imprimir comprobante</label>${PAY.cart ? '<button class="btn sm" data-act="payVerComp">👁 Ver comprobante antes de cobrar</button>' : ''}</div>
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="payConfirm" data-primary>Confirmar pago</button></div>`;
 }
 function payRowsHTML() {
@@ -2933,7 +2939,24 @@ A.payBill = el => {
   ef.monto = +el.dataset.v; $('#pay_rows').innerHTML = payRowsHTML(); payRefresh();
 };
 A.payDel = el => { PAY.pagos.splice(+el.dataset.i, 1); $('#pay_rows').innerHTML = payRowsHTML(); payRefresh(); };
+/* el comprobante de venta tal como va a salir, antes de confirmar el cobro (no cobra ni imprime nada) */
+function ventaBorrador() {
+  const items = S.cart.map(i => ({ ...i, estado: 'enviado' })), subtotal = sum(items, i => i.precio * i.cant), dv = descVender(subtotal), desc = dv.desc;
+  const pagos = ((PAY && PAY.pagos) || []).filter(p => p.monto > 0).map(p => ({ ...p }));
+  const gm = giftMonto(subtotal - desc); if (gm) pagos.push({ medio: GC_MEDIO, monto: gm });
+  const am = abonoMonto(subtotal - desc - gm); if (am) pagos.push({ medio: AB_MEDIO, monto: am });
+  const st = payState() || {};
+  return { tipo: 'mostrador', borrador: true, numero: '', cliente: esPelu() && S.vCliente ? { ...S.vCliente } : null, nota: esPelu() ? (S.vNotaVenta || '') : '', items, subtotal, descuentoValor: desc, propina: PAY && PAY.propinaOn ? PAY.propina : 0, total: subtotal - desc, pagos, cambio: st.cambio || 0, ...(st.cambioPor ? { cambioPor: st.cambioPor } : {}), cerradaPor: S.user.nombre, cerradaEn: now() };
+}
+A.payVerComp = () => {
+  if (!PAY || !PAY.cart || !S.cart.length) return;
+  A.tkCerrar(); const ov = document.createElement('div'); ov.className = 'tk-ov';
+  ov.innerHTML = `<div class="tk-card"><b>Así va a quedar el comprobante</b><div class="tk-prev" style="--tw:${Number(S.cfg.ticketAncho) === 58 ? '48mm' : '72mm'}">${comprobanteHTML(ventaBorrador())}</div><p class="muted small" style="margin:0">Todavía no se ha cobrado. Si algo está mal, cierra esto y corrígelo antes de confirmar el pago.</p><button class="btn pri" data-act="tkCerrar">Cerrar</button></div>`;
+  document.body.appendChild(ov);
+};
+A.tkCerrar = () => { const o = document.querySelector('.tk-ov'); if (o) o.remove(); };
 A.payConfirm = () => {
+  A.tkCerrar();
   const st = payState(); if (!st.ok) return;
   if (PAY.cart) { vFinalizar(st); return; }
   const v = gVenta(PAY.vid); if (!v) return;
@@ -4067,7 +4090,7 @@ function groupItems(items) {
 const tItems = items => groupItems(items).map(i => tl(`${i.cant} ${esc(i.nombre)}`, money(i.precio * i.cant)) + (i.estilistaNombre && esPelu() ? `<div>&nbsp;&nbsp;Atendió: ${esc(i.estilistaNombre)}</div>` : '') + (i.nota ? `<div>&nbsp;&nbsp;* ${esc(i.nota)}</div>` : '')).join('');
 function tInfo(v, t) {
   const cl = v.cliente || {};
-  return `${tl('<b>' + esc(tituloVenta(v, true)) + '</b>', fechaHora(t || now()))}
+  return `${tl('<b>' + esc(v.borrador ? 'Venta nueva' : tituloVenta(v, true)) + '</b>', fechaHora(t || now()))}
   ${v.tipo === 'mesa' ? tl('Mesero: ' + esc(v.meseroNombre || '—'), (v.personas || 0) + ' pers.') : ''}
   ${cl.nombre ? `<div>Cliente: ${esc(cl.nombre)}</div>` : ''}${cl.telefono ? `<div>Tel: ${esc(cl.telefono)}</div>` : ''}
   ${cl.direccion ? `<div>Dir: ${esc(cl.direccion)}${cl.referencia ? ' (' + esc(cl.referencia) + ')' : ''}</div>` : ''}${v.nota ? `<div>Nota: ${esc(v.nota)}</div>` : ''}`;
@@ -4087,9 +4110,10 @@ function printPrecuenta(v) {
     ${prop ? `<hr>${tl('Propina sugerida ' + S.cfg.propinaPct + '%', money(c.propSug))}${tl('Total con propina', money(c.total + c.propSug), 'b')}<div class="c" style="font-size:10px;margin-top:3px">La propina es voluntaria: puede aceptarla, modificarla o no darla.</div>` : ''}
     <hr>${tImp(c.neto)}<div class="c" style="margin-top:6px">${esc(S.cfg.pie || '')}</div>`);
 }
-function printComprobante(v) {
+function printComprobante(v) { printHTML(comprobanteHTML(v)); }
+function comprobanteHTML(v) {
   const neto = (v.subtotal || 0) - (v.descuentoValor || 0);
-  printHTML(`${tHead()}<div class="c b">COMPROBANTE DE VENTA No. ${esc(v.numero || '')}</div>${tInfo(v, v.cerradaEn)}<hr>${tItems(v.items)}<hr>
+  return (`${tHead()}<div class="c b">${v.borrador ? 'VISTA PREVIA · TODAVÍA SIN COBRAR' : 'COMPROBANTE DE VENTA No. ' + esc(v.numero || '')}</div>${tInfo(v, v.cerradaEn)}<hr>${tItems(v.items)}<hr>
     ${tl('Subtotal', money(v.subtotal))}${v.descuentoValor ? tl('Descuento', '- ' + money(v.descuentoValor)) : ''}${v.envio ? tl('Domicilio', money(v.envio)) : ''}
     ${v.propina ? tl('Propina voluntaria', money(v.propina)) : ''}
     ${tl('TOTAL PAGADO', money((v.total || 0) + (v.propina || 0)), 'b l')}<hr>
@@ -5307,8 +5331,8 @@ function vFinalizar(st) {
   if (esPelu() && necesitaAprob() && ((man && man.desc > 0) || bajados.length)) Object.assign(v, marcaAprob('descuento'), { aprobDesc: { ...(man && man.desc > 0 ? { desc: man.desc, motivo: man.motivo || '' } : {}), ...(bajados.length ? { precios: bajados.map(x => `${x.nombre}: ${money(x.precioLista)} → ${money(x.precio)}`).join(', ') } : {}) } });
   const id = DB.add('ventas', v);
   /* foto de la transferencia escogida al cobrar (se lee antes de cerrar la ventana) */
-  const cpf = $('#pay_comp'), cpP = cpf && cpf.files && cpf.files[0] && v.pagos.some(p => esTransf(p.medio)) ? guardarComprobante('pay_comp', 'ventas', id) : null;
-  if (cpP) cpP.then(cid => { if (cid) DB.update('ventas', id, { compPago: [cid] }); });
+  const cpf = $('#pay_comp'), cpP = cpf && cpf.files && cpf.files.length && v.pagos.some(p => esTransf(p.medio)) ? guardarComprobantes('pay_comp', 'ventas', id) : null;
+  if (cpP) cpP.then(ids => { if (ids && ids.length) { DB.update('ventas', id, { compPago: ids }); const vv = findVenta(id); if (vv) vv.compPago = ids; } });
   moverStock(items, -1);
   if (esPelu()) { materialTrasVenta(v); incluidoTrasVenta(v); S.vMat = []; S.vNotaVenta = ''; saveCartMeta(); cerrarVentaPelu(v, id); giftTrasVenta(v, id); invitacionTrasVenta(v, id); proximaCitaTrasVenta({ ...v, id }); }
   if (atras) { atras.n = numero; S.ventasDiaData = null; } else avisoRetiroTrasVenta();
@@ -9217,7 +9241,9 @@ async function fotoComprimida(file, max = 1400, q = 0.72) {
   return d;
 }
 const compCampoHTML = (id, txt = 'Comprobante (foto de la factura o el recibo)') => `<div class="field"><label>${txt}</label><label class="comp-sube"><input type="file" id="${id}" accept="image/*" data-ch="compElegido" hidden><span id="${id}_t">📎 Tomar foto o escoger imagen</span></label></div>`;
-CH.compElegido = el => { const t = $('#' + el.id + '_t'), n = el.files ? el.files.length : 0; if (t) t.textContent = n > 1 ? `✓ ${n} fotos escogidas` : n ? '✓ ' + el.files[0].name : (t.dataset.t0 || (el.multiple ? '📎 Adjuntar fotos de los comprobantes (una o varias)' : '📎 Tomar foto o escoger imagen')); };
+CH.compElegido = el => { const pv = $('#' + el.id + '_prev'); if (pv) { pv.querySelectorAll('img').forEach(i => { try { URL.revokeObjectURL(i.src); } catch (e) { } }); pv.innerHTML = [...(el.files || [])].map((f, i) => `<img src="${URL.createObjectURL(f)}" alt="Comprobante ${i + 1}" title="Toca para verla grande" data-act="compPrevZoom">`).join(''); }
+  const t = $('#' + el.id + '_t'), n = el.files ? el.files.length : 0; if (t) t.textContent = n > 1 ? `✓ ${n} fotos escogidas` : n ? '✓ ' + el.files[0].name : (t.dataset.t0 || (el.multiple ? '📎 Adjuntar fotos de los comprobantes (una o varias)' : '📎 Tomar foto o escoger imagen')); };
+A.compPrevZoom = el => el.classList.toggle('grande');
 /* varias fotos de un mismo campo (ej: un préstamo que llegó en dos transferencias) */
 async function guardarComprobantes(inputId, ref, refId) {
   const inp = $('#' + inputId), fs = inp && inp.files ? [...inp.files] : [], ids = [];
@@ -9279,10 +9305,31 @@ A.compVariosOk = () => {
 };
 const compVentaHTML = v => { const l = v.compPago || [];
   return `<div class="cp-box"><span class="small"><b>Comprobante de la transferencia</b>${l.length || !compPide(v.cobradaEn || v.cerradaEn) ? '' : ' · <span style="color:var(--warn)">falta subirlo</span>'}</span><span class="row wrap" style="gap:6px">${l.map((c, i) => `<button class="btn sm" data-act="compVer" data-id="${c}">📎 Ver${l.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}<button class="btn sm ${l.length ? '' : 'pri'}" data-act="compPagoSubir" data-col="ventas" data-id="${v.id}">${l.length ? '＋ Otro' : '📎 Subir foto'}</button></span></div>`; };
+/* todos los comprobantes de un día en un solo lugar (para revisarlos desde cualquier equipo, ej. el celular de Paola) */
+A.compGaleria = el => { MODAL = { type: 'compGal', dia: (el && el.dataset && el.dataset.d) || diaJornada(now()) }; compGalPintar(); };
+A.compGalDia = el => { if (!MODAL || MODAL.type !== 'compGal') return; MODAL.dia = masDias(MODAL.dia, Number(el.dataset.n) || 0); compGalPintar(); };
+async function compGalPintar() {
+  const M = MODAL; if (!M || M.type !== 'compGal') return;
+  const st = inicioDia(M.dia), en = inicioDia(masDias(M.dia, 1)), hoy = diaJornada(now());
+  openModal(`${mHead('Comprobantes')}<div class="mb"><div class="row between" style="gap:8px;margin-bottom:10px"><button class="btn sm" data-act="compGalDia" data-n="-1" aria-label="Día anterior">‹</button><b style="text-transform:capitalize">${esc(diaTxt(M.dia))}</b><button class="btn sm" data-act="compGalDia" data-n="1" aria-label="Día siguiente" ${M.dia >= hoy ? 'disabled' : ''}>›</button></div><div id="cg_l" class="muted small">Cargando…</div></div><div class="mf"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+  try {
+    const [cs, vs] = await Promise.all([DB.query('comprobantes', [['t', '>=', st], ['t', '<', en]]), DB.query('ventas', [['cerradaEn', '>=', st], ['cerradaEn', '<', en]])]);
+    if (MODAL !== M) return;
+    const falta = vs.filter(v => v.estado === 'cerrada' && (v.pagos || []).some(p => esTransf(p.medio) && p.monto > 0) && !(v.compPago || []).length);
+    const de = c => {
+      if (c.ref === 'ventas') { const v = vs.find(x => x.id === c.refId) || findVenta(c.refId); return v ? `${tituloVenta(v)}${v.cliente && v.cliente.nombre ? ' · ' + v.cliente.nombre : ''} · ${money(sum((v.pagos || []).filter(p => esTransf(p.medio)), p => p.monto))}` : 'Venta'; }
+      const g = c.ref === 'gastos' && (S.gastos || []).find(x => x.id === c.refId); if (g) return `Gasto: ${g.nombre} · ${money(g.monto || 0)}`;
+      return { citas: 'Abono de una cita', movimientos: 'Movimiento de caja', prestamos: 'Préstamo', pedidosInv: 'Pedido de inventario', gastos: 'Gasto' }[c.ref] || 'Comprobante';
+    };
+    const box = $('#cg_l'); if (!box) return; box.className = '';
+    box.innerHTML = (falta.length ? `<div class="bal-dif" style="margin-bottom:10px"><span>⚠️ <b>${falta.length === 1 ? '1 venta por transferencia no tiene comprobante' : falta.length + ' ventas por transferencia no tienen comprobante'}:</b> ${falta.map(v => `<button class="lnk small" data-act="verVenta" data-id="${v.id}">${esc(tituloVenta(v))}${v.cliente && v.cliente.nombre ? ' · ' + esc(v.cliente.nombre) : ''}</button>`).join(', ')}</span></div>` : '')
+      + (cs.length ? `<p class="muted small" style="margin:0 0 8px">${cs.length} ${cs.length === 1 ? 'comprobante' : 'comprobantes'}. Toca una foto para verla grande.</p><div class="cg-grid">${cs.sort((a, b) => (b.t || 0) - (a.t || 0)).map(c => `<figure class="cg-it"><img src="${c.img}" alt="Comprobante" data-act="compPrevZoom" loading="lazy"><figcaption class="small"><b>${esc(de(c))}</b><div class="muted">${esc(hhmm(c.t))} · subió ${esc(c.por || '')}</div></figcaption></figure>`).join('')}</div>` : '<p class="muted small">Ese día no se subieron comprobantes.</p>');
+  } catch (e) { console.error(e); const box = $('#cg_l'); if (box) box.textContent = 'No se pudieron cargar los comprobantes. Revisa la conexión e intenta otra vez.'; }
+}
 A.compVer = async el => {
   const id = el.dataset.id; if (!id) return;
   openModal(`${mHead('Comprobante')}<div class="mb"><div class="muted small">Cargando…</div></div>`);
-  try { const c = await DB.get('comprobantes', id); if (!c) throw 0; $('#modal .mb').innerHTML = `<img src="${c.img}" alt="Comprobante" class="comp-img"><p class="muted small">Subido por ${esc(c.por || '')} el ${fechaHora(c.t)}</p>`; }
+  try { const c = (await DB.get('comprobantes', id).catch(() => null)) || await DB.getFresh('comprobantes', id); if (!c) throw 0; $('#modal .mb').innerHTML = `<img src="${c.img}" alt="Comprobante" class="comp-img"><p class="muted small">Subido por ${esc(c.por || '')} el ${fechaHora(c.t)}</p>`; }
   catch (e) { const b = $('#modal .mb'); if (b) b.innerHTML = '<p class="muted">No se encontró el comprobante.</p>'; }
 };
 S.ivTab = 'semaforo'; S.ivArea = ''; let PI_UNSUB = null, CI_UNSUB = null; S.pedidosInv = []; S.conteosInv = [];
@@ -12131,7 +12178,7 @@ function balanceHTML() {
   const E = sum(ef, m => Number(sal[m]) || 0), C = sum(ms.filter(m => !esEfectivo(m)), m => Number(sal[m]) || 0);
   const enCaja = S.arqueo && typeof cajaCalc === 'function' ? cajaCalc().sistema.Efectivo || 0 : null;
   return `<section class="card pad bal-card"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">¿Cuánto tenemos hoy?</h3>
-      <div class="row wrap" style="gap:8px">${d.cuadres && d.cuadres.length > 1 ? '<button class="btn sm" data-act="balHist">Historial de cuadres</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm" data-act="balBanco">Cobros del banco</button><button class="btn sm pri" data-act="balCuadrar">Cuadrar saldos</button>' : ''}</div></div>
+      <div class="row wrap" style="gap:8px">${d.cuadres && d.cuadres.length > 1 ? '<button class="btn sm" data-act="balHist">Historial de cuadres</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="compGaleria">📎 Comprobantes</button>' : ''}${puedeCuadrar() ? '<button class="btn sm" data-act="balMover">Mover plata</button><button class="btn sm" data-act="balBanco">Cobros del banco</button><button class="btn sm pri" data-act="balCuadrar">Cuadrar saldos</button>' : ''}</div></div>
     <div class="pl-grid">
       <div class="pl-caja ef"><span class="pl-n">💵 Efectivo <span class="muted small">debería haber</span></span><b class="pl-v ${E < 0 ? 'neg' : ''}">${money(E)}</b>${enCaja != null ? (enCaja > E + 1 ? `<span class="small"><b class="neg">La caja dice ${money(enCaja)}: ${money(enCaja - E)} más de lo que debería haber en total.</b> Revisa el último cuadre.</span>` : `<span class="muted small">En la caja ahora ${money(enCaja)}${E - enCaja > 0 ? ` · fuera de la caja ${money(E - enCaja)}` : ''}</span>`) : ''}</div>
       <div class="pl-caja tr"><span class="pl-n">🏦 En las cuentas <span class="muted small">debería haber</span></span><b class="pl-v ${C < 0 ? 'neg' : ''}">${money(C)}</b>${cu.length ? `<div class="pl-medios">${cu.map(m => `<span class="bal-cta" data-act="balCuenta" data-m="${esc(m)}" title="Ver el desglose de ${esc(m)}">${esc(m)} <b>${money(Number(sal[m]) || 0)}</b></span>`).join('')}</div>` : ''}${ms.some(m => !esEfectivo(m)) ? `<button class="lnk small" data-act="balCuenta" data-m="${esc(cuentasBanco()[0] || '')}" style="margin-top:4px">Ver el desglose de las cuentas</button>` : ''}</div>
