@@ -1116,7 +1116,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798120937';
+const APP_VER = '1798121670';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -12095,7 +12095,9 @@ async function plDatos(a, b) {
     if (x.tipo === 'ingreso') o.entradas += n; else if (x.retiro) { o.retiros += n; if (x.consignacion) o.retCons = (o.retCons || 0) + n; } else o.salidas += n;
     lista.push({ t: x.fecha, tipo: x.tipo === 'ingreso' ? 'in' : x.retiro ? 'retiro' : 'out', concepto: x.retiro ? `Retiro de efectivo${x.recoge ? ' · se lo llevó ' + x.recoge : ''}` : x.concepto, nota: x.retiro ? [x.nota, x.consignacion ? `✓ Consignado en ${x.consignacion.cuenta}` : x.consignar ? `Para consignar en ${x.consignar} · falta el comprobante` : ''].filter(Boolean).join(' · ') : x.detalle || '', consPend: !!(x.retiro && !x.consignacion && x.consignar), detalle: [x.retiro ? '' : x.tipo === 'ingreso' ? 'Entrada de dinero' : 'Salida de dinero', x.recibe ? 'se le entregó a ' + x.recibe : '', x.usuario || ''].filter(Boolean).join(' · '), medio: x.medio || 'Efectivo', monto: n, ref: 'movimientos', rid: x.id, comps: compsDe(x) });
   });
-  gs.filter(g => !g.anulado && !g.movId).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0, ref: 'gastos', rid: g.id, comps: compsDe(g), banco: g.banco || '' }); });
+  /* 4×1000 automático: un gasto por día y cuenta, pero solo cuenta lo de los movimientos que caen en el rango (así un cuadre a media tarde no lo resta dos veces) */
+  gs.filter(g => !g.anulado && g.auto && g.banco === 'gmf' && Array.isArray(g.movs)).forEach(g => { const parte = g.movs.filter(x => enRango(Number(x.t) || 0)); if (!parte.length) return; const v = Math.round(sum(parte, x => Number(x.n) || 0) * GMF_TASA); if (!v) return; const t = Math.max(...parte.map(x => Number(x.t) || 0)); de(g.medio).salidas += v; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: `0,4 % de ${money(sum(parte, x => Number(x.n) || 0))} · ${parte.length} ${parte.length === 1 ? 'movimiento' : 'movimientos'}`, medio: g.medio, monto: v, ref: 'gastos', rid: g.id, comps: [], banco: 'gmf', auto: true }); });
+  gs.filter(g => !g.anulado && !g.movId && !(g.auto && g.banco === 'gmf' && Array.isArray(g.movs))).forEach(g => { const t = g.creadoEn && dayInput(g.creadoEn) === g.fecha ? g.creadoEn : mediodia(g.fecha); if (!enRango(t)) return; de(g.medio || 'Efectivo').salidas += Number(g.valor) || 0; lista.push({ t, tipo: 'out', concepto: 'Gasto: ' + g.nombre, detalle: g.creadoPor || '', medio: g.medio || 'Efectivo', monto: Number(g.valor) || 0, ref: 'gastos', rid: g.id, comps: compsDe(g), banco: g.banco || '' }); });
   pe.filter(p => !p.movId && !p.anulado).forEach(p => { de(p.medio || 'Efectivo').salidas += Number(p.pagado) || 0; lista.push({ t: p.pagadoEn, tipo: 'out', concepto: `Pago a ${p.estilistaNombre || ''}`, detalle: p.periodo || '', medio: p.medio || 'Efectivo', monto: Number(p.pagado) || 0 }); });
   /* préstamos de socios y sus devoluciones (los que entraron o salieron de la caja ya están en los movimientos) */
   pr.filter(x => !x.anulado && !x.movId).forEach(x => { const t = x.creadoEn && dayInput(x.creadoEn) === x.fecha ? x.creadoEn : mediodia(x.fecha); if (!enRango(t)) return; const n = Number(x.valor) || 0, dv = x.tipo === 'devolucion', o = de(x.medio || 'Efectivo'); if (dv) o.salidas += n; else o.entradas += n; lista.push({ t, tipo: dv ? 'out' : 'in', concepto: dv ? `Devolución al socio ${x.socio}` : `Préstamo del socio ${x.socio}`, detalle: x.nota || '', medio: x.medio || 'Efectivo', monto: n, ref: 'prestamos', rid: x.id, comps: compsDe(x) }); });
@@ -12212,6 +12214,7 @@ const mediosBal = extra => [...new Set(['Efectivo', ...medios(), ...mediosSoloGa
 /* lo que debería haber en cada medio a partir de un cuadre: saldos del cuadre + entradas − salidas ± lo movido (los retiros no restan) */
 const saldoDesde = (saldos, m) => { const sal = { ...(saldos || {}) }; Object.entries(m).forEach(([k, o]) => { sal[k] = (Number(sal[k]) || 0) + o.ventas + o.entradas - o.salidas + (o.mov || 0); }); return sal; };
 function balCargar() {
+  gmfSync();
   const prev = S.balData;
   if (prev && (prev.cargando || now() - prev.t < 30000)) return prev;
   S.balData = { ...(prev || {}), t: now(), cargando: true };
@@ -12299,17 +12302,77 @@ function balConsHTML(d) {
     ${l.map(x => `<div class="row between"><span class="small">${esc(fCorta(dayInput(x.fecha)))} · <b>${money(x.monto)}</b>${x.recoge ? ' · lo llevó ' + esc(x.recoge) : ''} → ${esc(ctaTxt(x.consignar))}</span><button class="btn sm" data-act="rtConsig" data-id="${x.id}">📎 Subir la consignación</button></div>`).join('')}</div>`;
 }
 /* lo que el banco descuenta solo de la cuenta: queda como gasto de esa cuenta */
+/* =====================================================================
+   4×1000 AUTOMÁTICO (pedido por Bedoya, 24 dic): en cada movimiento de una cuenta se
+   descuenta el 0,4 %. Queda como un gasto por día y por cuenta ("4×1000 automático") en
+   "Impuestos y bancos": se resta del saldo de la cuenta y sale en Gastos y en el Tablero.
+   Se configura en "Cobros del banco": a qué movimientos (entradas y salidas, o solo salidas)
+   y a qué cuentas (Nequi y Daviplata vienen sin marcar: están exentas hasta cierto monto).
+   ===================================================================== */
+const GMF_TASA = 0.004, GMF_DESDE0 = '2026-12-24';
+const gmfCfg = () => { const g = S.cfg.gmfAuto || {}; return { activo: g.activo !== false, modo: g.modo === 'salidas' ? 'salidas' : 'ambos', desde: g.desde || GMF_DESDE0, cuentas: Array.isArray(g.cuentas) ? g.cuentas : null }; };
+const gmfAplica = (c, cfg = gmfCfg()) => !!c && !esEfectivo(c) && c !== 'Gift card' && c !== 'Abono' && (cfg.cuentas ? cfg.cuentas.includes(c) : !/nequi|daviplata/i.test(c));
+const gmfSlug = c => norm(c).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cuenta';
+/* de cada movimiento de la lista: a qué cuenta y día le toca 4×1000 y sobre cuánto */
+function gmfBases(lista, cfg) {
+  const r = {}, add = (c, x, n) => { if (!gmfAplica(c, cfg) || !(n > 0)) return; const d = dayInput(x.t || 0), k = d + '|' + c; (r[k] = r[k] || { dia: d, cuenta: c, movs: [] }).movs.push({ t: x.t || 0, n: Math.round(n) }); };
+  lista.forEach(x => { if (x.banco) return; const n = Number(x.monto) || 0;
+    if (x.tipo === 'tras') { add(x.de, x, n); if (cfg.modo === 'ambos') add(x.a, x, n); return; }
+    if (x.tipo === 'in') { if (cfg.modo === 'ambos') add(x.medio, x, n); return; }
+    add(x.medio, x, n); });
+  return r;
+}
+let GMF_T = 0, GMF_CORRE = false;
+async function gmfSync(force) {
+  if (GMF_CORRE || !esPelu() || !S.user || !puedeCuadrar() || (!force && now() - GMF_T < 5 * 60000)) return 0;
+  GMF_T = now(); GMF_CORRE = true;
+  try {
+    const cfg = gmfCfg(), hoy = dayInput(now()), ini = [cfg.desde, dayInput(now() - 40 * 864e5)].sort().pop();
+    if (ini > hoy) return 0;
+    const [{ lista }, ya] = await Promise.all([plDatos(new Date(ini + 'T00:00:00').getTime(), Infinity), DB.query('gastos', [['fecha', '>=', ini]]).catch(() => [])]);
+    const prev = {}; ya.filter(g => g.auto && g.banco === 'gmf').forEach(g => { prev[g.id] = g; });
+    const bases = cfg.activo ? gmfBases(lista, cfg) : {}, cat = gaCats().find(x => /banco/i.test(x)) || 'Impuestos y bancos', vistos = new Set();
+    let n = 0;
+    for (const b of Object.values(bases)) {
+      if (b.dia < ini || b.dia > hoy) continue;
+      const id = 'gmf_' + b.dia + '_' + gmfSlug(b.cuenta), base = sum(b.movs, x => x.n), v = Math.round(base * GMF_TASA), g = prev[id]; vistos.add(id);
+      if (g && !g.anulado && Number(g.valor) === v && JSON.stringify(g.movs || []) === JSON.stringify(b.movs)) continue;
+      DB.set('gastos', id, { nombre: `4×1000 automático · ${b.cuenta}`, valor: v, base, movs: b.movs, fecha: b.dia, medio: b.cuenta, categoria: cat, tipo: 'variable', area: 'General', banco: 'gmf', auto: true, anulado: false, modo: cfg.modo, creadoPor: 'Automático (4×1000)', creadoEn: (g && g.creadoEn) || now() });
+      n++;
+    }
+    Object.values(prev).filter(g => !vistos.has(g.id) && !g.anulado && g.fecha >= ini).forEach(g => { DB.update('gastos', g.id, { anulado: true, anuladoPor: 'Automático (4×1000)', anuladoEn: now() }); n++; });
+    if (n) { S.balData = null; S.plData = null; S.plLData = null; S.gaData = null; render(); }
+    return n;
+  } catch (e) { console.warn('4x1000', e); return 0; } finally { GMF_CORRE = false; }
+}
+function gmfAjustesHTML() {
+  const cfg = gmfCfg(), cb = cuentasBanco();
+  return `<div class="card pad" style="margin:0 0 14px;background:var(--bg2,rgba(0,0,0,.03))">
+    <label class="chk"><input type="checkbox" id="gmf_on" data-ch="gmfGuardar" ${cfg.activo ? 'checked' : ''}> <b>Descontar el 4×1000 solo, en cada movimiento</b></label>
+    <div class="field" style="margin:8px 0 6px"><label>¿A qué movimientos?</label><select class="inp" id="gmf_modo" data-ch="gmfGuardar"><option value="ambos" ${cfg.modo === 'ambos' ? 'selected' : ''}>A lo que entra y a lo que sale de la cuenta</option><option value="salidas" ${cfg.modo === 'salidas' ? 'selected' : ''}>Solo a lo que sale (como lo cobra el banco)</option></select></div>
+    <div class="field" style="margin:0 0 6px"><label>Cuentas</label><div class="row wrap" style="gap:4px 16px">${cb.map(c => `<label class="chk"><input type="checkbox" class="gmf-cta" value="${esc(c)}" data-ch="gmfGuardar" ${gmfAplica(c, cfg) ? 'checked' : ''}> ${esc(c)}${/nequi|daviplata/i.test(c) ? ' <span class="muted small">(exenta hasta cierto monto)</span>' : ''}</label>`).join('')}</div></div>
+    <p class="muted small" style="margin:0">Desde el ${esc(fCorta(cfg.desde))}: por cada cuenta queda un gasto del día "4×1000 automático" en Impuestos y bancos, y se resta del saldo. Ej: entran $100.000 → se descuentan $400.</p></div>`;
+}
+CH.gmfGuardar = () => {
+  if (!puedeCuadrar() || !$('#gmf_on')) return;
+  const g = { activo: $('#gmf_on').checked, modo: $('#gmf_modo').value === 'salidas' ? 'salidas' : 'ambos', desde: gmfCfg().desde, cuentas: $$('.gmf-cta').filter(x => x.checked).map(x => x.value) };
+  S.cfg.gmfAuto = g; DB.update('config', 'general', { gmfAuto: g });
+  logAct('config', `Ajustó el 4×1000 automático: ${g.activo ? (g.modo === 'ambos' ? 'entradas y salidas' : 'solo salidas') + ' · ' + (g.cuentas.join(', ') || 'ninguna cuenta') : 'apagado'}`);
+  toast('Guardado: el 4×1000 se recalcula solo', 'ok'); setTimeout(() => gmfSync(true), 400);
+};
 const BANCO_COBROS = [['gmf', '4×1000'], ['cuota', 'Cuota de manejo'], ['comision', 'Comisión'], ['otro', 'Otro cobro']];
 const bancoLbl = k => (BANCO_COBROS.find(x => x[0] === k) || [k, 'Cobro del banco'])[1];
 A.balBanco = el => {
   if (!puedeCuadrar()) return;
   const cb = cuentasBanco(); if (!cb.length) return toast('Primero agrega la cuenta del banco en los medios de pago', 'err');
   const hoy = diaJornada(now()), c0 = el && el.dataset && el.dataset.m && cb.includes(el.dataset.m) ? el.dataset.m : cb[0];
-  MODAL = { type: 'balBanco', k: 'gmf' };
+  const k0 = gmfCfg().activo ? 'cuota' : 'gmf';
+  MODAL = { type: 'balBanco', k: k0 };
   openModal(`${mHead('Cobros del banco')}<div class="mb">
+    ${gmfAjustesHTML()}
     <p class="muted small" style="margin:0 0 12px">Lo que el banco descuenta solo de la cuenta: el 4×1000, la cuota de manejo y las comisiones. Se resta de esa cuenta y queda como gasto en "Impuestos y bancos".</p>
     <div class="field"><label>Cuenta</label><select class="inp" id="bb_c" data-ch="bbCalc">${cb.map(c => `<option ${c === c0 ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-    <div class="field"><label>¿Qué cobró?</label><div class="chips" id="bb_k">${BANCO_COBROS.map(([k, l]) => `<button type="button" class="${k === 'gmf' ? 'on' : ''}" data-act="bbTipo" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="field"><label>¿Qué cobró?</label><div class="chips" id="bb_k">${BANCO_COBROS.map(([k, l]) => `<button type="button" class="${k === k0 ? 'on' : ''}" data-act="bbTipo" data-k="${k}">${l}</button>`).join('')}</div></div>
     <div id="bb_sug" class="small" style="margin:-2px 0 10px"></div>
     <div class="grid2"><div class="field"><label>Valor</label><input class="inp money" id="bb_v" inputmode="numeric" placeholder="$ 0"></div><div class="field"><label>Fecha</label><input class="inp" type="date" id="bb_f" value="${hoy}" max="${hoy}"></div></div>
     <div class="field"><label>Nota <span class="muted small">(opcional)</span></label><input class="inp" id="bb_n" placeholder="Ej: según el extracto de diciembre"></div>
@@ -12322,6 +12385,7 @@ A.bbUsar = el => { $('#bb_v').value = num(Number(el.dataset.v) || 0); };
 async function bbSugerir() {
   const box = $('#bb_sug'); if (!box || !MODAL || MODAL.type !== 'balBanco') return;
   if (MODAL.k !== 'gmf') { box.innerHTML = ''; return; }
+  if (gmfCfg().activo) { box.innerHTML = '<span class="muted">El 4×1000 ya se descuenta solo en cada movimiento. Anótalo aquí solo si el extracto dice algo distinto, por la diferencia.</span>'; return; }
   const c = $('#bb_c').value; box.innerHTML = '<span class="muted">Calculando el 4×1000 del mes…</span>';
   const r = plRango('mes'), { lista } = await plDatos(r.a, Infinity);
   if (!$('#bb_sug') || !MODAL || MODAL.type !== 'balBanco' || MODAL.k !== 'gmf' || $('#bb_c').value !== c) return;
