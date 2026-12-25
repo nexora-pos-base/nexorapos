@@ -335,7 +335,7 @@ const SIN_RESPUESTA = new Set(['reaction', 'sticker', 'system', 'unsupported', '
 
 /* textos de los mensajes automáticos del celular del salón (anuncios, bienvenida, ausencia) */
 const ECO_SEG = 20;
-const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)/;
+const ECO_AUTO = /saludo automatico|gracias por (escribir|escribirnos|comunicarte|contactarnos)|en este momento no (estamos|podemos)|fuera (del|de) horario|te responderemos (pronto|lo antes)|bienvenid[oa]s? a |feliz navidad|estamos cerrad|nos pondremos en contacto|(pronto|en breve) te (respond|contest|atend|escrib)/;
 /* preguntas que el asistente contesta solo, a cualquier hora: dónde quedamos y el horario */
 /* "¿dónde quedan?" escrito como sea: con errores (dnd, dode, direcion, ubicasion), abreviado (la ubi, la dire) o con otras palabras
    (cómo llego, tienen local, en qué parte, por dónde es, mándame el pin). Lo que no reconoce aquí lo decide la IA (faqDe en atender) */
@@ -386,6 +386,8 @@ const ECO_INSTANTE = 6, PRIMER_DIAS = 14;
 export const fueraDeHorario = (cfg, ahoraMs) => { const R = reglas(cfg || {}), a = ahoraBog(ahoraMs); return !R.dias.includes(dowDe(a.fecha)) || R.cerrados.has(a.fecha) || a.min < R.ap || a.min >= R.ci; };
 export const esEcoAutomatico = (entrada, s, cfg, ahoraMs) => {
   if (ecoConfigurado(entrada.texto, cfg)) return true;
+  /* la clienta llegó desde un anuncio (referral): lo que sale del celular enseguida es el saludo del anuncio, no una persona (25 dic) */
+  if (s && s.refEn && (ahoraMs - s.refEn < 30000 || (s.refPrimero && ahoraMs - s.refEn < 120000))) return true;
   const hace = s && s.ultEntrada ? ahoraMs - s.ultEntrada : Infinity;
   const frase = ECO_AUTO.test(norm(entrada.texto));
   if (hace > 30 * 60000) return frase;                    /* chat quieto: solo el saludo del anuncio */
@@ -416,10 +418,14 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (entrada.eco) {
     if (esEcoAutomatico(entrada, s, cfg, ahoraMs)) { if (String(entrada.texto || '').length > 80) s.saludoAutoEn = ahoraMs; await store.guardarSesion(tel, s); return []; }
     /* lo que escribe una persona del salón nunca se deshace solo (ni aunque la clienta conteste al instante) */
-    s.manualHasta = ahoraMs + pausaMs(cfg); s.manualDesde = ahoraMs; s.ecoSolo = 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
+    s.manualHasta = ahoraMs + pausaMs(cfg); s.manualDesde = ahoraMs; s.manualEcoNuevo = !s.ultEntrada; s.ecoSolo = 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
   }
+  /* el saludo del anuncio a veces sale del celular ANTES del primer mensaje de la clienta: si ella nunca había escrito y
+     su primer mensaje llega desde el anuncio (referral) enseguida, ese "eco" era el saludo del anuncio, no una persona (25 dic) */
+  if (entrada.referral && s.manualEcoNuevo && s.manualHasta && ahoraMs < s.manualHasta && s.manualDesde && ahoraMs - s.manualDesde < 120000) { s.manualHasta = 0; s.manualEcoNuevo = false; s.saludoAutoEn = s.manualDesde; }
   if (s.ultEntrada) s.entradaAnt = s.ultEntrada;   /* para saber si el mensaje siguiente del celular puede ser la bienvenida automática */
   s.ultEntrada = ahoraMs;
+  if (entrada.referral) { s.refEn = ahoraMs; s.refPrimero = !s.entradaAnt; }
   /* clienta fiel (2 o más visitas): la atiende recepción; el asistente no le contesta nada.
      Se le avisa al equipo en la app (máximo una vez cada 30 minutos por chat). */
   const minFiel = fielMin(cfg);
