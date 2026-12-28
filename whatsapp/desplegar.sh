@@ -12,6 +12,12 @@ if [ "$1" = "estado" ]; then
   node scripts/plantillas.mjs estado
   exit 0
 fi
+if [ "$1" = "saldo" ]; then   # saldo de la cuenta de YCloud (los mensajes automáticos se pagan de ahí)
+  cd functions
+  K="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b 2>/dev/null)"
+  echo "Saldo YCloud: $(curl -s -H "X-API-Key: $K" https://api.ycloud.com/v2/balance)"
+  exit 0
+fi
 if [ "$1" = "webhook" ]; then   # revisa que YCloud le avise al asistente cuando el salón contesta a mano (y lo arregla si falta)
   cd functions
   export YC_API_KEY="$(npx -y firebase-tools@latest functions:secrets:access YC_API_KEY --project nexora-pos-4bc3b 2>/dev/null)"

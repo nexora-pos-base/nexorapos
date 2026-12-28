@@ -229,9 +229,9 @@ export async function correrAutomaticos({ store, enviar, ahoraMs = Date.now(), l
       }
     }
   }
-  /* clientas fieles (2 o más visitas): de ellas se encarga recepción, así que no les sale nada automático
-     (los recordatorios de la cita solo si waFiel.recordatorios está prendido) */
-  const minFiel = fielMin(cfg), recFiel = !!(cfg.waFiel && cfg.waFiel.recordatorios), visT = {};
+  /* clientas fieles (2 o más visitas): de ellas se encarga recepción, así que no les sale publicidad automática.
+     El recordatorio de la cita SÍ les sale (es para confirmar), salvo que waFiel.recordatorios esté apagado (28 dic) */
+  const minFiel = fielMin(cfg), recFiel = !(cfg.waFiel && cfg.waFiel.recordatorios === false), visT = {};
   const visDe = async x => {
     const id = (x.cita && x.cita.clienteId) || (x.venta && x.venta.clienteId) || (x.cliente && x.cliente.id) || (x.pas && x.pas.clienteId) || '';
     if (id && clientes[id]) return Number(clientes[id].visitas) || 0;

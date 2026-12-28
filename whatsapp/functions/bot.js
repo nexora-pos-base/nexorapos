@@ -432,7 +432,13 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (minFiel > 0) {
     if (!(s.visitasT && ahoraMs - s.visitasT < 6 * 3600000)) { const cf = await store.clientePorTel(tel10).catch(() => null); s.visitas = Number(cf && cf.visitas) || 0; s.visitasT = ahoraMs; if (cf && !s.clienteId) { s.clienteId = cf.id; s.nombre = cf.nombre; } }
     if (s.visitas >= minFiel) {
-      await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* si tocó un botón de un recordatorio, igual queda guardado */
+      const ra = await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* si tocó un botón de un recordatorio, igual queda guardado */
+      /* confirmó su cita con el botón del recordatorio: se le contesta que quedó confirmada (no hace falta que recepción lo haga) */
+      if (ra && ra.accion === 'si' && ra.cita && ra.cita.estado === 'confirmada') {
+        const c = ra.cita, n1 = String(s.nombre || entrada.perfil || '').trim().split(/\s+/)[0] || '', dir = cfg.direccion ? '\n📍 ' + cfg.direccion : '';
+        s.ts = ahoraMs; await store.guardarSesion(tel, s);
+        return [{ tipo: 'texto', texto: `¡Gracias${n1 ? ', ' + n1 : ''}! Tu cita quedó confirmada ✅\n\n📅 ${cap(diaLargo(c.fecha))} a las ${horaTxt(hm2min(c.hora))}${c.estilistaNombre ? '\n👤 Con ' + c.estilistaNombre : ''}${dir}\n\nTe esperamos ✨` }];
+      }
       if (!(s.fielAvisoEn && ahoraMs - s.fielAvisoEn < 30 * 60000) && !(entrada.tipo && SIN_RESPUESTA.has(entrada.tipo))) { s.fielAvisoEn = ahoraMs; await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: `clienta fiel (${s.visitas} visitas): la atiende recepción` }).catch(() => {}); }
       await store.guardarSesion(tel, s); return [];
     }
