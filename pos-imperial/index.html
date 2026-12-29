@@ -1117,7 +1117,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798557356';
+const APP_VER = '1798558405';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -5769,8 +5769,20 @@ function waCalladosCargar() {
 /* SALDO DE WHATSAPP (29 dic): el bot lee el saldo de YCloud cada hora. Si baja de USD 3, los recordatorios y
    confirmaciones dejan de salir: se avisa en el Tablero para recargar a tiempo. */
 const WA_SALDO_MIN = 3;
+/* mientras el bot no haya guardado el saldo, se miran los mensajes automáticos que fallaron por falta de saldo */
+let WA_FS_T = 0;
+function waFallasSaldoCargar() {
+  if (now() - WA_FS_T < 15 * 60000) return; WA_FS_T = now();
+  DB.query('waAuto', [['dia', '>=', dayInput(now() - 2 * 864e5)]]).then(l => { S.waFallasSaldo = l.filter(x => x.estado === 'falló' && /balance|saldo/i.test(String(x.error || ''))).length; render(); }).catch(() => {});
+}
 function waSaldoHTML() {
-  const w = S.cfg && S.cfg.waSaldo; if (!w || !(w.t > 0) || !puedeAdministrar()) return '';
+  if (!puedeAdministrar()) return '';
+  const w0 = S.cfg && S.cfg.waSaldo;
+  if (!w0 || !(w0.t > 0)) { waFallasSaldoCargar(); const n = S.waFallasSaldo || 0; if (!n) return '';
+    return `<section class="card pad" style="margin-bottom:12px;border:1px solid var(--bad);background:color-mix(in srgb, var(--bad) 7%, transparent)">
+      <div class="row between wrap" style="gap:8px"><b>💳 WhatsApp se quedó sin saldo</b><a class="btn sm pri" href="https://www.ycloud.com/console/#/app/globalSettings/billing/recharge" target="_blank" rel="noopener">Recargar en YCloud</a></div>
+      <p class="small" style="margin:6px 0 0"><b>${n} ${n === 1 ? 'mensaje automático falló' : 'mensajes automáticos fallaron'}</b> por falta de saldo en los últimos 2 días. Sin saldo no salen los recordatorios ni las confirmaciones del día antes (solo a quien escribió en las últimas 24 horas). Con USD 10 alcanza para varios meses.</p></section>`; }
+  const w = w0;
   const usd = Number(w.usd) || 0, falla = Number(w.fallas) || 0; if (usd >= WA_SALDO_MIN && !falla) return '';
   const viejo = now() - w.t > 3 * 3600000, txt = usd.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `<section class="card pad" style="margin-bottom:12px;border:1px solid var(--bad);background:color-mix(in srgb, var(--bad) 7%, transparent)">
@@ -5931,8 +5943,8 @@ function vAgenda() {
     const top = (hm2min(c.hora) - ap) / paso * SLOT, h = Math.max(SLOT, (Number(c.duracion) || paso) / paso * SLOT) - 3;
     const est = c.estado !== 'agendada' ? `<span class="ag-e">${(ESTADO_CITA[c.estado] || [''])[0]}</span>` : '';
     const cliV = c.clienteId ? gCliente(c.clienteId) : null;
-    const wa = (cliV && cliV.vip ? '<span class="ag-vip" title="Clienta VIP">👑</span>' : '') + (c.canal === 'whatsapp' ? `<span class="ag-wa" title="Agendada por WhatsApp">${WA_ICO}</span>` : '') + (c.abonoPendiente && ['agendada', 'confirmada'].includes(c.estado) ? '<span class="ag-ab" title="Falta el abono">💳</span>' : porConf(c) ? '<span class="ag-ab" title="Por confirmar">🕓</span>' : '');
-    return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;${posL(L)}--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}" title="${esc(`${hmTxt(c.hora)} · ${c.clienteNombre || 'Sin nombre'}${serviciosTxt(c) ? ' · ' + serviciosTxt(c) : ''}`)}">${wa}
+    const wa = (esModeloCl(cliV) ? '<span class="ag-vip" title="Embajadora de la marca: canje por contenido (no paga)">📸</span>' : '') + (cliV && cliV.vip ? '<span class="ag-vip" title="Clienta VIP">👑</span>' : '') + (c.canal === 'whatsapp' ? `<span class="ag-wa" title="Agendada por WhatsApp">${WA_ICO}</span>` : '') + (c.abonoPendiente && ['agendada', 'confirmada'].includes(c.estado) ? '<span class="ag-ab" title="Falta el abono">💳</span>' : porConf(c) ? '<span class="ag-ab" title="Por confirmar">🕓</span>' : '');
+    return `<button class="ag-cita est-${c.estado}" style="top:${top}px;height:${h}px;${posL(L)}--c:${colorEst(c.estilistaId)}" data-act="agVer" data-id="${c.id}" title="${esc(`${hmTxt(c.hora)} · ${c.clienteNombre || 'Sin nombre'}${esModeloCl(cliV) ? ' · 📸 Embajadora (canje, no paga)' : ''}${serviciosTxt(c) ? ' · ' + serviciosTxt(c) : ''}`)}">${wa}
       ${h < 60 ? `<span class="ag-l1"><span class="ag-h">${hmTxt(c.hora)}</span>${est}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>` : `<span class="ag-h">${hmTxt(c.hora)}</span><b>${esc(c.clienteNombre || 'Sin nombre')}</b><span class="ag-s">${esc(serviciosTxt(c))}</span>${est}`}</button>`;
   };
   /* cita con tiempo de espera: los tramos ocupados son botones y la espera es una franja punteada
@@ -8963,7 +8975,7 @@ function vEquipoDash(tablero) {
   const maxD = Math.max(1, ...porDia.map(d => d.t));
   const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
-    ${tablero ? porAprobarHTML() + porConfirmarHTML() + (puedeAdministrar() || perm('caja') ? waSaldoHTML() + waAvisosHTML() + waCalladosHTML() : '') + `<div style="margin:-4px 0 10px">${avisosBotonHTML()}</div>` : ''}
+    ${tablero ? porAprobarHTML() + porConfirmarHTML() + (puedeAdministrar() || perm('caja') ? waSaldoHTML() + waAvisosHTML() + waCalladosHTML() + embPendHTML() : '') + `<div style="margin:-4px 0 10px">${avisosBotonHTML()}</div>` : ''}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
     ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}${tablero && admin ? expertaMesHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}
@@ -11656,7 +11668,7 @@ function syncGastos() {
     const viejo = S.gaVentas && S.gaVentas.m === m ? S.gaVentas : null;
     S.gaVentas = viejo ? { ...viejo, cargando: true } : { m, total: null, cargando: true };
     DB.query('ventas', [['cerradaEn', '>=', inicioDia(m + '-01')], ['cerradaEn', '<', inicioDia(mesMas(m, 1) + '-01')]])
-      .then(l => { if (S.gaVentas && S.gaVentas.m === m) { S.gaVentas = { m, t: now(), total: sum(l.filter(v => v.estado === 'cerrada'), v => v.total || 0), canjes: l.filter(v => v.estado === 'cerrada' && v.canjeContenido).sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0)) }; render(); } })
+      .then(l => { if (S.gaVentas && S.gaVentas.m === m) { S.gaVentas = { m, t: now(), total: sum(l.filter(v => v.estado === 'cerrada'), v => v.total || 0), porCliente: l.filter(v => v.estado === 'cerrada' && v.clienteId && !v.canjeContenido).reduce((o, v) => (o[v.clienteId] = (o[v.clienteId] || 0) + (Number(v.total) || 0), o), {}), canjes: l.filter(v => v.estado === 'cerrada' && v.canjeContenido).sort((a, b) => (b.cerradaEn || 0) - (a.cerradaEn || 0)) }; render(); } })
       .catch(e => { console.error(e); if (S.gaVentas) { S.gaVentas.total = S.gaVentas.total || 0; S.gaVentas.cargando = false; S.gaVentas.t = now(); render(); } });
   }
   return m;
@@ -11774,7 +11786,7 @@ function vGastos() {
   const sc = gaSinClasificar(), totSC = sum(sc, x => Number(x.monto) || 0), totCl = sum(S.gastos, g => g.valor || 0), total = totCl + totSC;
   const pagosEq = (S.pagosEq || []).filter(p => (p.fechaPago || dayInput(p.pagadoEn || 0)).slice(0, 7) === m);
   /* la comisión de las embajadoras ya está en el gasto de Marketing: no se cuenta otra vez en lo pagado al equipo */
-  const comCanje = sum(S.gastos.filter(g => g.canje), g => Number(g.comision) || 0), totEq = Math.max(0, sum(pagosEq, p => p.pagado || 0) - comCanje);
+  const comCanje = sum(S.gastos.filter(g => g.canje), g => Number(g.comision) || 0), eqBruto = sum(pagosEq, p => p.pagado || 0), totEq = Math.max(0, eqBruto - comCanje), comCanjeYa = eqBruto - totEq;
   const ven = perm('ventas') && S.gaVentas ? S.gaVentas.total : null;
   const md = mediosGasto(), ef = md.find(x => /efectivo/i.test(x)) || md[0];
   const medioSel = md.includes(S.gaM) ? S.gaM : ef, fechaSel = S.gaF && S.gaF.slice(0, 7) === m ? S.gaF : (esEste ? hoy : m + '-01');
@@ -11785,7 +11797,7 @@ function vGastos() {
   const kpis = perm('ventas') ? `<div class="kpis ga-kpis" style="margin-bottom:14px">
       <div class="card kpi"><div class="l">Vendido en ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${ven == null ? '…' : money(ven)}</div></div>
       <div class="card kpi"><div class="l">Gastos</div><div class="v" style="color:var(--bad)">− ${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}${sc.length ? ` · ${sc.length} sin clasificar` : ''}</div></div>
-      <div class="card kpi"><div class="l">Pagado al equipo</div><div class="v" style="color:var(--bad)">− ${money(totEq)}</div><div class="s muted small">${pagosEq.length} ${pagosEq.length === 1 ? 'pago' : 'pagos'} en Pagos${comCanje ? ` · sin ${money(comCanje)} de comisiones de embajadoras (van en Marketing)` : ''}</div></div>
+      <div class="card kpi"><div class="l">Pagado al equipo</div><div class="v" style="color:var(--bad)">− ${money(totEq)}</div><div class="s muted small">${pagosEq.length} ${pagosEq.length === 1 ? 'pago' : 'pagos'} en Pagos${comCanjeYa ? ` · sin ${money(comCanjeYa)} de comisiones de embajadoras (van en Marketing)` : ''}</div></div>
       <div class="card kpi"><div class="l">Queda</div><div class="v" style="color:${ven != null && ven - total - totEq < 0 ? 'var(--bad)' : 'var(--ok)'}">${ven == null ? '…' : money(ven - total - totEq)}</div><div class="s muted small">Vendido − gastos − equipo</div></div></div>`
     : `<div class="kpis ga-kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l">Gastos de ${esc(MESES[+m.slice(5) - 1])}</div><div class="v">${money(total)}</div><div class="s muted small">${S.gastos.length} ${S.gastos.length === 1 ? 'gasto' : 'gastos'}${sc.length ? ` · ${sc.length} sin clasificar` : ''}</div></div></div>`;
   const form = `<div class="card pad ga-form" style="margin-bottom:14px"><h3 class="sec-t" style="margin:0 0 10px">Anotar un gasto</h3>
@@ -11849,17 +11861,60 @@ function vGastos() {
 /* MARKETING CON EMBAJADORAS: lo que se les da (servicios y productos) en canje por contenido.
    No es plata que salió de la caja: es lo que no se les cobró. Lo que sí le cuesta al salón es la
    comisión de quien las atiende (ya está en "Pagado al equipo") y los productos al costo. */
+/* EMBAJADORAS (29 dic): cada canje pide la publicación (link del reel o la historia) y se ve qué deja cada una:
+   cuánto se le dio, cuánto costó, cuántas clientas trajo (las que en su ficha dicen que ella las recomendó) y qué compraron */
+const EMB_DIAS = 3;
+const embTrajo = id => (S.clientes || []).filter(c => (c.refPersona && c.refPersona.id === id) || c.referidoPor === id);
 function gaCanjesHTML(m) {
   const l = (S.gaVentas && S.gaVentas.m === m && S.gaVentas.canjes) || []; if (!l.length || !perm('ventas')) return '';
-  const fila = v => { const its = (v.items || []).filter(i => i.estado !== 'anulado'), pub = Number(v.subtotal) || sum(its, i => i.precio * i.cant);
-    const com = sum(comisionesDe([v]), r => (r.cs || 0) + (r.cp || 0)), prod = sum(its.filter(i => i.tipo === 'producto'), i => (Number(i.costo) || Number((gProd(i.productoId) || {}).costo) || 0) * (Number(i.cant) || 1));
-    return { v, pub, costo: Math.round(com + prod), com, prod, que: its.map(i => (i.cant > 1 ? i.cant + ' ' : '') + i.nombre).join(', ') }; };
-  const F = l.map(fila), tPub = sum(F, x => x.pub), tCos = sum(F, x => x.costo);
+  const fila = v => ({ v, ...canjeCosto(v) });
+  const F = l.map(fila), tPub = sum(F, x => x.pub), tCos = sum(F, x => x.costo), pc = (S.gaVentas && S.gaVentas.porCliente) || {};
+  const por = {}; F.forEach(x => { const id = x.v.clienteId || ('n:' + ((x.v.cliente && x.v.cliente.nombre) || '')); const r = por[id] = por[id] || { id, nombre: (x.v.cliente && x.v.cliente.nombre) || (gCliente(x.v.clienteId) || {}).nombre || '', n: 0, pub: 0, costo: 0, pubOk: 0 }; r.n++; r.pub += x.pub; r.costo += x.costo; if (x.v.contenido && x.v.contenido.link) r.pubOk++; });
+  const R = Object.values(por).map(r => { const tr = r.id.startsWith('n:') ? [] : embTrajo(r.id); return { ...r, trajo: tr.length, compraron: sum(tr, c => pc[c.id] || 0) }; }).sort((a, b) => b.compraron - a.compraron || b.trajo - a.trajo);
+  const pubTd = x => { const c = x.v.contenido, d = Math.floor((now() - (x.v.cerradaEn || 0)) / 864e5);
+    return c && c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener" class="small">✓ Publicó</a>${c.t ? `<div class="muted small">${esc(fCorta(dayInput(c.t)))}</div>` : ''}`
+      : `<button class="btn sm ${d >= EMB_DIAS ? 'pri' : ''}" data-act="embPub" data-id="${x.v.id}">Anotar publicación</button>${d >= EMB_DIAS ? `<div class="small" style="color:var(--bad)">${d} días sin publicar</div>` : ''}`; };
   return `<section class="card pad" style="margin-bottom:14px"><div class="row between wrap" style="gap:10px"><h3 class="sec-t" style="margin:0">📸 Marketing con embajadoras</h3><span class="small">Valor de lo que se les dio <b>${money(tPub)}</b> · le costó al salón <b>${money(tCos)}</b></span></div>
     <p class="muted small" style="margin:6px 0 10px">Canje por contenido: servicios y productos que no se les cobran a las modelos / embajadoras de la marca. Ya entra en los gastos del studio (Marketing), sin mover la caja; el gasto es lo que le costó al salón: la comisión de quien las atendió y los productos al costo.</p>
-    <div style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Embajadora</th><th>Qué se le dio</th><th class="num">Valor al público</th><th class="num">Le costó al salón</th></tr></thead><tbody>
-    ${F.map(x => `<tr><td class="small">${esc(fCorta(dayInput(x.v.cerradaEn)))}</td><td><b>${esc((x.v.cliente && x.v.cliente.nombre) || '')}</b></td><td class="small">${esc(x.que)}</td><td class="num">${money(x.pub)}</td><td class="num">${money(x.costo)}<div class="muted small">${[x.com ? 'comisión ' + money(x.com) : '', x.prod ? 'productos ' + money(x.prod) : ''].filter(Boolean).join(' · ')}</div></td></tr>`).join('')}
+    <div style="overflow:auto;margin-bottom:12px"><table class="tbl"><thead><tr><th>Embajadora</th><th class="num">Canjes</th><th class="num">Se le dio</th><th class="num">Costó</th><th class="num">Publicó</th><th class="num">Clientas que trajo</th><th class="num">Compraron en el mes</th></tr></thead><tbody>
+    ${R.map(r => `<tr><td><b>${esc(r.nombre)}</b></td><td class="num">${r.n}</td><td class="num">${money(r.pub)}</td><td class="num">${money(r.costo)}</td><td class="num">${r.pubOk} de ${r.n}</td><td class="num">${r.trajo}</td><td class="num">${r.compraron ? money(r.compraron) : '—'}</td></tr>`).join('')}
+    </tbody></table><p class="muted small" style="margin:6px 0 0">"Clientas que trajo": las que en su ficha tienen "Me recomendó → ${R.length === 1 ? esc(R[0].nombre) : 'la embajadora'}". Recepción lo anota al registrar a cada clienta nueva.</p></div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Embajadora</th><th>Qué se le dio</th><th class="num">Valor al público</th><th class="num">Le costó al salón</th><th class="num">Publicación</th></tr></thead><tbody>
+    ${F.map(x => `<tr><td class="small">${esc(fCorta(dayInput(x.v.cerradaEn)))}</td><td><b>${esc((x.v.cliente && x.v.cliente.nombre) || '')}</b></td><td class="small">${esc(x.que)}</td><td class="num">${money(x.pub)}</td><td class="num">${money(x.costo)}<div class="muted small">${[x.com ? 'comisión ' + money(x.com) : '', x.prod ? 'productos ' + money(x.prod) : ''].filter(Boolean).join(' · ')}</div></td><td class="num">${pubTd(x)}</td></tr>`).join('')}
     </tbody></table></div></section>`;
+}
+/* anotar el link de lo que publicó la embajadora por su canje */
+A.embPub = el => {
+  const id = el.dataset.id; MODAL = { type: 'embPub', id };
+  const v = ((S.gaVentas && S.gaVentas.canjes) || []).concat(S.embPend || []).find(x => x.id === id) || {};
+  openModal(`${mHead('Publicación de la embajadora')}<div class="mb">
+    <p class="small" style="margin:0 0 10px"><b>${esc((v.cliente && v.cliente.nombre) || '')}</b>${v.cerradaEn ? ' · canje del ' + esc(fCorta(dayInput(v.cerradaEn))) : ''}</p>
+    <div class="field"><label for="emb_l">Link del reel, la historia o la publicación</label><input class="inp" id="emb_l" inputmode="url" placeholder="https://www.instagram.com/…" value="${esc((v.contenido && v.contenido.link) || '')}" data-enter="embPubOk"></div>
+    <div class="field"><label for="emb_n">Nota <span class="muted small">(opcional)</span></label><input class="inp" id="emb_n" placeholder="Ej: subió 2 historias y 1 reel" value="${esc((v.contenido && v.contenido.nota) || '')}"></div>
+  </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok" data-act="embPubOk" data-primary>Guardar</button></div>`);
+};
+A.embPubOk = async () => {
+  const id = MODAL && MODAL.id, link = ($('#emb_l').value || '').trim(), nota = ($('#emb_n').value || '').trim();
+  if (!id) return; if (!/^https?:\/\/\S+\.\S+/.test(link)) return toast('Pega el link de la publicación (empieza por https://)', 'err');
+  const contenido = { link, nota, t: now(), por: (S.user && S.user.nombre) || '' };
+  try { await DB.update('ventas', id, { contenido }); } catch (e) { return toast('No se pudo guardar: ' + (e.message || e), 'err'); }
+  [...((S.gaVentas && S.gaVentas.canjes) || []), ...(S.embPend || [])].filter(x => x.id === id).forEach(x => { x.contenido = contenido; });
+  S.embPend = (S.embPend || []).filter(x => x.id !== id);
+  closeModal(); toast('Publicación guardada'); render();
+};
+/* Tablero: embajadoras que ya recibieron su canje y no han publicado (después de 3 días) */
+let EMB_T = 0;
+function embPendCargar() {
+  if (!esPelu() || !(puedeAdministrar() || perm('caja')) || now() - EMB_T < 10 * 60000) return;
+  EMB_T = now();
+  DB.query('ventas', [['cerradaEn', '>=', now() - 30 * 864e5]]).then(l => { S.embPend = l.filter(v => v.estado === 'cerrada' && v.canjeContenido && !v.anulada && !(v.contenido && v.contenido.link) && now() - (v.cerradaEn || 0) >= EMB_DIAS * 864e5).sort((a, b) => (a.cerradaEn || 0) - (b.cerradaEn || 0)); render(); }).catch(() => {});
+}
+function embPendHTML() {
+  embPendCargar();
+  const l = S.embPend || []; if (!l.length) return '';
+  return `<section class="card pad" style="margin-bottom:12px"><b>📸 ${l.length === 1 ? 'Una embajadora no ha publicado' : l.length + ' canjes de embajadoras sin publicación'}</b>
+    <p class="muted small" style="margin:4px 0 8px">Ya recibieron su servicio hace ${EMB_DIAS} días o más. Escríbeles para recordarles el contenido y, cuando publiquen, anota el link.</p>
+    ${l.slice(0, 6).map(v => `<div class="row between wrap" style="gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b>${esc((v.cliente && v.cliente.nombre) || '')}</b> <span class="muted small">· canje del ${esc(fCorta(dayInput(v.cerradaEn)))} · hace ${Math.floor((now() - v.cerradaEn) / 864e5)} días</span></span><button class="btn sm" data-act="embPub" data-id="${v.id}">Anotar publicación</button></div>`).join('')}</section>`;
 }
 A.gaMes = el => { const d = +el.dataset.d; S.gaMes = d === 0 ? null : mesMas(S.gaMes || mesActual(), d); if (S.gaMes === mesActual()) S.gaMes = null; S.gaF = null; render(); };
 CH.gaRef = () => { S.gaF = $('#ga_f').value || null; S.gaM = $('#ga_m').value; render(); };
