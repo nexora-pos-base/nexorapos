@@ -1117,7 +1117,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798556657';
+const APP_VER = '1798557356';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -3817,7 +3817,7 @@ function waAjustesHTML() {
     <p class="muted small" style="margin:2px 0 12px">Usa el horario, los días que abre y la duración de cada servicio de <b>Ajustes → Negocio</b> y <b>Productos</b>. Solo ofrece las personas activas del <b>Equipo</b>.</p>
     <div class="field"><label>Números a los que el asistente no les contesta</label><textarea class="inp" id="wa_exc" rows="3" placeholder="Uno por línea. Ej: 300 123 4567">${esc((c.waExcluir || []).map(n => String(n).replace(/(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')).join('\n'))}</textarea>
       <p class="muted small" style="margin-top:4px">El equipo, proveedores, familia… Con ellos sigues hablando normal desde el celular y el asistente no se mete.</p></div>
-    <div class="field"><label>Cuando alguien del salón contesta un chat desde el celular</label>${opt('wa_pausa', [[2, 'El asistente se calla 2 horas en ese chat'], [6, 'Se calla 6 horas en ese chat'], [12, 'Se calla 12 horas en ese chat'], [24, 'Se calla 24 horas en ese chat'], [72, 'Se calla 3 días en ese chat']], c.waPausaHoras || 24)}
+    <div class="field"><label>Cuando alguien del salón contesta un chat desde el celular</label>${opt('wa_pausa', [[2, 'El asistente se calla 2 horas en ese chat'], [3, 'Se calla 3 horas en ese chat'], [6, 'Se calla 6 horas en ese chat'], [12, 'Se calla 12 horas en ese chat'], [24, 'Se calla 24 horas en ese chat'], [72, 'Se calla 3 días en ese chat']], c.waPausaHoras || 24)}
       <p class="muted small" style="margin-top:4px">Apenas tú o tu equipo responden a mano, el asistente deja de mandar mensajes automáticos en esa conversación, aunque el cliente escriba "cita" o toque un botón. Cada mensaje tuyo vuelve a contar el tiempo. Tampoco contesta un "gracias", un "ok", reacciones ni stickers.</p></div>
     <div class="grid2"><div class="field"><label>Una persona contesta desde</label><input class="inp" id="wa_as_d" type="time" value="${esc(c.asesorDesde || c.horaApertura || '08:00')}"></div><div class="field"><label>Hasta</label><input class="inp" id="wa_as_h" type="time" value="${esc(c.asesorHasta || '18:30')}"></div></div>
     <p class="muted small" style="margin:-4px 0 10px">Si piden hablar con una persona fuera de ese horario (o un día que el salón no abre), el asistente se excusa, dice a qué hora les responden y deja el aviso para el equipo.</p>
@@ -3861,10 +3861,11 @@ function autoAjustesHTML() {
   const a = S.cfg.waAuto || {}, ch = (id, on, txt, sub) => `<label class="chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${txt}${sub ? ` <span class="muted small">· ${sub}</span>` : ''}</label>`;
   const fi = S.cfg.waFiel || {}, fiOn = fi.activo !== false, fiN = Number(fi.visitas ?? 2) || 2;
   return `<h4 style="margin:16px 0 6px;font-size:14px">Clientas fieles: las atiende recepción</h4>
-    <p class="muted small" style="margin:0 0 8px">Cuando escribe una clienta con varias visitas, el asistente no le contesta ni le manda mensajes automáticos (promociones, calificación, pasaporte, seguimiento): le avisa al equipo en la app para que la atienda una persona.</p>
+    <p class="muted small" style="margin:0 0 8px">Cuando escribe una clienta con varias visitas, el asistente no le contesta ni le manda mensajes automáticos (promociones, calificación, pasaporte, seguimiento): le avisa al equipo en la app para que la atienda una persona. Si nadie del salón le contesta en el tiempo de abajo, le contesta el asistente.</p>
     ${ch('wa_fi_on', fiOn, '<b>El asistente no atiende a las clientas fieles</b>')}
     <div class="row wrap" style="gap:8px;align-items:center;margin:6px 0 0 22px"><span class="small">Clienta fiel desde</span><input class="inp" id="wa_fi_n" type="number" min="1" max="20" value="${fiN}" style="width:70px"><span class="small">visitas</span></div>
-    <div style="margin:6px 0 12px 22px">${ch('wa_fi_rec', !!fi.recordatorios, 'A ellas sí les llegan los recordatorios de la cita')}</div>
+    <div class="row wrap" style="gap:8px;align-items:center;margin:6px 0 0 22px"><span class="small">Si recepción no le contesta en</span><select class="inp" id="wa_fi_esp" style="width:auto">${[[5, '5 minutos'], [10, '10 minutos'], [20, '20 minutos'], [30, '30 minutos'], [0, 'nunca (siempre recepción)']].map(([v, t]) => `<option value="${v}" ${Number(fi.esperaMin ?? 10) === v ? 'selected' : ''}>${t}</option>`).join('')}</select><span class="small">le contesta el asistente</span></div>
+    <div style="margin:6px 0 12px 22px">${ch('wa_fi_rec', fi.recordatorios !== false, 'A ellas sí les llegan los recordatorios de la cita (para confirmar)')}</div>
     <h4 style="margin:16px 0 6px;font-size:14px">Mensajes automáticos</h4>
     <p class="muted small" style="margin:0 0 8px">Los manda el sistema solo, desde el WhatsApp del salón (nunca de 9 p. m. a 7:30 a. m.). Cada envío y lo que respondió la clienta queda en <b>Seguimiento → Mensajes automáticos</b>, donde la anfitriona los revisa.</p>
     ${ch('au_on', !!a.activo, '<b>Enviar mensajes automáticos</b>')}
@@ -3978,7 +3979,7 @@ A.saveCuponera = () => {
 A.saveWhatsApp = () => {
   const exc = [...new Set(($('#wa_exc') ? $('#wa_exc').value : '').split(/[\n,;]+/).map(x => x.replace(/\D/g, '').slice(-10)).filter(x => x.length === 10))];
   if ($('#au_on')) DB.update('config', 'general', { waAuto: autoLeido() });
-  if ($('#wa_fi_on')) DB.update('config', 'general', { waFiel: { activo: $('#wa_fi_on').checked, visitas: Math.max(1, Math.min(20, Number($('#wa_fi_n').value) || 2)), recordatorios: $('#wa_fi_rec').checked } });
+  if ($('#wa_fi_on')) DB.update('config', 'general', { waFiel: { activo: $('#wa_fi_on').checked, visitas: Math.max(1, Math.min(20, Number($('#wa_fi_n').value) || 2)), recordatorios: $('#wa_fi_rec').checked, esperaMin: $('#wa_fi_esp') ? Number($('#wa_fi_esp').value) : 10 } });
   if ($('#wa_pconf')) DB.update('config', 'general', { waPorConfirmar: $('#wa_pconf').checked });
   if ($('#wa_as_h')) DB.update('config', 'general', { asesorDesde: $('#wa_as_d').value || '08:00', asesorHasta: $('#wa_as_h').value || '18:30' });
   if ($('#wa_ecos')) DB.update('config', 'general', { waEcosAuto: $('#wa_ecos').value.split('\n').map(x => x.trim()).filter(x => x.length >= 6).slice(0, 20) });
@@ -5764,6 +5765,17 @@ function waCalladosCargar() {
     S.waCall = { t: now(), cargando: false, l: cal.sort((a, b) => (b.manualDesde || 0) - (a.manualDesde || 0)), auto: (S.waCall && S.waCall.auto || 0) + auto.length }; render(); })
     .catch(e => { console.warn('waCallados', e); S.waCall = { t: now(), cargando: false, l: [] }; });
   return S.waCall;
+}
+/* SALDO DE WHATSAPP (29 dic): el bot lee el saldo de YCloud cada hora. Si baja de USD 3, los recordatorios y
+   confirmaciones dejan de salir: se avisa en el Tablero para recargar a tiempo. */
+const WA_SALDO_MIN = 3;
+function waSaldoHTML() {
+  const w = S.cfg && S.cfg.waSaldo; if (!w || !(w.t > 0) || !puedeAdministrar()) return '';
+  const usd = Number(w.usd) || 0, falla = Number(w.fallas) || 0; if (usd >= WA_SALDO_MIN && !falla) return '';
+  const viejo = now() - w.t > 3 * 3600000, txt = usd.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<section class="card pad" style="margin-bottom:12px;border:1px solid var(--bad);background:color-mix(in srgb, var(--bad) 7%, transparent)">
+    <div class="row between wrap" style="gap:8px"><b>💳 ${usd < 1 ? 'WhatsApp se quedó sin saldo' : 'Al WhatsApp le queda poco saldo'}: USD ${txt}</b><a class="btn sm pri" href="https://www.ycloud.com/console/#/app/globalSettings/billing/recharge" target="_blank" rel="noopener">Recargar en YCloud</a></div>
+    <p class="small" style="margin:6px 0 0">Sin saldo no salen los recordatorios ni las confirmaciones del día antes (solo a quien escribió en las últimas 24 horas).${falla ? ` <b>${falla} ${falla === 1 ? 'mensaje falló' : 'mensajes fallaron'}</b> por falta de saldo en los últimos 2 días.` : ''} Con USD 10 alcanza para varios meses.${viejo ? ` <span class="muted">(revisado ${fCorta(dayInput(w.t))})</span>` : ''}</p></section>`;
 }
 function waCalladosHTML() {
   if (!esPelu() || !(puedeAdministrar() || perm('caja'))) return '';
@@ -8032,11 +8044,23 @@ A.pgLlaveQuitar = () => { const M = MODAL, u = M && gUser(M.uid); if (!u) return
 A.pgPagar = el => {
   const x = pgBuscar(el.dataset.u, el.dataset.d); if (!x || !(x.p.total > 0)) return toast('No hay nada por pagar en ese periodo', 'err');
   const { e, p } = x, hoy = diaJornada(now()), fDef = p.hasta < hoy ? p.hasta : hoy;
+  /* 29 dic: se estaban anotando pagos en el periodo que apenas empieza cuando el que se pagaba era el anterior
+     (pasó con Jorge y con María Angélica): si hay uno anterior sin anotar, se pregunta cuál es */
+  const previos = (e.pendientes || []).filter(q => q.desde !== p.desde && q.total > 0);
+  if (!el.dataset.ok && previos.length && p.hasta >= hoy) {
+    MODAL = { type: 'pgCual' };
+    return openModal(`${mHead('¿Qué pago estás anotando?')}<div class="mb">
+      <p class="small" style="margin:0 0 10px">A <b>${esc(e.u.nombre)}</b> le falta anotar ${previos.length === 1 ? 'un pago anterior' : previos.length + ' pagos anteriores'}. Lo normal es pagar primero ese.</p>
+      ${previos.map(q => `<button class="btn ok lg" style="width:100%;margin-bottom:8px;justify-content:space-between" data-act="pgPagar" data-u="${e.u.id}" data-d="${q.desde}" data-ok="1"><span>${esc(q.txt)} · le tocaba el ${esc(fCorta(q.hasta))}</span><b>${money(q.total)}</b></button>`).join('')}
+      <button class="btn" style="width:100%;justify-content:space-between" data-act="pgPagar" data-u="${e.u.id}" data-d="${p.desde}" data-ok="1"><span>${esc(p.txt)} · se paga el ${esc(fCorta(p.hasta))} (por adelantado)</span><b>${money(p.total)}</b></button>
+    </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button></div>`);
+  }
   MODAL = { type: 'pgPagar', uid: e.u.id, desde: p.desde };
   const efectivo = medios().find(m => /efectivo/i.test(m)) || medios()[0];
   openModal(`${mHead('Pagarle a ' + esc(e.u.nombre))}<div class="mb">
     ${llaveFilaHTML(e.u, true)}
     <div class="list-row"><span>Periodo</span><b>${esc(p.txt)}</b></div>
+    ${p.hasta > hoy ? `<p class="small" style="margin:4px 0;color:var(--bad)">⚠️ Este periodo todavía no termina: se paga el ${esc(fCorta(p.hasta))}. Anótalo solo si se le está pagando por adelantado.</p>` : ''}
     ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${pctsTxt(p.r, e.u)})</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
     ${e.u.comNota ? `<p class="small com-nota" style="margin:4px 0">📝 ${esc(e.u.comNota)}</p>` : ''}
     ${e.u.anotacion ? `<p class="small com-nota" style="margin:4px 0">📌 ${esc(e.u.anotacion)}</p>` : ''}
@@ -8939,7 +8963,7 @@ function vEquipoDash(tablero) {
   const maxD = Math.max(1, ...porDia.map(d => d.t));
   const barras = diasVentaHTML(vs, dias);
   return head + `<div class="wrap">${tabs}
-    ${tablero ? porAprobarHTML() + porConfirmarHTML() + (puedeAdministrar() || perm('caja') ? waAvisosHTML() + waCalladosHTML() : '') + `<div style="margin:-4px 0 10px">${avisosBotonHTML()}</div>` : ''}
+    ${tablero ? porAprobarHTML() + porConfirmarHTML() + (puedeAdministrar() || perm('caja') ? waSaldoHTML() + waAvisosHTML() + waCalladosHTML() : '') + `<div style="margin:-4px 0 10px">${avisosBotonHTML()}</div>` : ''}
     <div class="kpis eq-kpis" style="margin-bottom:14px">${PER_EQ.map(([k]) => kpi(k)).join('')}</div>
     ${tablero && admin ? carteraHTML() : ''}${tablero ? metasHTML(list) : ''}${tablero && admin ? expertaMesHTML(list) : ''}
     ${tablero ? balanceHTML() + plataHTML('Lo que entró y salió') + plListaHTML() : ''}

@@ -15,7 +15,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import crypto from 'node:crypto';
-import { atender, hm2min, tramos, ahoraBog } from './bot.js';
+import { atender, hm2min, tramos, ahoraBog, fielEspera } from './bot.js';
 import { paisTel } from './paises.js';
 import { correrAutomaticos, enviarPasaporteAhora } from './automaticos.js';
 import { iaPedir } from './ia.js';
@@ -335,7 +335,46 @@ async function enviarYC(body) {
     return { ok: true, wamid: j.wamid || j.id || '' };
   } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
 }
-export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone: 'America/Bogota', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY] : [], memory: '256MiB', timeoutSeconds: 300, maxInstances: 1 }, async () => {
+/* CLIENTA FIEL SIN RESPUESTA (29 dic): a la fiel la atiende recepción, pero si nadie del salón le contesta en
+   unos minutos (waFiel.esperaMin, 10 por defecto) le contesta el asistente con todo lo que ella escribió. */
+async function fielesSinRespuesta(nid, num) {
+  const store = storeFirestore(nid), ahora = Date.now(), cfg = (await store.cfg()) || {}, esp = fielEspera(cfg);
+  if (!esp || cfg.waActivo === false) return 0;
+  const q = await db.collection('negocios').doc(nid).collection('waSesiones').where('fielPendT', '>', ahora - 3 * 3600000).get();
+  let n = 0;
+  for (const d of q.docs) {
+    const s = d.data() || {}, p = s.fielPend;
+    if (!p || !s.fielPendT || ahora - s.fielPendT < esp * 60000) continue;
+    /* alguien del salón ya escribió en ese chat (después, o desde antes y sigue a cargo): no se mete */
+    if ((s.manualDesde && s.manualDesde >= s.fielPendT) || (s.manualHasta && ahora < s.manualHasta)) { await d.ref.update({ fielPend: null, fielPendT: 0 }); continue; }
+    const entrada = { tel: p.tel || d.id, texto: p.texto || '', perfil: p.perfil || '', tipo: p.tipo || 'text', forzarFiel: true, ...(p.opcion ? { opcion: p.opcion, opcionTxt: p.opcionTxt || '' } : {}) };
+    try {
+      const resp = await atender({ store, entrada });
+      for (const m of resp) { const r = await enviarYC(aYCloud(num, entrada.tel, m)); if (!r.ok) logger.warn('Fiel sin respuesta: no salió', r.error); }
+      if (resp.length) guardarChat(nid, { ...entrada, texto: `⏱ (nadie del salón contestó en ${esp} min: contesta el asistente)` }, resp, store.ultimaIA()).catch(() => {});
+      n++;
+    } catch (e) { logger.error('Fiel sin respuesta ' + d.id, e); await d.ref.update({ fielPend: null, fielPendT: 0 }).catch(() => {}); }
+  }
+  return n;
+}
+/* SALDO DE YCLOUD (29 dic): se lee cada hora y queda en la app (Tablero avisa cuando está bajo) */
+async function saldoYCloud(nid) {
+  const ref = db.collection('negocios').doc(nid).collection('config').doc('general');
+  const cfg = (await ref.get()).data() || {}, prev = cfg.waSaldo || {};
+  if (prev.t && Date.now() - prev.t < 55 * 60000) return null;
+  try {
+    const r = await fetch(YC + '/balance', { headers: { 'X-API-Key': YC_API_KEY.value().trim() } });
+    if (!r.ok) return null;
+    const j = await r.json(), usd = Number(j.amount);
+    if (!Number.isFinite(usd)) return null;
+    const desde = ahoraBog(Date.now() - 2 * 864e5).fecha;
+    const fa = await db.collection('negocios').doc(nid).collection('waAuto').where('dia', '>=', desde).get().catch(() => null);
+    const fallas = fa ? fa.docs.filter(x => x.get('estado') === 'falló' && /balance|saldo/i.test(String(x.get('error') || ''))).length : 0;
+    await ref.update({ waSaldo: { usd, moneda: j.currency || 'USD', fallas, t: Date.now() } });
+    return usd;
+  } catch (e) { return null; }
+}
+export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone: 'America/Bogota', region: 'us-central1', secrets: YC_ON ? [YC_API_KEY, ...IA_SECRETOS] : [], memory: '256MiB', timeoutSeconds: 300, maxInstances: 1 }, async () => {
   if (!YC_ON) return;
   const q = await db.collection('waNumeros').where('canal', '==', 'yc').get(), hechos = new Set();
   for (const d of q.docs) {
@@ -345,6 +384,8 @@ export const waautomaticos = onSchedule({ schedule: 'every 10 minutes', timeZone
       const r = await correrAutomaticos({ store: storeFirestore(nid), enviar: (to, m) => enviarYC(aYCloud(d.id, to, m)), listo: listoDe(d.get('wabaId')) });
       if (r.plan) logger.info('Automáticos ' + nid, r);
     } catch (e) { logger.error('Automáticos ' + nid, e); }
+    try { const n = await fielesSinRespuesta(nid, d.id); if (n) logger.info('Fieles sin respuesta ' + nid, n); } catch (e) { logger.error('Fieles sin respuesta ' + nid, e); }
+    try { await saldoYCloud(nid); } catch (e) { logger.warn('Saldo YCloud ' + nid, String(e && e.message || e)); }
   }
 });
 

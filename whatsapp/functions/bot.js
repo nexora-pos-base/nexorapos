@@ -305,6 +305,8 @@ const HUMANO_MIN = 120;          /* minutos que el asistente se calla cuando no 
 const HUMANO_H = 24;             /* horas que se calla cuando la clienta pide atención personal (cfg.waHumanoHoras); vuelve si escribe "menú" */
 const PAUSA_H = 24;              /* horas que se calla en un chat cuando alguien del salón contesta desde el celular (cfg.waPausaHoras) */
 /* clienta fiel: desde cuántas visitas la atiende recepción en persona y el asistente no le escribe (0 = apagado; por defecto 2) */
+/* minutos que se espera a recepción con una clienta fiel antes de que conteste el asistente (29 dic; 0 = nunca) */
+export const fielEspera = cfg => { const f = (cfg && cfg.waFiel) || {}; return f.esperaMin == null ? 10 : Math.max(0, Number(f.esperaMin) || 0); };
 export const fielMin = cfg => { const f = (cfg && cfg.waFiel) || {}; return f.activo === false ? 0 : Math.max(0, Number(f.visitas ?? 2) || 0); };
 export const pausaMs = cfg => (Number(cfg && cfg.waPausaHoras) > 0 ? Number(cfg.waPausaHoras) : PAUSA_H) * 3600000;
 /* "gracias", "ok", "listo", un emoji…: no piden nada, así que el asistente no contesta (salvo en medio de una reserva) */
@@ -418,20 +420,25 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
   if (entrada.eco) {
     if (esEcoAutomatico(entrada, s, cfg, ahoraMs)) { if (String(entrada.texto || '').length > 80) s.saludoAutoEn = ahoraMs; await store.guardarSesion(tel, s); return []; }
     /* lo que escribe una persona del salón nunca se deshace solo (ni aunque la clienta conteste al instante) */
-    s.manualHasta = ahoraMs + pausaMs(cfg); s.manualDesde = ahoraMs; s.manualEcoNuevo = !s.ultEntrada; s.ecoSolo = 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
+    s.manualHasta = ahoraMs + pausaMs(cfg); s.manualDesde = ahoraMs; s.manualEcoNuevo = !s.ultEntrada; s.ecoSolo = 0; s.fielPend = null; s.fielPendT = 0; s.fielBotHasta = 0; s.paso = null; s.d = {}; s.ts = ahoraMs; await store.guardarSesion(tel, s); return [];
   }
   /* el saludo del anuncio a veces sale del celular ANTES del primer mensaje de la clienta: si ella nunca había escrito y
      su primer mensaje llega desde el anuncio (referral) enseguida, ese "eco" era el saludo del anuncio, no una persona (25 dic) */
   if (entrada.referral && s.manualEcoNuevo && s.manualHasta && ahoraMs < s.manualHasta && s.manualDesde && ahoraMs - s.manualDesde < 120000) { s.manualHasta = 0; s.manualEcoNuevo = false; s.saludoAutoEn = s.manualDesde; }
-  if (s.ultEntrada) s.entradaAnt = s.ultEntrada;   /* para saber si el mensaje siguiente del celular puede ser la bienvenida automática */
-  s.ultEntrada = ahoraMs;
-  if (entrada.referral) { s.refEn = ahoraMs; s.refPrimero = !s.entradaAnt; }
+  if (!entrada.forzarFiel) {
+    if (s.ultEntrada) s.entradaAnt = s.ultEntrada;   /* para saber si el mensaje siguiente del celular puede ser la bienvenida automática */
+    s.ultEntrada = ahoraMs;
+    if (entrada.referral) { s.refEn = ahoraMs; s.refPrimero = !s.entradaAnt; }
+  }
+  /* la fiel llevaba un rato sin que nadie del salón le contestara: ahora le contesta el asistente, y sigue con ella
+     un par de horas (si alguien del salón escribe, el asistente se calla como siempre) */
+  if (entrada.forzarFiel) { s.fielPend = null; s.fielPendT = 0; s.fielBotHasta = ahoraMs + 2 * 3600000; }
   /* clienta fiel (2 o más visitas): la atiende recepción; el asistente no le contesta nada.
      Se le avisa al equipo en la app (máximo una vez cada 30 minutos por chat). */
   const minFiel = fielMin(cfg);
   if (minFiel > 0) {
     if (!(s.visitasT && ahoraMs - s.visitasT < 6 * 3600000)) { const cf = await store.clientePorTel(tel10).catch(() => null); s.visitas = Number(cf && cf.visitas) || 0; s.visitasT = ahoraMs; if (cf && !s.clienteId) { s.clienteId = cf.id; s.nombre = cf.nombre; } }
-    if (s.visitas >= minFiel) {
+    if (s.visitas >= minFiel && !entrada.forzarFiel && !(s.fielBotHasta && ahoraMs < s.fielBotHasta)) {
       const ra = await registrarAuto(store, entrada.opcion, ahoraMs, s, tel10);   /* si tocó un botón de un recordatorio, igual queda guardado */
       /* confirmó su cita con el botón del recordatorio: se le contesta que quedó confirmada (no hace falta que recepción lo haga) */
       if (ra && ra.accion === 'si' && ra.cita && ra.cita.estado === 'confirmada') {
@@ -439,7 +446,14 @@ export async function atender({ store, entrada, ahoraMs = Date.now() }) {
         s.ts = ahoraMs; await store.guardarSesion(tel, s);
         return [{ tipo: 'texto', texto: `¡Gracias${n1 ? ', ' + n1 : ''}! Tu cita quedó confirmada ✅\n\n📅 ${cap(diaLargo(c.fecha))} a las ${horaTxt(hm2min(c.hora))}${c.estilistaNombre ? '\n👤 Con ' + c.estilistaNombre : ''}${dir}\n\nTe esperamos ✨` }];
       }
-      if (!(s.fielAvisoEn && ahoraMs - s.fielAvisoEn < 30 * 60000) && !(entrada.tipo && SIN_RESPUESTA.has(entrada.tipo))) { s.fielAvisoEn = ahoraMs; await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: `clienta fiel (${s.visitas} visitas): la atiende recepción` }).catch(() => {}); }
+      /* si en unos minutos nadie del salón le contesta, le contesta el asistente (lo hace waautomaticos) */
+      const esp = fielEspera(cfg);
+      if (esp > 0 && !(entrada.tipo && SIN_RESPUESTA.has(entrada.tipo)) && (entrada.texto || entrada.opcion)) {
+        if (!s.fielPendT) s.fielPendT = ahoraMs;
+        const p0 = s.fielPend || {};
+        s.fielPend = { tel: entrada.tel, texto: [p0.texto, entrada.texto].filter(Boolean).join('\n').slice(-500), opcion: entrada.opcion || '', opcionTxt: entrada.opcionTxt || '', perfil: entrada.perfil || p0.perfil || '', tipo: entrada.tipo || '' };
+      }
+      if (!(s.fielAvisoEn && ahoraMs - s.fielAvisoEn < 30 * 60000) && !(entrada.tipo && SIN_RESPUESTA.has(entrada.tipo))) { s.fielAvisoEn = ahoraMs; await store.avisarHumano({ tel: tel10, nombre: s.nombre || entrada.perfil || '', creadoEn: ahoraMs, motivo: `clienta fiel (${s.visitas} visitas): la atiende recepción${fielEspera(cfg) ? ` · si nadie le contesta en ${fielEspera(cfg)} min, le contesta el asistente` : ''}` }).catch(() => {}); }
       await store.guardarSesion(tel, s); return [];
     }
   }
