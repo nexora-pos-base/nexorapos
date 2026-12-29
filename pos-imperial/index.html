@@ -545,6 +545,7 @@ a.btn{text-decoration:none}
 .ag-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:99px;background:var(--bad)}
 .ag-fila{position:sticky;top:12px}
 .ag-bus{margin-bottom:12px;padding:10px 12px}
+.pay-con{font-size:13px;font-weight:650;color:var(--ink2);margin:10px 0 6px}.pay-con .muted{font-weight:400}
 .pay-vuelta{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.035)}
 .pay-vuelta .chips{margin-top:6px}
 .ag-bus-in{display:flex;align-items:center;gap:8px}
@@ -1117,7 +1118,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798558405';
+const APP_VER = '1798573001';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -2943,24 +2944,36 @@ function payHTML(v, titulo) {
   </div><div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn ok lg" id="pay_ok" data-act="payConfirm" data-primary>Confirmar pago</button></div>`;
 }
 function payRowsHTML() {
-  return PAY.pagos.map((p, i) => `<div class="payrow"><span class="pm">${esc(p.medio)}</span><input class="inp money" id="pay_r${i}" data-in="payRow" data-i="${i}" inputmode="numeric" value="${num(p.monto)}"><button class="xbtn" data-act="payDel" data-i="${i}">×</button></div>`).join('');
+  return (PAY.pagos.length ? `<div class="pay-con">¿Con cuánto pagó? <span class="muted">Escribe lo que entregó la clienta y la app calcula el cambio.</span></div>` : '') + PAY.pagos.map((p, i) => `<div class="payrow"><span class="pm">${esc(p.medio)}</span><input class="inp money" id="pay_r${i}" data-in="payRow" data-i="${i}" inputmode="numeric" value="${num(p.monto)}"><button class="xbtn" data-act="payDel" data-i="${i}">×</button></div>`).join('');
 }
 function payState() {
   const total = payTotal(); const pagado = sum(PAY.pagos, p => p.monto);
   const ef = sum(PAY.pagos.filter(p => p.medio === 'Efectivo'), p => p.monto);
   if (pagado < total) return { ok: false, cls: 'falta', txt: ['Falta', money(total - pagado)] };
-  const exc = pagado - total;
-  if (exc > 0 && exc > ef) return { ok: false, cls: 'falta', txt: ['Los pagos electrónicos superan el total', money(exc)] };
-  const por = exc > 0 && PAY.cambioPor && PAY.cambioPor !== 'Efectivo' ? PAY.cambioPor : '';
-  return { ok: PAY.pagos.length > 0, cls: 'okk', txt: exc > 0 ? [por ? `Cambio para el cliente por ${por}` : 'Cambio para el cliente', money(exc)] : ['Pago completo', '✓'], cambio: exc, cambioPor: por };
+  const exc = pagado - total, elige = PAY.cambioPor || 'Efectivo';
+  /* en efectivo y con el efectivo que entregó alcanza: se queda como siempre (entra lo cobrado);
+     si no, queda anotado de qué medio salió el cambio */
+  const por = exc > 0 && !(elige === 'Efectivo' && ef >= exc) ? elige : '';
+  return { ok: PAY.pagos.length > 0, cls: 'okk', txt: exc > 0 ? [`Hay que devolverle ${elige === 'Efectivo' ? 'en efectivo' : 'por ' + elige}`, money(exc)] : ['Pago completo', '✓'], cambio: exc, cambioPor: por };
 }
 /* el cambio se le puede devolver por transferencia cuando no hay efectivo para dar vueltas:
    el efectivo queda con todo lo que entregó y de la cuenta sale lo que se le devolvió */
 const mediosVuelta = () => mediosBal().filter(m => !esEfectivo(m) && !/tarjeta|dat[aá]fono|cr[eé]dito|d[eé]bito|bono|gift/i.test(m));
 function payVueltaHTML(st) {
-  if (!(st.cambio > 0) || !mediosVuelta().length) return '';
-  const por = PAY.cambioPor || 'Efectivo';
-  return `<div class="pay-vuelta"><span class="small muted">¿Cómo le devuelves el cambio?</span><div class="chips">${['Efectivo', ...mediosVuelta()].map(m => `<button type="button" class="${por === m ? 'on' : ''}" data-act="payVuelta" data-m="${esc(m)}">${esEfectivo(m) ? '💵 En efectivo' : '📲 ' + esc(m)}</button>`).join('')}</div>${por !== 'Efectivo' ? `<div class="small" style="margin-top:6px">Entran <b>${money(st.cambio + payTotal() - sum(PAY.pagos.filter(p => p.medio !== 'Efectivo'), p => p.monto))}</b> en efectivo y salen <b>${money(st.cambio)}</b> de ${esc(por)}.</div>` : ''}</div>`;
+  if (!(st.cambio > 0)) return '';
+  const por = PAY.cambioPor || 'Efectivo', ops = ['Efectivo', ...mediosVuelta()];
+  const entra = PAY.pagos.filter(p => p.monto > 0).map(p => `<b>${money(p.monto)}</b> ${p.medio === 'Efectivo' ? 'en efectivo' : 'por ' + esc(p.medio)}`).join(' y ');
+  return `<div class="pay-vuelta">${ops.length > 1 ? `<span class="small muted">¿Cómo le devuelves el cambio?</span><div class="chips">${ops.map(m => `<button type="button" class="${por === m ? 'on' : ''}" data-act="payVuelta" data-m="${esc(m)}">${esEfectivo(m) ? '💵 En efectivo' : '📲 ' + esc(m)}</button>`).join('')}</div>` : ''}<div class="small" style="margin-top:6px">Entran ${entra} y le devuelves <b>${money(st.cambio)}</b> ${por === 'Efectivo' ? 'en efectivo' : 'por ' + esc(por)}. La venta queda por <b>${money(payTotal())}</b>.</div></div>`;
+}
+/* deja anotado lo que entregó y de dónde salió el cambio */
+function aplicarCambio(pagos, st) {
+  const cambio = st.cambio || 0; if (!(cambio > 0)) return pagos;
+  const ef = pagos.find(p => p.medio === 'Efectivo');
+  if (!st.cambioPor && ef) { ef.recibido = ef.monto; ef.monto -= cambio; return pagos; }
+  const mas = ef && ef.monto > 0 ? ef : pagos.filter(p => p.monto > 0).sort((a, b) => b.monto - a.monto)[0];
+  if (mas) mas.recibido = mas.monto;
+  pagos.push({ medio: st.cambioPor || 'Efectivo', monto: -cambio, devolucion: true });
+  return pagos;
 }
 A.payVuelta = el => { PAY.cambioPor = el.dataset.m; payRefresh(); };
 function payRefresh() {
@@ -2975,7 +2988,8 @@ function payRefresh() {
   if (bl) {
     const ef = PAY.pagos.findIndex(p => p.medio === 'Efectivo');
     const resto = payTotal() - sum(PAY.pagos.filter(p => p.medio !== 'Efectivo'), p => p.monto);
-    bl.innerHTML = ef < 0 ? '' : `<span class="small muted" style="align-self:center">El cliente paga con:</span>` + [resto, 10000, 20000, 50000, 100000].filter((b, i) => i === 0 || b > resto).filter((b, i, a) => a.indexOf(b) === i).map((b, i) => `<button data-act="payBill" data-v="${b}">${i === 0 ? 'Exacto' : money(b)}</button>`).join('');
+    const sug = [10000, 20000, 50000, 100000].map(m => Math.ceil(resto / m) * m).concat(resto >= 100000 ? [Math.ceil(resto / 100000) * 100000 + 100000] : []).filter(b => b > resto).filter((b, i, a) => a.indexOf(b) === i).sort((a, b) => a - b).slice(0, 4);
+    bl.innerHTML = ef < 0 || resto <= 0 ? '' : `<span class="small muted" style="align-self:center">Pagó con:</span>` + [resto, ...sug].map((b, i) => `<button data-act="payBill" data-v="${b}">${i === 0 ? 'Exacto' : money(b)}</button>`).join('');
   }
 }
 A.payAdd = el => {
@@ -3015,7 +3029,7 @@ A.payConfirm = () => {
   const nuevos = enviarDraft(v, true);
   const cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
-  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; if (st.cambioPor) pagos.push({ medio: st.cambioPor, monto: -cambio, devolucion: true }); else ef.monto -= cambio; }
+  aplicarCambio(pagos, st);
   const propina = PAY.propinaOn ? PAY.propina : 0;
   const c = PAY.c;
   const patch = {
@@ -5434,7 +5448,7 @@ function vFinalizar(st) {
   const arqueoId = atras ? null : asegurarCaja();
   const t = atras ? msDe(atras.dia, atras.hora) : now(), cambio = st.cambio || 0;
   const pagos = PAY.pagos.map(p => ({ ...p }));
-  if (cambio > 0) { const ef = pagos.find(p => p.medio === 'Efectivo'); ef.recibido = ef.monto; if (st.cambioPor) pagos.push({ medio: st.cambioPor, monto: -cambio, devolucion: true }); else ef.monto -= cambio; }
+  aplicarCambio(pagos, st);
   const items = cart.map(i => { const o = { ...i, id: uid(), estado: 'enviado', enviadoEn: t, por: S.user.nombre, ...(esPelu() && i.estilistaId ? { comPct: comisionPct(i, S.vFecha ? S.vFecha.dia : diaJornada(now())) } : {}) }; if (o.precioLista == null || o.precioLista === o.precio) delete o.precioLista; else o.precioPor = S.user.nombre; return o; });
   const subtotal = sum(items, i => i.precio * i.cant), propina = PAY.propinaOn ? PAY.propina : 0;
   const dv = descVender(subtotal), cupv = dv.cup, cumv = dv.cum, desc = dv.desc, man = dv.man, cupon = esPelu() && !dv.canje && !dv.modelo ? cuponDeVenta(!!cupv) : null, cp = cambiosPrecio(items), cj = dv.canje ? canjeDe(items) : null;
