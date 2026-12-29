@@ -1120,7 +1120,7 @@ body.tema-imperial{
 <div id="toast"></div>
 <div id="print"></div>
 <script type="module">
-const APP_VER = '1798574380';
+const APP_VER = '1798577778';
 /* Ejemplo de bar: productos del inventario de AC Boutique (semana NOVIEMBRE 13-16) */
 const BAR_EJEMPLO = [{"nombre": "Águila Original", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2083, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeña", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 1875, "stock": 61, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Águila Light", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 1958, "stock": 9, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Costeñita", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2026, "stock": 236, "min": 24, "comanda": true, "opciones": [], "porCaja": 38}, {"nombre": "Póker", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2833, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Budweiser", "cat": "Cervezas / Sodas", "precio": 3500, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Club Colombia", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 18, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Heineken", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2583, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Stella", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3250, "stock": 35, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Smirnoff", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 8000, "stock": 17, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Coronita", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 2916, "stock": 56, "min": 24, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Electrolit", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 6583, "stock": 20, "min": 6, "comanda": true, "opciones": []}, {"nombre": "Soda Bretaña", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2416, "stock": 10, "min": 6, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Agua", "cat": "Cervezas / Sodas", "precio": 3000, "costo": 750, "stock": 22, "min": 12, "comanda": true, "opciones": [], "porCaja": 24}, {"nombre": "Gatorade", "cat": "Cervezas / Sodas", "precio": 5000, "costo": 3333, "stock": 8, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Coca Cola", "cat": "Cervezas / Sodas", "precio": 4000, "costo": 2500, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Czechvar", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 9733, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Liefmans", "cat": "Cervezas / Sodas", "precio": 15000, "costo": 13722, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "BBC", "cat": "Cervezas / Sodas", "precio": 10000, "costo": 4747, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente G", "cat": "Botellas", "precio": 125000, "costo": 94000, "stock": 3, "min": 3, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Limo", "cat": "Botellas", "precio": 80000, "costo": 58000, "stock": 9, "min": 6, "comanda": true, "opciones": [], "porCaja": 12}, {"nombre": "Medellín G", "cat": "Botellas", "precio": 135000, "costo": 113000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "8 Años", "cat": "Botellas", "precio": 110000, "costo": 70000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Medellín Limo", "cat": "Botellas", "precio": 85000, "costo": 59000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Litro", "cat": "Botellas", "precio": 85000, "costo": 53000, "stock": 1, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas Pipo", "cat": "Botellas", "precio": 70000, "costo": 50000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Caldas G", "cat": "Botellas", "precio": 130000, "costo": 90000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo", "cat": "Botellas", "precio": 80000, "costo": 45000, "stock": 3, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Amarillo Garrafa", "cat": "Botellas", "precio": 120000, "costo": 86000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Aguardiente Pipo", "cat": "Botellas", "precio": 65000, "costo": 45000, "stock": 2, "min": 0, "comanda": true, "opciones": []}, {"nombre": "JP", "cat": "Botellas", "precio": 15000, "costo": 11300, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master Litro", "cat": "Botellas", "precio": 15000, "costo": 8250, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Buchanan's Master 750", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr Litro", "cat": "Botellas", "precio": 10000, "costo": 7000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Old Parr 750", "cat": "Botellas", "precio": 220000, "costo": 175000, "stock": 0, "min": 0, "comanda": true, "opciones": []}, {"nombre": "Michelada tradicional", "cat": "Micheladas", "precio": 8000, "costo": 5000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda normal", "cat": "Micheladas", "precio": 10000, "costo": 7000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Soda cerveza", "cat": "Micheladas", "precio": 12000, "costo": 9000, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Corona", "cat": "Micheladas", "precio": 15000, "costo": 10125, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}, {"nombre": "Michelada Smirnoff", "cat": "Micheladas", "precio": 16000, "costo": 9500, "stock": null, "min": 0, "comanda": true, "opciones": ["Frutos rojos", "Mango biche", "Fresa", "Maracuyá", "Chicle", "Mora azul", "Sin sabor"]}];
 
@@ -6776,6 +6776,12 @@ A.vItemEst = el => {
 };
 /* QUIÉN OFRECIÓ EL PRODUCTO (26 dic): en cada producto de la venta se escoge quién lo ofreció; esa persona
    gana su comisión por venta de productos (ej: Rapchell, en recepción). */
+/* PRODUCTOS DE LILIA (29 dic, Bedoya): los productos vendidos del 15 de diciembre hasta el 29 los ofreció
+   Lilia desde su puesto, al lavar la cabeza: le toca el 20 % de cada uno, sumado a lo que se le paga hoy.
+   No cuentan los que en "Ofreció" tienen a otra persona (esa persona ya gana su comisión por ellos). */
+const PROD_ANTES = { desde: Date.parse('2026-12-15T00:00:00-05:00'), hasta: Date.parse('2026-12-30T00:00:00-05:00'), nombre: /^lilia\b/i, pct: 20 };
+const prodAntesDe = () => { const l = equipoPago().filter(u => u.activo !== false && PROD_ANTES.nombre.test(String(u.nombre || '').trim())); return l.length === 1 ? l[0] : null; };
+const pctProdDe = u => Number(u && u.comVentaProd) || (u && prodAntesDe() === u ? PROD_ANTES.pct : 0);
 const ofrecenProd = () => equipoPago().filter(u => u.activo !== false).sort((a, b) => (Number(b.comVentaProd) || 0) - (Number(a.comVentaProd) || 0) || a.nombre.localeCompare(b.nombre));
 function vOfrecioHTML(i) {
   if (i.tipo !== 'producto') return '';
@@ -7686,6 +7692,8 @@ const primerPagoDe = u => { const l = (S.pagosEq || []).filter(p => u && p.estil
 const inicioPagos = u => [S.cfg.pagosDesde, u && u.desde, primerPagoDe(u), u && u.ingreso].filter(Boolean).sort().pop() || null;
 /* el sueldo fijo del periodo en que ingresó: solo los días desde su ingreso */
 function sueldoPeriodo(u, p) {
+  if (p && p.natDias && sueldoDe(u)) { const s = sueldoDe(u), a0 = p.cuentaDesde || p.desde, b0 = p.cuentaHasta || p.hasta, ing = u.ingreso, a = ing && ing > a0 ? ing : a0, d = Math.max(0, diasEntre(a, b0) + 1);
+    return { sueldo: Math.round(s * d / p.natDias), dias: d, de: p.natDias }; }   /* pedazo de un periodo con corte: por días */
   const s = sueldoDe(u), ing = u && u.ingreso; if (!s || !ing || ing <= p.desde || ing > p.hasta) return { sueldo: s };
   const dias = diasEntre(p.desde, p.hasta) + 1, trab = diasEntre(ing, p.hasta) + 1;
   return { sueldo: Math.round(s * trab / dias), dias: trab, de: dias };
@@ -7699,6 +7707,7 @@ function socSueldo(u, p) {
   /* valor puesto a mano para un periodo (26 dic: Katherine, completar los $2.000.000 de diciembre) */
   const aj = socAjuste(u, p); if (aj) return aj.valor;
   const f = p.forma || formaPago(u), m = Number(s.sueldoMes), base = f === 'mensual' ? m : f === 'quincenal' ? m / 2 : Number(s.sueldoSemana) > 0 ? Number(s.sueldoSemana) : m * 12 / 52;
+  if (p.natDias) return Math.round(base * (diasEntre(a, b) + 1) / p.natDias);
   /* periodo más corto o más largo que el normal (empezó a mitad o se unió con el anterior): por días */
   const nat = diasEntre(p.cuentaDesde ? masDias(p.desde, -1) : p.desde, b) + 1, dias = diasEntre(a, b) + 1;
   return Math.round(dias === nat ? base : base * dias / nat);
@@ -7714,6 +7723,27 @@ function sueltosDe(u) {
     st: inicioDia(x.desde), en: inicioDia(masDias(x.hasta, 1)),
     txt: 'Del ' + (dLocal(x.desde).getMonth() === dLocal(x.hasta).getMonth() ? dLocal(x.desde).getDate() : fCorta(x.desde)) + ' al ' + fCorta(x.hasta)
   }));
+}
+/* CORTE DE PAGO (29 dic, Bedoya): pagarle a alguien lo que lleva hasta hoy, antes de su día de pago
+   (Rapchell: corte el 29 y el resto el 31). El periodo se parte en dos: lo de hasta el día del corte
+   se paga ya y lo demás el día de pago de siempre. Sueldo fijo por días; comisiones con las ventas de cada parte. */
+/* el corte que pidió Bedoya para Lilia (hoy 29 y el 31 dic) queda puesto; se puede quitar desde Pagos */
+const cortesDe = u => [...new Set(((u && (u.cortesPago || (prodAntesDe() === u ? ['2026-12-29', '2026-12-31'] : null))) || []).filter(Boolean))].sort();
+function cortarPeriodos(u, l) {
+  const cs = cortesDe(u); if (!cs.length) return l;
+  const out = [], dd = (a, b) => (dLocal(a).getMonth() === dLocal(b).getMonth() ? dLocal(a).getDate() : fCorta(a)) + ' al ' + fCorta(b);
+  l.forEach(p => {
+    const a0 = p.cuentaDesde || p.desde, b0 = p.cuentaHasta || p.hasta, dentro = cs.filter(c => c >= a0 && c < b0);
+    if (!dentro.length) { out.push(p); return; }
+    const nat = diasEntre(a0, b0) + 1, bordes = [...dentro, b0]; let ini = a0;
+    bordes.forEach((fin, i) => {
+      const ult = i === bordes.length - 1;
+      out.push({ ...p, desde: i === 0 ? p.desde : ini, hasta: ult ? p.hasta : fin, cuentaDesde: ini, cuentaHasta: fin, natDias: nat, st: inicioDia(ini), en: inicioDia(masDias(fin, 1)),
+        k: ult ? p.k : p.k - 0.5 + i * 0.01, corteDia: ult ? '' : fin, txt: (ult ? 'Del ' : 'Corte del ') + dd(ini, fin) });
+      ini = masDias(fin, 1);
+    });
+  });
+  return out;
 }
 function unirPrimero(u, l, pagos, forma) {
   if (l.length < 2) return l;
@@ -7784,7 +7814,7 @@ let PG_UNSUB = null; S.pagosEq = null; S.pgData = null;
 function syncPagos() {
   if (!(PG_UNSUB && SUBS.includes(PG_UNSUB))) { PG_UNSUB = DB.sub('pagosEquipo', null, l => { S.pagosEq = l.sort((a, b) => (b.pagadoEn || 0) - (a.pagadoEn || 0)); render(); }); SUBS.push(PG_UNSUB); }
   const hoy = diaJornada(now()), eq = equipoPago();
-  const clave = [hoy, diaPagoSem(), S.cfg.pagosDesde || '', ...eq.map(u => u.id + formaPago(u) + (u.desde || '') + (primerPagoDe(u) || '') + (u.ingreso || '') + (u.corteAntes ? 'c' : '') + sueltosDe(u).map(x => x.desde + x.hasta).join(','))].join('|');
+  const clave = [hoy, diaPagoSem(), S.cfg.pagosDesde || '', ...eq.map(u => u.id + formaPago(u) + (u.desde || '') + (primerPagoDe(u) || '') + (u.ingreso || '') + (u.corteAntes ? 'c' : '') + sueltosDe(u).map(x => x.desde + x.hasta).join(',') + cortesDe(u).join(','))].join('|');
   if (!S.pgData || S.pgData.clave !== clave) {
     const sts = eq.map(u => periodosDe(u, hoy)[0].st).concat(periodoDe('semanal', hoy, -3).st, ...eq.flatMap(u => sueltosDe(u).map(x => x.st)));
     const st = Math.max(Math.min(...sts), now() - 400 * 864e5);
@@ -7802,14 +7832,14 @@ function estadoPagos() {
     const forma = formaPago(u), esEst = ests.includes(u), sueldo = sueldoDe(u);
     const stIng = u.ingreso ? inicioDia(u.ingreso) : 0;
     /* un periodo marcado para saltar (28 dic: a Katherine ya se le pagó todo diciembre) no se muestra ni queda pendiente */
-    const pl0 = [...sueltosDe(u), ...unirPrimero(u, periodosDe(u, hoy), pagos, forma)], omite = p => socOmite(u, p) && !pagos.some(x => x.estilistaId === u.id && x.desde === p.desde && x.forma === (p.forma || forma));
+    const pl0 = [...sueltosDe(u), ...cortarPeriodos(u, unirPrimero(u, periodosDe(u, hoy), pagos, forma))], omite = p => socOmite(u, p) && !pagos.some(x => x.estilistaId === u.id && x.desde === p.desde && x.forma === (p.forma || forma));
     const per = (pl0.some(p => !omite(p)) ? pl0.filter(p => !omite(p)) : pl0).map(p => {
       const r = (esEst ? comisionesDe(ventas.filter(v => v.cerradaEn >= Math.max(p.st, stIng) && v.cerradaEn < p.en)).find(x => x.id === u.id) : null) || vacioCom(u.id, u.nombre);
       const pago = pagos.find(x => x.estilistaId === u.id && x.desde === p.desde && x.forma === (p.forma || forma));
       const com = netoDe(r), sp = sueldoPeriodo(u, p), sc = socSueldo(u, p);
       if (sc != null) return { ...p, ...((socAjuste(u, p) || {}).txt ? { txt: socAjuste(u, p).txt } : {}), r, com, sueldo: sc, sueldoDias: null, total: sc, socAbono: com - sc, pago };   /* sueldo fijo: lo que hizo de más abona a su deuda con la sociedad */
       const vp = ventaProdCom(u, ventas.filter(v => v.cerradaEn >= Math.max(p.st, stIng) && v.cerradaEn < p.en));
-      return { ...p, r, com, sueldo: sp.sueldo, sueldoDias: sp.dias ? sp : null, total: com + sp.sueldo + vp.valor, ...(vp.valor ? { cvp: vp.valor, cvpBase: vp.base, cvpN: vp.n } : {}), pago };
+      return { ...p, r, com, sueldo: sp.sueldo, sueldoDias: sp.dias ? sp : null, total: com + sp.sueldo + vp.valor, ...(vp.valor ? { cvp: vp.valor, cvpBase: vp.base, cvpN: vp.n, cvpPct: pctProdDe(u) } : {}), pago };
     });
     /* tope de pago al mes (ej: Katherine, $2.000.000): en cada mes se paga hasta el tope; lo que pase no se paga.
        Los periodos ya pagados cuentan con lo que se les pagó; los bonos van aparte del tope. */
@@ -7821,6 +7851,11 @@ function estadoPagos() {
       const q = ads.map(m => ({ id: m.id, f: m.fecha, queda: Math.max(0, (Number(m.monto) || 0) - (Number(m.adelantoAplicado) || 0)), ya: Number(m.adelantoAplicado) || 0, tot: Number(m.monto) || 0 })).filter(x => x.queda > 0);
       per.filter(p => !p.pago && p.total > 0).forEach(p => { let falta = p.total; const uso = []; q.forEach(x => { const v = Math.min(x.queda, falta); if (v > 0) { uso.push({ id: x.id, v, completo: x.ya + v >= x.tot }); x.queda -= v; x.ya += v; falta -= v; } });
         const d = sum(uso, x => x.v); if (d > 0) { p.adelanto = d; p.adelantoUso = uso; p.adelantoTxt = uso.map(x => fCorta(dayInput((q.find(y => y.id === x.id) || {}).f))).join(', '); p.total -= d; } });
+    }
+    if (prodAntesDe() === u) {
+      const sinCvp = per.filter(p => p.pago && !p.pago.comProductos && !p.pago.prodAtras), dest = per.find(p => !p.pago);
+      const va = ventaProdCom(u, ventas.filter(v => (v.cerradaEn || 0) >= PROD_ANTES.desde && (v.cerradaEn || 0) < PROD_ANTES.hasta && sinCvp.some(p => v.cerradaEn >= Math.max(p.st, stIng) && v.cerradaEn < p.en)));
+      if (dest && va.valor) { dest.prodAtras = { ...va, pct: pctProdDe(u), periodos: sinCvp.filter(p => ventas.some(v => v.cerradaEn >= p.st && v.cerradaEn < p.en)).map(p => p.txt) }; dest.total += va.valor; }
     }
     const actual = per[per.length - 1];
     if (!actual.pago) { actual.bonos = bonosPendientes(u.id); actual.bono = sum(actual.bonos, b => b.valor); actual.total += actual.bono; actual.cuotas = cuotasPendientes(u.id, actual.total); actual.cuota = sum(actual.cuotas, c => c.valor); actual.total -= actual.cuota; }
@@ -7836,11 +7871,11 @@ function adelantoAplicar(p, pagoId) {
 /* COMISIÓN POR PRODUCTOS DEL SALÓN (26 dic, pedido por Bedoya para Rapchell): un % de cada producto que se vende
    en el salón, lo venda quien lo venda (sin los regalados a embajadoras ni los anulados; con el descuento de la venta) */
 function ventaProdCom(u, ventas) {
-  const pct = Number(u && u.comVentaProd) || 0; if (!(pct > 0)) return { valor: 0, base: 0, n: 0 };
-  let base = 0, n = 0;
+  const pct = pctProdDe(u); if (!(pct > 0)) return { valor: 0, base: 0, n: 0 };
+  let base = 0, n = 0; const antes = prodAntesDe() === u;
   ventas.filter(v => v.estado === 'cerrada' && !v.canjeContenido && !v.anulada).forEach(v => {
     const its = (v.items || []).filter(i => i.estado !== 'anulado'), sub = sum(its, i => (Number(i.precio) || 0) * (Number(i.cant) || 1)) || 0, f = sub > 0 && Number(v.total) >= 0 && Number(v.total) < sub ? Number(v.total) / sub : 1;
-    its.filter(i => i.tipo === 'producto' && i.ofrecioId === u.id).forEach(i => { base += (Number(i.precio) || 0) * (Number(i.cant) || 1) * f; n += Number(i.cant) || 1; });
+    its.filter(i => i.tipo === 'producto' && (i.ofrecioId === u.id || (antes && !i.ofrecioId && (v.cerradaEn || 0) >= PROD_ANTES.desde && (v.cerradaEn || 0) < PROD_ANTES.hasta))).forEach(i => { base += (Number(i.precio) || 0) * (Number(i.cant) || 1) * f; n += Number(i.cant) || 1; });
   });
   base = Math.round(base); return { valor: Math.round(base * pct / 100), base, n };
 }
@@ -7881,7 +7916,7 @@ function vPagos() {
   const tarjetas = E.map(e => {
     const a = e.actual, dur = diasEntre(a.desde, a.hasta) + 1, pasados = Math.min(dur, Math.max(0, diasEntre(a.desde, hoy) + 1)), f = diasEntre(hoy, a.hasta);
     const estado = a.pago ? `<span class="pg-est ok">Pagado el ${esc(fCorta(a.pago.fechaPago || dayInput(a.pago.pagadoEn)))}</span>` : f === 0 ? '<span class="pg-est hoy">Se paga hoy</span>' : `<span class="pg-est">Faltan ${f} ${f === 1 ? 'día' : 'días'}</span>`;
-    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${pctsTxt(a.r, e.u)} para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${a.r.rc ? ` · + ${money(a.r.rc)} por recomendar` : ''}${a.r.mat ? ` · − ${money(a.r.mat)} de material` : ''}${a.sueldo && a.socAbono == null ? ` · + sueldo ${money(a.sueldo)}${a.sueldoDias ? ` (${a.sueldoDias.dias} de ${a.sueldoDias.de} días, desde su ingreso)` : ''}` : ''}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${e.u.sueldoPendiente && !e.sueldo ? 'sueldo por definir' : a.sueldoDias ? `${money(a.sueldo)} este periodo (${a.sueldoDias.dias} de ${a.sueldoDias.de} días, desde su ingreso el ${esc(fCorta(e.u.ingreso))})` : money(e.sueldo) + ' cada pago'}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}`;
+    const det = e.esEst ? `${a.r.ns} ${a.r.ns === 1 ? 'servicio' : 'servicios'} por ${money(a.r.sv)}${a.r.np ? ` · ${a.r.np} productos` : ''} · ${pctsTxt(a.r, e.u)} para ${esc(e.u.nombre.split(' ')[0])}${a.r.dc ? ` · − ${money(a.r.dc)} por ${a.r.nc} ${a.r.nc === 1 ? 'cliente' : 'clientes'}` : ''}${a.r.rc ? ` · + ${money(a.r.rc)} por recomendar` : ''}${a.r.mat ? ` · − ${money(a.r.mat)} de material` : ''}${a.sueldo && a.socAbono == null ? ` · + sueldo ${money(a.sueldo)}${a.sueldoDias ? ` (${a.sueldoDias.dias} de ${a.sueldoDias.de} días${a.natDias ? ', por el corte' : ', desde su ingreso'})` : ''}` : ''}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}` : `${esc(e.u.cargo || 'Sueldo fijo')} · ${e.u.sueldoPendiente && !e.sueldo ? 'sueldo por definir' : a.sueldoDias ? `${money(a.sueldo)} este periodo (${a.sueldoDias.dias} de ${a.sueldoDias.de} días${a.natDias ? ', por el corte' : ', desde su ingreso el ' + esc(fCorta(e.u.ingreso))})` : money(e.sueldo) + ' cada pago'}${a.bono ? ` · + ${money(a.bono)} de bonificación` : ''}`;
     const vol = (S.volantes || []).find(x => x.estilistaId === e.u.id && x.desde === a.desde && x.estado === 'pendiente');
     return `<article class="pg-card ${e.esEst ? '' : 'fijo'}">
       <header>${monograma(e.u)}<div><h3>${esc(e.u.nombre)}</h3><span class="pg-forma">${e.esEst ? (oficioDe(e.u) ? esc(oficioDe(e.u)) + ' · ' : '') : (e.u.cargo ? esc(e.u.cargo) + ' · ' : '') + (e.u.sueldoPendiente && !e.sueldo ? 'Sueldo por definir · ' : 'Sueldo fijo · ')}${textoForma(e.forma, false, diaMesDe(e.u), quincenaDe(e.u))}</span></div></header>
@@ -7891,10 +7926,12 @@ function vPagos() {
       ${llaveFilaHTML(e.u)}
       ${cuotasDe(e.u.id).length ? `<div class="pg-vol">🧾 ${cuotasDe(e.u.id).map(c => `${esc(c.concepto)}: le faltan ${money((Number(c.total) || 0) - (Number(c.descontado) || 0))} · ${money(c.cuota)} por pago${puedeAdministrar() ? ` <button class="lnk small" data-act="cuotaQuitar" data-id="${c.id}">quitar</button>` : ''}`).join('<br>')}</div>` : ''}
       ${puedeAdministrar() || perm('caja') ? `<button class="lnk small" style="margin:-2px 0 6px" data-act="cuotaNueva" data-u="${e.u.id}">+ Descuento en cuotas (uniformes, préstamos)</button>` : ''}
+      ${puedeAdministrar() ? e.per.filter(p => p.corteDia && !p.pago).map(p => `<button class="lnk small" style="margin:-2px 0 6px;display:block" data-act="pgCorteQuitar" data-u="${e.u.id}" data-c="${p.corteDia}">Quitar el corte del ${esc(fCorta(p.corteDia))}</button>`).join('') : ''}
       <div class="pg-cuando"><span>Le pagas el</span><b>${esc(fLarga(a.hasta))}</b><small>${esc(a.txt)}</small></div>
+      ${puedeAdministrar() && !a.pago && (a.cuentaDesde || a.desde) <= hoy && hoy < (a.cuentaHasta || a.hasta) ? `<button class="lnk small" style="margin:-4px 0 8px" data-act="pgCorte" data-u="${e.u.id}">✂️ Hacer un corte hoy: pagarle lo que lleva hasta hoy</button>` : ''}
       <div class="pg-barra" title="${pasados} de ${dur} días"><i style="width:${Math.round(pasados / dur * 100)}%"></i></div>
       <div class="pg-lleva"><div><span>${a.pago ? 'Se le pagó' : a.socAbono != null ? 'Sueldo fijo' : e.esEst ? 'Lleva ganado' : 'Le toca'}</span><b class="pg-monto">${money(a.pago ? a.pago.pagado : a.total)}</b></div>${estado}</div>
-      <p class="pg-det">${det}</p>${a.adelanto && !a.pago ? `<p class="pg-det">💵 Adelanto ya entregado (${esc(a.adelantoTxt || '')}): <b>− ${money(a.adelanto)}</b></p>` : ''}${a.cvp && !a.pago ? `<p class="pg-det">🛍️ Comisión de productos: ${e.u.comVentaProd} % de ${money(a.cvpBase)} (${a.cvpN} ${a.cvpN === 1 ? 'producto que ofreció' : 'productos que ofreció'}) = <b>${money(a.cvp)}</b></p>` : Number(e.u.comVentaProd) > 0 && !a.pago ? `<p class="pg-det">🛍️ Comisión de productos: ${e.u.comVentaProd} % de cada producto que ofrezca. En este periodo todavía no tiene productos (en Vender, escógela en <b>Ofreció</b>).</p>` : ''}${a.socAbono != null && !a.pago ? `<p class="pg-det pg-tope">🤝 Sueldo fijo de ${socTxt(e.u)} (${money(a.sueldo)} este periodo${socAjuste(e.u, a) && socAjuste(e.u, a).nota ? ': ' + esc(socAjuste(e.u, a).nota) : ''}). Lleva hecho ${money(a.com)}: ${a.socAbono >= 0 ? `<b>${money(a.socAbono)} van a su deuda con la sociedad</b>` : `le faltan ${money(-a.socAbono)} para cubrir su sueldo (igual se le paga completo)`}.</p>` : ''}${a.tope && !a.pago ? `<p class="pg-det pg-tope">🔝 Tope del mes: ${money(a.tope.tope)} · ${a.recorte ? `<b>llegó al tope</b>: lo que pasa (${money(a.recorte)}) no se paga` : `le faltan ${money(Math.max(0, a.tope.tope - a.tope.antes - (a.total - (a.bono || 0))))} para llegar`}${a.tope.antes ? ` · ya se le pagaron ${money(a.tope.antes)} este mes` : ''}</p>` : ''}${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}${e.u.anotacion ? `<p class="pg-det com-nota">📌 ${esc(e.u.anotacion)}</p>` : ''}
+      <p class="pg-det">${det}</p>${a.adelanto && !a.pago ? `<p class="pg-det">💵 Adelanto ya entregado (${esc(a.adelantoTxt || '')}): <b>− ${money(a.adelanto)}</b></p>` : ''}${(p => p && !a.pago ? `<p class="pg-det">🛍️ Productos del ${esc(fCorta(dayInput(PROD_ANTES.desde)))} que no se le habían pagado: ${p.pct} % de ${money(p.base)} (${p.n} ${p.n === 1 ? 'producto' : 'productos'}) = <b>${money(p.valor)}</b></p>` : '')(a.prodAtras)}${a.cvp && !a.pago ? `<p class="pg-det">🛍️ Comisión de productos: ${a.cvpPct || e.u.comVentaProd} % de ${money(a.cvpBase)} (${a.cvpN} ${a.cvpN === 1 ? 'producto que ofreció' : 'productos que ofreció'}) = <b>${money(a.cvp)}</b></p>` : Number(e.u.comVentaProd) > 0 && !a.pago ? `<p class="pg-det">🛍️ Comisión de productos: ${e.u.comVentaProd} % de cada producto que ofrezca. En este periodo todavía no tiene productos (en Vender, escógela en <b>Ofreció</b>).</p>` : ''}${a.socAbono != null && !a.pago ? `<p class="pg-det pg-tope">🤝 Sueldo fijo de ${socTxt(e.u)} (${money(a.sueldo)} este periodo${socAjuste(e.u, a) && socAjuste(e.u, a).nota ? ': ' + esc(socAjuste(e.u, a).nota) : ''}). Lleva hecho ${money(a.com)}: ${a.socAbono >= 0 ? `<b>${money(a.socAbono)} van a su deuda con la sociedad</b>` : `le faltan ${money(-a.socAbono)} para cubrir su sueldo (igual se le paga completo)`}.</p>` : ''}${a.tope && !a.pago ? `<p class="pg-det pg-tope">🔝 Tope del mes: ${money(a.tope.tope)} · ${a.recorte ? `<b>llegó al tope</b>: lo que pasa (${money(a.recorte)}) no se paga` : `le faltan ${money(Math.max(0, a.tope.tope - a.tope.antes - (a.total - (a.bono || 0))))} para llegar`}${a.tope.antes ? ` · ya se le pagaron ${money(a.tope.antes)} este mes` : ''}</p>` : ''}${e.u.comNota ? `<p class="pg-det com-nota">📝 ${esc(e.u.comNota)}</p>` : ''}${e.u.anotacion ? `<p class="pg-det com-nota">📌 ${esc(e.u.anotacion)}</p>` : ''}
       ${a.pago ? `<div class="pg-sellos">${a.pago.porFuera ? '<span class="tag">Pagado por fuera de la app</span>' : ''}${aprobSello(a.pago)}${a.pago.firma && a.pago.firma.img ? '<span class="firma-ok">✓ Firmó de recibido</span>' : '<span class="tag warn">✍️ Falta su firma (la hace en su app)</span>'}${a.pago.compId ? `<button class="lnk small" data-act="compVer" data-id="${a.pago.compId}">Ver soporte</button>` : ''}</div>` : ''}
       <footer>${e.esEst ? `<button class="btn sm" data-act="pgVer" data-u="${e.u.id}" data-d="${a.desde}">Ver servicios</button>` : ''}${a.pago ? `<button class="btn sm" data-act="pgRecibo" data-id="${a.pago.id}">Comprobante</button>` : `<button class="btn sm pri" data-act="pgPagar" data-u="${e.u.id}" data-d="${a.desde}" ${a.total > 0 ? '' : 'disabled'}>Registrar pago</button>`}</footer>
     </article>`;
@@ -8081,6 +8118,27 @@ A.pgLlaveOk = () => {
   toast('Llave guardada', 'ok'); pgLlaveFin();
 };
 A.pgLlaveQuitar = () => { const M = MODAL, u = M && gUser(M.uid); if (!u) return; DB.update('usuarios', u.id, { llave: null }); u.llave = null; logAct('equipo', `Quitó la llave de ${u.nombre}`); toast('Llave quitada', 'ok'); pgLlaveFin(); };
+A.pgCorte = el => {
+  const u = gUser(el.dataset.u), hoy = diaJornada(now()); if (!u || !puedeAdministrar()) return;
+  const e = estadoPagos().find(x => x.u.id === u.id), a = e && e.actual; if (!a || a.pago) return;
+  MODAL = { type: 'pgCorte', u: u.id, hoy };
+  openModal(`${mHead('Corte de pago hoy · ' + esc(u.nombre))}<div class="mb"><p style="margin-top:0">Se parte su periodo en dos:</p>
+    <p>• <b>Del ${esc(fCorta(a.cuentaDesde || a.desde))} al ${esc(fCorta(hoy))}</b>: se le paga hoy, con su sueldo por esos días y las comisiones de lo que hizo y vendió hasta hoy.</p>
+    <p>• <b>Del ${esc(fCorta(masDias(hoy, 1)))} al ${esc(fCorta(a.cuentaHasta || a.hasta))}</b>: se le paga el ${esc(fLarga(a.hasta).toLowerCase())}, como siempre.</p>
+    <p class="muted small">Después tocas <b>Registrar pago</b> y escoges el corte de hoy. Si te equivocas, se puede quitar el corte mientras no esté pagado.</p></div>
+    <div class="mf"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="pgCorteOk" data-primary>Hacer el corte</button></div>`);
+};
+A.pgCorteOk = () => {
+  if (!MODAL || MODAL.type !== 'pgCorte') return; const u = gUser(MODAL.u); if (!u) return;
+  DB.update('usuarios', u.id, { cortesPago: [...cortesDe(u), MODAL.hoy] });
+  logAct('pago', `${S.user.nombre} hizo un corte de pago de ${u.nombre} el ${fCorta(MODAL.hoy)}`);
+  closeModal(); toast('Listo: ya puedes registrar el pago de hoy', 'ok');
+};
+A.pgCorteQuitar = el => {
+  const u = gUser(el.dataset.u), c = el.dataset.c; if (!u || !puedeAdministrar()) return;
+  confirmBox('¿Quitar el corte?', `Lo del corte del ${esc(fCorta(c))} vuelve a quedar en el periodo normal de ${esc(u.nombre)}.`, 'Quitar corte', () => {
+    DB.update('usuarios', u.id, { cortesPago: cortesDe(u).filter(x => x !== c) }); logAct('pago', `${S.user.nombre} quitó el corte de pago de ${u.nombre} del ${fCorta(c)}`); toast('Corte quitado', 'ok'); });
+};
 A.pgPagar = el => {
   const x = pgBuscar(el.dataset.u, el.dataset.d); if (!x || !(x.p.total > 0)) return toast('No hay nada por pagar en ese periodo', 'err');
   const { e, p } = x, hoy = diaJornada(now()), fDef = p.hasta < hoy ? p.hasta : hoy;
@@ -8104,12 +8162,14 @@ A.pgPagar = el => {
     ${e.esEst ? `<div class="list-row"><span>Servicios</span><span>${p.r.ns} · ${money(p.r.sv)}</span></div><div class="list-row"><span>Comisión (${pctsTxt(p.r, e.u)})</span><b>${money(p.r.cs + p.r.cp)}</b></div>${p.r.dc ? `<div class="list-row"><span>Cobro por ${p.r.nc} ${p.r.nc === 1 ? 'cliente atendido' : 'clientes atendidos'}</span><b>− ${money(p.r.dc)}</b></div>` : ''}` : ''}
     ${e.u.comNota ? `<p class="small com-nota" style="margin:4px 0">📝 ${esc(e.u.comNota)}</p>` : ''}
     ${e.u.anotacion ? `<p class="small com-nota" style="margin:4px 0">📌 ${esc(e.u.anotacion)}</p>` : ''}
-    ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}${p.sueldoDias ? ` <span class="muted small">(${p.sueldoDias.dias} de ${p.sueldoDias.de} días, desde su ingreso)</span>` : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
+    ${p.sueldo ? `<div class="list-row"><span>Sueldo fijo${e.u.cargo ? ' · ' + esc(e.u.cargo) : ''}${p.sueldoDias ? ` <span class="muted small">(${p.sueldoDias.dias} de ${p.sueldoDias.de} días${p.natDias ? ', por el corte' : ', desde su ingreso'})</span>` : ''}</span><b>${money(p.sueldo)}</b></div>` : ''}
     ${(p.bonos || []).map(b => `<div class="list-row"><span>🎁 Bonificación · ${esc(b.motivo || '')}</span><b>+ ${money(b.valor)}</b></div>`).join('')}
     ${(p.cuotas || []).map(c => `<div class="list-row"><span>🧾 ${esc(c.concepto)} · cuota ${c.n} de ${c.de}</span><b>− ${money(c.valor)}</b></div>`).join('')}
     ${p.r.rc ? `<div class="list-row"><span>Por recomendar ${p.r.nr} ${p.r.nr === 1 ? 'servicio' : 'servicios'}</span><b>+ ${money(p.r.rc)}</b></div>` : ''}
     ${p.r.mat ? `<div class="list-row"><span>Material aplicado</span><b>− ${money(p.r.mat)}</b></div>` : ''}
-    ${e.esEst && p.sueldo ? `<div class="list-row"><span>Le toca</span><b>${money(p.total)}</b></div>` : ''}
+    ${p.cvp ? `<div class="list-row"><span>🛍️ Comisión de productos <span class="muted small">(${p.cvpPct || e.u.comVentaProd} % de ${money(p.cvpBase)}, ${p.cvpN} ${p.cvpN === 1 ? 'producto' : 'productos'})</span></span><b>+ ${money(p.cvp)}</b></div>` : ''}
+    ${p.prodAtras ? `<div class="list-row"><span>🛍️ Productos del ${esc(fCorta(dayInput(PROD_ANTES.desde)))} que no se le habían pagado <span class="muted small">(${p.prodAtras.pct} % de ${money(p.prodAtras.base)}, ${p.prodAtras.n} ${p.prodAtras.n === 1 ? 'producto' : 'productos'}${p.prodAtras.periodos.length ? ' · ' + esc(p.prodAtras.periodos.join(', ')) : ''})</span></span><b>+ ${money(p.prodAtras.valor)}</b></div>` : ''}
+    ${(e.esEst && p.sueldo) || p.cvp || p.prodAtras ? `<div class="list-row"><span>Le toca</span><b>${money(p.total)}</b></div>` : ''}
     <div class="grid2" style="margin-top:12px"><div class="field"><label>Fecha del pago</label><input type="date" class="inp" id="pg_fecha" data-ch="pgFecha" max="${hoy}" value="${fDef}"></div>
       <div class="field"><label>Cómo le pagas</label><select class="inp" id="pg_medio" data-ch="pgMedio">${medios().map(m => `<option ${m === efectivo ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div></div>
     <div class="grid2"><div class="field"><label>Adelantos o descuentos</label><input class="inp money" id="pg_desc" inputmode="numeric" data-in="pgDesc" placeholder="0"></div>
@@ -8141,7 +8201,7 @@ A.pgGuardar = () => {
   const t = f === hoy ? now() : mediodia(f);
   let movId = null;
   if ($('#pg_caja') && $('#pg_caja').checked && f === hoy && pgCajaPuede() && pagado > 0) movId = DB.add('movimientos', { arqueoId: asegurarCaja(), tipo: 'egreso', concepto: `Pago a ${e.u.nombre} (${p.txt.toLowerCase()})`, monto: pagado, medio, usuario: S.user.nombre, fecha: now() });
-  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: p.forma || e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, ...(p.adelanto ? { adelanto: p.adelanto, adelantoIds: (p.adelantoUso || []).map(x => x.id) } : {}), ...(p.cvp ? { comProductos: { pct: Number(e.u.comVentaProd) || 0, base: p.cvpBase, valor: p.cvp } } : {}), ...(p.socAbono != null ? { sociedad: { sueldoFijo: p.sueldo, hizo: p.com, abono: p.socAbono } } : {}), total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com, ...(z.canje != null ? { canje: z.canje } : {}) })) };
+  const d = { estilistaId: e.u.id, estilistaNombre: e.u.nombre, ...(e.u.comNota ? { comNota: e.u.comNota } : {}), ...(e.u.anotacion ? { anotacion: e.u.anotacion } : {}), forma: p.forma || e.forma, desde: p.desde, hasta: p.hasta, periodo: p.txt, servicios: p.r.ns, ventasServicios: p.r.sv, productos: p.r.np, comision: p.com, ...(p.r.dc ? { comisionBruta: p.r.cs + p.r.cp, clientesAtendidos: p.r.nc, cobroClientes: p.r.dc } : {}), sueldo: p.sueldo, ...(p.adelanto ? { adelanto: p.adelanto, adelantoIds: (p.adelantoUso || []).map(x => x.id) } : {}), ...(p.cvp ? { comProductos: { pct: p.cvpPct || Number(e.u.comVentaProd) || 0, base: p.cvpBase, valor: p.cvp } } : {}), ...(p.prodAtras ? { prodAtras: { pct: p.prodAtras.pct, base: p.prodAtras.base, valor: p.prodAtras.valor, n: p.prodAtras.n } } : {}), ...(p.socAbono != null ? { sociedad: { sueldoFijo: p.sueldo, hizo: p.com, abono: p.socAbono } } : {}), total: p.total, descuento: desc, pagado, medio, nota: $('#pg_nota').value.trim(), fechaPago: f, pagadoEn: t, registradoEn: now(), pagadoPor: S.user.nombre, ...(movId ? { movId } : {}), ...(e.u.fijo ? { cargo: e.u.cargo || '' } : {}), detalle: p.r.det.map(z => ({ t: z.t, cliente: z.cliente, nombre: z.nombre, cant: z.cant, base: z.base, pct: z.pct, com: z.com, ...(z.canje != null ? { canje: z.canje } : {}) })) };
   if ((p.bonos || []).length) { d.bonos = p.bonos.map(b => ({ id: b.id, valor: b.valor, motivo: b.motivo || '' })); d.bono = p.bono; }
   if ((p.cuotas || []).length) { d.cuotas = p.cuotas.map(c => ({ id: c.id, concepto: c.concepto, valor: c.valor, n: c.n, de: c.de })); d.descCuotas = p.cuota; }
   if (p.r.rc) { d.recomendaciones = p.r.nr; d.comRecomendar = p.r.rc; }
